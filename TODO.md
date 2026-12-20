@@ -1,0 +1,58 @@
+# Development roadmap
+
+Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0.7.6). Static review only; no test execution or current CI success verified.
+
+## Goal
+Composable PyTorch research implementations with paper-based defaults, customizable builders and independent modules, and validated deployment artifacts. ONNX/TFLite support is a goal, not an existing guarantee.
+
+## Phase 0 — Baseline recovery (next)
+- [x] Compare 24 remote branches against main; identify unmerged work.
+- [x] Review existing issues #181 (AddOnMerger), #100 (documentation) and selected core implementations.
+- [ ] Inventory all TODO/FIXME/unfinished code and existing PRs.
+- [ ] Review feat/trainer changes against current main; recover selectively, not by blind merge.
+- [ ] Audit packaging, optional imports, lockfile and CPU/CUDA dependencies; verify clean wheel install.
+- [ ] Establish reproducible test baseline, supported Python/PyTorch matrix, CI and coverage (historical #109 target 80%).
+- [ ] Establish AGENTS.md, contribution and review conventions.
+Gate: reproducible installation and test report; known failures classified.
+
+## Phase 1 — Trainer and Add-on
+- [ ] Resolve #181: retain Trainer.add_on API; design stable IDs, typed context, lifecycle, dependency/order/conflict checks.
+- [ ] Recover SignalHandler and core protocol from feat/trainer; defer heavy work to safe boundaries, restore handlers, coordinate rank-aware shutdown.
+- [ ] Fix AMP dtype selection, scaler and clipping semantics; test FP32/FP16/BF16.
+- [ ] Validate DDP spawn/serialization, sampler epoch, rank-specific logging, metric aggregation, cleanup and model state.
+- [ ] Complete checkpoint/resume (optimizer, scheduler, RNG, progress, scaler; atomic writes).
+- [ ] Verify standalone and combined add-ons, including AMP + DDP.
+Gate: combination and resume tests; actual GPU tests separately reported.
+
+## Phase 2 — Model architecture
+- [ ] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility.
+- [ ] Fix CNNBase dilation and custom block contracts.
+- [ ] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately.
+- [ ] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests.
+Gate: representative model construction, forward and customization tests; no implied semantic equivalence across dimensions.
+
+## Phase 3 — Deployment bridge
+- [ ] Model artifact and input/output/preprocessing contract.
+- [ ] ONNX export and runtime parity for ResNet, UNet and 1D CNN.
+- [ ] Evaluate TFLite conversion route and operator coverage; validate output parity.
+Gate: actual exported artifacts, documented tolerances and runtime results.
+
+## Phase 4 — Research methodology
+- [ ] Verify existing DDPM/U2-Net and other closed feature issues.
+- [ ] Modularize learning objectives, noise schedules, sampling, data/collation, loss and metrics where demonstrated reuse exists.
+- [ ] Evaluate contrastive, distillation and self-supervised components.
+Gate: independent model/method composition demonstrated.
+
+## Phase 5 — Developer experience
+- [ ] Resolve #100; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
+- [ ] Verify installation-to-deployment example and wheel publishing.
+Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
+
+## Branch audit (before roadmap commit)
+- main: canonical baseline.
+- dev: 0 ahead / 4 behind; fast-forward to main, use for future integration.
+- feat/trainer: 10 ahead / 32 behind; preserve 34becb622af65dc708d4908a5469dbf746bbf998. Eight changed files include SignalHandler and test, core protocol, Trainer, MPU, state and logger. SignalHandler currently writes/saves/exits directly; collaboration is not verified complete.
+- feature/commerce_lstm: 14 ahead / 1450 behind; preserve 0b858fe18cdbbe52685c0291ecc809db9a5edd27; separate legacy experiment (templates/data/notebook/dependency changes), no automatic merge.
+- docs: no common ancestor; preserve (possible generated documentation branch).
+- Ancestor-only branches (0 ahead): action, chore, doc, docstring, documentation, feat/cli, feat/collate, feat/deco, feat/logger, feat/loss, feat/model, feat/mpu, feat/nn, feat/ops, feat/scheduler, feat/utils, hotfix, release, test. Deletion candidates only after checking workflow references; do not delete release/deployment refs blindly.
+- Branch policy: main stable; dev integration; short-lived feature branches; preserve unmerged work. No force push.
