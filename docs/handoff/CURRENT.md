@@ -36,11 +36,11 @@ uv pip check
 | Environment | Scope | Evidence |
 | --- | --- | --- |
 | Windows x64, CPython 3.11.8, torch 2.5.1+cpu, torchvision 0.20.1+cpu | Local CPU baseline | Clean install, runtime checks and tests below |
-| Ubuntu and Windows, Python 3.11, same CPU pair | CI test jobs | Configured, remote execution pending |
-| Ubuntu, Python 3.10 and 3.11 | CI build jobs | Wheel build only, remote execution pending |
+| Ubuntu and Windows, Python 3.11, same CPU pair | CI test jobs | Passed on e09b243, Ubuntu 76.93% and Windows 77.22% |
+| Ubuntu, Python 3.10 and 3.11 | CI build jobs | Both wheel builds passed on e09b243 |
 | CUDA, multi-GPU, other Python/PyTorch pairs | Outside verified matrix | Unverified |
 
-The Python metadata range ^3.10 is broader than the tested combination. The CPU snapshot is a set of exact versions, not a universal lock. Poetry development groups, publishing and documentation workflows were not exercised.
+The Python metadata range ^3.10 is broader than the tested combination. The CPU snapshot is a set of exact versions, not a universal lock. Documentation builds passed. Production publishing and Poetry development groups remain unverified.
 
 ## Local results
 
@@ -51,7 +51,7 @@ Final installed-wheel run on 2026-12-21 completed in 62.06 s. **392 passed, 0 fa
 - GPU skips cover one nested autoencoder, five precision cases and one multi-GPU case.
 - The URL image test was deselected. BERT download and web logger modules were excluded before collection and are outside these counts.
 - Warnings concern tensor copy construction, attention mask type mismatch, scheduler ordering and torch.load defaults. Review checkpoint loading and scheduler state during Phase 1.
-- Reproduced failures fixed here include the pytest runtime import and GIoU binding. No remaining failures in the selected suite. Workflow YAML parsed locally. No hosted CI, CUDA or remote service result is implied.
+- Reproduced failures fixed here include the pytest runtime import and GIoU binding. No remaining failures in the selected suite. Workflow YAML parsed locally. See [hosted results](CI.md) for the independent runner checks.
 
 Local wheel SHA-256 was 0076B01FC94C52C8BC8C7E30E90DD90BA834F10DCDF54598D226D353CF868FD6.
 

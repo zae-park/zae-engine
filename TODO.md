@@ -5,7 +5,7 @@ Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0
 ## Goal
 Composable PyTorch research implementations with paper-based defaults, customizable builders and independent modules, and validated deployment artifacts. ONNX/TFLite support is a goal, not an existing guarantee.
 
-## Phase 0 — Baseline recovery (local CPU gate met)
+## Phase 0 — Baseline recovery (CPU and hosted CI passed, awaiting independent approval)
 - [x] Compare 24 remote branches against main; identify unmerged work.
 - [x] Review existing issues #181 (AddOnMerger), #100 (documentation) and selected core implementations.
 - [x] Inventory all TODO/FIXME/unfinished code and existing PRs.
@@ -13,7 +13,7 @@ Composable PyTorch research implementations with paper-based defaults, customiza
 - [x] Audit packaging, optional imports, lockfile and CPU/CUDA dependencies; verify clean wheel install.
 - [x] Establish reproducible test baseline, supported Python/PyTorch matrix, CI and coverage (historical #109 target 80%).
 - [x] Establish AGENTS.md, contribution and review conventions.
-Gate: reproducible installation and test report; known failures classified.
+Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% on Ubuntu and 77.22% on Windows. See the [verification report and open items](docs/handoff/CI.md). Independent approval is pending.
 
 ## Phase 1 — Trainer and Add-on (on hold pending independent Phase 0 review and approval)
 - [ ] Resolve #181: retain Trainer.add_on API; design stable IDs, typed context, lifecycle, dependency/order/conflict checks.
