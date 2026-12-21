@@ -1,21 +1,21 @@
 # Development roadmap
 
-Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0.7.6). Static review only; no test execution or current CI success verified.
+Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0.7.6). Initial review was static. See the [local CPU test report](docs/handoff/CURRENT.md) for subsequent validation. See [CI history](docs/handoff/CI.md) for failure analysis and follow-up.
 
 ## Goal
 Composable PyTorch research implementations with paper-based defaults, customizable builders and independent modules, and validated deployment artifacts. ONNX/TFLite support is a goal, not an existing guarantee.
 
-## Phase 0 — Baseline recovery (next)
+## Phase 0 — Baseline recovery (local CPU gate met)
 - [x] Compare 24 remote branches against main; identify unmerged work.
 - [x] Review existing issues #181 (AddOnMerger), #100 (documentation) and selected core implementations.
-- [ ] Inventory all TODO/FIXME/unfinished code and existing PRs.
-- [ ] Review feat/trainer changes against current main; recover selectively, not by blind merge.
-- [ ] Audit packaging, optional imports, lockfile and CPU/CUDA dependencies; verify clean wheel install.
-- [ ] Establish reproducible test baseline, supported Python/PyTorch matrix, CI and coverage (historical #109 target 80%).
-- [ ] Establish AGENTS.md, contribution and review conventions.
+- [x] Inventory all TODO/FIXME/unfinished code and existing PRs.
+- [x] Review feat/trainer changes against current main; recover selectively, not by blind merge.
+- [x] Audit packaging, optional imports, lockfile and CPU/CUDA dependencies; verify clean wheel install.
+- [x] Establish reproducible test baseline, supported Python/PyTorch matrix, CI and coverage (historical #109 target 80%).
+- [x] Establish AGENTS.md, contribution and review conventions.
 Gate: reproducible installation and test report; known failures classified.
 
-## Phase 1 — Trainer and Add-on
+## Phase 1 — Trainer and Add-on (on hold pending independent Phase 0 review and approval)
 - [ ] Resolve #181: retain Trainer.add_on API; design stable IDs, typed context, lifecycle, dependency/order/conflict checks.
 - [ ] Recover SignalHandler and core protocol from feat/trainer; defer heavy work to safe boundaries, restore handlers, coordinate rank-aware shutdown.
 - [ ] Fix AMP dtype selection, scaler and clipping semantics; test FP32/FP16/BF16.

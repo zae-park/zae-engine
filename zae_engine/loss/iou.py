@@ -86,5 +86,5 @@ def GIoU(true_onoff: Union[np.ndarray, torch.Tensor], pred_onoff: Union[np.ndarr
         "int" in str(pred_onoff.dtype).lower()
     ), f"pred_onoff array's elements data type must be int, but received {pred_onoff.dtype}"
 
-    score = _giou(true_onoff=true_onoff, pred_onoff=pred_onoff)
+    score = _giou(img1=true_onoff, img2=pred_onoff)
     return torch.mean(1 - score)

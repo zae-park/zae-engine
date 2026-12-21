@@ -2,7 +2,6 @@ from typing import OrderedDict, Union
 
 import torch
 import torch.nn as nn
-from transformers import AutoModel, AutoTokenizer
 
 from ..builds import BertBase, EncoderBase
 
@@ -101,6 +100,8 @@ class BertEmbedding(nn.Module):
 
 
 def bert_base(pretrained=False) -> tuple:
+    from transformers import AutoModel, AutoTokenizer
+
     model_name = checkpoint_map["bert"]
 
     dim_model = 768

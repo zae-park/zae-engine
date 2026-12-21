@@ -14,6 +14,9 @@ on:
       - dev
       - chore
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,52 +32,38 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install poetry
+      - name: Install CPU and documentation dependencies
         run: |
-          python3 -m pip install --upgrade pip
-          curl -sSL https://install.python-poetry.org | python3 -
-          export PATH="$HOME/.local/bin:$PATH"
-          poetry --version
-
-      - name: Install project dependencies
-        run: |
-          poetry install --no-root
-
-      - name: Install Sphinx and dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-sphinx
-          pip install sphinx sphinx-rtd-theme sphinx-intl
-
+          python -m pip install uv==0.14.0
+          uv venv .venv --python 3.11
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
+          uv pip install -c requirements-cpu-py311.txt . "sphinx>=7.2,<8" "sphinx-rtd-theme>=2,<3" sphinx-intl
       - name: Generate API documentation
         run: |
-          poetry run sphinx-apidoc -o docs/source/ ./zae_engine
+          sphinx-apidoc -o docs/source/ ./zae_engine
 
       - name: Extract translations
         run: |
           cd docs
-          poetry run sphinx-build -b gettext source locale
+          sphinx-build -b gettext source locale
           echo "gettext output:"
           ls -R locale
 
       - name: Update translations
         run: |
           cd docs
-          poetry run sphinx-intl update -p locale -l ko
+          sphinx-intl update -p locale -d source/locale -l ko
           echo "Updated .po files:"
           ls -R source/locale/ko/LC_MESSAGES
-
-      - name: Tree
-        run: |
-          ls -R 
 
       - name: Build multi-language documentation
         env:
           GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
         run: |
           cd docs
-          poetry run make clean
-          poetry run make multi
+          make clean
+          make multi
           echo "English build directory contents:"
           ls -R build/html/en
           echo "Korean build directory contents:"
@@ -86,10 +75,29 @@ jobs:
           echo "Redirect file created in docs/build/html/index.html"
           ls docs/build/html
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Verify both entry points
+        run: test -s docs/build/html/en/index.html && test -s docs/build/html/ko/index.html
+
+      - uses: actions/upload-artifact@v4
         with:
-          github_token: ${{ secrets.PAT_GITHUB }}
+          name: documentation
+          path: docs/build/html/
+          include-hidden-files: true
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation
+          path: docs/build/html
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: docs
           publish_dir: docs/build/html
-          force_orphan: true

@@ -1,20 +1,14 @@
-import unittest
+import torch
 
-import numpy as np
-
-from zae_engine.loss.iou import mIoU, GIoU
+from zae_engine.loss.iou import GIoU, mIoU
 
 
-class TestLossIoU(unittest.TestCase):
-    def setUp(self) -> None:
-        pass
-
-    def test_mIoU(self):
-        pass
-
-    def test_gIoU(self):
-        pass
+def test_miou_averages_across_samples():
+    labels = torch.tensor([[0, 1], [0, 1]])
+    predictions = torch.tensor([[0, 1], [1, 0]])
+    torch.testing.assert_close(mIoU(predictions, labels), torch.tensor(0.5))
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_giou_loss_for_identical_intervals():
+    intervals = torch.tensor([[1, 4], [2, 7]])
+    torch.testing.assert_close(GIoU(intervals, intervals), torch.tensor(0.0))

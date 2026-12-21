@@ -610,6 +610,12 @@ class ProgressChecker:
         """Update the epoch count."""
         self.__epoch += 1
 
+    def set_epoch(self, epoch: int) -> None:
+        """Restore the one-based epoch without changing the step count."""
+        if isinstance(epoch, bool) or not isinstance(epoch, int) or epoch < 1:
+            raise ValueError("Epoch must be a positive integer.")
+        self.__epoch = epoch
+
     def get_step(self):
         """
         Get the current step count.

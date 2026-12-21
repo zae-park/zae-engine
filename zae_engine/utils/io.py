@@ -10,7 +10,7 @@ from io import BytesIO
 import wfdb
 import numpy as np
 import nibabel as nib
-from nibabel.testing import data_path
+from importlib.resources import files
 
 IMAGE_FORMAT = ["png", "jpg", "jpeg", "til"]
 
@@ -155,7 +155,7 @@ def example_mri() -> nibabel.arrayproxy.ArrayProxy:
 
     Notes
     -----
-    This function assumes that the file 'example4d.nii.gz' exists in the 'data_path' directory provided by nibabel's testing module.
+    This function uses the sample file distributed with nibabel.
     The NIfTI file format is commonly used for storing MRI data, and this function uses the nibabel library to read it.
     If the 'get_fdata' method is available in the loaded object, the function returns the image data directly from
     the data object.
@@ -171,7 +171,7 @@ def example_mri() -> nibabel.arrayproxy.ArrayProxy:
     The NIfTI file format: https://nifti.nimh.nih.gov/nifti-1
     The nibabel library documentation: https://nipy.org/nibabel/
     """
-    example_path = os.path.join(data_path, "example4d.nii.gz")
+    example_path = files("nibabel") / "tests" / "data" / "example4d.nii.gz"
     proxy = nib.load(example_path)
     if "get_fdata" in proxy.__dir__():
         return proxy.dataobj

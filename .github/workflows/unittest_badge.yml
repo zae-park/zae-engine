@@ -1,77 +1,55 @@
-# This workflow will install Python dependencies, run tests and lint with a single version of Python
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
-
 name: Unittest
-
-on:
-  push:
-
+on: [push, pull_request]
 permissions:
   contents: read
 
 jobs:
-  build:
+  cpu:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10"]
-        os: ["ubuntu-latest"]
-
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      MPLBACKEND: Agg
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up Python ${{ matrix.python-version }} at ${{ matrix.os }}
-      uses: actions/setup-python@v3
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install Poetry
-      run: |
-        curl -sSL https://install.python-poetry.org | python3 -
-        python --version
-        poetry cache clear --all pypi
-        poetry cache clear --all _default_cache
-        poetry env use python3
-        poetry lock
-        poetry install
-
-    - name: Login W&B
-      shell: bash
-      env:
-        WANDB_API: ${{ secrets.WANDB_KEY }}
-      run: |
-        pip install wandb
-        chmod +x $(which wandb)
-        wandb login "$WANDB_API"
-
-#    - name: Pytest
-#      run: |
-#        poetry run pytest --junitxml=reports/junit/junit.xml
-
-#    - name: Run tests and collect coverage
-#      run: pytest --cov app ${{ env.CODECOV_ATS_TESTS }}
-
-#    - name: Badge
-#      shell: bash
-#      run: |
-#        genbadge tests --output-file reports/tests-badge.svg
-    - name: Generate coverage report
-      run: |
-        poetry run pytest --cov=.
-        poetry run codecov
-
-    - name: Generate report and upload coverage reports to Codecov
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      run: |
-        # Replace `linux` below with the appropriate OS
-        # Options are `alpine`, `linux`, `macos`, `windows`
-        curl -Os https://uploader.codecov.io/latest/linux/codecov
-        chmod +x codecov
-        ./codecov -t ${{ env.CODECOV_TOKEN }}
-
-#    - name: Upload coverage reports to Codecov
-#      uses: codecov/codecov-action@v4.0.1
-#      with:
-#        token: ${{ secrets.CODECOV_TOKEN }}
-#        slug: zae-park/zae-engine
-
-
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install uv==0.14.0
+      - run: uv build --wheel
+      - name: Install CPU wheel and check metadata
+        run: |
+          uv venv .venv --python 3.11
+          if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
+          uv pip install -c requirements-cpu-py311.txt dist/*.whl
+          uv pip check
+          "$py" -I -c "import zae_engine, zae_cli.main; from zae_engine.utils.io import example_ecg, example_mri; example_ecg(); example_mri(); print(zae_engine.__file__)"
+          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torchvision==0.20.1+cpu
+          uv pip install -r requirements-cpu-py311.txt
+          uv pip check
+          "$py" -I scripts/run_cpu.py
+      - name: Check BERT backend offline
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: |
+          if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          uv pip install -c requirements-cpu-py311.txt transformers==4.57.6
+          "$py" -I -c "from transformers import AutoModel, BertConfig; print(AutoModel.from_config(BertConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32, num_hidden_layers=1)).__class__)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.os }}
+          path: coverage.xml
+      - uses: codecov/codecov-action@v5
+        if: github.event_name == 'push' && matrix.os == 'ubuntu-latest'
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml

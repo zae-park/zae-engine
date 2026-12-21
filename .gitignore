@@ -8,3 +8,7 @@
 dist/
 **/wandb/
 __pycache__
+.venv/
+.coverage*
+.pytest_cache/
+.baseline/

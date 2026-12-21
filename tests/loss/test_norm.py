@@ -1,25 +1,9 @@
-import unittest
-
-import numpy as np
 import torch
 
 from zae_engine.loss.norm import mse
 
 
-class TestLossNorm(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        pass
-
-    def setUp(self) -> None:
-        pass
-
-    def tearDown(self) -> None:
-        pass
-
-    def test_mse(self):
-        pass
-
-
-if __name__ == "__main__":
-    unittest.main()
+def test_mse_averages_squared_errors():
+    actual = torch.tensor([1.0, 3.0])
+    predicted = torch.tensor([3.0, 3.0])
+    assert float(mse(actual, predicted)) == 2.0
