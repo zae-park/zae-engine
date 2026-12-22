@@ -1,3 +1,29 @@
+# P1-01 · Independent review HOLD · R01–R05
+
+2026-12-23 · Base dev 65a6ebaa94c9297f0257764cce2dd847fc06f9b2 · branch fix/p1-01-review · implementation febfd321179e3f1f72fca2c241f8c48d49810834
+
+**Next action: independent re-review. Keep P1-02 on hold until approval.** The earlier implementation record and Phase 0 installation recipe follow below.
+
+## Corrections
+
+- R01. Derive the displayed training epoch from completed progress and the zero-based checkpoint index from committed progress minus one. Empty passes still use a loop attempt. Starting at legacy epoch 4, alternating empty and valid passes across two calls now yield checkpoint indices 3, 4, 5.
+- R02. A nonempty completed epoch advances the epoch scheduler once after validation even when every optimizer update returns False. A batch scheduler advances only for successful updates. Empty passes advance neither. Tests cover both policies with validation and explicit custom kwargs. For update-driven schedules select batch mode. Some PyTorch epoch schedulers may warn if the first pass has no optimizer step.
+- R03. Skip None and empty top-level containers. For tensors nested in dictionaries, tuples or lists, require at least one non-scalar tensor and all leading dimensions zero to skip. Preserve mixed annotations, scalar-only and metadata-only tasks, and nonzero batch size with zero features. Override _empty_batch for task-specific axes. This is a detection rule, not a change to device transfer.
+- R04. Keep log reset, metric computation and metric update within the mode restoration boundary. Direct run_epoch failures restore both entry modes without undoing completed updates.
+- R05. Automatic SchedulerChain transitions now reuse each child's initial rates and keep the final rates on exhaustion. Previously transitions skipped the first rate and the last step extrapolated. The two-group test compares every optimizer rate and get_last_lr across lengths 2, 3, 1, 1. Another test covers a single one-step schedule. Explicit step(epoch) still forwards to the selected child. Replay of older runs can differ at boundaries.
+
+Public Trainer.add_on, AddOnBase.apply and custom step signatures are unchanged. Existing legacy subclass and add-on regression tests remain in the suite. See [English](../../zae_engine/trainer/README_trainer.md) and [Korean](../../zae_engine/trainer/README_trainer-ko.md) notes.
+
+## Local verification
+
+Windows x64, CPython 3.11.8, torch 2.5.1+cpu and torchvision 0.20.1+cpu. Dependency pins and test selection unchanged.
+
+- `python -m pytest tests/trainer tests/schedulers --ignore=tests/trainer/addons/test_web_logger.py -W error::UserWarning -q --tb=short` with OMP_NUM_THREADS=2. Before corrections 9 failed, 51 passed, 6 skipped. After corrections 60 passed, 6 skipped. StateManager torch.load FutureWarning remains.
+- `uv build --wheel`, new .baseline/review01 environment using the recipe below with an explicit interpreter. Both uv pip checks passed (59 runtime and 65 test-environment packages). Public imports, CLI module and ECG/MRI loading succeeded before installing pytest. Wheel SHA-256 FBA33C3F2A0D09FAEAE4C2AE8F9C5ED54CA3A1390C585BAC98C28D494B4BBDC9.
+- `python -I scripts/run_cpu.py` from the installed wheel passed 428 tests, 0 failures, 7 GPU skips, 1 deselection and 4 warnings in 66.34 s. Statement coverage 2,434/3,122 (77.96%), above 75% and below the 80% target. URL image deselected. Downloaded BERT and web logger integrations excluded before collection. CUDA and multi-GPU unverified.
+
+---
+
 # P1-01 · Core execution contract
 
 2026-12-23 · [Design](../design/phase-1.md) · [Roadmap](../../TODO.md) · [Phase 0 approval](phase-0-review.md)

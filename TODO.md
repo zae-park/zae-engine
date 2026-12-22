@@ -15,10 +15,10 @@ Composable PyTorch research implementations with paper-based defaults, customiza
 - [x] Establish AGENTS.md, contribution and review conventions.
 Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% on Ubuntu and 77.22% on Windows. See the [verification report and open items](docs/handoff/CI.md). Independent review accepted the CPU baseline and hosted CI on e09b243 and 9f630cc; user approved proceeding on 2026-12-22. GPU, excluded integrations and production Pages remain unverified. See [review](docs/handoff/phase-0-review.md).
 
-## Phase 1 — Trainer and Add-on (P1-01 implemented, independent review pending)
+## Phase 1 — Trainer and Add-on (P1-01 HOLD, independent re-review pending)
 
 Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
-- [x] P1-01 Core execution contract and scheduler/progress semantics. [Implementation and test report](docs/handoff/CURRENT.md).
+- [ ] P1-01 Core execution contract and scheduler/progress semantics. R01–R05 implemented, awaiting independent re-review. [Implementation and test report](docs/handoff/CURRENT.md).
 - [ ] P1-02 Typed Add-on contract and lifecycle.
 - [ ] P1-03 AddOnMerger, deterministic composition and conflict validation.
 - [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow).
