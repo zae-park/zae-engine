@@ -19,7 +19,18 @@ Windows x64, CPython 3.11.8, uv 0.14.0, torch 2.5.1+cpu, torchvision 0.20.1+cpu.
 1. Ran `python -m pytest tests/trainer tests/schedulers --ignore=tests/trainer/addons/test_web_logger.py -W error::UserWarning -q --tb=short` with OMP_NUM_THREADS=2. Final result 44 passed, 6 GPU skips, one existing StateManager torch.load FutureWarning.
 2. Rebuilt with `uv build --wheel` and used the Phase 0 recipe below with a new .baseline/p101 environment and explicit uv --python target. Both uv pip checks passed (59 then 65 packages). Before pytest installation the isolated imports, CLI module and ECG/MRI smoke checks passed. Local wheel SHA-256 E451DFAE7F2B84076B9F09BEC31502A0B1D60F5FA2C8024EFDA8E5CA875B4A12.
 3. Ran `python -I scripts/run_cpu.py` against site-packages. 412 passed, 0 failed, 7 skipped, 1 deselected, 4 warnings in 70.60 s. Statement coverage 2,408/3,101 (77.65%) for zae_engine, above 75% and below the 80% target. No scheduler ordering warning. Existing tensor copy, mask type and checkpoint warnings remain.
-4. GPU skips include nested autoencoder, precision and multi-GPU tests. URL image deselected. BERT downloads and web loggers excluded before collection. GPU gate remains pending. Review hosted checks on the integration commit before approval.
+4. GPU skips include nested autoencoder, precision and multi-GPU tests. URL image deselected. BERT downloads and web loggers excluded before collection. GPU gate remains pending. The full pretrained BERT tests remain excluded even though offline backend construction passed.
+
+### Hosted verification on dev 53787c1fcce89914df3e90aa5c26bfedb85343cc
+
+[Unittest](https://github.com/zae-park/zae-engine/actions/runs/51104033741) passed both Python 3.11 installed-wheel jobs with 412 passes, 0 failures, 7 GPU skips, 1 deselection and 4 warnings per runner. Both instantiated BertModel offline.
+
+| Runner | Covered statements | Coverage | Test time |
+| --- | --- | --- | --- |
+| [Windows](https://github.com/zae-park/zae-engine/actions/runs/51104033741/job/157806529152) | 2,410 / 3,101 | 77.72% | 54.16 s |
+| [Ubuntu](https://github.com/zae-park/zae-engine/actions/runs/51104033741/job/157806530238) | 2,407 / 3,101 | 77.62% | 96.29 s |
+
+[Build](https://github.com/zae-park/zae-engine/actions/runs/51104034876) passed on Python 3.10 and 3.11. Python 3.10 is build-only. [Documentation](https://github.com/zae-park/zae-engine/actions/runs/51104033630) and [W&B login](https://github.com/zae-park/zae-engine/actions/runs/51104033623) passed. Production Pages and logger integrations were not exercised. These checks do not constitute independent approval.
 
 ## Next action
 
