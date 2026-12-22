@@ -5,7 +5,7 @@ Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0
 ## Goal
 Composable PyTorch research implementations with paper-based defaults, customizable builders and independent modules, and validated deployment artifacts. ONNX/TFLite support is a goal, not an existing guarantee.
 
-## Phase 0 — Baseline recovery (CPU and hosted CI passed, awaiting independent approval)
+## Phase 0 — Baseline recovery (PASS — approved 2026-12-22)
 - [x] Compare 24 remote branches against main; identify unmerged work.
 - [x] Review existing issues #181 (AddOnMerger), #100 (documentation) and selected core implementations.
 - [x] Inventory all TODO/FIXME/unfinished code and existing PRs.
@@ -13,16 +13,20 @@ Composable PyTorch research implementations with paper-based defaults, customiza
 - [x] Audit packaging, optional imports, lockfile and CPU/CUDA dependencies; verify clean wheel install.
 - [x] Establish reproducible test baseline, supported Python/PyTorch matrix, CI and coverage (historical #109 target 80%).
 - [x] Establish AGENTS.md, contribution and review conventions.
-Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% on Ubuntu and 77.22% on Windows. See the [verification report and open items](docs/handoff/CI.md). Independent approval is pending.
+Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% on Ubuntu and 77.22% on Windows. See the [verification report and open items](docs/handoff/CI.md). Independent review accepted the CPU baseline and hosted CI on e09b243 and 9f630cc; user approved proceeding on 2026-12-22. GPU, excluded integrations and production Pages remain unverified. See [review](docs/handoff/phase-0-review.md).
 
-## Phase 1 — Trainer and Add-on (on hold pending independent Phase 0 review and approval)
-- [ ] Resolve #181: retain Trainer.add_on API; design stable IDs, typed context, lifecycle, dependency/order/conflict checks.
-- [ ] Recover SignalHandler and core protocol from feat/trainer; defer heavy work to safe boundaries, restore handlers, coordinate rank-aware shutdown.
-- [ ] Fix AMP dtype selection, scaler and clipping semantics; test FP32/FP16/BF16.
-- [ ] Validate DDP spawn/serialization, sampler epoch, rank-specific logging, metric aggregation, cleanup and model state.
-- [ ] Complete checkpoint/resume (optimizer, scheduler, RNG, progress, scaler; atomic writes).
-- [ ] Verify standalone and combined add-ons, including AMP + DDP.
-Gate: combination and resume tests; actual GPU tests separately reported.
+## Phase 1 — Trainer and Add-on (approved; P1-01 ready)
+
+Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
+- [ ] P1-01 Core execution contract and scheduler/progress semantics.
+- [ ] P1-02 Typed Add-on contract and lifecycle.
+- [ ] P1-03 AddOnMerger, deterministic composition and conflict validation.
+- [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow).
+- [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics).
+- [ ] P1-06 Versioned checkpoint and epoch-boundary resume.
+- [ ] P1-07 Safe SignalHandler and independent loggers; offline mock tests.
+- [ ] P1-08 Integration, compatibility, documentation and exit review.
+Gate: installed-wheel CPU CI, coverage >=75% with 80% target, combination/resume tests and actual GPU evidence; GPU unavailable means pending, not full PASS. Start P1-01 only; review before advancing.
 
 ## Phase 2 — Model architecture
 - [ ] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility.
