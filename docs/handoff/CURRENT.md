@@ -22,6 +22,17 @@ Windows x64, CPython 3.11.8, torch 2.5.1+cpu and torchvision 0.20.1+cpu. Depende
 - `uv build --wheel`, new .baseline/review01 environment using the recipe below with an explicit interpreter. Both uv pip checks passed (59 runtime and 65 test-environment packages). Public imports, CLI module and ECG/MRI loading succeeded before installing pytest. Wheel SHA-256 FBA33C3F2A0D09FAEAE4C2AE8F9C5ED54CA3A1390C585BAC98C28D494B4BBDC9.
 - `python -I scripts/run_cpu.py` from the installed wheel passed 428 tests, 0 failures, 7 GPU skips, 1 deselection and 4 warnings in 66.34 s. Statement coverage 2,434/3,122 (77.96%), above 75% and below the 80% target. URL image deselected. Downloaded BERT and web logger integrations excluded before collection. CUDA and multi-GPU unverified.
 
+## Hosted checks for R01–R05
+
+[Unittest](https://github.com/zae-park/zae-engine/actions/runs/51115356359) on dev e6faaa8626718eaf92ad810f780712c9812ae8b2 passed both Python 3.11 installed-wheel jobs. Each had 428 passes, 0 failures, 7 skips, 1 deselection, 4 warnings and a successful offline BertModel construction.
+
+| Runner | Covered statements | Coverage | Test time |
+| --- | --- | --- | --- |
+| [Windows](https://github.com/zae-park/zae-engine/actions/runs/51115356359/job/157846343611) | 2,431 / 3,122 | 77.87% | 58.35 s |
+| [Ubuntu](https://github.com/zae-park/zae-engine/actions/runs/51115356359/job/157846344035) | 2,441 / 3,122 | 78.19% | 43.85 s |
+
+[Build](https://github.com/zae-park/zae-engine/actions/runs/51115356325), [documentation build](https://github.com/zae-park/zae-engine/actions/runs/51115356182) and [W&B login](https://github.com/zae-park/zae-engine/actions/runs/51115356504) also passed. Python 3.10 is build-only. Production Pages publication and logger integration remain unverified. Independent re-review is still required.
+
 ---
 
 # P1-01 · Core execution contract
