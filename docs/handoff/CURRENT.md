@@ -1,3 +1,32 @@
+# P1-01 · Core execution contract
+
+2026-12-23 · [Design](../design/phase-1.md) · [Roadmap](../../TODO.md) · [Phase 0 approval](phase-0-review.md)
+
+Started from refreshed dev 3af58e5679682c1690b0965f14c8811248825da6. Implementation f49ee1a7df5ac63d5cd68ed7c773653529e5e2c1 on feat/p1-01-core. Integration target dev. **Independent review pending. Do not start P1-02 until approval.**
+
+## Changes and compatibility
+
+- Kept Trainer.add_on returning a subclass, AddOnBase.apply, public imports and step dictionaries. Added overridable batch transfer, forward/loss, backward, clipping, update and scheduler methods. Logging and check_better remain overridable. See the [English](../../zae_engine/trainer/README_trainer.md) and [Korean](../../zae_engine/trainer/README_trainer-ko.md) migration notes.
+- ProgressChecker exposes completed_epochs, consumed_batches and optimizer_updates. Existing get_epoch/get_step remain one-based. Count successfully logged batches including validation and inference. An update remains counted if later scheduling or logging fails. None and empty batches do not commit. A nonempty training pass still completes when a policy skips an optimizer update.
+- Optional scheduler, explicit skip, per-update scheduling and validation-first epoch scheduling are covered. ReduceLROnPlateau receives explicit metrics or current loss. Custom step kwargs are preserved, including exceptions. Mode restoration covers validation and inference failures. Commit progress before calling check_better with the legacy zero-based index.
+- Scheduler tests now call the optimizer before scheduling. Escalating UserWarning exposed an extra first-child step during SchedulerChain construction. Restoring the first cached rates removes that step. The first learning rate may differ from old experiments. Nonempty inference fixtures no longer randomly select zero samples. Dedicated tests cover empty input.
+- Overrides bypassing super must implement their own skipped hooks and counters. PrecisionMixerAddon still replaces run_batch. No precision, distributed, checkpoint format, add-on protocol or lifecycle redesign is included.
+
+## Verification
+
+Windows x64, CPython 3.11.8, uv 0.14.0, torch 2.5.1+cpu, torchvision 0.20.1+cpu. No dependency or CI selection changes.
+
+1. Ran `python -m pytest tests/trainer tests/schedulers --ignore=tests/trainer/addons/test_web_logger.py -W error::UserWarning -q --tb=short` with OMP_NUM_THREADS=2. Final result 44 passed, 6 GPU skips, one existing StateManager torch.load FutureWarning.
+2. Rebuilt with `uv build --wheel` and used the Phase 0 recipe below with a new .baseline/p101 environment and explicit uv --python target. Both uv pip checks passed (59 then 65 packages). Before pytest installation the isolated imports, CLI module and ECG/MRI smoke checks passed. Local wheel SHA-256 E451DFAE7F2B84076B9F09BEC31502A0B1D60F5FA2C8024EFDA8E5CA875B4A12.
+3. Ran `python -I scripts/run_cpu.py` against site-packages. 412 passed, 0 failed, 7 skipped, 1 deselected, 4 warnings in 70.60 s. Statement coverage 2,408/3,101 (77.65%) for zae_engine, above 75% and below the 80% target. No scheduler ordering warning. Existing tensor copy, mask type and checkpoint warnings remain.
+4. GPU skips include nested autoencoder, precision and multi-GPU tests. URL image deselected. BERT downloads and web loggers excluded before collection. GPU gate remains pending. Review hosted checks on the integration commit before approval.
+
+## Next action
+
+Independently review P1-01, especially skipped updates, custom schedulers, changed initial chain rate, legacy overrides and checkpoint order. P1-02 remains blocked. The following reproduction recipe and results are historical Phase 0 records.
+
+---
+
 # Phase 0 · Baseline recovery
 
 2026-12-21 · dev (prepared on chore/baseline-recovery) · base dev/main 69422c506bd58e7a9908affa9023bfa4f4858eb4
@@ -54,7 +83,3 @@ Final installed-wheel run on 2026-12-21 completed in 62.06 s. **392 passed, 0 fa
 - Reproduced failures fixed here include the pytest runtime import and GIoU binding. No remaining failures in the selected suite. Workflow YAML parsed locally. See [hosted results](CI.md) for the independent runner checks.
 
 Local wheel SHA-256 was 0076B01FC94C52C8BC8C7E30E90DD90BA834F10DCDF54598D226D353CF868FD6.
-
-## Next action
-
-Phase 0 accepted on 2026-12-22; see [independent review](phase-0-review.md) and [CI history](CI.md). Phase 1 design approved; start P1-01 only from updated dev according to [specification](../design/phase-1.md). Record implementation and review before advancing. GPU and excluded integrations remain unverified. Preserve this baseline reproduction recipe.
