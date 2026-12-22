@@ -57,4 +57,4 @@ Local wheel SHA-256 was 0076B01FC94C52C8BC8C7E30E90DD90BA834F10DCDF54598D226D353
 
 ## Next action
 
-The local CPU gate is met. See [CI history](CI.md). Phase 1 is on hold pending independent review and explicit approval. Keep #181 and signal handling out of Phase 0.
+Phase 0 accepted on 2026-12-22; see [independent review](phase-0-review.md) and [CI history](CI.md). Phase 1 design approved; start P1-01 only from updated dev according to [specification](../design/phase-1.md). Record implementation and review before advancing. GPU and excluded integrations remain unverified. Preserve this baseline reproduction recipe.
