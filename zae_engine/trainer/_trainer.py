@@ -226,7 +226,8 @@ class Trainer(ABC):
         with self._preserve_mode(on_error_only=True), tqdm.tqdm(
             range(start, start + n_epoch), dynamic_ncols=True, file=sys.stderr, leave=False, disable=not self.log_bar
         ) as progress:
-            for epoch in progress:
+            for _ in progress:
+                epoch = self.progress_checker.completed_epochs
                 printer = progress.set_description if self.log_bar else print
                 printer(f"Epoch {epoch + 1}/{start + n_epoch}")
                 self._data_count(initial=True)
@@ -250,11 +251,12 @@ class Trainer(ABC):
                 summary = f"Epoch {epoch + 1}/{start + n_epoch} | {train_summary} | {test_summary}"
                 progress.write(summary, file=sys.stderr)
                 loss = np.mean(losses).item() if losses else None
+                # Epoch policies follow completed passes even when all updates were skipped.
                 if not self.scheduler_step_on_batch:
                     self._step_scheduler(loss, **kwargs)
                 self.progress_checker.update_epoch()
                 if loss is not None:
-                    self.check_better(cur_epoch=epoch, cur_loss=loss)
+                    self.check_better(cur_epoch=self.progress_checker.completed_epochs - 1, cur_loss=loss)
 
     @contextmanager
     def _preserve_mode(self, *, on_error_only=False):
@@ -273,16 +275,32 @@ class Trainer(ABC):
 
     @staticmethod
     def _empty_batch(batch):
-        if isinstance(batch, torch.Tensor):
-            return batch.numel() == 0
-        return batch is None or (isinstance(batch, (dict, tuple, list)) and not batch)
+        """Skip only unambiguous empty batches. Override for task-specific batch axes."""
+        if batch is None or (isinstance(batch, (dict, tuple, list)) and not batch):
+            return True
+
+        def leading_sizes(value):
+            if isinstance(value, torch.Tensor):
+                if value.ndim:
+                    yield value.size(0)
+            elif isinstance(value, (dict, tuple, list)):
+                for child in value.values() if isinstance(value, dict) else value:
+                    yield from leading_sizes(child)
+
+        # Scalars and metadata have no batch axis. A nonempty tensor may have empty annotations.
+        found_tensor = False
+        for size in leading_sizes(batch):
+            if size:
+                return False
+            found_tensor = True
+        return found_tensor
 
     def run_epoch(self, loader: td.DataLoader, **kwargs) -> None:
         """Process one pass. Only run() commits training epochs."""
-        self.log_reset()
         with self._preserve_mode(on_error_only=True), tqdm.tqdm(
             total=len(loader), position=1, leave=False, dynamic_ncols=True, file=sys.stderr, disable=not self.log_bar
         ) as progress:
+            self.log_reset()
             for i, batch in enumerate(loader, 1):
                 progress.update()
                 if self._empty_batch(batch):
@@ -294,8 +312,8 @@ class Trainer(ABC):
                     progress.set_postfix(desc)
                 else:
                     print(desc)
-        target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
-        target_metrics.update(self.metric_on_epoch_end())
+            target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
+            target_metrics.update(self.metric_on_epoch_end())
 
     def _transfer_batch(self, batch):
         if isinstance(batch, dict):

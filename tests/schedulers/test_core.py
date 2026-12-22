@@ -83,5 +83,42 @@ class TestScheduler(unittest.TestCase):
         self.assertTrue(np.all(np.diff(lrs[chains.next_iters[1] : -1]) < 0))
 
 
+class TestChainSequence(unittest.TestCase):
+    def test_all_rates_and_transitions_for_two_groups(self):
+        optimizer = torch.optim.SGD([
+            {"params": [torch.nn.Parameter(torch.ones(1))], "lr": 1.0},
+            {"params": [torch.nn.Parameter(torch.ones(1))], "lr": 0.5},
+        ])
+        chain = core.SchedulerChain(
+            scheduler.WarmUpScheduler(optimizer, 2),
+            scheduler.CosineAnnealingScheduler(optimizer, 3),
+            scheduler.WarmUpScheduler(optimizer, 1, eta_min=0.1),
+            scheduler.CosineAnnealingScheduler(optimizer, 1, eta_min=0.125),
+        )
+        expected = [
+            (0, [0.5, 0.25]), (0, [1.0, 0.5]),
+            (1, [0.75, 0.375]), (1, [0.25, 0.125]), (1, [0.0, 0.0]),
+            (2, [1.0, 0.5]), (3, [0.125, 0.125]),
+        ]
+        self.assertEqual(chain.total_iters, len(expected))
+        for child, rates in expected:
+            self.assertEqual(chain.i_scheduler, child)
+            np.testing.assert_allclose(chain.get_last_lr(), rates)
+            np.testing.assert_allclose([group["lr"] for group in optimizer.param_groups], rates)
+            optimizer.step()
+            chain.step()
+        np.testing.assert_allclose(chain.get_last_lr(), expected[-1][1])
+
+    def test_single_one_step_schedule_keeps_its_only_rate(self):
+        optimizer = torch.optim.SGD([torch.nn.Parameter(torch.ones(1))], lr=0.5)
+        child = scheduler.WarmUpScheduler(optimizer, 1)
+        chain = core.SchedulerChain(child)
+        self.assertEqual(chain.get_last_lr(), [0.5])
+        optimizer.step()
+        chain.step()
+        self.assertEqual(chain.get_last_lr(), [0.5])
+        self.assertEqual(optimizer.param_groups[0]["lr"], 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

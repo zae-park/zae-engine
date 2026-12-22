@@ -108,7 +108,11 @@ class SchedulerChain(SchedulerBase):
         # All children have already initialized the shared optimizer. The last
         # child wrote its rates last, so restore the first child's cached rates.
         self._step_count = 1
-        self._last_lr = list(self.schedulers[0].get_last_lr())
+        self._activate_child()
+
+    def _activate_child(self):
+        """Use the already-initialized first rate of this segment for its first update."""
+        self._last_lr = list(self.schedulers[self.i_scheduler].get_last_lr())
         for group, lr in zip(self.optimizer.param_groups, self._last_lr):
             group["lr"] = lr
 
@@ -144,8 +148,15 @@ class SchedulerChain(SchedulerBase):
         epoch : int, optional
             The current epoch. If None, use the internal step count.
         """
+        if epoch is None and self._step_count >= self.total_iters:
+            # No next update in the chain. Keep the final rate instead of extrapolating.
+            return
         if self._step_count in self.next_iters:
             self.i_scheduler += 1
+            if epoch is None:
+                self._activate_child()
+                self._step_count += 1
+                return
         self.schedulers[self.i_scheduler].step(epoch)
         self._last_lr = list(self.schedulers[self.i_scheduler].get_last_lr())
         self._step_count += 1

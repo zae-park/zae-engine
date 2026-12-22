@@ -221,3 +221,100 @@ def test_tensor_batch_preserves_batch_dimension_and_optimizer_skip():
     t.run_batch(torch.ones(3, 1))
     t.scheduler.step.assert_not_called()
     assert counts(t) == (0, 1, 0)
+
+
+def test_checkpoint_indices_follow_completed_epochs_across_empty_passes_and_runs():
+    class AlternatingLoader:
+        def __init__(self):
+            self.passes = iter([[None], [BATCH], [], [BATCH], [BATCH]])
+
+        def __len__(self):
+            return 1
+
+        def __iter__(self):
+            return iter(next(self.passes))
+
+    t = make_trainer(scheduler=Mock())
+    t.progress_checker.set_epoch(4)
+    indices = []
+    t.check_better = lambda cur_epoch, cur_loss: indices.append((cur_epoch, counts(t)[0]))
+    loader = AlternatingLoader()
+    t.run(4, loader)
+    t.run(1, loader)
+    assert indices == [(3, 4), (4, 5), (5, 6)]
+    assert t.scheduler.step.call_count == 3
+    assert counts(t) == (6, 3, 3)
+
+
+@pytest.mark.parametrize("per_batch", [True, False])
+def test_all_skipped_updates_still_complete_nonempty_epoch(per_batch):
+    t = make_trainer(scheduler=Mock(), scheduler_step_on_batch=per_batch)
+    t._optimizer_step = Mock(return_value=False)
+    t.run(1, [BATCH, BATCH], [BATCH], custom=42)
+    assert counts(t) == (1, 3, 0)
+    assert t._optimizer_step.call_count == 2
+    if per_batch:
+        t.scheduler.step.assert_not_called()
+    else:
+        t.scheduler.step.assert_called_once_with(custom=42)
+    t.run(1, [None])
+    assert t.scheduler.step.call_count == int(not per_batch)
+
+
+@pytest.mark.parametrize("batch", [
+    {"x": torch.empty(0, 1), "metadata": "empty"},
+    (torch.empty(0, 1), torch.empty(0)),
+    {"nested": [{"x": torch.empty(0, 1)}], "scale": torch.tensor(1)},
+])
+def test_empty_tensor_containers_do_not_enter_task(batch):
+    t = make_trainer(scheduler=Mock())
+    t.train_step = Mock(side_effect=AssertionError("empty batch reached training"))
+    t.run_batch(batch)
+    t.run(1, [batch])
+    assert counts(t) == (0, 0, 0)
+    t.scheduler.step.assert_not_called()
+
+
+@pytest.mark.parametrize("batch", [
+    {"x": BATCH["x"], "boxes": torch.empty(0, 4)},
+    (torch.empty(0), torch.ones(2)),
+    torch.empty(3, 0),
+    {"scale": torch.tensor(1)},
+    {"task": "metadata only"},
+])
+def test_custom_tasks_keep_mixed_or_ambiguous_inputs(batch):
+    t = make_trainer()
+    t.train_step = lambda _: {"loss": t.model.weight.sum()}
+    t.run(1, [batch])
+    assert counts(t) == (1, 1, 1)
+
+
+def test_custom_empty_batch_policy_can_accept_zero_length_input():
+    class Task(TinyTrainer):
+        def _empty_batch(self, batch):
+            return batch is None
+
+        def train_step(self, batch):
+            return {"loss": self.model.weight.sum()}
+
+    t = make_trainer(Task)
+    t.run(1, [{"x": torch.empty(0, 2)}])
+    assert counts(t) == (1, 1, 1)
+
+
+@pytest.mark.parametrize("mode", ["train", "test"])
+def test_direct_epoch_restores_entry_modes_if_metric_fails(mode):
+    t = make_trainer()
+    t.toggle(mode)
+    t.model.train(mode == "test")
+
+    def fail_metric():
+        t.toggle()
+        raise RuntimeError("metric failed")
+
+    t.metric_on_epoch_end = fail_metric
+    with pytest.raises(RuntimeError, match="metric failed"):
+        t.run_epoch([BATCH])
+    assert t.mode == mode
+    assert t.model.training == (mode == "test")
+    assert counts(t) == (0, 1, int(mode == "train"))
