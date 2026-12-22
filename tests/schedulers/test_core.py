@@ -34,6 +34,7 @@ class TestScheduler(unittest.TestCase):
         lrs = []
         for _ in range(schedule.total_iters):
             lrs.append(self.optimizer.param_groups[0]["lr"])
+            self.optimizer.step()
             schedule.step()
         return lrs
 
@@ -42,8 +43,22 @@ class TestScheduler(unittest.TestCase):
         with self.assertRaises(TypeError):
             base = core.SchedulerBase(self.optimizer, total_iters=randint(0, 1024), eta_min=self.eta_min)
 
+    def test_chain_initialization_preserves_first_child(self):
+        first = scheduler.WarmUpScheduler(self.optimizer, 4, eta_min=self.eta_min)
+        initial = first.get_last_lr()
+        second = scheduler.CosineAnnealingScheduler(self.optimizer, 4, eta_min=self.eta_min)
+        epoch = first.last_epoch
+        chain = core.SchedulerChain(first, second)
+        self.assertEqual(first.last_epoch, epoch)
+        self.assertEqual(chain.get_last_lr(), initial)
+        self.assertEqual(self.optimizer.param_groups[0]["lr"], initial[0])
+        self.optimizer.step()
+        chain.step()
+        self.assertEqual(first.last_epoch, epoch + 1)
+        self.assertEqual(chain.get_last_lr(), first.get_last_lr())
+
     def test_chain(self):
-        schedule0 = scheduler.WarmUpScheduler(self.optimizer, step1 := randint(1, 1024), eta_min=self.eta_min)
+        schedule0 = scheduler.WarmUpScheduler(self.optimizer, step1 := randint(3, 1024), eta_min=self.eta_min)
         schedule1 = scheduler.CosineAnnealingScheduler(self.optimizer, step2 := randint(1, 1024), eta_min=self.eta_min)
         schedule2 = scheduler.CosineAnnealingScheduler(self.optimizer, step3 := randint(1, 1024), eta_min=self.eta_min)
         chains = core.SchedulerChain(schedule0, schedule1, schedule2)

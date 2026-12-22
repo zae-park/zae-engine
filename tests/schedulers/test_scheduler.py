@@ -35,6 +35,7 @@ class TestScheduler(unittest.TestCase):
         lrs = []
         for _ in range(schedule.total_iters):
             lrs.append(self.optimizer.param_groups[0]["lr"])
+            self.optimizer.step()
             schedule.step()
         return lrs
 

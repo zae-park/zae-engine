@@ -103,6 +103,15 @@ class SchedulerChain(SchedulerBase):
         self.i_scheduler = 0
         lr_scheduler.LRScheduler.__init__(self, optimizer=self.optimizer, last_epoch=-1)
 
+    def _initial_step(self):
+        """Select the first child's initial rates without consuming an optimizer update."""
+        # All children have already initialized the shared optimizer. The last
+        # child wrote its rates last, so restore the first child's cached rates.
+        self._step_count = 1
+        self._last_lr = list(self.schedulers[0].get_last_lr())
+        for group, lr in zip(self.optimizer.param_groups, self._last_lr):
+            group["lr"] = lr
+
     def sanity_check(self):
         """
         Check that all schedulers use the same optimizer.
@@ -138,6 +147,7 @@ class SchedulerChain(SchedulerBase):
         if self._step_count in self.next_iters:
             self.i_scheduler += 1
         self.schedulers[self.i_scheduler].step(epoch)
+        self._last_lr = list(self.schedulers[self.i_scheduler].get_last_lr())
         self._step_count += 1
 
     def get_lr(self):

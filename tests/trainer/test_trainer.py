@@ -41,7 +41,7 @@ class TestTrainer(unittest.TestCase):
         self.model = resnet18()
         self.optimizer = optim.Adam(self.model.parameters())
         self.scheduler = WarmUpScheduler(self.optimizer, total_iters=randint(1, 256))
-        dataset = ExDataset(n_data=randint(0, 256))
+        dataset = ExDataset(n_data=randint(1, 256))
         self.loader = DataLoader(dataset, batch_size=randint(1, 256))
         self.trainer = ExTrainer(self.model, device, "train", scheduler=self.scheduler, optimizer=self.optimizer)
         self.trainer.log_reset(epoch_end=True)

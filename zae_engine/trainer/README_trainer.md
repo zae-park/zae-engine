@@ -2,6 +2,23 @@
 
 The Trainer sub-package of the **zae-engine** library provides essential features for managing model training and extending functionality through a variety of add-ons. The `Trainer` class is the core component that oversees the entire training process, offering abstract methods for implementing custom training and testing steps. With the add-on system, users can easily enhance and customize their training workflows.
 
+## Core loop migration (P1-01)
+
+Keep returning dictionaries from `train_step` and `test_step`. Training requires a differentiable `loss`. Existing `Trainer.add_on(*classes)` and `AddOnBase.apply` still compose subclasses. Prefer narrow overrides of `_transfer_batch`, `_forward_loss`, `_backward`, `_clip_gradients`, `_optimizer_step`, `_step_scheduler` and `logging`. For example, a subclass may skip an update explicitly.
+
+```python
+def _optimizer_step(self):
+    if self.should_skip_update():
+        return False
+    return super()._optimizer_step()
+```
+
+A normal optimizer return of None counts as success. Returning False skips the batch scheduler. Exceptions propagate. Overrides of run, run_epoch or run_batch that bypass super own the skipped hooks and bookkeeping, including update counting. The existing precision add-on replaces run_batch and has this limitation.
+
+- `progress_checker.completed_epochs` counts nonempty training epochs committed by run. `consumed_batches` counts logged batches, including validation and inference. `optimizer_updates` counts successful updates even if later scheduling or logging fails. The one-based get_epoch/get_step adapter adds one to the first two counters. Repeated runs accumulate until init_state.
+- None, empty containers and empty tensors are skipped. Validation runs without gradients and restores mode. After validation the epoch scheduler runs, then epoch progress advances, then check_better receives the legacy zero-based epoch index. A failed validation leaves completed updates intact.
+- Omit the scheduler or pass None to disable it. ReduceLROnPlateau uses batch loss or epoch mean validation loss (training loss if unavailable). Pass metrics= to override it. Other schedulers still receive step(**kwargs) unchanged. For another metric API override `_step_scheduler(self, loss, /, **kwargs)`. SchedulerChain now starts at its first child's initial rate, removing a premature extra step during construction. Check the first learning rate when replaying earlier experiments.
+
 ## Key Classes and Features
 
 ### Trainer

@@ -2,6 +2,23 @@
 
 **zae-engine** 라이브러리의 Trainer 서브패키지는 딥러닝 모델 학습을 관리하고 다양한 애드온을 통해 기능을 확장할 수 있는 강력한 도구를 제공합니다. `Trainer` 클래스는 학습 프로세스를 감독하는 핵심 구성 요소로, 사용자 정의 학습 및 테스트 단계를 구현할 수 있는 추상 메서드를 제공합니다. 애드온 시스템을 통해 사용자는 학습 워크플로우를 쉽게 확장하고 사용자화할 수 있습니다.
 
+## 학습 루프 이전 안내 (P1-01)
+
+`train_step`과 `test_step`의 딕셔너리 반환 규약 및 `Trainer.add_on(*classes)`, `AddOnBase.apply`의 동적 상속 방식을 유지합니다. 학습에는 미분 가능한 `loss`가 필요합니다. 전체 루프 대신 `_transfer_batch`, `_forward_loss`, `_backward`, `_clip_gradients`, `_optimizer_step`, `_step_scheduler`, `logging` 중 필요한 메서드를 재정의하세요. 예를 들어 업데이트를 건너뛰는 서브클래스는 다음과 같이 작성합니다.
+
+```python
+def _optimizer_step(self):
+    if self.should_skip_update():
+        return False
+    return super()._optimizer_step()
+```
+
+옵티마이저가 정상적으로 None을 반환하면 성공으로 처리합니다. False를 반환하면 배치 스케줄러도 건너뜁니다. 예외는 호출자에게 전달됩니다. run, run_epoch, run_batch를 재정의하고 super를 호출하지 않으면 생략된 단계와 업데이트 집계를 직접 처리해야 합니다. 기존 정밀도 애드온도 run_batch를 대체하므로 같은 제한이 있습니다.
+
+- `progress_checker.completed_epochs`는 run에서 완료한 비어 있지 않은 학습 에포크 수입니다. `consumed_batches`는 검증·추론을 포함해 기록한 배치 수입니다. `optimizer_updates`는 후속 스케줄링이나 로깅 실패와 무관하게 성공한 업데이트를 셉니다. 기존 get_epoch와 get_step은 앞의 두 값에 각각 1을 더합니다. 반복 실행 시 init_state 전까지 누적합니다.
+- None, 빈 컨테이너와 빈 텐서는 건너뜁니다. 검증 시 기울기 계산을 끄고 종료 시 모드를 복원합니다. 검증 후 에포크 스케줄러와 진행 상태를 순서대로 갱신한 뒤 기존처럼 0부터 시작하는 에포크 번호로 check_better를 호출합니다. 검증 실패 시 이미 적용한 업데이트는 유지됩니다.
+- 스케줄러를 생략하거나 None으로 지정할 수 있습니다. ReduceLROnPlateau에는 배치 손실 또는 에포크 평균 검증 손실을 전달합니다. 검증 손실이 없으면 학습 손실을 사용합니다. metrics=로 값을 지정할 수 있습니다. 다른 스케줄러에는 기존 step(**kwargs)를 유지합니다. 별도 지표 규약은 `_step_scheduler(self, loss, /, **kwargs)`로 재정의하세요. SchedulerChain 생성 시 중복 호출을 제거해 첫 자식의 초기 학습률부터 시작합니다. 이전 실험을 재현할 때 첫 학습률을 확인하세요.
+
 ## 주요 클래스 및 기능
 
 ### Trainer

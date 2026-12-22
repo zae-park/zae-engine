@@ -1,6 +1,7 @@
 import sys
 from abc import ABC, abstractmethod
 from collections import defaultdict
+from contextlib import contextmanager
 from typing import Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
 
 import tqdm
@@ -54,7 +55,7 @@ class Trainer(ABC):
         device: Union[torch.device, Sequence[torch.device]],
         mode: str,
         optimizer: optim.Optimizer,
-        scheduler: Optional[Union[optim.lr_scheduler.LRScheduler, core.T]],
+        scheduler: Optional[Union[optim.lr_scheduler.LRScheduler, core.T]] = None,
         *,
         log_bar: bool = True,
         scheduler_step_on_batch: bool = False,
@@ -173,8 +174,10 @@ class Trainer(ABC):
             Whether to count the initial number of data in the loader, by default False.
         """
         if initial:
-            self.n_data = self.loader.dataset.__len__() if self.loader is not None else 0
-            self.n_valid_data = self.valid_loader.dataset.__len__() if self.valid_loader is not None else 0
+            self.n_data = len(getattr(self.loader, "dataset", self.loader)) if self.loader is not None else 0
+            self.n_valid_data = (
+                len(getattr(self.valid_loader, "dataset", self.valid_loader)) if self.valid_loader is not None else 0
+            )
         else:
             if self.mode == "test" and self.valid_loader is not None:
                 self.n_valid_data -= self.valid_batch_size
@@ -183,8 +186,8 @@ class Trainer(ABC):
 
     def _check_batch_size(self):
         """Check batch size of loader."""
-        self.batch_size = self.loader.batch_size if self.loader is not None else 0
-        self.valid_batch_size = self.valid_loader.batch_size if self.valid_loader is not None else 0
+        self.batch_size = getattr(self.loader, "batch_size", 1) or 1
+        self.valid_batch_size = 0 if self.valid_loader is None else (getattr(self.valid_loader, "batch_size", 1) or 1)
 
     def _scheduler_step_check(self, epoch: int) -> None:
         """
@@ -195,7 +198,7 @@ class Trainer(ABC):
         epoch : int
             The current epoch number.
         """
-        if "total_iters" in self.scheduler.__dict__ and self.scheduler_step_on_batch:
+        if self.scheduler_step_on_batch and "total_iters" in getattr(self.scheduler, "__dict__", {}):
             need_steps = epoch * len(self.loader)
             assert self.scheduler.total_iters >= need_steps, (
                 f'The "total_iters" {self.scheduler.total_iters} for the given scheduler is insufficient.'
@@ -217,103 +220,138 @@ class Trainer(ABC):
         """
         self.loader, self.valid_loader = loader, valid_loader
         self._check_batch_size()
-        self._scheduler_step_check(n_epoch)
-        pre_epoch = self.progress_checker.get_epoch() - 1
-        progress = range(pre_epoch, total_epoch := (pre_epoch + n_epoch))
-        progress = tqdm.tqdm(
-            progress, position=0, dynamic_ncols=True, file=sys.stderr, leave=False, disable=not self.log_bar
-        )
+        if self.mode == "train" and self.scheduler is not None:
+            self._scheduler_step_check(n_epoch)
+        start = self.progress_checker.completed_epochs
+        with self._preserve_mode(on_error_only=True), tqdm.tqdm(
+            range(start, start + n_epoch), dynamic_ncols=True, file=sys.stderr, leave=False, disable=not self.log_bar
+        ) as progress:
+            for epoch in progress:
+                printer = progress.set_description if self.log_bar else print
+                printer(f"Epoch {epoch + 1}/{start + n_epoch}")
+                self._data_count(initial=True)
+                before = self.progress_checker.get_step()
+                self.run_epoch(loader, **kwargs)
+                if self.mode != "train":
+                    continue
 
-        for e in progress:
-            printer = progress.set_description if self.log_bar else print
-            printer(f"Epoch {e + 1}/{total_epoch}")
+                # Legacy run_batch overrides may only update the one-based checker or log loss.
+                losses = self.log_train.get("loss", [])
+                if self.progress_checker.get_step() == before and not losses:
+                    continue
+                if valid_loader is not None:
+                    with self._preserve_mode():
+                        self.toggle("test")
+                        self.run_epoch(valid_loader, **kwargs)
+                        losses = self.log_test.get("loss") or losses
 
-            self._data_count(initial=True)  # Initial data counts
-            self.run_epoch(loader, **kwargs)  # Execute training epoch & validation epoch (if provided)
-
-            # Run validation epoch if provided
-            if valid_loader:
-                self.toggle("test")
-                self.run_epoch(valid_loader, **kwargs)
-                self.toggle("train")
-
-            # Log metrics at the end of the epoch
-            train_summary = ", ".join([f"train_{k}: {v:.4f}" for k, v in self.train_metrics.items()])
-            test_summary = ", ".join([f"test_{k}: {v:.4f}" for k, v in self.test_metrics.items()])
-            epoch_summary = f"Epoch {e + 1}/{total_epoch} | {train_summary} | {test_summary}"
-            progress.write(epoch_summary, file=sys.stderr)
-
-            # Update training state (loss, scheduler, epoch)
-            if self.mode == "train":
-                cur_loss = np.mean(self.log_test["loss"] if valid_loader else self.log_train["loss"]).item()
-                self.check_better(cur_epoch=e, cur_loss=cur_loss)
+                train_summary = ", ".join(f"train_{k}: {v:.4f}" for k, v in self.train_metrics.items())
+                test_summary = ", ".join(f"test_{k}: {v:.4f}" for k, v in self.test_metrics.items())
+                summary = f"Epoch {epoch + 1}/{start + n_epoch} | {train_summary} | {test_summary}"
+                progress.write(summary, file=sys.stderr)
+                loss = np.mean(losses).item() if losses else None
                 if not self.scheduler_step_on_batch:
-                    self.scheduler.step(**kwargs)
+                    self._step_scheduler(loss, **kwargs)
                 self.progress_checker.update_epoch()
+                if loss is not None:
+                    self.check_better(cur_epoch=epoch, cur_loss=loss)
+
+    @contextmanager
+    def _preserve_mode(self, *, on_error_only=False):
+        """Restore the caller's trainer and model modes, including exceptional exits."""
+        mode, training = self.mode, self.model.training
+        restore = True
+        try:
+            yield
+            restore = not on_error_only
+        finally:
+            if restore:
+                if self.mode != mode:
+                    self.toggle(mode)
+                if self.model.training != training:
+                    self.model.train(training)
+
+    @staticmethod
+    def _empty_batch(batch):
+        if isinstance(batch, torch.Tensor):
+            return batch.numel() == 0
+        return batch is None or (isinstance(batch, (dict, tuple, list)) and not batch)
 
     def run_epoch(self, loader: td.DataLoader, **kwargs) -> None:
-        """
-        Run the training/testing process for one epoch.
-
-        Parameters
-        ----------
-        loader : td.DataLoader
-            The data loader for the training/testing data.
-        """
+        """Process one pass. Only run() commits training epochs."""
         self.log_reset()
-        batch_progress = tqdm.tqdm(total=len(loader), position=1, leave=False, dynamic_ncols=True, file=sys.stderr)
-
-        for i, batch in enumerate(loader):
-            current_batch = batch
-
-            if current_batch is not None:
-                self.run_batch(current_batch, **kwargs)
-                self._data_count(True if self.batch_size is None else False)
-
-            # Ensure GPU operations are complete before updating progress
-            # torch.cuda.synchronize()
-            desc = self.print_log(cur_batch=i + 1, num_batch=len(loader))
-            batch_progress.update(1)
-            if self.log_bar:
-                batch_progress.set_postfix(desc)
-            else:
-                print(desc)
-
-        batch_progress.close()
-
-        # Update metrics at the end of the epoch
+        with self._preserve_mode(on_error_only=True), tqdm.tqdm(
+            total=len(loader), position=1, leave=False, dynamic_ncols=True, file=sys.stderr, disable=not self.log_bar
+        ) as progress:
+            for i, batch in enumerate(loader, 1):
+                progress.update()
+                if self._empty_batch(batch):
+                    continue
+                self.run_batch(batch, **kwargs)
+                self._data_count(self.batch_size is None)
+                desc = self.print_log(cur_batch=i, num_batch=len(loader))
+                if self.log_bar:
+                    progress.set_postfix(desc)
+                else:
+                    print(desc)
         target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
         target_metrics.update(self.metric_on_epoch_end())
 
-    def run_batch(self, batch: Union[tuple, dict], **kwargs) -> None:
-        """
-        Run the training/testing process for one batch.
+    def _transfer_batch(self, batch):
+        if isinstance(batch, dict):
+            return self._to_device(**batch)
+        if isinstance(batch, torch.Tensor):
+            return self._to_device(batch)
+        return self._to_device(*batch)
 
-        Parameters
-        ----------
-        batch : Union[tuple, dict]
-            A batch of data.
-        """
-        batch = self._to_device(**batch) if isinstance(batch, dict) else self._to_device(*batch)
+    def _forward_loss(self, batch):
+        return self.train_step(batch) if self.mode == "train" else self.test_step(batch)
+
+    def _backward(self, loss):
+        loss.backward()
+
+    def _clip_gradients(self):
+        if self.gradient_clip:
+            torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.gradient_clip)
+
+    def _optimizer_step(self) -> bool:
+        """Return False explicitly when a policy skips the update."""
+        return self.optimizer.step() is not False
+
+    def _step_scheduler(self, loss, /, **kwargs):
+        """Preserve custom step kwargs. Plateau defaults to the current loss."""
+        if self.scheduler is None:
+            return
+        if isinstance(self.scheduler, optim.lr_scheduler.ReduceLROnPlateau) and "metrics" not in kwargs:
+            if loss is None:
+                raise ValueError("ReduceLROnPlateau requires a loss or explicit metrics.")
+            kwargs["metrics"] = float(loss.detach()) if isinstance(loss, torch.Tensor) else loss
+        self.scheduler.step(**kwargs)
+
+    def run_batch(self, batch: Union[tuple, dict], **kwargs) -> None:
+        """Run one nonempty batch, recording successful updates before scheduling."""
+        if self._empty_batch(batch):
+            return
+        if self.mode not in ("train", "test"):
+            raise ValueError(f"Unexpected mode {self.mode}.")
+        with self._preserve_mode(on_error_only=True):
+            self._execute_batch(self._transfer_batch(batch), **kwargs)
+
+    def _execute_batch(self, batch, /, **kwargs):
         if self.mode == "train":
             self.model.train()
             self.optimizer.zero_grad()
-            step_dict = self.train_step(batch)
-            step_dict["loss"].backward()
-            if self.gradient_clip:
-                torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.gradient_clip)
-            self.optimizer.step()
-            if self.scheduler_step_on_batch:
-                self.scheduler.step(**kwargs)
-
-        elif self.mode == "test":
+            step_dict = self._forward_loss(batch)
+            self._backward(step_dict["loss"])
+            self._clip_gradients()
+            if self._optimizer_step():
+                self.progress_checker.optimizer_updates += 1
+                if self.scheduler_step_on_batch:
+                    self._step_scheduler(step_dict["loss"], **kwargs)
+        else:
             self.model.eval()
             with torch.no_grad():
-                step_dict = self.test_step(batch)
-        else:
-            raise ValueError(f"Unexpected mode {self.mode}.")
-
-        # torch.cuda.synchronize()  # Ensure GPU operations are complete
+                step_dict = self._forward_loss(batch)
         self.logging(step_dict)
         self.progress_checker.update_step()
 
@@ -564,7 +602,7 @@ class Trainer(ABC):
 
     def inference(self, loader: td.DataLoader) -> list:
         """
-        Run inference on the given data loader without modifying existing logs or metrics.
+        Run inference, restoring trainer and model modes even when a step fails.
 
         Parameters
         ----------
@@ -576,14 +614,10 @@ class Trainer(ABC):
         list
             The inference results.
         """
-        mode_buffer = self.mode
-        self.toggle("test")  # Switch to test mode
-
-        self.run_epoch(loader)
-        results = self.log_test.get("output", [])
-        self.toggle(mode_buffer)
-
-        return results
+        with self._preserve_mode():
+            self.toggle("test")
+            self.run_epoch(loader)
+            return self.log_test.get("output", [])
 
 
 class ProgressChecker:
@@ -601,6 +635,17 @@ class ProgressChecker:
     def __init__(self):
         self.__step = 1
         self.__epoch = 1
+        self.optimizer_updates = 0
+
+    @property
+    def completed_epochs(self) -> int:
+        """Training epochs committed by run(), excluding validation."""
+        return self.__epoch - 1
+
+    @property
+    def consumed_batches(self) -> int:
+        """Successfully logged batches across training, validation and inference."""
+        return self.__step - 1
 
     def update_step(self):
         """Update the step count."""
@@ -642,3 +687,4 @@ class ProgressChecker:
         """Initialize the state by resetting step and epoch counts to 1."""
         self.__step = 1
         self.__epoch = 1
+        self.optimizer_updates = 0
