@@ -80,9 +80,9 @@ html_favicon = "_static/zaevicon.ico"
 html_theme = "pydata_sphinx_theme"
 html_title = f"{project} {release} ({channel})"
 html_theme_options = {
-    "navbar_start": ["navbar-logo", "version-label"],
+    "navbar_start": ["navbar-logo", "version-label", "language-switch"],
     "navbar_center": ["navbar-nav"],
-    "navbar_end": ["language-switch", "theme-switcher", "navbar-icon-links"],
+    "navbar_end": ["theme-switcher", "navbar-icon-links"],
     "navbar_persistent": ["search-button"],
     "header_links_before_dropdown": 5,
     "show_nav_level": 1,
@@ -94,6 +94,7 @@ html_theme_options = {
     ],
     "logo": {"text": project},
 }
+html_show_sourcelink = False
 html_sidebars = {"index": []}
 html_css_files = ["zae.css"]
 html_context = {

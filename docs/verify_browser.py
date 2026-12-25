@@ -28,11 +28,7 @@ def main():
                         # Long code/signatures may scroll inside their container, not the entire page.
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, lang, path)
                         page.screenshot(path=str(screenshots / f"{width}-{lang}-{path.replace('/', '-')}.png"))
-                    if width < 600:
-                        page.locator(".primary-toggle").first.click()
-                        switch = page.locator("#pst-primary-sidebar .zae-language")
-                    else:
-                        switch = page.locator("header .zae-language")
+                    switch = page.locator("header .zae-language:visible")
                     switch.click()
                     other = "ko" if lang == "en" else "en"
                     page.wait_for_url(f"**/{other}/api/trainer/Trainer.html")

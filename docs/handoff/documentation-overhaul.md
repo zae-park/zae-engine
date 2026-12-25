@@ -48,8 +48,13 @@ language, and matching page paths. The static theme template in _static is not
 a rendered page and is excluded from page traversal (its referenced assets are
 checked from actual pages). A browser attempt failed because the environment's
 Chromium executable is missing; Playwright browser download returned 403.
-Hosted CI includes desktop/mobile smoke checks with screenshots; actual browser
-results and hosted CI remain pending until a workflow runs. No live Pages
+Hosted CI run 51807831975 passed strict bilingual build and HTML verification.
+Desktop English/Korean and English mobile sample screenshots were generated;
+the mobile language switch selector timed out because the original control was
+in the collapsed header. Inspection of the desktop/mobile screenshots led to a
+visible header language control on both widths and removal of the redundant
+source-link panel. Rerun hosted browser and installed-wheel checks before
+accepting the documentation changes. No live Pages
 publication was attempted.
 
 ## Remaining
