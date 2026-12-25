@@ -5,14 +5,12 @@ on:
     branches:
       - main
       - dev
-      - chore
-      - doc
+      - 'review/docs-*'
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
       - main
       - dev
-      - chore
 
 permissions:
   contents: read
@@ -20,64 +18,51 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Install CPU and documentation dependencies
+      - name: Install documentation toolchain
         run: |
-          python -m pip install uv==0.14.0
-          uv venv .venv --python 3.11
-          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
-          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
-          uv pip install -c requirements-cpu-py311.txt . "sphinx>=7.2,<8" "sphinx-rtd-theme>=2,<3" sphinx-intl
-      - name: Generate API documentation
-        run: |
-          sphinx-apidoc -o docs/source/ ./zae_engine
-
-      - name: Extract translations
-        run: |
-          cd docs
-          sphinx-build -b gettext source locale
-          echo "gettext output:"
-          ls -R locale
-
-      - name: Update translations
-        run: |
-          cd docs
-          sphinx-intl update -p locale -d source/locale -l ko
-          echo "Updated .po files:"
-          ls -R source/locale/ko/LC_MESSAGES
-
-      - name: Build multi-language documentation
+          python -m venv .docs-venv
+          .docs-venv/bin/python -m pip install -r docs/requirements.txt
+          .docs-venv/bin/python -m pip check
+      - name: Strict bilingual build and HTML checks
         env:
           GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
         run: |
-          cd docs
-          make clean
-          make multi
-          echo "English build directory contents:"
-          ls -R build/html/en
-          echo "Korean build directory contents:"
-          ls -R build/html/ko
-
-      - name: Create auto redirect index.html
+          channel=dev
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then channel=stable; fi
+          .docs-venv/bin/python docs/build_docs.py --channel "$channel"
+      - name: Browser smoke checks (desktop and mobile)
         run: |
-          echo '<!DOCTYPE html><html><head><title>Redirecting...</title><script>const userLang = navigator.language || navigator.userLanguage;if (userLang.startsWith("ko")) {window.location.href = "./ko/";} else {window.location.href = "./en/";}</script><noscript><p>Your browser does not support JavaScript. Please select your language:</p><ul><li><a href="./en/">English</a></li><li><a href="./ko/">한국어</a></li></ul></noscript></head><body><p>Redirecting based on your browser language...</p></body></html>' > docs/build/html/index.html
-          echo "Redirect file created in docs/build/html/index.html"
-          ls docs/build/html
-
-      - name: Verify both entry points
-        run: test -s docs/build/html/en/index.html && test -s docs/build/html/ko/index.html
-
+          .docs-venv/bin/python -m pip install playwright==1.62.0
+          .docs-venv/bin/python -m playwright install --with-deps chromium --only-shell
+          .docs-venv/bin/python docs/verify_browser.py
+      - name: Install isolated CPU wheel
+        run: |
+          python -m pip install uv==0.14.0
+          uv build --wheel
+          uv venv .runtime-venv --python 3.11
+          uv pip install --python .runtime-venv/bin/python --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
+          uv pip install --python .runtime-venv/bin/python -c requirements-cpu-py311.txt dist/*.whl
+          uv pip check --python .runtime-venv/bin/python
+      - name: Run every documented executable example
+        env:
+          OMP_NUM_THREADS: '1'
+          HF_HUB_OFFLINE: '1'
+        run: |
+          .runtime-venv/bin/python -I docs/verify_api_imports.py
+          for example in docs/examples/*.py; do
+            .runtime-venv/bin/python -I "$example"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: documentation-browser-checks
+          path: docs/build/qa/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: documentation

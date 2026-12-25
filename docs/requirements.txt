@@ -1,0 +1,7 @@
+# Standalone documentation toolchain, separate from CPU runtime pins.
+sphinx==7.4.7
+pydata-sphinx-theme==0.16.1
+myst-parser==3.0.1
+sphinx-autoapi==3.9.0
+astroid==4.4.2
+beautifulsoup4==4.15.0

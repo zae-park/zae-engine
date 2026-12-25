@@ -1,53 +1,104 @@
-# Configuration file for the Sphinx documentation builder.
-
+"""Shared Sphinx configuration for the English and Korean documentation."""
 import os
-import sys
-import sphinx_rtd_theme
+import logging
+import re
+from pathlib import Path
+import tomllib
 
-sys.path.insert(0, os.path.abspath("../.."))
-sys.path.insert(0, os.path.abspath("../../zae_engine"))
-
-# -- Project information -----------------------------------------------------
+DOCS = Path(__file__).resolve().parents[1]
+ROOT = DOCS.parent
 project = "zae-engine"
-copyright = "2024, zae-park"
 author = "zae-park"
+copyright = "2024–2026, zae-park"
+release = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["poetry"]["version"]
+version = release
+language = os.environ.get("ZAE_DOCS_LANGUAGE", "en")
+channel = os.environ.get("ZAE_DOCS_CHANNEL", "dev")
 
-# -- General configuration ---------------------------------------------------
 extensions = [
-    "sphinx.ext.autodoc",  # 자동 문서 생성
-    "sphinx.ext.coverage",  # 문서화 커버리지
-    "sphinx.ext.napoleon",  # google-style, numpydoc-style 지원
-    "sphinx.ext.githubpages",  # 깃헙 페이지 연동
-    "sphinx.ext.viewcode",
-    "sphinx.ext.doctest",  # 주석 내 예시 코드 실행
-    "sphinx.ext.mathjax",  # 수식 표현 지원
-    # "sphinxcontrib.gtagjs"  # google 태그 관리자 분석 추가
+    "myst_parser",
+    "autoapi.extension",
+    "sphinx.ext.autodoc",
+    "sphinx.ext.napoleon",
+    "sphinx.ext.mathjax",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.githubpages",
 ]
+source_suffix = {".md": "markdown", ".rst": "restructuredtext"}
+root_doc = "index"
+myst_enable_extensions = ["colon_fence", "dollarmath", "deflist"]
+myst_heading_anchors = 3
 
-templates_path = ["_templates"]
-locale_dirs = ["locale/"]  # 번역 파일이 저장될 디렉터리
-gettext_compact = False  # 번역 파일 분리 생성
-exclude_patterns = []
+# Static extraction: no PyTorch, optional service clients, or model weights are
+# imported by the documentation builder. Runtime examples use a separate env.
+autoapi_dirs = [str(ROOT / "zae_engine")]
+autoapi_generate_api_docs = False
+autoapi_options = ["members", "undoc-members", "show-inheritance", "imported-members"]
+autoapi_python_class_content = "class"
+napoleon_use_ivar = True
+napoleon_custom_sections = ["Methods"]  # prose method summaries; actual signatures come from AutoAPI
 
-source_suffix = ".rst"
+# The existing package initializer binds utils.__init__ on import. It is not a
+# documented API object and AutoAPI cannot resolve it statically. Allow ONLY
+# that exact legacy diagnostic, preserving every other warning as an error.
+class _LegacyAliasFilter(logging.Filter):
+    def filter(self, record):
+        if record.getMessage() == "Cannot resolve import of zae_engine.utils.__init__ in zae_engine":
+            record.levelno = logging.INFO
+            record.levelname = "INFO"
+        return True
 
-master_doc = "index"
 
-# -- Options for HTML output -------------------------------------------------
-on_rtd = os.environ.get("READTHEDOCS", None) == "True"
-
-html_theme = "sphinx_rtd_theme"
-html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
-
-html_static_path = ["_static"]
-
-html_favicon = "./_static/zaevicon.ico"
-
-# Google Analytics 설정
-google_analytics = os.getenv("GA_MEASUREMENT_ID")
-print(f"GA_MEASUREMENT_ID: {google_analytics}")
-html_context = {"ga_measurement_id": google_analytics}
+def _normalize_reference_markup(app, what, name, obj, options, lines):
+    """Preserve legacy numeric references as plain numbered bibliographies."""
+    for i, line in enumerate(lines):
+        line = re.sub(r"^(\s*)\.\. \[(\d+)\]\s*", r"\1\2. ", line)
+        line = re.sub(r"\[(\d+)\]_", r"[\1]", line)
+        # Preserve method synopsis text literally, including *args / **kwargs.
+        if re.fullmatch(r"[A-Za-z_]\w*\(.*\)(?:\s*->[^:]+)?[: ]*", line):
+            line = f"``{line}``"
+        line = line.replace("'*.zae'", "``*.zae``").replace("`RunList`s", "``RunList`` objects")
+        lines[i] = line
 
 
 def setup(app):
-    app.add_html_theme("sphinx_rtd_theme", "sphinx_rtd_theme")
+    logging.getLogger("sphinx.autoapi._mapper").addFilter(_LegacyAliasFilter())
+    app.connect("autodoc-process-docstring", _normalize_reference_markup, priority=100)
+
+
+# Explicit external links work offline. Opt in to inventory downloads locally.
+if os.environ.get("ZAE_DOCS_INTERSPHINX") == "1":
+    intersphinx_mapping = {
+        "python": ("https://docs.python.org/3", None),
+        "torch": ("https://docs.pytorch.org/docs/stable/", None),
+        "numpy": ("https://numpy.org/doc/stable/", None),
+    }
+
+templates_path = ["_templates"]
+html_static_path = ["_static"]
+html_favicon = "_static/zaevicon.ico"
+html_theme = "pydata_sphinx_theme"
+html_title = f"{project} {release} ({channel})"
+html_theme_options = {
+    "navbar_start": ["navbar-logo", "version-label"],
+    "navbar_center": ["navbar-nav"],
+    "navbar_end": ["language-switch", "theme-switcher", "navbar-icon-links"],
+    "navbar_persistent": ["search-button"],
+    "header_links_before_dropdown": 5,
+    "show_nav_level": 1,
+    "show_toc_level": 2,
+    "navigation_with_keys": True,
+    "icon_links": [
+        {"name": "GitHub", "url": "https://github.com/zae-park/zae-engine", "icon": "fa-brands fa-github"},
+        {"name": "PyPI", "url": "https://pypi.org/project/zae-engine/", "icon": "fa-solid fa-box"},
+    ],
+    "logo": {"text": project},
+}
+html_sidebars = {"index": []}
+html_css_files = ["zae.css"]
+html_context = {
+    "doc_language": language,
+    "other_language": "ko" if language == "en" else "en",
+    "doc_channel": channel,
+    "ga_measurement_id": os.getenv("GA_MEASUREMENT_ID"),
+}

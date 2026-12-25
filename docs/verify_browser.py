@@ -1,0 +1,48 @@
+"""Hosted CI browser smoke test for navigation, language controls and overflow."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import threading
+
+from playwright.sync_api import sync_playwright
+
+DOCS = Path(__file__).resolve().parent
+
+
+def main():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=DOCS / "build/html"))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    screenshots = DOCS / "build" / "qa"
+    screenshots.mkdir(parents=True, exist_ok=True)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            for width, height in ((1440, 900), (390, 844)):
+                page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 600, is_mobile=width < 600, device_scale_factor=1)
+                page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+                for lang in ("en", "ko"):
+                    for path in ("index.html", "getting-started/quickstart.html", "api/trainer/Trainer.html"):
+                        page.goto(f"{base}/{lang}/{path}", wait_until="networkidle")
+                        assert page.locator("article h1").count() == 1
+                        # Long code/signatures may scroll inside their container, not the entire page.
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, lang, path)
+                        page.screenshot(path=str(screenshots / f"{width}-{lang}-{path.replace('/', '-')}.png"))
+                    if width < 600:
+                        page.locator(".primary-toggle").first.click()
+                        switch = page.locator("#pst-primary-sidebar .zae-language")
+                    else:
+                        switch = page.locator("header .zae-language")
+                    switch.click()
+                    other = "ko" if lang == "en" else "en"
+                    page.wait_for_url(f"**/{other}/api/trainer/Trainer.html")
+                page.close()
+            browser.close()
+        print("Browser checks passed: desktop/mobile, both languages, home/quickstart/API, nested language switch.")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

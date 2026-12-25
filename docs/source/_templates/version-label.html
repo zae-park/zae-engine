@@ -1,0 +1,3 @@
+<span class="zae-version" title="{{ '개발 문서' if doc_channel == 'dev' and doc_language == 'ko' else doc_channel }}">
+  {{ release }} / {{ '개발' if doc_channel == 'dev' and doc_language == 'ko' else '안정' if doc_channel == 'stable' and doc_language == 'ko' else doc_channel }}
+</span>

@@ -63,9 +63,7 @@ pytest = "^7.4.2"
 pytest-cov = "^5.0.0"
 codecov = "^2.1.13"
 
-[tool.poetry.group.document.dependencies]
-sphinx = "^7.2.6"
-sphinx-rtd-theme = "^2.0.0"
+# Documentation dependencies are isolated in docs/requirements.txt.
 
 [tool.poetry.group.deep.dependencies]
 gensim = "^4.3.3"

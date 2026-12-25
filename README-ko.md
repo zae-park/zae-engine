@@ -29,10 +29,12 @@
 
 # Accelerate AI project !
 
-`zae-engine`은 PyTorch, TensorFlow, Flax와 같은 딥러닝 프레임워크들을 정리한 package입니다. 
+`zae-engine`은 연구 컴포넌트와 학습 흐름을 재사용하기 위한 PyTorch 기반 모듈형 패키지입니다. TensorFlow와 Flax 백엔드는 향후 목표로 현재 지원하지 않습니다.
 AI 프로젝트의 모든 단계를 표준화하여 반복적인 코드를 줄이고 데이터 과학을 가속화합니다.
 또, 코드의 단순성과 유연성을 높여 복잡한 딥러닝 프로젝트를 쉽게 관리하고 유지 보수할 수 있습니다.
 
+
+[공식 문서 (한국어)](https://zae-park.github.io/zae-engine/ko/) | [English documentation](https://zae-park.github.io/zae-engine/en/)
 
 ## Advantages over unstructured PyTorch
 - 빈번하게 사용되는 boilerplate를 정리하여 코드의 가독성을 높입니다.
@@ -54,7 +56,7 @@ AI 프로젝트의 모든 단계를 표준화하여 반복적인 코드를 줄�
 | **NN_night**   | 다양한 딥러닝 레이어 및 블록들을 제공                                                                             | [[README-blocks](zae_engine/nn_night/README_blocks-ko.md)] <br> [[README-layers](zae_engine/nn_night/README_layers-ko.md)] |
 | **Operation**  | 알고리즘 기반의 후처리, 변환 등을 제공                                                                            | [[README](zae_engine/operation/README_operation-ko.md)]                                                                    |
 | **Schedulers** | 모듈식으로 learning rate을 관리하는 `SchedulerBase` 제공 및 인기 있는 learning rate 스케쥴러 모듈 제공                     | [[README](zae_engine/schedulers/README_schedulers-ko.md)]                                                                  |
-| **Trainer**    | 학습 인스턴스를 관리하는 `Trainer` 제공 및 상태 관리, 분산 학습 등 고급 엔지니어링을 지원하는 `add-on` 제공                            | [[README](zae_engine/trainer/README_trainer-ko)]                                                                           |
+| **Trainer**    | 학습 인스턴스를 관리하는 `Trainer` 제공 및 상태 관리, 분산 학습 등 고급 엔지니어링을 지원하는 `add-on` 제공                            | [[README](zae_engine/trainer/README_trainer-ko.md)]                                                                           |
 
 ### Support Frameworks (WIP)
 - [x] PyTorch

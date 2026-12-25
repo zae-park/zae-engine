@@ -30,9 +30,11 @@
 
 # Accelerate AI project !
 
-`zae-engine` is a modular package that consolidates popular deep learning frameworks like PyTorch, TensorFlow, and Flax.
+`zae-engine` is a modular PyTorch-based package for reusable research components and training workflows. TensorFlow and Flax backends are future goals, not currently supported.
 It aims to standardize every step of AI projects, reduce repetitive code, and accelerate data science workflows.
 Additionally, it enhances code simplicity and flexibility, making it easier to manage and maintain complex deep learning projects.
+
+[Official documentation (EN)](https://zae-park.github.io/zae-engine/en/) | [한국어 문서](https://zae-park.github.io/zae-engine/ko/)
 
 ## Advantages over unstructured PyTorch
 - Improves code readability by organizing commonly used boilerplate code.

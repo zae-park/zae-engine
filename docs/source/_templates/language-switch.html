@@ -1,0 +1,6 @@
+{# All authored and generated pages have paired paths. #}
+<a class="nav-link zae-language" lang="{{ other_language }}"
+   href="{{ '../' * (pagename.split('/') | length) }}{{ other_language }}/{{ pagename }}.html"
+   aria-label="{{ '한국어 문서' if other_language == 'ko' else 'English documentation' }}">
+  {{ 'KO' if other_language == 'ko' else 'EN' }}
+</a>

@@ -6,6 +6,8 @@ Reviewed dev `e1f1ab3a6e82292752b700f4f81c572fd94142e5`. See the [independent re
 
 Approval-only update via GitHub connector (no local code changes or independent test rerun); reviewed existing source/regression tests and hosted CI conclusions. No main or Pages deployment.
 
+Parallel documentation work: see [documentation overhaul](documentation-overhaul.md). It is independent of the P1-02 implementation gate.
+
 The historical implementation records and their then-current HOLD instructions below are preserved; this approval supersedes their P1-01 hold.
 
 ---

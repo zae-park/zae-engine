@@ -47,6 +47,18 @@ Gate: actual exported artifacts, documented tolerances and runtime results.
 - [ ] Evaluate contrastive, distillation and self-supervised components.
 Gate: independent model/method composition demonstrated.
 
+## Parallel documentation track (approved 2026-12-26)
+
+Specification and verification: [documentation overhaul handoff](docs/handoff/documentation-overhaul.md).
+- [ ] DOC-01 Repair navigation, missing pages, API generation and strict verification (implemented; review/hosted CI pending).
+- [ ] DOC-02 Adopt PyData Sphinx Theme and MyST Markdown with isolated build tooling (implemented; browser review pending).
+- [ ] DOC-03 Pair English/Korean information architecture and same-page language switching (implemented; browser review pending).
+- [ ] DOC-04 Runnable tutorials and guides (classification quickstart and independent components implemented; broader verified task examples remain).
+- [ ] DOC-05 Extend validated models and research examples alongside Phases 2–4.
+- [ ] DOC-06 Release/preview distinction, version archives and live production Pages verification (dev artifacts gated; publication and archives pending).
+
+This track does not block or replace P1-02 and must not claim planned Trainer features as implemented. Main release remains approval-gated.
+
 ## Phase 5 — Developer experience
 - [ ] Resolve #100; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
 - [ ] Verify installation-to-deployment example and wheel publishing.

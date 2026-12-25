@@ -12,3 +12,6 @@ __pycache__
 .coverage*
 .pytest_cache/
 .baseline/
+docs/build/
+.docs-venv/
+.runtime-venv/
