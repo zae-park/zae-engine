@@ -1,3 +1,15 @@
+# P1-01 — Independent re-review PASS (approved 2026-12-26)
+
+Reviewed dev `e1f1ab3a6e82292752b700f4f81c572fd94142e5`. See the [independent re-review and approval](p1-01-review.md). The R01–R05 corrections are accepted and the P1-01 gate is released.
+
+**Next action: implement P1-02 (typed Add-on contract and lifecycle) from refreshed dev, following [the design](../design/phase-1.md).** Use core committed progress for context snapshots. P1-03 remains subsequent to P1-02 review. Phase 1 exit, real GPU verification, integration exclusions and 80% coverage target remain open.
+
+Approval-only update via GitHub connector (no local code changes or independent test rerun); reviewed existing source/regression tests and hosted CI conclusions. No main or Pages deployment.
+
+The historical implementation records and their then-current HOLD instructions below are preserved; this approval supersedes their P1-01 hold.
+
+---
+
 # P1-01 · Independent review HOLD · R01–R05
 
 2026-12-23 · Base dev 65a6ebaa94c9297f0257764cce2dd847fc06f9b2 · branch fix/p1-01-review · implementation febfd321179e3f1f72fca2c241f8c48d49810834
