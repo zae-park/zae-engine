@@ -27,6 +27,9 @@ def main():
                         assert page.locator("article h1").count() == 1
                         # Long code/signatures may scroll inside their container, not the entire page.
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, lang, path)
+                        assert page.locator("article dl.field-list, article dl.field-list > dd").evaluate_all(
+                            "(els) => els.every(e => e.scrollWidth <= e.clientWidth + 2 && e.getBoundingClientRect().right <= innerWidth + 2)"
+                        ), (width, lang, path, "API field list overflow")
                         page.screenshot(path=str(screenshots / f"{width}-{lang}-{path.replace('/', '-')}.png"))
                     switch = page.locator("header .zae-language:visible")
                     switch.click()

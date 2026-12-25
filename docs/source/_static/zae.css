@@ -38,3 +38,15 @@ html[data-theme="dark"] {
 /* Constrain wide Python signatures and code to their own scroll areas. */
 .bd-article .sig { max-width: 100%; overflow-x: auto; }
 .bd-article pre { max-width: 100%; overflow-x: auto; }
+
+/* Field-list grids otherwise expand to the longest unbroken type annotation. */
+.bd-article dl.field-list {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bd-article dl.field-list > dd { min-width: 0; }
+@media (max-width: 600px) {
+  .bd-article dl.py > dd { margin-left: .5rem; }
+  .bd-article dl.field-list > dd ul { padding-left: 1.25rem; }
+}

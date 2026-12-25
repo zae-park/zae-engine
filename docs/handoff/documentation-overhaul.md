@@ -53,7 +53,10 @@ Desktop English/Korean and English mobile sample screenshots were generated;
 the mobile language switch selector timed out because the original control was
 in the collapsed header. Inspection of the desktop/mobile screenshots led to a
 visible header language control on both widths and removal of the redundant
-source-link panel. Rerun hosted browser and installed-wheel checks before
+source-link panel. Follow-up run 51808454607 passed the strict build, desktop and
+mobile browser smoke checks (both languages), installed-wheel import checks and
+both executable examples. Mobile API field-list text wraps within its container;
+added direct overflow assertions for parameter description lists. Rerun hosted browser and installed-wheel checks before
 accepting the documentation changes. No live Pages
 publication was attempted.
 
