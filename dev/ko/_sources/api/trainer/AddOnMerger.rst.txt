@@ -1,0 +1,10 @@
+AddOnMerger
+======================
+
+공개 import: ``from zae_engine.trainer.addons import AddOnMerger``
+
+구현 모듈: ``zae_engine.trainer._merger``.
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnMerger
+   :members: resolve
+

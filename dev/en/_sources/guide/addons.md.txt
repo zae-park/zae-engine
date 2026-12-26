@@ -36,6 +36,27 @@ Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to
 :language: python
 ```
 
+## Combining add-ons
+
+[AddOnSpec](../api/trainer/AddOnSpec) declares how an add-on relates to others. `add_on` checks these declarations before applying anything and raises [AddOnError](../api/trainer/AddOnError) if:
+
+- the same add-on is installed twice
+- a required capability has no provider, or a used one has several
+- two add-ons offer a capability that one of them marks as exclusive
+- two add-ons are declared to conflict
+- the declared order is circular
+
+Providers are placed before the add-ons that use them, and `before` and `after` are followed. Otherwise your order is kept. Preview the result with `AddOnMerger(MyTrainer).resolve(A, B)`.
+
+Later `add_on` calls are checked against installed add-ons but cannot move them. If a new add-on has to come first, pass all of them in one call.
+
+The order means two different things:
+
+| Kind | Order |
+| --- | --- |
+| Method overrides | The add-on applied last is outermost. Its override runs first and reaches the others through `super()` |
+| Lifecycle hooks | The add-on applied first runs first. Only cleanup runs in reverse |
+
 ## Current limits
 
-[AddOnSpec](../api/trainer/AddOnSpec) records what an add-on provides, requires and conflicts with. These relationships are not checked yet, and add-ons run in the order you list them. Do not assume every ordering or combination is safe. Conflict validation and automatic ordering are planned.
+Add-ons without an AddOnSpec, and overrides that skip `super()`, can still interfere without an error. WandBLoggerAddon and NeptuneLoggerAddon share one constructor argument and one attribute, so do not rely on using both together yet.

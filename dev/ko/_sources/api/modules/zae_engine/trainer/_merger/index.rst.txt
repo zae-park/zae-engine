@@ -1,0 +1,20 @@
+zae_engine.trainer._merger
+====================================================
+
+.. py:module:: zae_engine.trainer._merger
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer._merger.AddOnError"><a href="../../../../trainer/AddOnError.html#zae_engine.trainer.addons.AddOnError"><code>AddOnError</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.trainer._merger.AddOnMerger"><a href="../../../../trainer/AddOnMerger.html#zae_engine.trainer.addons.AddOnMerger"><code>AddOnMerger</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer._merger.AddOnMerger.resolve"><a href="../../../../trainer/AddOnMerger.html#zae_engine.trainer.addons.AddOnMerger.resolve"><code>resolve</code></a></li></ul></details>
+   </li>
+   </ul>
+

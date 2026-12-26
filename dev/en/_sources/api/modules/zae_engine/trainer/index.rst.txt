@@ -12,6 +12,7 @@ Submodules
    :maxdepth: 1
 
    _lifecycle </api/modules/zae_engine/trainer/_lifecycle/index>
+   _merger </api/modules/zae_engine/trainer/_merger/index>
    _trainer </api/modules/zae_engine/trainer/_trainer/index>
    addons </api/modules/zae_engine/trainer/addons/index>
 

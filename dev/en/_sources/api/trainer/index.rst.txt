@@ -11,6 +11,8 @@ Training and add-ons
    AddOnSpec
    TrainingContext
    HookResult
+   AddOnMerger
+   AddOnError
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon

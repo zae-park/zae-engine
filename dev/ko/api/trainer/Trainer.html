@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / d1583c222c4e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / c7a72076ae4f">
   0.7.6 / 개발
 </span></div>
     
@@ -451,6 +451,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -472,6 +473,8 @@
 <li class="toctree-l2"><a class="reference internal" href="AddOnSpec.html">AddOnSpec</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TrainingContext.html">TrainingContext</a></li>
 <li class="toctree-l2"><a class="reference internal" href="HookResult.html">HookResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AddOnMerger.html">AddOnMerger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AddOnError.html">AddOnError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -653,13 +656,17 @@ the progress bar if <cite>log_bar</cite> is enabled.</p></li>
 <dd><p>Install one or more add-ons to the Trainer class.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>add_on_cls</strong> (<em>Type</em><em>[</em><a class="reference internal" href="AddOnBase.html#zae_engine.trainer.addons.AddOnBase" title="zae_engine.trainer.addons.AddOnBase"><em>AddOnBase</em></a><em>]</em>) – One or more add-on classes to install.</p>
+<dd class="field-odd"><p><strong>add_on_cls</strong> (<em>Type</em><em>[</em><a class="reference internal" href="AddOnBase.html#zae_engine.trainer.addons.AddOnBase" title="zae_engine.trainer.addons.AddOnBase"><em>AddOnBase</em></a><em>]</em>) – One or more add-on classes to install. Declared relationships are checked before anything
+is applied, and may change the order. Without them the given order is used.</p>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
 <dd class="field-even"><p>The modified Trainer class with the add-ons applied.</p>
 </dd>
 <dt class="field-odd">반환 형식<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Type[<a class="reference internal" href="#zae_engine.trainer.Trainer" title="zae_engine.trainer.Trainer">Trainer</a>]</p>
+</dd>
+<dt class="field-even">예외 발생<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="AddOnError.html#zae_engine.trainer.addons.AddOnError" title="zae_engine.trainer.addons.AddOnError"><strong>AddOnError</strong></a> – If the add-ons cannot be combined with each other or with those already installed.</p>
 </dd>
 </dl>
 <p class="rubric">예제</p>

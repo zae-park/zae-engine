@@ -26,6 +26,11 @@ zae_engine.trainer.addons
    <li id="zae_engine.trainer.addons.AddOnBase"><a href="../../../../trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase"><code>AddOnBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.core</small>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.AddOnBase.apply"><a href="../../../../trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase.apply"><code>apply</code></a></li></ul></details>
    </li>
+   <li id="zae_engine.trainer.addons.AddOnError"><a href="../../../../trainer/AddOnError.html#zae_engine.trainer.addons.AddOnError"><code>AddOnError</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._merger</small>
+   </li>
+   <li id="zae_engine.trainer.addons.AddOnMerger"><a href="../../../../trainer/AddOnMerger.html#zae_engine.trainer.addons.AddOnMerger"><code>AddOnMerger</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._merger</small>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.AddOnMerger.resolve"><a href="../../../../trainer/AddOnMerger.html#zae_engine.trainer.addons.AddOnMerger.resolve"><code>resolve</code></a></li></ul></details>
+   </li>
    <li id="zae_engine.trainer.addons.AddOnSpec"><a href="../../../../trainer/AddOnSpec.html#zae_engine.trainer.addons.AddOnSpec"><code>AddOnSpec</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
    </li>
    <li id="zae_engine.trainer.addons.HookResult"><a href="../../../../trainer/HookResult.html#zae_engine.trainer.addons.HookResult"><code>HookResult</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>

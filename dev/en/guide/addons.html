@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / d1583c222c4e">
+      <div class="navbar-item"><span class="zae-version" title="dev / c7a72076ae4f">
   0.7.6 / dev
 </span></div>
     
@@ -614,9 +614,39 @@
 </pre></div>
 </div>
 </section>
+<section id="combining-add-ons">
+<h2>Combining add-ons<a class="headerlink" href="#combining-add-ons" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a> declares how an add-on relates to others. <code class="docutils literal notranslate"><span class="pre">add_on</span></code> checks these declarations before applying anything and raises <a class="reference internal" href="../api/trainer/AddOnError.html"><span class="doc std std-doc">AddOnError</span></a> if:</p>
+<ul class="simple">
+<li><p>the same add-on is installed twice</p></li>
+<li><p>a required capability has no provider, or a used one has several</p></li>
+<li><p>two add-ons offer a capability that one of them marks as exclusive</p></li>
+<li><p>two add-ons are declared to conflict</p></li>
+<li><p>the declared order is circular</p></li>
+</ul>
+<p>Providers are placed before the add-ons that use them, and <code class="docutils literal notranslate"><span class="pre">before</span></code> and <code class="docutils literal notranslate"><span class="pre">after</span></code> are followed. Otherwise your order is kept. Preview the result with <code class="docutils literal notranslate"><span class="pre">AddOnMerger(MyTrainer).resolve(A,</span> <span class="pre">B)</span></code>.</p>
+<p>Later <code class="docutils literal notranslate"><span class="pre">add_on</span></code> calls are checked against installed add-ons but cannot move them. If a new add-on has to come first, pass all of them in one call.</p>
+<p>The order means two different things:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Order</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Method overrides</p></td>
+<td><p>The add-on applied last is outermost. Its override runs first and reaches the others through <code class="docutils literal notranslate"><span class="pre">super()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Lifecycle hooks</p></td>
+<td><p>The add-on applied first runs first. Only cleanup runs in reverse</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="current-limits">
 <h2>Current limits<a class="headerlink" href="#current-limits" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a> records what an add-on provides, requires and conflicts with. These relationships are not checked yet, and add-ons run in the order you list them. Do not assume every ordering or combination is safe. Conflict validation and automatic ordering are planned.</p>
+<p>Add-ons without an AddOnSpec, and overrides that skip <code class="docutils literal notranslate"><span class="pre">super()</span></code>, can still interfere without an error. WandBLoggerAddon and NeptuneLoggerAddon share one constructor argument and one attribute, so do not rely on using both together yet.</p>
 </section>
 </section>
 
@@ -668,6 +698,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combining-add-ons">Combining add-ons</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#current-limits">Current limits</a></li>
 </ul>
   </nav></div>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / d1583c222c4e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / c7a72076ae4f">
   0.7.6 / 개발
 </span></div>
     
@@ -451,6 +451,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -472,6 +473,8 @@
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">AddOnSpec</a></li>
 <li class="toctree-l2"><a class="reference internal" href="TrainingContext.html">TrainingContext</a></li>
 <li class="toctree-l2"><a class="reference internal" href="HookResult.html">HookResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AddOnMerger.html">AddOnMerger</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AddOnError.html">AddOnError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -623,8 +626,7 @@
 <dt class="sig sig-object py" id="zae_engine.trainer.addons.AddOnSpec">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.</span></span><span class="sig-name descname"><span class="pre">AddOnSpec</span></span><a class="headerlink" href="#zae_engine.trainer.addons.AddOnSpec" title="Link to this definition">#</a></dt>
 <dd><p>Immutable declaration of one add-on and its relationships.</p>
-<p>Relationships are recorded but not validated or used for ordering yet.
-Add-ons are still applied in the order given to Trainer.add_on.</p>
+<p>Trainer.add_on checks relationships and derives the order from them. See AddOnMerger.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -633,9 +635,9 @@ Add-ons are still applied in the order given to Trainer.add_on.</p>
 <li><p><strong>requires</strong> (<em>iterable</em><em> of </em><em>str</em>) – Capabilities offered, needed, and used only when another add-on offers them.</p></li>
 <li><p><strong>optional</strong> (<em>iterable</em><em> of </em><em>str</em>) – Capabilities offered, needed, and used only when another add-on offers them.</p></li>
 <li><p><strong>exclusive</strong> (<em>iterable</em><em> of </em><em>str</em>) – Capabilities that only one add-on of a Trainer may offer. They are added to provides.</p></li>
-<li><p><strong>conflicts</strong> (<em>iterable</em><em> of </em><em>str</em>) – IDs of add-ons that cannot be combined with this one, or that this one precedes or follows.</p></li>
-<li><p><strong>before</strong> (<em>iterable</em><em> of </em><em>str</em>) – IDs of add-ons that cannot be combined with this one, or that this one precedes or follows.</p></li>
-<li><p><strong>after</strong> (<em>iterable</em><em> of </em><em>str</em>) – IDs of add-ons that cannot be combined with this one, or that this one precedes or follows.</p></li>
+<li><p><strong>conflicts</strong> (<em>iterable</em><em> of </em><em>str</em>) – IDs of add-ons that cannot be combined with this one, or that are applied after or before it.</p></li>
+<li><p><strong>before</strong> (<em>iterable</em><em> of </em><em>str</em>) – IDs of add-ons that cannot be combined with this one, or that are applied after or before it.</p></li>
+<li><p><strong>after</strong> (<em>iterable</em><em> of </em><em>str</em>) – IDs of add-ons that cannot be combined with this one, or that are applied after or before it.</p></li>
 </ul>
 </dd>
 </dl>
