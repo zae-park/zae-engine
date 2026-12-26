@@ -1,0 +1,15 @@
+API reference
+==========================
+
+Curated public API reference. Signatures and docstrings are extracted from source. Optional integrations are documented without importing their backends. Examples and behavior guarantees are covered separately in the user guide.
+
+.. toctree::
+   :maxdepth: 1
+
+   trainer/index
+   data/index
+   models/index
+   objectives/index
+   components/index
+   schedulers/index
+   operations/index

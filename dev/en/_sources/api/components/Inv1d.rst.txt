@@ -1,0 +1,7 @@
+Inv1d
+==========
+
+Public import: ``from zae_engine.nn_night import Inv1d``
+
+.. autoapiclass:: zae_engine.nn_night.Inv1d
+

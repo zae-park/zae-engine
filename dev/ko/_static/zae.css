@@ -1,0 +1,52 @@
+html[data-theme="light"] {
+  --pst-color-primary: #245bab;
+  --pst-color-link: #245bab;
+}
+html[data-theme="dark"] {
+  --pst-color-primary: #a1c2ff;
+  --pst-color-link: #a1c2ff;
+}
+.zae-language {
+  font-size: .85rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.bd-main .bd-content .bd-article-container { max-width: 65rem; }
+.zae-home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.zae-home-grid a {
+  display: block;
+  color: var(--pst-color-text-base);
+  border: 1px solid var(--pst-color-border);
+  border-radius: .6rem;
+  padding: 1rem;
+  text-decoration: none;
+}
+.zae-home-grid a:hover,
+.zae-home-grid a:focus-visible {
+  border-color: var(--pst-color-primary);
+  background: var(--pst-color-surface);
+}
+.zae-home-grid strong { display: block; color: var(--pst-color-primary); margin-bottom: .3rem; }
+@media (max-width: 600px) { .zae-home-grid { grid-template-columns: 1fr; } }
+.zae-version { font-size: .75rem; color: var(--pst-color-text-muted); white-space: nowrap; }
+@media (max-width: 720px) { .zae-version { font-size: .7rem; } }
+/* Constrain wide Python signatures and code to their own scroll areas. */
+.bd-article .sig { max-width: 100%; overflow-x: auto; }
+.bd-article pre { max-width: 100%; overflow-x: auto; }
+
+/* Field-list grids otherwise expand to the longest unbroken type annotation. */
+.bd-article dl.field-list {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bd-article dl.field-list > dd { min-width: 0; }
+@media (max-width: 600px) {
+  .bd-article dl.py > dd { margin-left: .5rem; }
+  .bd-article dl.field-list > dd ul { padding-left: 1.25rem; }
+}

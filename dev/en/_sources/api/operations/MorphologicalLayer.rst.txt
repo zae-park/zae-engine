@@ -1,0 +1,7 @@
+MorphologicalLayer
+====================================
+
+Public import: ``from zae_engine.operation import MorphologicalLayer``
+
+.. autoapiclass:: zae_engine.operation.MorphologicalLayer
+

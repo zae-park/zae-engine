@@ -1,0 +1,7 @@
+BertBase
+================
+
+Public import: ``from zae_engine.models import BertBase``
+
+.. autoapiclass:: zae_engine.models.BertBase
+

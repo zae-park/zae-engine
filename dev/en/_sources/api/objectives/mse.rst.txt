@@ -1,0 +1,7 @@
+mse
+======
+
+Public import: ``from zae_engine.metrics import mse``
+
+.. autoapifunction:: zae_engine.metrics.mse
+

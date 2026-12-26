@@ -1,0 +1,8 @@
+CollateBase
+======================
+
+Public import: ``from zae_engine.data import CollateBase``
+
+.. autoapiclass:: zae_engine.data.CollateBase
+   :members: add_fn, set_batch, io_check, accumulate, __call__
+

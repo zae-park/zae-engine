@@ -1,0 +1,7 @@
+Spliter
+==============
+
+Public import: ``from zae_engine.data import Spliter``
+
+.. autoapiclass:: zae_engine.data.Spliter
+

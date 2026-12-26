@@ -1,0 +1,7 @@
+f_beta
+============
+
+공개 import: ``from zae_engine.metrics import f_beta``
+
+.. autoapifunction:: zae_engine.metrics.f_beta
+

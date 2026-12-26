@@ -1,0 +1,7 @@
+HotEncoder
+====================
+
+공개 import: ``from zae_engine.data import HotEncoder``
+
+.. autoapiclass:: zae_engine.data.HotEncoder
+

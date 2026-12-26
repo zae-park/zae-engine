@@ -1,0 +1,7 @@
+NestedUNet
+====================
+
+Public import: ``from zae_engine.models import NestedUNet``
+
+.. autoapiclass:: zae_engine.models.NestedUNet
+

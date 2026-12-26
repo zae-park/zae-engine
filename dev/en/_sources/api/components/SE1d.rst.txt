@@ -1,0 +1,7 @@
+SE1d
+========
+
+Public import: ``from zae_engine.nn_night import SE1d``
+
+.. autoapiclass:: zae_engine.nn_night.SE1d
+

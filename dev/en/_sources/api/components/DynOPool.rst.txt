@@ -1,0 +1,7 @@
+DynOPool
+================
+
+Public import: ``from zae_engine.nn_night import DynOPool``
+
+.. autoapiclass:: zae_engine.nn_night.DynOPool
+

@@ -1,0 +1,7 @@
+cross_entropy
+==========================
+
+Public import: ``from zae_engine.loss import cross_entropy``
+
+.. autoapifunction:: zae_engine.loss.cross_entropy
+

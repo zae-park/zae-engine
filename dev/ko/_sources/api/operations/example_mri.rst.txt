@@ -1,0 +1,7 @@
+example_mri
+======================
+
+공개 import: ``from zae_engine.utils import example_mri``
+
+.. autoapifunction:: zae_engine.utils.example_mri
+

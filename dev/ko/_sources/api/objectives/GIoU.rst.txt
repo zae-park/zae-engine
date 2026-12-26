@@ -1,0 +1,7 @@
+GIoU
+========
+
+공개 import: ``from zae_engine.loss import GIoU``
+
+.. autoapifunction:: zae_engine.loss.GIoU
+

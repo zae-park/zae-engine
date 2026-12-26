@@ -1,0 +1,7 @@
+VAE
+======
+
+Public import: ``from zae_engine.models import VAE``
+
+.. autoapiclass:: zae_engine.models.VAE
+

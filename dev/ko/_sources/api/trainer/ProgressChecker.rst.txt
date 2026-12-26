@@ -1,0 +1,8 @@
+ProgressChecker
+==============================
+
+공개 import: ``from zae_engine.trainer import ProgressChecker``
+
+.. autoapiclass:: zae_engine.trainer.ProgressChecker
+   :members: get_epoch, get_step, set_epoch, update_epoch, update_step
+

@@ -1,0 +1,7 @@
+SchedulerChain
+============================
+
+Public import: ``from zae_engine.schedulers import SchedulerChain``
+
+.. autoapiclass:: zae_engine.schedulers.SchedulerChain
+

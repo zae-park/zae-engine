@@ -1,0 +1,7 @@
+CosineAnnealingScheduler
+================================================
+
+공개 import: ``from zae_engine.schedulers import CosineAnnealingScheduler``
+
+.. autoapiclass:: zae_engine.schedulers.CosineAnnealingScheduler
+

@@ -1,0 +1,8 @@
+GumbelSoftMax
+==========================
+
+공개 import: ``from zae_engine.nn_night import GumbelSoftMax``
+
+.. autoapiclass:: zae_engine.nn_night.GumbelSoftMax
+   :members: forward, backward
+

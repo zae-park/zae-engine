@@ -1,0 +1,10 @@
+CNNBase
+==============
+
+공개 import: ``from zae_engine.models import CNNBase``
+
+블록 종류, 입력/출력 채널, 폭, 단계별 깊이로 2D CNN을 구성합니다. dilation 옵션은 검토 중입니다.
+
+.. autoapiclass:: zae_engine.models.CNNBase
+   :members: forward, get_output_shape
+

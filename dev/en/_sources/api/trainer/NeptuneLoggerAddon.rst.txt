@@ -1,0 +1,7 @@
+NeptuneLoggerAddon
+====================================
+
+Public import: ``from zae_engine.trainer.addons.web_logger import NeptuneLoggerAddon``
+
+.. autoapiclass:: zae_engine.trainer.addons.web_logger.NeptuneLoggerAddon
+

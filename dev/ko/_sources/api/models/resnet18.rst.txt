@@ -1,0 +1,7 @@
+resnet18
+================
+
+공개 import: ``from zae_engine.models.foundations import resnet18``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet18
+

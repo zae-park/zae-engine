@@ -1,0 +1,8 @@
+RunLengthCodec
+============================
+
+공개 import: ``from zae_engine.operation import RunLengthCodec``
+
+.. autoapiclass:: zae_engine.operation.RunLengthCodec
+   :members: encode, decode, sanitize, __call__
+

@@ -1,0 +1,7 @@
+StateManagerAddon
+==================================
+
+Public import: ``from zae_engine.trainer.addons import StateManagerAddon``
+
+.. autoapiclass:: zae_engine.trainer.addons.StateManagerAddon
+

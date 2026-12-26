@@ -1,0 +1,8 @@
+AddOnBase
+==================
+
+Public import: ``from zae_engine.trainer.addons import AddOnBase``
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnBase
+   :members: apply
+

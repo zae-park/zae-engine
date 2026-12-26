@@ -1,0 +1,7 @@
+rms
+======
+
+Public import: ``from zae_engine.metrics import rms``
+
+.. autoapifunction:: zae_engine.metrics.rms
+

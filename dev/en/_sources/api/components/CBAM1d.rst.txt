@@ -1,0 +1,7 @@
+CBAM1d
+============
+
+Public import: ``from zae_engine.nn_night import CBAM1d``
+
+.. autoapiclass:: zae_engine.nn_night.CBAM1d
+

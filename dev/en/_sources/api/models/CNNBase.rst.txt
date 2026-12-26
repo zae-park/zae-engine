@@ -1,0 +1,10 @@
+CNNBase
+==============
+
+Public import: ``from zae_engine.models import CNNBase``
+
+Build a 2D CNN from a block type, input/output channels, width and per-stage depths. The dilation option is under review.
+
+.. autoapiclass:: zae_engine.models.CNNBase
+   :members: forward, get_output_shape
+

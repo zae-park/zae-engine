@@ -1,0 +1,7 @@
+SignalScaler
+========================
+
+Public import: ``from zae_engine.data import SignalScaler``
+
+.. autoapiclass:: zae_engine.data.SignalScaler
+

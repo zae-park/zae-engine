@@ -1,0 +1,7 @@
+SignalFilter
+========================
+
+Public import: ``from zae_engine.data import SignalFilter``
+
+.. autoapiclass:: zae_engine.data.SignalFilter
+

@@ -1,0 +1,7 @@
+ParquetDataset
+============================
+
+Public import: ``from zae_engine.data import ParquetDataset``
+
+.. autoapiclass:: zae_engine.data.ParquetDataset
+

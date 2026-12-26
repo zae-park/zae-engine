@@ -1,0 +1,8 @@
+Trainer
+==============
+
+Public import: ``from zae_engine.trainer import Trainer``
+
+.. autoapiclass:: zae_engine.trainer.Trainer
+   :members: add_on, run, run_epoch, run_batch, train_step, test_step, metric_on_epoch_end, inference, toggle
+

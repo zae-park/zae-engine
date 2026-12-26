@@ -1,0 +1,7 @@
+resnet152
+==================
+
+Public import: ``from zae_engine.models.foundations import resnet152``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet152
+
