@@ -1,3 +1,16 @@
+# Neptune removal (2026-12-26)
+
+Branch feat/remove-neptune from dev `c7a72076ae4fe02979ea8d082b2d518c64ceef6c`, which contains P1-03. The user requested the removal. Neptune's [transition hub](https://docs.neptune.ai/transition_hub) gives March 5, 2026 as the shutdown date.
+
+- Removed NeptuneLoggerAddon, the neptune dependency in the web_log extra, its tests and the audit pin. WandBLoggerAddon and its web_logger argument are unchanged.
+- Breaking: importing NeptuneLoggerAddon now fails. Mention it in the notes of the next release. Release 0.7.6 still contains it.
+- This resolves the shared web_logger item in the P1-03 section below.
+- Checks: installed-wheel CPU suite 558 passed, 7 GPU skips, coverage 82.52%. The four W&B tests passed with wandb 0.17.9 in disabled mode, not against the service. Strict bilingual docs build and API import check passed. The web_log audit runs only after a push to dev.
+
+Next: P1-04 precision policy or P1-05 execution strategy.
+
+---
+
 # P1-03 — AddOnMerger and P1-02 review fixes (2026-12-26, review pending)
 
 Branch feat/p1-03-addon-merger from dev `d1583c222c4ef87b9b0df85c978396f1578c73ed`, which contains P1-02. [Design](../design/phase-1.md). Main, PyPI and the security exit remain on hold.

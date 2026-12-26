@@ -41,14 +41,13 @@ psutil = "^5.9.5"
 pillow = ">=13.0.0,<14"
 
 transformers = {version = ">=5.25.0,<6", optional = true}
-neptune = {version = "^1.8.2", optional = true}
 wandb = {version = ">=0.17.1,<0.18", optional = true}
 # Security floor for the optional web-logging dependency graph.
 protobuf = {version = ">=5.29.6,<6", optional = true}
 
 [tool.poetry.extras]
 bert = ["transformers"]
-web_log = ["neptune", "wandb", "protobuf"]
+web_log = ["wandb", "protobuf"]
 
 [tool.poetry.group.dev.dependencies]
 matplotlib = "^3.7.2"

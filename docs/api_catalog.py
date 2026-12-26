@@ -16,7 +16,6 @@ GROUPS = [
         ("zae_engine.trainer.addons", "PrecisionMixerAddon", "class"),
         ("zae_engine.trainer.addons", "MultiGPUAddon", "class"),
         ("zae_engine.trainer.addons.web_logger", "WandBLoggerAddon", "class"),
-        ("zae_engine.trainer.addons.web_logger", "NeptuneLoggerAddon", "class"),
     ]),
     ("data", "Data and preprocessing", "데이터 및 전처리", [
         ("zae_engine.data", "CollateBase", "class"),

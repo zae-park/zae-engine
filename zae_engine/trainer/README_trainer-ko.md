@@ -75,8 +75,8 @@ Trainer 서브패키지는 `AddOnBase` 클래스를 통해 분산 학습, 상태
 #### MultiGPUAddon
 DDP(Distributed Data Parallel)를 사용하여 여러 GPU에서 분산 학습을 지원합니다. PyTorch의 분산 학습 유틸리티와 통합되어 대규모 모델의 학습 속도를 크게 향상시킬 수 있습니다.
 
-#### WandBLoggerAddon / NeptuneLoggerAddon
-Weights & Biases(WandB) 또는 Neptune과 같은 외부 서비스를 사용하여 학습 프로세스를 실시간으로 모니터링할 수 있습니다. 학습 메트릭을 자동으로 로깅하며, 사용자는 원격으로 진행 상황을 추적할 수 있습니다.
+#### WandBLoggerAddon
+Weights & Biases(WandB)를 사용하여 학습 프로세스를 실시간으로 모니터링할 수 있습니다. 학습 메트릭을 자동으로 로깅하며, 사용자는 원격으로 진행 상황을 추적할 수 있습니다. Neptune 서비스가 2026년 3월에 종료되어 NeptuneLoggerAddon은 제거했습니다.
 
 ---
 

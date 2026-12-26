@@ -6,7 +6,6 @@ from typing import Union, Dict
 from datetime import datetime
 
 import wandb
-from neptune.exceptions import NeptuneInvalidApiTokenException
 import torch
 import numpy as np
 from torch.optim import Adam
@@ -15,7 +14,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from zae_engine.models import DummyModel
 from zae_engine.trainer import Trainer
-from zae_engine.trainer.addons import NeptuneLoggerAddon, WandBLoggerAddon
+from zae_engine.trainer.addons import WandBLoggerAddon
 
 
 class DummySet(Dataset):
@@ -106,51 +105,6 @@ class TestLogger(unittest.TestCase):
         self.runner.log({"test": True})
         self.assertTrue(self.runner.summary["test"])
 
-    def test_neptune_init(self):
-        web_logger = {
-            "neptune": {
-                "project_name": "test_project",
-                "api_tkn": "your_neptune_api_token",
-            }
-        }
-        trainer_with_neptune = DummyTrainer.add_on(NeptuneLoggerAddon)
-        try:
-            trainer = trainer_with_neptune(
-                model=self.model,
-                optimizer=self.optimizer,
-                scheduler=self.scheduler,
-                web_logger=web_logger,
-            )
-        except NeptuneInvalidApiTokenException as e:
-            self.skipTest(e)
-        else:
-            self.assertTrue(trainer.web_logger["neptune"].is_live())
-
-    def test_combined_logger(self):
-        web_logger = {
-            "wandb": {
-                "project": "wandb-test",
-                "config": {"a": 1, "b": 2, "c": 3},
-            },
-            "neptune": {
-                "project_name": "test_project",
-                "api_tkn": "your_neptune_api_token",
-            },
-        }
-        trainer_with_loggers = DummyTrainer.add_on(WandBLoggerAddon, NeptuneLoggerAddon)
-        try:
-            trainer = trainer_with_loggers(
-                model=self.model,
-                optimizer=self.optimizer,
-                scheduler=self.scheduler,
-                web_logger=web_logger,
-            )
-        except NeptuneInvalidApiTokenException as e:
-            self.skipTest(e)
-        else:
-            self.assertTrue(trainer.web_logger["neptune"].is_live())
-            self.assertTrue(trainer.web_logger["wandb"].is_live())
-
     def test_wandb_logging(self):
         web_logger = {"wandb": {"project": "wandb-test", "config": {"a": 1, "b": 2, "c": 3}}}
         trainer_with_wandb = DummyTrainer.add_on(WandBLoggerAddon)
@@ -164,23 +118,6 @@ class TestLogger(unittest.TestCase):
         trainer.logging({"loss": torch.tensor(0.2)})
         self.assertIn("loss", trainer.log_train)
 
-    def test_neptune_logging(self):
-        web_logger = {"neptune": {"project_name": "test_project", "api_tkn": "your_neptune_api_token"}}
-        trainer_with_neptune = DummyTrainer.add_on(NeptuneLoggerAddon)
-        try:
-            trainer = trainer_with_neptune(
-                model=self.model,
-                optimizer=self.optimizer,
-                scheduler=self.scheduler,
-                web_logger=web_logger,
-            )
-        except NeptuneInvalidApiTokenException as e:
-            self.skipTest(e)
-        else:
-            trainer.log_train["loss"] = [0.1]
-            trainer.logging({"loss": torch.tensor(0.2)})
-            self.assertIn("loss", trainer.log_train)
-
     def test_wandb_del(self):
         web_logger = {"wandb": {"project": "wandb-test", "config": {"a": 1, "b": 2, "c": 3}}}
         trainer_with_wandb = DummyTrainer.add_on(WandBLoggerAddon)
@@ -193,23 +130,6 @@ class TestLogger(unittest.TestCase):
         trainer_id = id(trainer)
         del trainer
         self.assertNotIn(trainer_id, [id(obj) for obj in gc.get_objects()])
-
-    def test_neptune_del(self):
-        web_logger = {"neptune": {"project_name": "test_project", "api_tkn": "your_neptune_api_token"}}
-        trainer_with_neptune = DummyTrainer.add_on(NeptuneLoggerAddon)
-        try:
-            trainer = trainer_with_neptune(
-                model=self.model,
-                optimizer=self.optimizer,
-                scheduler=self.scheduler,
-                web_logger=web_logger,
-            )
-        except NeptuneInvalidApiTokenException as e:
-            self.skipTest(e)
-        else:
-            trainer_id = id(trainer)
-            del trainer
-            self.assertNotIn(trainer_id, [id(obj) for obj in gc.get_objects()])
 
 
 if __name__ == "__main__":

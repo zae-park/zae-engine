@@ -7,8 +7,8 @@ from .mix_precision import PrecisionMixerAddon
 
 
 def __getattr__(name):
-    if name in {"NeptuneLoggerAddon", "WandBLoggerAddon"}:
-        from . import web_logger
+    if name == "WandBLoggerAddon":
+        from .web_logger import WandBLoggerAddon
 
-        return getattr(web_logger, name)
+        return WandBLoggerAddon
     raise AttributeError(name)

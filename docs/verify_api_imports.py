@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from api_catalog import GROUPS
 
-optional = {"WandBLoggerAddon", "NeptuneLoggerAddon"}
+optional = {"WandBLoggerAddon"}
 count = 0
 skipped = []
 for _, _, _, entries in GROUPS:
@@ -31,7 +31,7 @@ modules, exports, _, _ = discover(Path(__file__).resolve().parents[1] / "zae_eng
 excluded_modules = {
     "zae_engine.examples.ddpm_mnist": "legacy torchvision-dependent research example",
     "zae_engine.models.foundations.word_embedding": "optional gensim backend",
-    "zae_engine.trainer.addons.web_logger": "optional W&B/Neptune clients",
+    "zae_engine.trainer.addons.web_logger": "optional W&B client",
 }
 checked = 0
 declarations = set()
