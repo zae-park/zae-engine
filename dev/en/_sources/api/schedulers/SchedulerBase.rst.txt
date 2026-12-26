@@ -3,5 +3,8 @@ SchedulerBase
 
 Public import: ``from zae_engine.schedulers import SchedulerBase``
 
+Defined in ``zae_engine.schedulers.core``.
+
 .. autoapiclass:: zae_engine.schedulers.SchedulerBase
+   :members: get_lr
 

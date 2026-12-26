@@ -3,5 +3,7 @@ rms
 
 Public import: ``from zae_engine.metrics import rms``
 
+Defined in ``zae_engine.metrics.signals``.
+
 .. autoapifunction:: zae_engine.metrics.rms
 

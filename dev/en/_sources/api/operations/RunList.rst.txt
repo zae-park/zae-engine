@@ -3,6 +3,8 @@ RunList
 
 Public import: ``from zae_engine.operation import RunList``
 
+Defined in ``zae_engine.operation.run_length``.
+
 .. autoapiclass:: zae_engine.operation.RunList
    :members: raw, filtered
 

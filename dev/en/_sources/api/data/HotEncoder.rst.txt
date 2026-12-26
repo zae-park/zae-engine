@@ -3,5 +3,8 @@ HotEncoder
 
 Public import: ``from zae_engine.data import HotEncoder``
 
+Defined in ``zae_engine.data.collate.modules``.
+
 .. autoapiclass:: zae_engine.data.HotEncoder
+   :members: __call__
 

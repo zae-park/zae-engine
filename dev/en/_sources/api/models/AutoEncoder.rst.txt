@@ -3,5 +3,8 @@ AutoEncoder
 
 Public import: ``from zae_engine.models import AutoEncoder``
 
+Defined in ``zae_engine.models.builds.autoencoder``.
+
 .. autoapiclass:: zae_engine.models.AutoEncoder
+   :members: feature_hook, feature_output_hook, remove_hooks, get_hooks, forward
 

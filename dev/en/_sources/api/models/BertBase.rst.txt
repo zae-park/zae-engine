@@ -3,5 +3,8 @@ BertBase
 
 Public import: ``from zae_engine.models import BertBase``
 
+Defined in ``zae_engine.models.builds.transformer``.
+
 .. autoapiclass:: zae_engine.models.BertBase
+   :members: forward
 

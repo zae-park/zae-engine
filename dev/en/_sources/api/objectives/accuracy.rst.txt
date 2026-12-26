@@ -3,5 +3,7 @@ accuracy
 
 Public import: ``from zae_engine.metrics import accuracy``
 
+Defined in ``zae_engine.metrics.count``.
+
 .. autoapifunction:: zae_engine.metrics.accuracy
 

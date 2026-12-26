@@ -3,5 +3,7 @@ example_mri
 
 공개 import: ``from zae_engine.utils import example_mri``
 
+구현 모듈: ``zae_engine.utils.io``.
+
 .. autoapifunction:: zae_engine.utils.example_mri
 

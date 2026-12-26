@@ -3,5 +3,8 @@ TransformerBase
 
 공개 import: ``from zae_engine.models import TransformerBase``
 
+구현 모듈: ``zae_engine.models.builds.transformer``.
+
 .. autoapiclass:: zae_engine.models.TransformerBase
+   :members: forward
 

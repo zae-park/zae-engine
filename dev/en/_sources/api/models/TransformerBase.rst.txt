@@ -3,5 +3,8 @@ TransformerBase
 
 Public import: ``from zae_engine.models import TransformerBase``
 
+Defined in ``zae_engine.models.builds.transformer``.
+
 .. autoapiclass:: zae_engine.models.TransformerBase
+   :members: forward
 

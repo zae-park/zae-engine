@@ -1,0 +1,58 @@
+zae_engine.models.builds
+================================================
+
+.. py:module:: zae_engine.models.builds
+
+Package
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   autoencoder </api/modules/zae_engine/models/builds/autoencoder/index>
+   cnn </api/modules/zae_engine/models/builds/cnn/index>
+   nested_autoencoder </api/modules/zae_engine/models/builds/nested_autoencoder/index>
+   transformer </api/modules/zae_engine/models/builds/transformer/index>
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.models.builds.AutoEncoder"><a href="../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder"><code>AutoEncoder</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.autoencoder</small>
+   <details><summary>Methods (5)</summary><ul><li id="zae_engine.models.builds.AutoEncoder.feature_hook"><a href="../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.feature_hook"><code>feature_hook</code></a></li><li id="zae_engine.models.builds.AutoEncoder.feature_output_hook"><a href="../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.feature_output_hook"><code>feature_output_hook</code></a></li><li id="zae_engine.models.builds.AutoEncoder.remove_hooks"><a href="../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.remove_hooks"><code>remove_hooks</code></a></li><li id="zae_engine.models.builds.AutoEncoder.get_hooks"><a href="../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.get_hooks"><code>get_hooks</code></a></li><li id="zae_engine.models.builds.AutoEncoder.forward"><a href="../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.BertBase"><a href="../../../../models/BertBase.html#zae_engine.models.BertBase"><code>BertBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.transformer</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.BertBase.forward"><a href="../../../../models/BertBase.html#zae_engine.models.BertBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.CNNBase"><a href="../../../../models/CNNBase.html#zae_engine.models.CNNBase"><code>CNNBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.cnn</small> <small>No docstring</small>
+   <details><summary>Methods (5)</summary><ul><li id="zae_engine.models.builds.CNNBase.initializer"><a href="../../../../models/CNNBase.html#zae_engine.models.CNNBase.initializer"><code>initializer</code></a></li><li id="zae_engine.models.builds.CNNBase.zero_initializer"><a href="../../../../models/CNNBase.html#zae_engine.models.CNNBase.zero_initializer"><code>zero_initializer</code></a></li><li id="zae_engine.models.builds.CNNBase.get_output_shape"><a href="../../../../models/CNNBase.html#zae_engine.models.CNNBase.get_output_shape"><code>get_output_shape</code></a></li><li id="zae_engine.models.builds.CNNBase.make_body"><a href="../../../../models/CNNBase.html#zae_engine.models.CNNBase.make_body"><code>make_body</code></a></li><li id="zae_engine.models.builds.CNNBase.forward"><a href="../../../../models/CNNBase.html#zae_engine.models.CNNBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.DecoderBase"><a href="../../../../symbols/zae_engine.models.builds.transformer.DecoderBase.html#zae_engine.models.builds.transformer.DecoderBase"><code>DecoderBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.transformer</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.DecoderBase.forward"><a href="../../../../symbols/zae_engine.models.builds.transformer.DecoderBase.html#zae_engine.models.builds.transformer.DecoderBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.DummyModel"><a href="../../../../symbols/zae_engine.models.builds.DummyModel.html#zae_engine.models.builds.DummyModel"><code>DummyModel</code></a> <span class="zae-symbol-kind">class</span> <small>No docstring</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.DummyModel.forward"><a href="../../../../symbols/zae_engine.models.builds.DummyModel.html#zae_engine.models.builds.DummyModel.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.EncoderBase"><a href="../../../../symbols/zae_engine.models.builds.transformer.EncoderBase.html#zae_engine.models.builds.transformer.EncoderBase"><code>EncoderBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.transformer</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.EncoderBase.forward"><a href="../../../../symbols/zae_engine.models.builds.transformer.EncoderBase.html#zae_engine.models.builds.transformer.EncoderBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.NestedUNet"><a href="../../../../models/NestedUNet.html#zae_engine.models.NestedUNet"><code>NestedUNet</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.nested_autoencoder</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.NestedUNet.forward"><a href="../../../../models/NestedUNet.html#zae_engine.models.NestedUNet.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.TransformerBase"><a href="../../../../models/TransformerBase.html#zae_engine.models.TransformerBase"><code>TransformerBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.transformer</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.TransformerBase.forward"><a href="../../../../models/TransformerBase.html#zae_engine.models.TransformerBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.VAE"><a href="../../../../models/VAE.html#zae_engine.models.VAE"><code>VAE</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.autoencoder</small>
+   <details><summary>Methods (2)</summary><ul><li id="zae_engine.models.builds.VAE.reparameterize"><a href="../../../../models/VAE.html#zae_engine.models.VAE.reparameterize"><code>reparameterize</code></a></li><li id="zae_engine.models.builds.VAE.forward"><a href="../../../../models/VAE.html#zae_engine.models.VAE.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.models.builds.DummyModel

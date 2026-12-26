@@ -3,6 +3,8 @@ Trainer
 
 공개 import: ``from zae_engine.trainer import Trainer``
 
+구현 모듈: ``zae_engine.trainer._trainer``.
+
 .. autoapiclass:: zae_engine.trainer.Trainer
-   :members: add_on, run, run_epoch, run_batch, train_step, test_step, metric_on_epoch_end, inference, toggle
+   :members: add_on, run, run_epoch, run_batch, train_step, test_step, metric_on_epoch_end, logging, toggle, check_better, log_reset, get_loss_history, print_log, save_model, apply_weights, inference
 

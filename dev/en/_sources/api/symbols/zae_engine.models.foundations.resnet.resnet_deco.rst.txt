@@ -1,0 +1,7 @@
+resnet_deco
+======================
+
+Source import path: ``from zae_engine.models.foundations.resnet import resnet_deco``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet.resnet_deco
+

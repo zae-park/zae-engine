@@ -1,0 +1,18 @@
+zae_engine.trainer.addons.core
+============================================================
+
+.. py:module:: zae_engine.trainer.addons.core
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.core.AddOnBase"><a href="../../../../../trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase"><code>AddOnBase</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.core.AddOnBase.apply"><a href="../../../../../trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase.apply"><code>apply</code></a></li></ul></details>
+   </li>
+   </ul>
+

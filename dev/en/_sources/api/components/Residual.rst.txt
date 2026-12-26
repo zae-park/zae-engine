@@ -3,6 +3,8 @@ Residual
 
 Public import: ``from zae_engine.nn_night import Residual``
 
+Defined in ``zae_engine.nn_night.layers.residual_connection``.
+
 .. autoapiclass:: zae_engine.nn_night.Residual
    :members: forward
 

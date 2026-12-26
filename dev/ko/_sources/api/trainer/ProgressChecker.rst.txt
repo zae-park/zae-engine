@@ -3,6 +3,8 @@ ProgressChecker
 
 공개 import: ``from zae_engine.trainer import ProgressChecker``
 
+구현 모듈: ``zae_engine.trainer._trainer``.
+
 .. autoapiclass:: zae_engine.trainer.ProgressChecker
-   :members: get_epoch, get_step, set_epoch, update_epoch, update_step
+   :members: completed_epochs, consumed_batches, update_step, update_epoch, set_epoch, get_step, get_epoch, init_state
 

@@ -3,6 +3,8 @@ DimConverter
 
 공개 import: ``from zae_engine.models.converter import DimConverter``
 
+구현 모듈: ``zae_engine.models.converter.dim_converter``.
+
 .. autoapiclass:: zae_engine.models.converter.DimConverter
-   :members: convert
+   :members: find_convertable, dim_correction, const_getter, apply_new_dict, convert
 

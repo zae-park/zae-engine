@@ -3,5 +3,7 @@ signal_to_noise
 
 공개 import: ``from zae_engine.metrics import signal_to_noise``
 
+구현 모듈: ``zae_engine.metrics.signals``.
+
 .. autoapifunction:: zae_engine.metrics.signal_to_noise
 

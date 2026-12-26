@@ -3,6 +3,8 @@ CollateBase
 
 공개 import: ``from zae_engine.data import CollateBase``
 
+구현 모듈: ``zae_engine.data.collate.core``.
+
 .. autoapiclass:: zae_engine.data.CollateBase
-   :members: add_fn, set_batch, io_check, accumulate, __call__
+   :members: io_check, add_fn, set_batch, accumulate, __call__, wrap
 

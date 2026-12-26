@@ -3,5 +3,7 @@ resnet34
 
 Public import: ``from zae_engine.models.foundations import resnet34``
 
+Defined in ``zae_engine.models.foundations.resnet``.
+
 .. autoapifunction:: zae_engine.models.foundations.resnet34
 

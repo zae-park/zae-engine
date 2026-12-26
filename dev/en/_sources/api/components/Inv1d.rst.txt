@@ -3,5 +3,8 @@ Inv1d
 
 Public import: ``from zae_engine.nn_night import Inv1d``
 
+Defined in ``zae_engine.nn_night.layers.involution``.
+
 .. autoapiclass:: zae_engine.nn_night.Inv1d
+   :members: kernel_generator, forward
 

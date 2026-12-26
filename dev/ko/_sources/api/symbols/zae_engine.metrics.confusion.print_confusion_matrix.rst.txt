@@ -1,0 +1,7 @@
+print_confusion_matrix
+============================================
+
+소스 import 경로: ``from zae_engine.metrics.confusion import print_confusion_matrix``
+
+.. autoapifunction:: zae_engine.metrics.confusion.print_confusion_matrix
+

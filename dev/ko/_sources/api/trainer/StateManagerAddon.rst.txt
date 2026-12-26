@@ -3,5 +3,8 @@ StateManagerAddon
 
 공개 import: ``from zae_engine.trainer.addons import StateManagerAddon``
 
+구현 모듈: ``zae_engine.trainer.addons.state_manager``.
+
 .. autoapiclass:: zae_engine.trainer.addons.StateManagerAddon
+   :members: apply
 

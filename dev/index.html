@@ -5,21 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>zae-engine documentation</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:38rem;margin:10vh auto;padding:1.5rem;color:#1f2937;background:#fafafa}
-h1{font-size:2.5rem;margin-bottom:0}.links{display:flex;gap:1rem;flex-wrap:wrap}
-a{display:block;color:#245bab;border:1px solid #cbd5e1;border-radius:.5rem;padding:1rem 2rem;text-decoration:none;background:white}
-a:focus-visible,a:hover{border-color:#245bab;outline:2px solid #245bab}
-.channels a{display:inline-block;padding:.5rem .8rem;margin:.25rem 0}
+:root{color-scheme:light dark;--accent:#245bab;--text:#233044;--surface:#fff;--border:#d0d8e3;--bg:#f7f9fc}
+@media(prefers-color-scheme:dark){:root{--accent:#a1c2ff;--text:#e4eaf1;--surface:#172131;--border:#3c495b;--bg:#111827}}
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;max-width:54rem;margin:7vh auto;padding:1.5rem;color:var(--text);background:var(--bg)}
+h1{font-size:clamp(2.2rem,5vw,3.2rem);line-height:1.15;margin:0}h2{font-size:1.25rem;margin:0 0 .75rem}
+p{margin:.5rem 0 1.2rem}.languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.language{background:var(--surface);border:1px solid var(--border);border-radius:.65rem;padding:1.25rem}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.language h2 a{font-weight:700}.language nav{display:grid;gap:.65rem}.language nav a{display:block;padding:.5rem;border-top:1px solid var(--border)}
+.channels{display:flex;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:1rem}
+@media(max-width:600px){body{margin:1rem auto;padding:1rem}.languages{grid-template-columns:1fr}.language{padding:1rem}}
 </style>
 </head>
 <body>
 <h1>zae-engine</h1>
-<p>0.7.6 / DEV / 개발 / <code>929ab4de6057</code></p>
-<p>Choose your documentation language. / 문서 언어를 선택하세요.</p>
-<nav class="links" aria-label="Documentation languages">
-<a href="en/" lang="en">English</a>
-<a href="ko/" lang="ko">한국어</a>
+<p>0.7.6 / DEV / 개발 / <code>0ae4627898c7</code></p>
+<p>PyTorch research toolkit documentation / PyTorch 연구 도구 공식 문서</p>
+<section class="languages" aria-label="Documentation languages">
+<article class="language" lang="en">
+<h2><a href="en/">English documentation</a></h2>
+<nav aria-label="English">
+<a href="en/getting-started/quickstart.html">Quickstart</a>
+<a href="en/tutorials/index.html">Tutorials</a>
+<a href="en/api/index.html">API reference</a>
+<a href="en/api/modules/index.html">All modules</a>
 </nav>
-<p class="channels"><a href="https://zae-park.github.io/zae-engine/">Stable / 안정</a> <a href="https://zae-park.github.io/zae-engine/dev/">Dev / 개발</a> <a href="https://zae-park.github.io/zae-engine/versions/">Versions / 버전</a></p>
+</article>
+<article class="language" lang="ko">
+<h2><a href="ko/">한국어 문서</a></h2>
+<nav aria-label="한국어">
+<a href="ko/getting-started/quickstart.html">첫 실험 실행하기</a>
+<a href="ko/tutorials/index.html">튜토리얼</a>
+<a href="ko/api/index.html">API 레퍼런스</a>
+<a href="ko/api/modules/index.html">전체 모듈</a>
+</nav>
+</article>
+</section>
+<nav class="channels" aria-label="Documentation channels">
+<a href="https://zae-park.github.io/zae-engine/">Stable / 안정</a>
+<a href="https://zae-park.github.io/zae-engine/dev/">Dev / 개발</a>
+<a href="https://zae-park.github.io/zae-engine/versions/">Versions / 버전</a>
+</nav>
 </body>
 </html>

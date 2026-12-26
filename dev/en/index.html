@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=fd3f3429" />
-    <link rel="stylesheet" type="text/css" href="_static/zae.css?v=317ff808" />
+    <link rel="stylesheet" type="text/css" href="_static/zae.css?v=9805fdc2" />
   
   <!-- So that users can add custom icons -->
   <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -130,7 +130,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 929ab4de6057">
+      <div class="navbar-item"><span class="zae-version" title="dev / 0ae4627898c7">
   0.7.6 / dev
 </span></div>
     
@@ -399,25 +399,37 @@
   <section class="tex2jax_ignore mathjax_ignore" id="zae-engine">
 <h1>zae-engine<a class="headerlink" href="#zae-engine" title="Link to this heading">#</a></h1>
 <p><strong>Composable tools for AI research with PyTorch.</strong></p>
-<p>Specify the task, reuse the engineering components, and keep control of your experiments. Use an entire training workflow or just the model, data, loss, metric, and scheduler components you need.</p>
+<p>Reuse training, model building, data processing, losses and metrics while keeping control of your research task.</p>
+<div class="zae-home-actions">
+<a class="zae-primary" href="getting-started/quickstart.html">Run your first experiment</a>
+<a href="api/modules/index.html">Browse all modules</a>
+</div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>zae-engine
 </pre></div>
 </div>
-<p>The published PyPI package and this documentation checkout may differ. Read <a class="reference internal" href="getting-started/install.html"><span class="doc std std-doc">installation and version selection</span></a> before running examples.</p>
+<p>Check <a class="reference internal" href="getting-started/install.html"><span class="doc std std-doc">installation and version selection</span></a>: the PyPI package and this documentation source may differ.</p>
+<section id="learn-and-explore">
+<h2>Learn and explore<a class="headerlink" href="#learn-and-explore" title="Link to this heading">#</a></h2>
 <div class="zae-home-grid">
-<a href="getting-started/index.html"><strong>Getting started</strong>Install, choose an environment, and run your first experiment.</a>
-<a href="guide/index.html"><strong>User guide</strong>Understand and combine the reusable components.</a>
-<a href="tutorials/index.html"><strong>Tutorials</strong>Run small, self-contained research examples.</a>
-<a href="api/index.html"><strong>API reference</strong>Find signatures, parameters, and public import paths.</a>
+<a href="getting-started/index.html"><strong>Getting started</strong>Installation and first training loop.</a>
+<a href="guide/index.html"><strong>User guide</strong>Understand how components work together.</a>
+<a href="tutorials/index.html"><strong>Tutorials</strong>Classification, segmentation, reconstruction and VAE examples.</a>
+<a href="api/index.html"><strong>API reference</strong>Signatures, parameters, return values and methods.</a>
 </div>
-<section id="design-at-a-glance">
-<h2>Design at a glance<a class="headerlink" href="#design-at-a-glance" title="Link to this heading">#</a></h2>
-<ul class="simple">
-<li><p><strong>Separate research from execution.</strong> Implement task-specific forward/loss functions in a Trainer subclass instead of rebuilding the training loop.</p></li>
-<li><p><strong>Compose rather than replace.</strong> Use model builders and optional add-ons with PyTorch modules you already own.</p></li>
-<li><p><strong>Use components independently.</strong> A metric, collator, model, or scheduler does not require Trainer.</p></li>
-<li><p><strong>Verify claims.</strong> The development roadmap distinguishes implemented behavior from unverified GPU, checkpoint, and deployment goals.</p></li>
-</ul>
+</section>
+<section id="find-a-component">
+<h2>Find a component<a class="headerlink" href="#find-a-component" title="Link to this heading">#</a></h2>
+<div class="zae-component-grid">
+<a href="api/trainer/index.html"><strong>Trainer</strong>Training loop, progress, add-ons</a>
+<a href="api/data/index.html"><strong>Data</strong>Datasets, collators, preprocessing</a>
+<a href="api/models/index.html"><strong>Models</strong>Foundations, builders, converters</a>
+<a href="api/objectives/index.html"><strong>Losses &amp; metrics</strong>Objectives, evaluation</a>
+<a href="api/components/index.html"><strong>Neural networks</strong>Blocks, layers, activations</a>
+<a href="api/schedulers/index.html"><strong>Schedulers</strong>Learning-rate schedules</a>
+<a href="api/operations/index.html"><strong>Utilities</strong>Operations, examples</a>
+<a href="api/modules/index.html"><strong>All modules</strong>Full Python package hierarchy</a>
+</div>
+<p><a class="reference internal" href="development/index.html"><span class="doc std std-doc">Development, verification and releases</span></a></p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -461,7 +473,8 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#design-at-a-glance">Design at a glance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learn-and-explore">Learn and explore</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#find-a-component">Find a component</a></li>
 </ul>
   </nav></div>
 

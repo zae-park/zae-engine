@@ -1,11 +1,12 @@
 API reference
 ==========================
 
-Curated public API reference. Signatures and docstrings are extracted from source. Optional integrations are documented without importing their backends. Examples and behavior guarantees are covered separately in the user guide.
+Find curated APIs by task, or browse the complete source module index with signatures, parameters, return values and methods where specified in the source.
 
 .. toctree::
    :maxdepth: 1
 
+   modules/index
    trainer/index
    data/index
    models/index

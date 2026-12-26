@@ -3,5 +3,8 @@ SE1d
 
 공개 import: ``from zae_engine.nn_night import SE1d``
 
+구현 모듈: ``zae_engine.nn_night.blocks.spatial_attention``.
+
 .. autoapiclass:: zae_engine.nn_night.SE1d
+   :members: channel_wise, forward
 

@@ -3,5 +3,8 @@ SchedulerBase
 
 공개 import: ``from zae_engine.schedulers import SchedulerBase``
 
+구현 모듈: ``zae_engine.schedulers.core``.
+
 .. autoapiclass:: zae_engine.schedulers.SchedulerBase
+   :members: get_lr
 

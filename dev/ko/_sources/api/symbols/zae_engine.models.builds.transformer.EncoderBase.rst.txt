@@ -1,0 +1,8 @@
+EncoderBase
+======================
+
+소스 import 경로: ``from zae_engine.models.builds.transformer import EncoderBase``
+
+.. autoapiclass:: zae_engine.models.builds.transformer.EncoderBase
+   :members: forward
+

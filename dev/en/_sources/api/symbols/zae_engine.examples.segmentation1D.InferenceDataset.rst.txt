@@ -1,0 +1,11 @@
+InferenceDataset
+================================
+
+Source import path: ``from zae_engine.examples.segmentation1D import InferenceDataset``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+Legacy research example; not part of the six validated tutorials. External data or optional dependencies may be required.
+
+.. autoapiclass:: zae_engine.examples.segmentation1D.InferenceDataset
+

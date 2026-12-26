@@ -3,5 +3,7 @@ mse
 
 공개 import: ``from zae_engine.metrics import mse``
 
+구현 모듈: ``zae_engine.metrics.signals``.
+
 .. autoapifunction:: zae_engine.metrics.mse
 

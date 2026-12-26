@@ -3,5 +3,8 @@ NestedUNet
 
 공개 import: ``from zae_engine.models import NestedUNet``
 
+구현 모듈: ``zae_engine.models.builds.nested_autoencoder``.
+
 .. autoapiclass:: zae_engine.models.NestedUNet
+   :members: forward
 

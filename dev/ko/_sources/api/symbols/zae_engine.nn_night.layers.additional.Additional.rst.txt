@@ -1,0 +1,8 @@
+Additional
+====================
+
+소스 import 경로: ``from zae_engine.nn_night.layers.additional import Additional``
+
+.. autoapiclass:: zae_engine.nn_night.layers.additional.Additional
+   :members: forward
+

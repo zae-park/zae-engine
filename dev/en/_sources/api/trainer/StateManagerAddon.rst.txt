@@ -3,5 +3,8 @@ StateManagerAddon
 
 Public import: ``from zae_engine.trainer.addons import StateManagerAddon``
 
+Defined in ``zae_engine.trainer.addons.state_manager``.
+
 .. autoapiclass:: zae_engine.trainer.addons.StateManagerAddon
+   :members: apply
 

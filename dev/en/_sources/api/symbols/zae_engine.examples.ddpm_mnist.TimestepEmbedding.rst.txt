@@ -1,0 +1,10 @@
+TimestepEmbedding
+==================================
+
+Source import path: ``from zae_engine.examples.ddpm_mnist import TimestepEmbedding``
+
+Legacy research example; not part of the six validated tutorials. External data or optional dependencies may be required.
+
+.. autoapiclass:: zae_engine.examples.ddpm_mnist.TimestepEmbedding
+   :members: forward
+

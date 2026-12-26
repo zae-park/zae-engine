@@ -3,5 +3,8 @@ Spliter
 
 Public import: ``from zae_engine.data import Spliter``
 
+Defined in ``zae_engine.data.collate.modules``.
+
 .. autoapiclass:: zae_engine.data.Spliter
+   :members: __call__
 

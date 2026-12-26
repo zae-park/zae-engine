@@ -3,5 +3,7 @@ confusion_matrix
 
 공개 import: ``from zae_engine.metrics import confusion_matrix``
 
+구현 모듈: ``zae_engine.metrics.confusion``.
+
 .. autoapifunction:: zae_engine.metrics.confusion_matrix
 

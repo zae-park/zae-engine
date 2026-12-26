@@ -3,5 +3,7 @@ signal_to_noise
 
 Public import: ``from zae_engine.metrics import signal_to_noise``
 
+Defined in ``zae_engine.metrics.signals``.
+
 .. autoapifunction:: zae_engine.metrics.signal_to_noise
 

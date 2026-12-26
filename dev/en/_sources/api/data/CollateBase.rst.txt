@@ -3,6 +3,8 @@ CollateBase
 
 Public import: ``from zae_engine.data import CollateBase``
 
+Defined in ``zae_engine.data.collate.core``.
+
 .. autoapiclass:: zae_engine.data.CollateBase
-   :members: add_fn, set_batch, io_check, accumulate, __call__
+   :members: io_check, add_fn, set_batch, accumulate, __call__, wrap
 

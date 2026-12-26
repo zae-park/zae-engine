@@ -3,5 +3,7 @@ miou
 
 Public import: ``from zae_engine.metrics import miou``
 
+Defined in ``zae_engine.metrics.iou``.
+
 .. autoapifunction:: zae_engine.metrics.miou
 

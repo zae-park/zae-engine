@@ -1,0 +1,7 @@
+shape_check
+======================
+
+Source import path: ``from zae_engine.utils.decorators._shape_check import shape_check``
+
+.. autoapifunction:: zae_engine.utils.decorators._shape_check.shape_check
+

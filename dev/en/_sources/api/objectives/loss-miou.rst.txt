@@ -3,5 +3,7 @@ mIoU
 
 Public import: ``from zae_engine.loss import mIoU``
 
+Defined in ``zae_engine.loss.iou``.
+
 .. autoapifunction:: zae_engine.loss.mIoU
 

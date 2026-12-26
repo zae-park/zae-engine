@@ -1,0 +1,7 @@
+image_from_url
+============================
+
+Source import path: ``from zae_engine.utils.io import image_from_url``
+
+.. autoapifunction:: zae_engine.utils.io.image_from_url
+

@@ -1,0 +1,68 @@
+zae_engine.models.foundations.resnet
+========================================================================
+
+.. py:module:: zae_engine.models.foundations.resnet
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.models.foundations.resnet.cbam_injection"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbam_injection.html#zae_engine.models.foundations.resnet.cbam_injection"><code>cbam_injection</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.cbamresnet101"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet101.html#zae_engine.models.foundations.resnet.cbamresnet101"><code>cbamresnet101</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.cbamresnet152"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet152.html#zae_engine.models.foundations.resnet.cbamresnet152"><code>cbamresnet152</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.cbamresnet18"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet18.html#zae_engine.models.foundations.resnet.cbamresnet18"><code>cbamresnet18</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.cbamresnet34"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet34.html#zae_engine.models.foundations.resnet.cbamresnet34"><code>cbamresnet34</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.cbamresnet50"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet50.html#zae_engine.models.foundations.resnet.cbamresnet50"><code>cbamresnet50</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.resnet101"><a href="../../../../../models/resnet101.html#zae_engine.models.foundations.resnet101"><code>resnet101</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.resnet152"><a href="../../../../../models/resnet152.html#zae_engine.models.foundations.resnet152"><code>resnet152</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.resnet18"><a href="../../../../../models/resnet18.html#zae_engine.models.foundations.resnet18"><code>resnet18</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.resnet34"><a href="../../../../../models/resnet34.html#zae_engine.models.foundations.resnet34"><code>resnet34</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.resnet50"><a href="../../../../../models/resnet50.html#zae_engine.models.foundations.resnet50"><code>resnet50</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.resnet_deco"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.resnet_deco.html#zae_engine.models.foundations.resnet.resnet_deco"><code>resnet_deco</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.se_injection"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.se_injection.html#zae_engine.models.foundations.resnet.se_injection"><code>se_injection</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.seresnet101"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet101.html#zae_engine.models.foundations.resnet.seresnet101"><code>seresnet101</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.seresnet152"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet152.html#zae_engine.models.foundations.resnet.seresnet152"><code>seresnet152</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.seresnet18"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet18.html#zae_engine.models.foundations.resnet.seresnet18"><code>seresnet18</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.seresnet34"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet34.html#zae_engine.models.foundations.resnet.seresnet34"><code>seresnet34</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.models.foundations.resnet.seresnet50"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet50.html#zae_engine.models.foundations.resnet.seresnet50"><code>seresnet50</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.models.foundations.resnet.resnet_deco
+   /api/symbols/zae_engine.models.foundations.resnet.se_injection
+   /api/symbols/zae_engine.models.foundations.resnet.cbam_injection
+   /api/symbols/zae_engine.models.foundations.resnet.seresnet18
+   /api/symbols/zae_engine.models.foundations.resnet.seresnet34
+   /api/symbols/zae_engine.models.foundations.resnet.seresnet50
+   /api/symbols/zae_engine.models.foundations.resnet.seresnet101
+   /api/symbols/zae_engine.models.foundations.resnet.seresnet152
+   /api/symbols/zae_engine.models.foundations.resnet.cbamresnet18
+   /api/symbols/zae_engine.models.foundations.resnet.cbamresnet34
+   /api/symbols/zae_engine.models.foundations.resnet.cbamresnet50
+   /api/symbols/zae_engine.models.foundations.resnet.cbamresnet101
+   /api/symbols/zae_engine.models.foundations.resnet.cbamresnet152

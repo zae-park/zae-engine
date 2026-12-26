@@ -3,5 +3,8 @@ CBAM1d
 
 공개 import: ``from zae_engine.nn_night import CBAM1d``
 
+구현 모듈: ``zae_engine.nn_night.blocks.spatial_attention``.
+
 .. autoapiclass:: zae_engine.nn_night.CBAM1d
+   :members: spatial_wise, forward
 

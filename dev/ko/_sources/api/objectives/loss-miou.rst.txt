@@ -3,5 +3,7 @@ mIoU
 
 공개 import: ``from zae_engine.loss import mIoU``
 
+구현 모듈: ``zae_engine.loss.iou``.
+
 .. autoapifunction:: zae_engine.loss.mIoU
 

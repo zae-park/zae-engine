@@ -3,5 +3,8 @@ PrecisionMixerAddon
 
 Public import: ``from zae_engine.trainer.addons import PrecisionMixerAddon``
 
+Defined in ``zae_engine.trainer.addons.mix_precision``.
+
 .. autoapiclass:: zae_engine.trainer.addons.PrecisionMixerAddon
+   :members: apply
 

@@ -3,5 +3,7 @@ ParquetDataset
 
 Public import: ``from zae_engine.data import ParquetDataset``
 
+Defined in ``zae_engine.data.dataset.parquet``.
+
 .. autoapiclass:: zae_engine.data.ParquetDataset
 

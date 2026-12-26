@@ -3,5 +3,7 @@ resnet34
 
 공개 import: ``from zae_engine.models.foundations import resnet34``
 
+구현 모듈: ``zae_engine.models.foundations.resnet``.
+
 .. autoapifunction:: zae_engine.models.foundations.resnet34
 

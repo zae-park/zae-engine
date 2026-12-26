@@ -4,4 +4,5 @@ WandBLoggerAddon
 Public import: ``from zae_engine.trainer.addons.web_logger import WandBLoggerAddon``
 
 .. autoapiclass:: zae_engine.trainer.addons.web_logger.WandBLoggerAddon
+   :members: apply
 

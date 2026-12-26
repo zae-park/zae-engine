@@ -3,8 +3,12 @@ CNNBase
 
 공개 import: ``from zae_engine.models import CNNBase``
 
+구현 모듈: ``zae_engine.models.builds.cnn``.
+
+소스에 시그니처는 있으나 Docstring이 없습니다. 사용법 및 반환 동작은 별도로 검증되지 않았습니다.
+
 블록 종류, 입력/출력 채널, 폭, 단계별 깊이로 2D CNN을 구성합니다. dilation 옵션은 검토 중입니다.
 
 .. autoapiclass:: zae_engine.models.CNNBase
-   :members: forward, get_output_shape
+   :members: initializer, zero_initializer, get_output_shape, make_body, forward
 

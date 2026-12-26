@@ -3,5 +3,8 @@ SchedulerChain
 
 공개 import: ``from zae_engine.schedulers import SchedulerChain``
 
+구현 모듈: ``zae_engine.schedulers.core``.
+
 .. autoapiclass:: zae_engine.schedulers.SchedulerChain
+   :members: sanity_check, step, get_lr
 

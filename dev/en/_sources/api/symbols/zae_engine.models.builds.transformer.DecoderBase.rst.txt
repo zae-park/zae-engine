@@ -1,0 +1,8 @@
+DecoderBase
+======================
+
+Source import path: ``from zae_engine.models.builds.transformer import DecoderBase``
+
+.. autoapiclass:: zae_engine.models.builds.transformer.DecoderBase
+   :members: forward
+

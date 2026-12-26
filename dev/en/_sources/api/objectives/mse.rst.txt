@@ -3,5 +3,7 @@ mse
 
 Public import: ``from zae_engine.metrics import mse``
 
+Defined in ``zae_engine.metrics.signals``.
+
 .. autoapifunction:: zae_engine.metrics.mse
 
