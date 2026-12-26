@@ -1,0 +1,9 @@
+CheckpointError
+==============================
+
+공개 import: ``from zae_engine.trainer.addons import CheckpointError``
+
+구현 모듈: ``zae_engine.trainer._checkpoint``.
+
+.. autoapiclass:: zae_engine.trainer.addons.CheckpointError
+

@@ -1,0 +1,7 @@
+rng_state
+==================
+
+소스 import 경로: ``from zae_engine.trainer._checkpoint import rng_state``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.rng_state
+

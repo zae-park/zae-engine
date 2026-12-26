@@ -1,0 +1,7 @@
+atomic_path
+======================
+
+Source import path: ``from zae_engine.trainer._checkpoint import atomic_path``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.atomic_path
+

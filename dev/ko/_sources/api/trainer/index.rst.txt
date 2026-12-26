@@ -13,6 +13,7 @@
    HookResult
    AddOnMerger
    AddOnError
+   CheckpointError
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon

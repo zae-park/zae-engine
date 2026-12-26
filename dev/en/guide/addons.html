@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6692e59742d6">
+      <div class="navbar-item"><span class="zae-version" title="dev / e645faeffcff">
   0.7.6 / dev
 </span></div>
     
@@ -477,12 +477,12 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/StateManagerAddon.html"><span class="doc std std-doc">StateManagerAddon</span></a></p></td>
-<td><p>Checkpoint I/O</p></td>
-<td><p>Versioned resume and scheduler state are pending</p></td>
+<td><p>Best model export and resumable checkpoints</p></td>
+<td><p>Resuming works in a single process only</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/PrecisionMixerAddon.html"><span class="doc std std-doc">PrecisionMixerAddon</span></a></p></td>
 <td><p>Precision execution</p></td>
-<td><p>Actual AMP overflow and mixed-precision verification pending</p></td>
+<td><p>Logic tested on CPU, not yet on real GPUs</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/MultiGPUAddon.html"><span class="doc std std-doc">MultiGPUAddon</span></a></p></td>
 <td><p>Distributed execution</p></td>
@@ -495,6 +495,76 @@
 </tbody>
 </table>
 </div>
+<section id="saving-and-resuming">
+<h2>Saving and resuming<a class="headerlink" href="#saving-and-resuming" title="Link to this heading">#</a></h2>
+<p>StateManagerAddon writes two kinds of files to <code class="docutils literal notranslate"><span class="pre">save_path</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Written</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>model.ckpt or model.safetensor, optimizer.zae, scheduler.zae</p></td>
+<td><p>When the loss improves</p></td>
+<td><p>Best model</p></td>
+</tr>
+<tr class="row-odd"><td><p>resume.ckpt</p></td>
+<td><p>Every <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> completed epochs. The default 0 turns it off</p></td>
+<td><p>Continue training</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To continue, build the trainer as before and load the checkpoint. <code class="docutils literal notranslate"><span class="pre">run</span></code> counts additional epochs, so pass only the remaining ones.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">StateManagerAddon</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">scheduler</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s2">"./checkpoints/resume.ckpt"</span><span class="p">):</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">load_checkpoint</span><span class="p">()</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">total_epochs</span> <span class="o">-</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The checkpoint holds the model, optimizer, scheduler, fp16 scaler, progress, best loss, random states and lifecycle add-on states.</p></li>
+<li><p>Training always continues from the end of a saved epoch. Work done after it is repeated.</p></li>
+<li><p>Results match an uninterrupted run only if your model, data and operations are deterministic. The state of a DataLoader’s own generator and of persistent workers is not saved.</p></li>
+<li><p>A file that is damaged, unsafe or made for a different setup raises <a class="reference internal" href="../api/trainer/CheckpointError.html"><span class="doc std std-doc">CheckpointError</span></a>, and the trainer stays unchanged. There is no partial restore. Use <code class="docutils literal notranslate"><span class="pre">apply_weights</span></code> to load only a model.</p></li>
+<li><p>An interrupted write keeps the previous file. It may leave a <code class="docutils literal notranslate"><span class="pre">.tmp</span></code> file, which you can delete.</p></li>
+<li><p>Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.</p></li>
+<li><p>Distributed training cannot write resumable checkpoints yet.</p></li>
+</ul>
+</section>
+<section id="mixed-precision">
+<h2>Mixed precision<a class="headerlink" href="#mixed-precision" title="Link to this heading">#</a></h2>
+<p>PrecisionMixerAddon selects a mode with the <code class="docutils literal notranslate"><span class="pre">precision</span></code> argument.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p>Behavior</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>auto</p></td>
+<td><p>On CUDA, bf16 if every device supports it natively, otherwise fp16. On CPU, fp32</p></td>
+</tr>
+<tr class="row-odd"><td><p>fp32</p></td>
+<td><p>No autocast</p></td>
+</tr>
+<tr class="row-even"><td><p>fp16</p></td>
+<td><p>Autocast with gradient scaling. CUDA only</p></td>
+</tr>
+<tr class="row-odd"><td><p>bf16</p></td>
+<td><p>Autocast without scaling. CPU, or CUDA with native support</p></td>
+</tr>
+<tr class="row-even"><td><p>list</p></td>
+<td><p>First supported entry, for example <code class="docutils literal notranslate"><span class="pre">[&quot;bf16&quot;,</span> <span class="pre">&quot;fp16&quot;]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An unsupported mode raises ValueError instead of running at another precision. <code class="docutils literal notranslate"><span class="pre">trainer.active_precision</span></code> shows the mode in use. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or <code class="docutils literal notranslate"><span class="pre">optimizer_updates</span></code>. The first few fp16 updates are often skipped while the scale settles.</p>
+</section>
 <section id="lifecycle-add-ons">
 <h2>Lifecycle add-ons<a class="headerlink" href="#lifecycle-add-ons" title="Link to this heading">#</a></h2>
 <p>Use <a class="reference internal" href="../api/trainer/LifecycleAddon.html"><span class="doc std std-doc">LifecycleAddon</span></a> when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one <code class="docutils literal notranslate"><span class="pre">add_on</span></code> call. This is part of the development version, not of published release 0.7.6.</p>
@@ -534,7 +604,7 @@
 <li><p>A stop takes effect before the next nonempty batch. If training or validation batches remain, that epoch is not committed. <code class="docutils literal notranslate"><span class="pre">trainer.request_stop(reason)</span></code> does the same from outside a hook and only sets a flag.</p></li>
 <li><p>Payloads are typed, stored under the add-on ID and discarded when the next run starts.</p></li>
 <li><p>Keyword-only parameters of the add-on’s <code class="docutils literal notranslate"><span class="pre">__init__</span></code> become arguments of the extended Trainer.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">trainer.addon_state_dict()</span></code> and <code class="docutils literal notranslate"><span class="pre">trainer.load_addon_state_dict(states)</span></code> handle versioned add-on state. StateManagerAddon does not save it yet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.addon_state_dict()</span></code> and <code class="docutils literal notranslate"><span class="pre">trainer.load_addon_state_dict(states)</span></code> handle versioned add-on state. Resumable checkpoints include it.</p></li>
 <li><p>Direct <code class="docutils literal notranslate"><span class="pre">run_epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">run_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">inference</span></code> calls emit no events.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Stop training when validation stops improving, and report every committed epoch."""</span>
@@ -698,6 +768,8 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-resuming">Saving and resuming</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-precision">Mixed precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combining-add-ons">Combining add-ons</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#current-limits">Current limits</a></li>

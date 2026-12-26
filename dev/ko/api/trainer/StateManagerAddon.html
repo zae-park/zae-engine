@@ -49,7 +49,7 @@
     <link rel="index" title="색인" href="../../genindex.html" />
     <link rel="search" title="검색" href="../../search.html" />
     <link rel="next" title="PrecisionMixerAddon" href="PrecisionMixerAddon.html" />
-    <link rel="prev" title="AddOnError" href="AddOnError.html" />
+    <link rel="prev" title="CheckpointError" href="CheckpointError.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6692e59742d6">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / e645faeffcff">
   0.7.6 / 개발
 </span></div>
     
@@ -450,6 +450,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
@@ -475,6 +476,7 @@
 <li class="toctree-l2"><a class="reference internal" href="HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnMerger.html">AddOnMerger</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnError.html">AddOnError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CheckpointError.html">CheckpointError</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -623,21 +625,32 @@
 <p>구현 모듈: <code class="docutils literal notranslate"><span class="pre">zae_engine.trainer.addons.state_manager</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.trainer.addons.StateManagerAddon">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.</span></span><span class="sig-name descname"><span class="pre">StateManagerAddon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ckpt'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.StateManagerAddon" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.</span></span><span class="sig-name descname"><span class="pre">StateManagerAddon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ckpt'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_every</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.StateManagerAddon" title="Link to this definition">#</a></dt>
 <dd><p>Add-on to manage model, optimizer, and scheduler state.</p>
 <p>This add-on provides functionality for saving and loading the state of the model,
 optimizer, and scheduler during training. It supports <cite>.ckpt</cite> and <cite>.safetensor</cite>
 formats for storing model weights.</p>
+<p>Two kinds of files are separate:</p>
+<ul class="simple">
+<li><p>The best model. model.&lt;save_format&gt;, optimizer.zae and scheduler.zae are replaced whenever the loss improves.</p></li>
+<li><p>The resumable checkpoint. resume.ckpt holds everything needed to continue after the last saved epoch.</p></li>
+</ul>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>save_path</strong> (<em>str</em>) – Path to the directory where the model, optimizer, and scheduler states will be saved.</p></li>
 <li><p><strong>save_format</strong> (<em>str</em><em>, </em><em>optional</em>) – Format to save the model state, either ‘ckpt’ or ‘safetensor’. Default is ‘ckpt’.</p></li>
+<li><p><strong>checkpoint_every</strong> (<em>int</em><em>, </em><em>optional</em>) – Write resume.ckpt after every given number of completed epochs. Default is 0, which never writes it
+automatically.</p></li>
 </ul>
 </dd>
 </dl>
 <p class="rubric">Methods</p>
 <dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">save_checkpoint(filename=None)</span></code></dt><dd><p>Write a resumable checkpoint.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">load_checkpoint(filename=None,</span> <span class="pre">strict=True)</span></code></dt><dd><p>Restore a resumable checkpoint completely, or leave the trainer unchanged.</p>
+</dd>
 <dt><code class="docutils literal notranslate"><span class="pre">save_state()</span></code></dt><dd><p>Save the state of the model, optimizer, and scheduler.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">load_state(allow_legacy_pickle=False)</span></code></dt><dd><p>Load trusted state files using restricted loading by default.
@@ -653,6 +666,10 @@ Explicitly opt in only for trusted legacy optimizer/scheduler pickle files.</p>
 <p class="rubric">참고</p>
 <p>This add-on automatically saves the model state whenever a better state is
 detected during training based on loss.</p>
+<p>Each file is replaced only after it was written completely. A failed write keeps the previous file.</p>
+<p>Resuming continues after the last saved epoch. Results match an uninterrupted run if the model, data and
+operations are deterministic. States of a DataLoader’s own generator, persistent workers and loss histories
+are not saved. In-memory best weights are not saved either, but the best model file remains.</p>
 <p class="rubric">예제</p>
 <p>Adding StateManagerAddon to a Trainer:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
@@ -668,6 +685,13 @@ detected during training based on loss.</p>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">save_path</span><span class="o">=</span><span class="s1">'./checkpoints'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Continuing an interrupted training of 10 epochs, with the trainer built as before:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">'./checkpoints'</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s1">'./checkpoints/resume.ckpt'</span><span class="p">):</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">trainer</span><span class="o">.</span><span class="n">load_checkpoint</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">10</span> <span class="o">-</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">)</span>
 </pre></div>
 </div>
 <dl class="py method">
@@ -731,12 +755,12 @@ the base class.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="AddOnError.html"
+       href="CheckpointError.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">이전</p>
-        <p class="prev-next-title">AddOnError</p>
+        <p class="prev-next-title">CheckpointError</p>
       </div>
     </a>
     <a class="right-next"

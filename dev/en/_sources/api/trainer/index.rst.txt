@@ -13,6 +13,7 @@ Training and add-ons
    HookResult
    AddOnMerger
    AddOnError
+   CheckpointError
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon

@@ -33,6 +33,8 @@ zae_engine.trainer.addons
    </li>
    <li id="zae_engine.trainer.addons.AddOnSpec"><a href="../../../../trainer/AddOnSpec.html#zae_engine.trainer.addons.AddOnSpec"><code>AddOnSpec</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
    </li>
+   <li id="zae_engine.trainer.addons.CheckpointError"><a href="../../../../trainer/CheckpointError.html#zae_engine.trainer.addons.CheckpointError"><code>CheckpointError</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._checkpoint</small>
+   </li>
    <li id="zae_engine.trainer.addons.HookResult"><a href="../../../../trainer/HookResult.html#zae_engine.trainer.addons.HookResult"><code>HookResult</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
    </li>
    <li id="zae_engine.trainer.addons.LifecycleAddon"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon"><code>LifecycleAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.core</small>

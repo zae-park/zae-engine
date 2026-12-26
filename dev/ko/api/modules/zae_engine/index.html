@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6692e59742d6">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / e645faeffcff">
   0.7.6 / 개발
 </span></div>
     
@@ -450,6 +450,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="trainer/_checkpoint/index.html">_checkpoint</a></li>
 <li class="toctree-l4"><a class="reference internal" href="trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="trainer/_trainer/index.html">_trainer</a></li>
@@ -475,6 +476,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../trainer/HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../trainer/AddOnMerger.html">AddOnMerger</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../trainer/AddOnError.html">AddOnError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trainer/CheckpointError.html">CheckpointError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../trainer/StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../trainer/PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../trainer/MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -726,7 +728,7 @@
 <li id="zae_engine.print_confusion_matrix"><a href="../../symbols/zae_engine.metrics.confusion.print_confusion_matrix.html#zae_engine.metrics.confusion.print_confusion_matrix"><code>print_confusion_matrix</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.metrics.confusion</small>
 </li>
 <li id="zae_engine.ProgressChecker"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker"><code>ProgressChecker</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._trainer</small>
-<details><summary>메서드 (8)</summary><ul><li id="zae_engine.ProgressChecker.completed_epochs"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.completed_epochs"><code>completed_epochs</code></a></li><li id="zae_engine.ProgressChecker.consumed_batches"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.consumed_batches"><code>consumed_batches</code></a></li><li id="zae_engine.ProgressChecker.update_step"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_step"><code>update_step</code></a></li><li id="zae_engine.ProgressChecker.update_epoch"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_epoch"><code>update_epoch</code></a></li><li id="zae_engine.ProgressChecker.set_epoch"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.set_epoch"><code>set_epoch</code></a></li><li id="zae_engine.ProgressChecker.get_step"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.get_step"><code>get_step</code></a></li><li id="zae_engine.ProgressChecker.get_epoch"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.get_epoch"><code>get_epoch</code></a></li><li id="zae_engine.ProgressChecker.init_state"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.init_state"><code>init_state</code></a></li></ul></details>
+<details><summary>메서드 (10)</summary><ul><li id="zae_engine.ProgressChecker.completed_epochs"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.completed_epochs"><code>completed_epochs</code></a></li><li id="zae_engine.ProgressChecker.consumed_batches"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.consumed_batches"><code>consumed_batches</code></a></li><li id="zae_engine.ProgressChecker.update_step"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_step"><code>update_step</code></a></li><li id="zae_engine.ProgressChecker.update_epoch"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_epoch"><code>update_epoch</code></a></li><li id="zae_engine.ProgressChecker.set_epoch"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.set_epoch"><code>set_epoch</code></a></li><li id="zae_engine.ProgressChecker.get_step"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.get_step"><code>get_step</code></a></li><li id="zae_engine.ProgressChecker.get_epoch"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.get_epoch"><code>get_epoch</code></a></li><li id="zae_engine.ProgressChecker.state_dict"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.state_dict"><code>state_dict</code></a></li><li id="zae_engine.ProgressChecker.load_state_dict"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.load_state_dict"><code>load_state_dict</code></a></li><li id="zae_engine.ProgressChecker.init_state"><a href="../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.init_state"><code>init_state</code></a></li></ul></details>
 </li>
 <li id="zae_engine.Residual"><a href="../../components/Residual.html#zae_engine.nn_night.Residual"><code>Residual</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.nn_night.layers.residual_connection</small>
 <details><summary>메서드 (1)</summary><ul><li id="zae_engine.Residual.forward"><a href="../../components/Residual.html#zae_engine.nn_night.Residual.forward"><code>forward</code></a></li></ul></details>

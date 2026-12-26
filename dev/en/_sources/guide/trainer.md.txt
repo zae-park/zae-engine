@@ -17,6 +17,6 @@ Evaluation uses test_step without gradient updates. A validation loader is optio
 
 In the development P1-01 contract, [ProgressChecker](../api/trainer/ProgressChecker) distinguishes completed nonempty training epochs, successfully logged batches (including evaluation), and successful optimizer updates. Batch scheduling follows successful updates; epoch scheduling follows completed nonempty training passes, even when an update is skipped. An empty pass does not commit an epoch.
 
-A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. Existing precision and distributed integrations must be validated independently. The full checkpoint/resume contract is still under development.
+A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. PrecisionMixerAddon uses the same hooks. The distributed integration must be validated independently. See the [add-on guide](addons.md) for saving and resuming.
 
 See [the runnable CPU quickstart](../getting-started/quickstart) for the complete task subclass.

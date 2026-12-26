@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6692e59742d6">
+      <div class="navbar-item"><span class="zae-version" title="dev / e645faeffcff">
   0.7.6 / dev
 </span></div>
     
@@ -479,7 +479,7 @@
 <section id="progress-and-scheduling">
 <h2>Progress and scheduling<a class="headerlink" href="#progress-and-scheduling" title="Link to this heading">#</a></h2>
 <p>In the development P1-01 contract, <a class="reference internal" href="../api/trainer/ProgressChecker.html"><span class="doc std std-doc">ProgressChecker</span></a> distinguishes completed nonempty training epochs, successfully logged batches (including evaluation), and successful optimizer updates. Batch scheduling follows successful updates; epoch scheduling follows completed nonempty training passes, even when an update is skipped. An empty pass does not commit an epoch.</p>
-<p>A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. Existing precision and distributed integrations must be validated independently. The full checkpoint/resume contract is still under development.</p>
+<p>A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. PrecisionMixerAddon uses the same hooks. The distributed integration must be validated independently. See the <a class="reference internal" href="addons.html"><span class="std std-doc">add-on guide</span></a> for saving and resuming.</p>
 <p>See <a class="reference internal" href="../getting-started/quickstart.html"><span class="doc std std-doc">the runnable CPU quickstart</span></a> for the complete task subclass.</p>
 </section>
 </section>

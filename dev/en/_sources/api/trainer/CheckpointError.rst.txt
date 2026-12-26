@@ -1,0 +1,9 @@
+CheckpointError
+==============================
+
+Public import: ``from zae_engine.trainer.addons import CheckpointError``
+
+Defined in ``zae_engine.trainer._checkpoint``.
+
+.. autoapiclass:: zae_engine.trainer.addons.CheckpointError
+

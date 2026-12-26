@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6692e59742d6">
+      <div class="navbar-item"><span class="zae-version" title="dev / e645faeffcff">
   0.7.6 / dev
 </span></div>
     
@@ -449,6 +449,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
@@ -474,6 +475,7 @@
 <li class="toctree-l2"><a class="reference internal" href="HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnMerger.html">AddOnMerger</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnError.html">AddOnError</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CheckpointError.html">CheckpointError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -679,9 +681,21 @@
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.ProgressChecker.load_state_dict">
+<span class="sig-name descname"><span class="pre">load_state_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.ProgressChecker.load_state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Restore the result of state_dict.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer.ProgressChecker.set_epoch">
 <span class="sig-name descname"><span class="pre">set_epoch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epoch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.ProgressChecker.set_epoch" title="Link to this definition">#</a></dt>
 <dd><p>Restore the one-based epoch without changing the step count.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.ProgressChecker.state_dict">
+<span class="sig-name descname"><span class="pre">state_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.trainer.ProgressChecker.state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Return the three core counters.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -753,7 +767,9 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.get_epoch"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.get_epoch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.get_step"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.get_step()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.init_state"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.init_state()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.load_state_dict"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.load_state_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.set_epoch"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.set_epoch()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.state_dict"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.state_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.update_epoch"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.update_epoch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.ProgressChecker.update_step"><code class="docutils literal notranslate"><span class="pre">ProgressChecker.update_step()</span></code></a></li>
 </ul>
