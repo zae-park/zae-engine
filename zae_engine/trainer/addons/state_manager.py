@@ -1,12 +1,36 @@
 import os
 import pickle
+import platform
 import zipfile
-import torch
+from importlib import metadata
+from typing import Optional, Type
+
 import safetensors.torch
-from typing import Type
+import torch
+import torch.distributed as dist
 
 from .._lifecycle import AddOnSpec
+from .._checkpoint import (
+    CheckpointError,
+    atomic_path,
+    read_checkpoint,
+    rng_state,
+    set_rng_state,
+    snapshot,
+    write_checkpoint,
+)
 from .core import AddOnBase, T
+
+
+def _package_version() -> str:
+    try:
+        return metadata.version("zae-engine")
+    except metadata.PackageNotFoundError:
+        return "unknown"  # running from a source tree
+
+
+def _type_name(value) -> Optional[str]:
+    return None if value is None else f"{type(value).__module__}.{type(value).__qualname__}"
 
 
 class StateManagerAddon(AddOnBase):
@@ -17,15 +41,27 @@ class StateManagerAddon(AddOnBase):
     optimizer, and scheduler during training. It supports `.ckpt` and `.safetensor`
     formats for storing model weights.
 
+    Two kinds of files are separate:
+
+    - The best model. model.<save_format>, optimizer.zae and scheduler.zae are replaced whenever the loss improves.
+    - The resumable checkpoint. resume.ckpt holds everything needed to continue after the last saved epoch.
+
     Parameters
     ----------
     save_path : str
         Path to the directory where the model, optimizer, and scheduler states will be saved.
     save_format : str, optional
         Format to save the model state, either 'ckpt' or 'safetensor'. Default is 'ckpt'.
+    checkpoint_every : int, optional
+        Write resume.ckpt after every given number of completed epochs. Default is 0, which never writes it
+        automatically.
 
     Methods
     -------
+    save_checkpoint(filename=None)
+        Write a resumable checkpoint.
+    load_checkpoint(filename=None, strict=True)
+        Restore a resumable checkpoint completely, or leave the trainer unchanged.
     save_state()
         Save the state of the model, optimizer, and scheduler.
     load_state(allow_legacy_pickle=False)
@@ -43,6 +79,12 @@ class StateManagerAddon(AddOnBase):
     This add-on automatically saves the model state whenever a better state is
     detected during training based on loss.
 
+    Each file is replaced only after it was written completely. A failed write keeps the previous file.
+
+    Resuming continues after the last saved epoch. Results match an uninterrupted run if the model, data and
+    operations are deterministic. States of a DataLoader's own generator, persistent workers and loss histories
+    are not saved. In-memory best weights are not saved either, but the best model file remains.
+
     Examples
     --------
     Adding StateManagerAddon to a Trainer:
@@ -59,13 +101,21 @@ class StateManagerAddon(AddOnBase):
     >>>     save_path='./checkpoints'
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
+
+    Continuing an interrupted training of 10 epochs, with the trainer built as before:
+
+    >>> trainer = MyTrainer(..., save_path='./checkpoints', checkpoint_every=1)
+    >>> if os.path.exists('./checkpoints/resume.ckpt'):
+    >>>     trainer.load_checkpoint()
+    >>> trainer.run(n_epoch=10 - trainer.progress_checker.completed_epochs, loader=train_loader)
     """
 
     addon_spec = AddOnSpec("zae.state_manager", provides={"checkpoint"})
 
-    def __init__(self, save_path: str, save_format: str = "ckpt"):
+    def __init__(self, save_path: str, save_format: str = "ckpt", checkpoint_every: int = 0):
         self.save_path = save_path
         self.save_format = save_format
+        self.checkpoint_every = checkpoint_every
 
     @classmethod
     def apply(cls, base_cls: Type[T]) -> Type[T]:
@@ -73,6 +123,12 @@ class StateManagerAddon(AddOnBase):
             def __init__(self, *args, **kwargs):
                 self.save_path = kwargs.pop("save_path")
                 self.save_format = kwargs.pop("save_format", "ckpt")
+                self.checkpoint_every = kwargs.pop("checkpoint_every", 0)
+                if self.save_format not in ("ckpt", "safetensor"):
+                    raise ValueError(f"save_format must be 'ckpt' or 'safetensor', got {self.save_format!r}.")
+                if type(self.checkpoint_every) is not int or self.checkpoint_every < 0:
+                    raise ValueError("checkpoint_every must be a nonnegative integer.")
+                self._at_commit = False
                 super().__init__(*args, **kwargs)
                 if not os.path.exists(self.save_path):
                     os.makedirs(self.save_path)
@@ -83,19 +139,177 @@ class StateManagerAddon(AddOnBase):
                     self.save_state()
                 return is_better
 
+            def _run_epochs(self, *args, **kwargs):
+                if self.checkpoint_every:
+                    self._check_single_process()  # before training instead of after the first epoch
+                super()._run_epochs(*args, **kwargs)
+
+            def _epoch_committed(self) -> None:
+                super()._epoch_committed()
+                if self.checkpoint_every and self.progress_checker.completed_epochs % self.checkpoint_every == 0:
+                    self._at_commit = True
+                    try:
+                        self.save_checkpoint()
+                    finally:
+                        self._at_commit = False
+
+            @staticmethod
+            def _check_single_process() -> None:
+                if dist.is_available() and dist.is_initialized() and dist.get_world_size() > 1:
+                    raise CheckpointError("Resumable checkpoints do not support distributed training yet.")
+
+            def _unwrapped_model(self) -> torch.nn.Module:
+                wrappers = (torch.nn.DataParallel, torch.nn.parallel.DistributedDataParallel)
+                return self.model.module if isinstance(self.model, wrappers) else self.model
+
+            def _amp_scaler(self) -> Optional[torch.amp.GradScaler]:
+                scaler = getattr(self, "scaler", None)
+                return scaler if isinstance(scaler, torch.amp.GradScaler) else None
+
+            def _checkpoint_state(self) -> dict:
+                """Copy of everything that load_checkpoint restores."""
+                scaler = self._amp_scaler()
+                devices = [torch.device(device) for device in self.device]
+                return {
+                    "model": snapshot(self._unwrapped_model().state_dict(), "model"),
+                    "optimizer": None if self.optimizer is None else snapshot(self.optimizer.state_dict(), "optimizer"),
+                    "scheduler": None if self.scheduler is None else snapshot(self.scheduler.state_dict(), "scheduler"),
+                    "scaler": None if scaler is None else snapshot(scaler.state_dict(), "scaler"),
+                    "progress": self.progress_checker.state_dict(),
+                    "best_loss": float(self.loss_buffer),
+                    "rng": snapshot(rng_state(devices), "rng"),
+                    "addons": snapshot(self.addon_state_dict(), "addons"),
+                    "meta": self._checkpoint_meta(),
+                }
+
+            def _checkpoint_meta(self) -> dict:
+                return {
+                    # These must match when loading.
+                    "optimizer": _type_name(self.optimizer),
+                    "scheduler": _type_name(self.scheduler),
+                    "scheduler_step_on_batch": bool(self.scheduler_step_on_batch),
+                    "precision": getattr(self, "active_precision", "fp32"),
+                    # These only describe the origin of the file.
+                    "versions": {
+                        "zae_engine": _package_version(),
+                        "torch": str(torch.__version__),
+                        "python": platform.python_version(),
+                    },
+                }
+
+            def save_checkpoint(self, filename: Optional[str] = None) -> str:
+                """
+                Write a resumable checkpoint and return its path.
+
+                It covers the model, optimizer, scheduler, gradient scaler, progress counters, best loss, random
+                states and lifecycle add-on states. Call it between runs. During a run, use checkpoint_every.
+
+                Parameters
+                ----------
+                filename : str, optional
+                    Target file. Default is resume.ckpt in save_path.
+                """
+                self._check_single_process()
+                if self._run_state is not None and not self._at_commit:
+                    raise CheckpointError("save_checkpoint cannot be called during a run. Use checkpoint_every.")
+                filename = os.path.join(self.save_path, "resume.ckpt") if filename is None else os.fspath(filename)
+                write_checkpoint(self._checkpoint_state(), filename)
+                return filename
+
+            def load_checkpoint(self, filename: Optional[str] = None, strict: bool = True) -> None:
+                """
+                Restore a checkpoint written by save_checkpoint, using weights-only loading.
+
+                The file is checked before anything changes, and the previous state is put back if
+                restoring fails. There is no partial restore. Use apply_weights to load only a model.
+
+                Parameters
+                ----------
+                filename : str, optional
+                    Source file. Default is resume.ckpt in save_path.
+                strict : bool, optional
+                    Require the same lifecycle add-ons as in the file. If False, add-ons missing on
+                    either side are skipped. Everything else must always match.
+
+                Raises
+                ------
+                CheckpointError
+                    If the file is damaged, has another version or does not fit this trainer.
+                """
+                self._check_single_process()
+                if self._run_state is not None:
+                    raise CheckpointError("load_checkpoint cannot be called during a run.")
+                state = read_checkpoint(os.path.join(self.save_path, "resume.ckpt") if filename is None else filename)
+                self._check_compatible(state, strict)
+                before = self._checkpoint_state()
+                try:
+                    self._restore_checkpoint(state, strict)
+                except BaseException as e:
+                    self._restore_checkpoint(before, strict=True)
+                    if not isinstance(e, Exception):
+                        raise
+                    raise CheckpointError(f"The checkpoint could not be restored: {e}") from e
+
+            def _check_compatible(self, state: dict, strict: bool) -> None:
+                saved, current = state["meta"], self._checkpoint_meta()
+                problems = [
+                    f"{name} is {saved.get(name)!r} in the file but {current[name]!r} in the trainer"
+                    for name in ("optimizer", "scheduler", "scheduler_step_on_batch", "precision")
+                    if saved.get(name) != current[name]
+                ]
+                if (state["scaler"] is None) != (self._amp_scaler() is None):
+                    problems.append("only one of the file and the trainer uses a gradient scaler")
+                model = self._unwrapped_model().state_dict()
+                missing, unexpected = model.keys() - state["model"].keys(), state["model"].keys() - model.keys()
+                if missing or unexpected:
+                    problems.append(f"model keys differ, missing {sorted(missing)}, unexpected {sorted(unexpected)}")
+                for key in sorted(model.keys() & state["model"].keys()):
+                    ours, theirs = model[key], state["model"][key]
+                    if isinstance(ours, torch.Tensor) and (ours.shape, ours.dtype) != (
+                        getattr(theirs, "shape", None),
+                        getattr(theirs, "dtype", None),
+                    ):
+                        problems.append(f"model entry {key!r} has another shape or dtype")
+                try:
+                    self._matching_addon_states(state["addons"], strict)
+                except ValueError as e:
+                    problems.append(str(e))
+                if problems:
+                    raise CheckpointError("The checkpoint does not fit this trainer:\n- " + "\n- ".join(problems))
+
+            def _restore_checkpoint(self, state: dict, strict: bool) -> None:
+                self._unwrapped_model().load_state_dict(state["model"])
+                if self.optimizer is not None:
+                    self.optimizer.load_state_dict(state["optimizer"])
+                if self.scheduler is not None:
+                    self.scheduler.load_state_dict(state["scheduler"])
+                if self._amp_scaler() is not None:
+                    self._amp_scaler().load_state_dict(state["scaler"])
+                self.progress_checker.load_state_dict(state["progress"])
+                self.loss_buffer = float(state["best_loss"])
+                self.load_addon_state_dict(state["addons"], strict)
+                # Last, because restoring other parts may draw random numbers.
+                set_rng_state(state["rng"], [torch.device(device) for device in self.device])
+
             def save_model(self, filename: str) -> None:
-                if self.save_format == "ckpt":
+                if self.save_format == "safetensor":
+                    with atomic_path(filename) as temporary:
+                        safetensors.torch.save_file(self.model.state_dict(), temporary)
+                elif hasattr(filename, "write"):
                     torch.save(self.model.state_dict(), filename)
-                elif self.save_format == "safetensor":
-                    safetensors.torch.save_file(self.model.state_dict(), filename)
+                else:
+                    with atomic_path(filename) as temporary:
+                        torch.save(self.model.state_dict(), temporary)
 
             def save_optimizer(self) -> None:
                 if self.optimizer is not None:
-                    torch.save(self.optimizer.state_dict(), os.path.join(self.save_path, "optimizer.zae"))
+                    with atomic_path(os.path.join(self.save_path, "optimizer.zae")) as temporary:
+                        torch.save(self.optimizer.state_dict(), temporary)
 
             def save_scheduler(self) -> None:
                 if self.scheduler is not None:
-                    torch.save(self.scheduler.state_dict(), os.path.join(self.save_path, "scheduler.zae"))
+                    with atomic_path(os.path.join(self.save_path, "scheduler.zae")) as temporary:
+                        torch.save(self.scheduler.state_dict(), temporary)
 
             def save_result(self) -> None:
                 # TODO: Save result for validation set (or test)
@@ -104,6 +318,8 @@ class StateManagerAddon(AddOnBase):
             def save_state(self) -> None:
                 """
                 Save the state of the model, optimizer, and scheduler.
+
+                This exports the best model. It is not enough to resume training. See save_checkpoint.
                 """
                 self.save_model(os.path.join(self.save_path, f"model.{self.save_format}"))
                 self.save_optimizer()
@@ -141,7 +357,7 @@ class StateManagerAddon(AddOnBase):
                         return pickle.load(stream)
 
                 # Read all present files before mutating model/optimizer/scheduler
-                # state. Atomic application/resume belongs to P1-06.
+                # state. load_checkpoint also rolls back a failed restore.
                 model_state = optimizer_state = scheduler_state = None
                 if self.save_format == "ckpt" and os.path.exists(model_file):
                     model_state = torch.load(model_file, map_location="cpu", weights_only=True)

@@ -1,3 +1,32 @@
+# P1-06 — Checkpoint and resume, single process (2026-12-26, review pending)
+
+Branch feat/p1-06-checkpoint on top of feat/p1-04-precision. [Design](../design/phase-1.md). The design makes P1-06 depend on P1-05. The user deferred P1-05, so per-rank random states, rank-zero writes and coordinated errors are left out, and distributed runs with checkpoint_every fail before training.
+
+## Changes
+
+- StateManagerAddon: `checkpoint_every` (default 0), `save_checkpoint` and `load_checkpoint`. Schema version 1 is in `zae_engine/trainer/_checkpoint.py`. Loading is weights-only with no fallback.
+- Automatic checkpoints are written after every on_epoch_commit hook, so add-on state belongs to the saved epoch.
+- Loading checks schema, optimizer and scheduler types, scheduler mode, precision, model shapes and add-ons first. A failure during restore puts the previous state back.
+- All files are replaced atomically, including the best model export. A killed process may leave a .tmp file.
+- `ProgressChecker.state_dict` and `load_state_dict`.
+- Compatibility: an unknown save_format raises ValueError. Before, the model was silently not saved. load_state and its files are unchanged.
+
+## Verification
+
+- Installed wheel: 618 passed, 10 GPU skips, 1 deselection, coverage 84.30%. API imports and strict bilingual docs build passed.
+- Resumed and uninterrupted training end in identical states, including random states, for six scheduler setups, bf16 and fp16 (CPU, device check replaced).
+- Removing one restore step at a time made the resume tests fail for random states, optimizer, scheduler, scaler and add-ons. Best loss was not detected and got its own test.
+- A process killed with SIGKILL while writing the third checkpoint resumed at epoch 2 and ended identical to an uninterrupted run.
+- Not run: CUDA, including test_cuda_resume.
+
+## Open
+
+- Existing bug, not changed here: `Trainer.weight_buffer` stores references, so the in-memory best weights follow later training and `apply_weights()` without a file does not restore the best epoch. The files are correct.
+
+Next: review and merge P1-04 and P1-06. P1-07 can then start for a single process. P1-05 remains open.
+
+---
+
 # P1-04 — Precision policy (2026-12-26, review pending)
 
 Branch feat/p1-04-precision from dev `6692e59742d6e6afdc92a73a3dd021e412eee66d`. The user asked for P1-04 and then P1-06, and deferred P1-05 because final validation needs several GPUs.

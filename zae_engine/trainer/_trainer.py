@@ -188,6 +188,11 @@ class Trainer(ABC):
         strict : bool, optional
             Require exactly the installed add-on IDs. If False, load only the IDs in common.
         """
+        for _, addon, record in self._matching_addon_states(states, strict):
+            addon.load_state_dict(record["state"], record["version"])
+
+    def _matching_addon_states(self, states: Dict[str, dict], strict: bool) -> list:
+        """Check add-on states without changing any add-on."""
         addons = dict(self._lifecycle_addons)
         if strict and states.keys() != addons.keys():
             raise ValueError(
@@ -204,8 +209,7 @@ class Trainer(ABC):
                     f"State version {version!r} of add-on {addon_id!r} is not supported. "
                     f"Installed version is {addon.state_version}."
                 )
-        for _, addon, record in selected:
-            addon.load_state_dict(record["state"], record["version"])
+        return selected
 
     def _to_cpu(self, *args) -> Union[Tuple[torch.Tensor, ...], torch.Tensor]:
         """
@@ -390,6 +394,10 @@ class Trainer(ABC):
                         **_scalars({"loss": loss}),
                     },
                 )
+                self._epoch_committed()
+
+    def _epoch_committed(self) -> None:
+        """Called after every on_epoch_commit hook, when the state of all add-ons belongs to this epoch."""
 
     @contextmanager
     def _preserve_mode(self, *, on_error_only=False):
@@ -869,6 +877,20 @@ class ProgressChecker:
             The current epoch count.
         """
         return self.__epoch
+
+    def state_dict(self) -> Dict[str, int]:
+        """Return the three core counters."""
+        return {name: getattr(self, name) for name in ("completed_epochs", "consumed_batches", "optimizer_updates")}
+
+    def load_state_dict(self, state: Dict[str, int]) -> None:
+        """Restore the result of state_dict."""
+        if not isinstance(state, dict) or state.keys() != self.state_dict().keys():
+            raise ValueError("Progress state must contain exactly the three core counters.")
+        if any(type(value) is not int or value < 0 for value in state.values()):
+            raise ValueError("Progress counters must be nonnegative integers.")
+        self.__epoch = state["completed_epochs"] + 1
+        self.__step = state["consumed_batches"] + 1
+        self.optimizer_updates = state["optimizer_updates"]
 
     def init_state(self):
         """Initialize the state by resetting step and epoch counts to 1."""

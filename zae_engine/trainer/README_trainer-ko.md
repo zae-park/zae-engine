@@ -70,7 +70,7 @@ Trainer 서브패키지는 `AddOnBase` 클래스를 통해 분산 학습, 상태
 ### 주요 애드온
 
 #### StateManagerAddon
-모델 상태, 옵티마이저 상태 및 스케줄러 상태를 저장하고 불러오는 기능을 제공합니다. `.ckpt` 및 `.safetensor` 형식을 지원하여 보안성과 유연성을 제공합니다.
+모델 상태, 옵티마이저 상태 및 스케줄러 상태를 저장하고 불러오는 기능을 제공합니다. `.ckpt` 및 `.safetensor` 형식을 지원하여 보안성과 유연성을 제공합니다. `checkpoint_every=1`을 지정하면 에포크마다 resume.ckpt도 저장하며, `load_checkpoint()`로 이어서 학습합니다.
 
 #### MultiGPUAddon
 DDP(Distributed Data Parallel)를 사용하여 여러 GPU에서 분산 학습을 지원합니다. PyTorch의 분산 학습 유틸리티와 통합되어 대규모 모델의 학습 속도를 크게 향상시킬 수 있습니다.

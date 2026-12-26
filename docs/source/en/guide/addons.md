@@ -6,10 +6,37 @@ A task subclass should not have to implement checkpoint writing, precision handl
 
 | Component | Role | Current limitation |
 | --- | --- | --- |
-| [StateManagerAddon](../api/trainer/StateManagerAddon) | Checkpoint I/O | Versioned resume and scheduler state are pending |
+| [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resuming works in a single process only |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Logic tested on CPU, not yet on real GPUs |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
 | Web logger | Optional W&B integration | Credential-dependent integration is not validated by CPU tests |
+
+## Saving and resuming
+
+StateManagerAddon writes two kinds of files to `save_path`.
+
+| File | Written | Purpose |
+| --- | --- | --- |
+| model.ckpt or model.safetensor, optimizer.zae, scheduler.zae | When the loss improves | Best model |
+| resume.ckpt | Every `checkpoint_every` completed epochs. The default 0 turns it off | Continue training |
+
+To continue, build the trainer as before and load the checkpoint. `run` counts additional epochs, so pass only the remaining ones.
+
+```python
+MyTrainer = Trainer.add_on(StateManagerAddon)
+trainer = MyTrainer(model, device, "train", optimizer, scheduler, save_path="./checkpoints", checkpoint_every=1)
+if os.path.exists("./checkpoints/resume.ckpt"):
+    trainer.load_checkpoint()
+trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_loader, valid_loader)
+```
+
+- The checkpoint holds the model, optimizer, scheduler, fp16 scaler, progress, best loss, random states and lifecycle add-on states.
+- Training always continues from the end of a saved epoch. Work done after it is repeated.
+- Results match an uninterrupted run only if your model, data and operations are deterministic. The state of a DataLoader's own generator and of persistent workers is not saved.
+- A file that is damaged, unsafe or made for a different setup raises [CheckpointError](../api/trainer/CheckpointError), and the trainer stays unchanged. There is no partial restore. Use `apply_weights` to load only a model.
+- An interrupted write keeps the previous file. It may leave a `.tmp` file, which you can delete.
+- Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.
+- Distributed training cannot write resumable checkpoints yet.
 
 ## Mixed precision
 
@@ -43,7 +70,7 @@ Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to
 - A stop takes effect before the next nonempty batch. If training or validation batches remain, that epoch is not committed. `trainer.request_stop(reason)` does the same from outside a hook and only sets a flag.
 - Payloads are typed, stored under the add-on ID and discarded when the next run starts.
 - Keyword-only parameters of the add-on's `__init__` become arguments of the extended Trainer.
-- `trainer.addon_state_dict()` and `trainer.load_addon_state_dict(states)` handle versioned add-on state. StateManagerAddon does not save it yet.
+- `trainer.addon_state_dict()` and `trainer.load_addon_state_dict(states)` handle versioned add-on state. Resumable checkpoints include it.
 - Direct `run_epoch`, `run_batch` and `inference` calls emit no events.
 
 ```{literalinclude} /examples/lifecycle_addon.py

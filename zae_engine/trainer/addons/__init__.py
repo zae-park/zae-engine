@@ -1,5 +1,6 @@
 from .._lifecycle import AddOnSpec, HookResult, TrainingContext
 from .._merger import AddOnError, AddOnMerger
+from .._checkpoint import CheckpointError
 from .core import AddOnBase, LifecycleAddon
 from .mpu import MultiGPUAddon
 from .state_manager import StateManagerAddon

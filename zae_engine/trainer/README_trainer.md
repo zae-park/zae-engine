@@ -70,7 +70,7 @@ The Trainer sub-package supports various add-ons via the `AddOnBase` class, whic
 ### Main Add-ons
 
 #### StateManagerAddon
-Provides functionality to save and load checkpoints during model training, including the model state, optimizer state, and scheduler state. Supports `.ckpt` and `.safetensor` formats for secure and flexible checkpoint management.
+Provides functionality to save and load checkpoints during model training, including the model state, optimizer state, and scheduler state. Supports `.ckpt` and `.safetensor` formats for secure and flexible checkpoint management. With `checkpoint_every=1` it also writes resume.ckpt after each epoch, and `load_checkpoint()` continues from it.
 
 #### MultiGPUAddon
 Adds multi-GPU support for distributed training using DDP (Distributed Data Parallel), allowing models to be trained across multiple GPUs in parallel. Includes seamless integration with PyTorch's distributed training utilities.

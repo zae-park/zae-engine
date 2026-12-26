@@ -6,10 +6,37 @@
 
 | 구성 요소 | 역할 | 현재 제약 |
 | --- | --- | --- |
-| [StateManagerAddon](../api/trainer/StateManagerAddon) | 체크포인트 입출력 | 버전 기반 재개 및 스케줄러 상태 개선 예정 |
+| [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 재개는 단일 프로세스에서만 지원 |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | 로직은 CPU에서 검증, 실제 GPU 검증은 예정 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 분산 학습 | 실제 멀티 GPU 검증 대기 |
 | 웹 로거 | W&B 선택 통합 | 인증이 필요한 연동은 CPU 테스트로 검증되지 않음 |
+
+## 저장과 재개
+
+StateManagerAddon은 `save_path`에 두 종류의 파일을 저장합니다.
+
+| 파일 | 저장 시점 | 용도 |
+| --- | --- | --- |
+| model.ckpt 또는 model.safetensor, optimizer.zae, scheduler.zae | loss가 개선될 때 | 최고 성능 모델 |
+| resume.ckpt | 완료된 에포크 `checkpoint_every`회마다. 기본값 0은 저장하지 않음 | 학습 재개 |
+
+학습을 이어 하려면 trainer를 이전과 똑같이 만들고 체크포인트를 불러옵니다. `run`은 추가로 실행할 에포크 수를 받으므로 남은 수만 전달합니다.
+
+```python
+MyTrainer = Trainer.add_on(StateManagerAddon)
+trainer = MyTrainer(model, device, "train", optimizer, scheduler, save_path="./checkpoints", checkpoint_every=1)
+if os.path.exists("./checkpoints/resume.ckpt"):
+    trainer.load_checkpoint()
+trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_loader, valid_loader)
+```
+
+- 체크포인트에는 모델, 옵티마이저, 스케줄러, fp16 스케일러, 진행도, 최저 loss, 난수 상태, 생명주기 Add-on 상태가 들어 있습니다.
+- 학습은 항상 저장된 에포크가 끝난 지점부터 이어집니다. 그 뒤에 진행한 작업은 다시 실행합니다.
+- 모델, 데이터, 연산이 결정적일 때만 중단 없이 학습한 결과와 같습니다. DataLoader에 따로 지정한 generator와 persistent worker의 상태는 저장하지 않습니다.
+- 파일이 손상됐거나 안전하지 않거나 다른 설정에서 만들어졌다면 [CheckpointError](../api/trainer/CheckpointError)가 발생하고 trainer는 바뀌지 않습니다. 부분 복원은 지원하지 않습니다. 모델만 불러오려면 `apply_weights`를 사용하세요.
+- 저장이 중단되면 이전 파일이 유지됩니다. 이때 남은 `.tmp` 파일은 삭제해도 됩니다.
+- 사용자 정의 스케줄러와 Add-on의 상태에는 텐서, 숫자, 문자열, 리스트, 딕셔너리만 넣을 수 있습니다.
+- 분산 학습에서는 아직 재개용 체크포인트를 저장할 수 없습니다.
 
 ## 혼합 정밀도
 
@@ -43,7 +70,7 @@ PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
 - 중단은 비어 있지 않은 다음 배치 전에 적용됩니다. 학습 또는 검증 배치가 남아 있으면 해당 에포크는 완료로 처리하지 않습니다. 훅 밖에서는 `trainer.request_stop(reason)`을 사용하며, 이 메서드는 플래그만 설정합니다.
 - 페이로드는 타입을 검사해 Add-on ID별로 보관하고, 다음 실행이 시작되면 비웁니다.
 - Add-on `__init__`의 키워드 전용 매개변수는 확장된 Trainer의 인자가 됩니다.
-- `trainer.addon_state_dict()`와 `trainer.load_addon_state_dict(states)`로 버전이 있는 Add-on 상태를 다룹니다. StateManagerAddon은 아직 이 상태를 저장하지 않습니다.
+- `trainer.addon_state_dict()`와 `trainer.load_addon_state_dict(states)`로 버전이 있는 Add-on 상태를 다룹니다. 재개용 체크포인트에 함께 저장됩니다.
 - `run_epoch`, `run_batch`, `inference`를 직접 호출하면 이벤트가 발생하지 않습니다.
 
 ```{literalinclude} /examples/lifecycle_addon.py

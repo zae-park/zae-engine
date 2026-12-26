@@ -12,6 +12,7 @@ GROUPS = [
         ("zae_engine.trainer.addons", "HookResult", "class"),
         ("zae_engine.trainer.addons", "AddOnMerger", "class"),
         ("zae_engine.trainer.addons", "AddOnError", "class"),
+        ("zae_engine.trainer.addons", "CheckpointError", "class"),
         ("zae_engine.trainer.addons", "StateManagerAddon", "class"),
         ("zae_engine.trainer.addons", "PrecisionMixerAddon", "class"),
         ("zae_engine.trainer.addons", "MultiGPUAddon", "class"),
