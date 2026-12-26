@@ -6,6 +6,7 @@ Branch fix/best-weight-buffer from dev `e645faeffcffbcdec1138b78f387052af2f34c9a
 - It now holds one CPU copy of the best weights. Before, it grew by one entry per improvement, all pointing to the same parameters. `weight_buffer["epoch"]` still lists every improvement.
 - load_checkpoint clears the buffer, because those weights do not belong to the restored best loss.
 - Verification: installed wheel 619 passed, 10 skipped. Total coverage: 84.34%. Strict bilingual docs build passed.
+- The dev run of e645fae failed once on Windows 3.12 in the CBAM1d forward test. The test expected an error for random inputs shorter than the kernel, but the padding makes them valid. The expectation was corrected and now covers short inputs every time. The library did not change.
 - CUDA tests are still open. No computer with a GPU was available to the session.
 
 Next: run the CUDA tests of P1-04 and P1-06 on one GPU. Then P1-07 for a single process.
