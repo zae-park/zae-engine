@@ -1,0 +1,7 @@
+compute_gram_matrix
+======================================
+
+Source import path: ``from zae_engine.loss._loss import compute_gram_matrix``
+
+.. autoapifunction:: zae_engine.loss._loss.compute_gram_matrix
+

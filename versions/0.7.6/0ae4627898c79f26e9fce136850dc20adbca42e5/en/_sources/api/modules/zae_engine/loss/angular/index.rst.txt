@@ -1,0 +1,18 @@
+zae_engine.loss.angular
+==============================================
+
+.. py:module:: zae_engine.loss.angular
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.loss.angular.ArcFaceLoss"><a href="../../../../objectives/ArcFaceLoss.html#zae_engine.loss.ArcFaceLoss"><code>ArcFaceLoss</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.loss.angular.ArcFaceLoss.forward"><a href="../../../../objectives/ArcFaceLoss.html#zae_engine.loss.ArcFaceLoss.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+

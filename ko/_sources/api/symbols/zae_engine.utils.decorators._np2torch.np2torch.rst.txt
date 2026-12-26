@@ -1,0 +1,7 @@
+np2torch
+================
+
+소스 import 경로: ``from zae_engine.utils.decorators._np2torch import np2torch``
+
+.. autoapifunction:: zae_engine.utils.decorators._np2torch.np2torch
+

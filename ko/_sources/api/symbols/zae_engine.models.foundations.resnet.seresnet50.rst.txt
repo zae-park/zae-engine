@@ -1,0 +1,7 @@
+seresnet50
+====================
+
+소스 import 경로: ``from zae_engine.models.foundations.resnet import seresnet50``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet.seresnet50
+

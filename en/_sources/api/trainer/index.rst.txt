@@ -1,0 +1,14 @@
+Training and add-ons
+========================================
+
+.. toctree::
+   :maxdepth: 1
+
+   Trainer
+   ProgressChecker
+   AddOnBase
+   StateManagerAddon
+   PrecisionMixerAddon
+   MultiGPUAddon
+   WandBLoggerAddon
+   NeptuneLoggerAddon

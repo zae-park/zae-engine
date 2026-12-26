@@ -1,0 +1,9 @@
+f_beta
+============
+
+Public import: ``from zae_engine.metrics import f_beta``
+
+Defined in ``zae_engine.metrics.count``.
+
+.. autoapifunction:: zae_engine.metrics.f_beta
+

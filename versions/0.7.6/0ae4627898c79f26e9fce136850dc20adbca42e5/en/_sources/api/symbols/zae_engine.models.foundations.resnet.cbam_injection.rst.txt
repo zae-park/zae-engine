@@ -1,0 +1,7 @@
+cbam_injection
+============================
+
+Source import path: ``from zae_engine.models.foundations.resnet import cbam_injection``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet.cbam_injection
+

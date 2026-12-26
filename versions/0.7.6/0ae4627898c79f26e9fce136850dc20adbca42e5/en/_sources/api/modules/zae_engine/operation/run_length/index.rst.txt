@@ -1,0 +1,23 @@
+zae_engine.operation.run_length
+==============================================================
+
+.. py:module:: zae_engine.operation.run_length
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.operation.run_length.Run"><a href="../../../../operations/Run.html#zae_engine.operation.Run"><code>Run</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.operation.run_length.RunLengthCodec"><a href="../../../../operations/RunLengthCodec.html#zae_engine.operation.RunLengthCodec"><code>RunLengthCodec</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (4)</summary><ul><li id="zae_engine.operation.run_length.RunLengthCodec.encode"><a href="../../../../operations/RunLengthCodec.html#zae_engine.operation.RunLengthCodec.encode"><code>encode</code></a></li><li id="zae_engine.operation.run_length.RunLengthCodec.decode"><a href="../../../../operations/RunLengthCodec.html#zae_engine.operation.RunLengthCodec.decode"><code>decode</code></a></li><li id="zae_engine.operation.run_length.RunLengthCodec.sanitize"><a href="../../../../operations/RunLengthCodec.html#zae_engine.operation.RunLengthCodec.sanitize"><code>sanitize</code></a></li><li id="zae_engine.operation.run_length.RunLengthCodec.__call__"><a href="../../../../operations/RunLengthCodec.html#zae_engine.operation.RunLengthCodec.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.operation.run_length.RunList"><a href="../../../../operations/RunList.html#zae_engine.operation.RunList"><code>RunList</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (2)</summary><ul><li id="zae_engine.operation.run_length.RunList.raw"><a href="../../../../operations/RunList.html#zae_engine.operation.RunList.raw"><code>raw</code></a></li><li id="zae_engine.operation.run_length.RunList.filtered"><a href="../../../../operations/RunList.html#zae_engine.operation.RunList.filtered"><code>filtered</code></a></li></ul></details>
+   </li>
+   </ul>
+

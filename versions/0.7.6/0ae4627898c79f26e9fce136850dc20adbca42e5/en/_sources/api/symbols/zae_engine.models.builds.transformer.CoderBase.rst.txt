@@ -1,0 +1,7 @@
+CoderBase
+==================
+
+Source import path: ``from zae_engine.models.builds.transformer import CoderBase``
+
+.. autoapiclass:: zae_engine.models.builds.transformer.CoderBase
+

@@ -1,0 +1,10 @@
+MultiGPUAddon
+==========================
+
+공개 import: ``from zae_engine.trainer.addons import MultiGPUAddon``
+
+구현 모듈: ``zae_engine.trainer.addons.mpu``.
+
+.. autoapiclass:: zae_engine.trainer.addons.MultiGPUAddon
+   :members: apply
+

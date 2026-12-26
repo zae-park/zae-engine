@@ -1,0 +1,23 @@
+zae_engine.metrics.bijective
+========================================================
+
+.. py:module:: zae_engine.metrics.bijective
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.metrics.bijective.BijectiveMetrix"><a href="../../../../symbols/zae_engine.metrics.bijective.BijectiveMetrix.html#zae_engine.metrics.bijective.BijectiveMetrix"><code>BijectiveMetrix</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (4)</summary><ul><li id="zae_engine.metrics.bijective.BijectiveMetrix.run_pairing"><a href="../../../../symbols/zae_engine.metrics.bijective.BijectiveMetrix.html#zae_engine.metrics.bijective.BijectiveMetrix.run_pairing"><code>run_pairing</code></a></li><li id="zae_engine.metrics.bijective.BijectiveMetrix.map_and_confusion"><a href="../../../../symbols/zae_engine.metrics.bijective.BijectiveMetrix.html#zae_engine.metrics.bijective.BijectiveMetrix.map_and_confusion"><code>map_and_confusion</code></a></li><li id="zae_engine.metrics.bijective.BijectiveMetrix.bijective_confusion"><a href="../../../../symbols/zae_engine.metrics.bijective.BijectiveMetrix.html#zae_engine.metrics.bijective.BijectiveMetrix.bijective_confusion"><code>bijective_confusion</code></a></li><li id="zae_engine.metrics.bijective.BijectiveMetrix.summary"><a href="../../../../symbols/zae_engine.metrics.bijective.BijectiveMetrix.html#zae_engine.metrics.bijective.BijectiveMetrix.summary"><code>summary</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.metrics.bijective.BijectiveMetrix

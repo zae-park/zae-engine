@@ -1,0 +1,9 @@
+GIoU
+========
+
+Public import: ``from zae_engine.loss import GIoU``
+
+Defined in ``zae_engine.loss.iou``.
+
+.. autoapifunction:: zae_engine.loss.GIoU
+

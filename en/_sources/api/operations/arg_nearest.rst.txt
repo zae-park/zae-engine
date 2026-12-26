@@ -1,0 +1,9 @@
+arg_nearest
+======================
+
+Public import: ``from zae_engine.operation import arg_nearest``
+
+Defined in ``zae_engine.operation._operation``.
+
+.. autoapifunction:: zae_engine.operation.arg_nearest
+

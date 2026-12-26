@@ -1,0 +1,21 @@
+zae_engine.models.builds.autoencoder
+========================================================================
+
+.. py:module:: zae_engine.models.builds.autoencoder
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.models.builds.autoencoder.AutoEncoder"><a href="../../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder"><code>AutoEncoder</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (5)</summary><ul><li id="zae_engine.models.builds.autoencoder.AutoEncoder.feature_hook"><a href="../../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.feature_hook"><code>feature_hook</code></a></li><li id="zae_engine.models.builds.autoencoder.AutoEncoder.feature_output_hook"><a href="../../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.feature_output_hook"><code>feature_output_hook</code></a></li><li id="zae_engine.models.builds.autoencoder.AutoEncoder.remove_hooks"><a href="../../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.remove_hooks"><code>remove_hooks</code></a></li><li id="zae_engine.models.builds.autoencoder.AutoEncoder.get_hooks"><a href="../../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.get_hooks"><code>get_hooks</code></a></li><li id="zae_engine.models.builds.autoencoder.AutoEncoder.forward"><a href="../../../../../models/AutoEncoder.html#zae_engine.models.AutoEncoder.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.autoencoder.VAE"><a href="../../../../../models/VAE.html#zae_engine.models.VAE"><code>VAE</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (2)</summary><ul><li id="zae_engine.models.builds.autoencoder.VAE.reparameterize"><a href="../../../../../models/VAE.html#zae_engine.models.VAE.reparameterize"><code>reparameterize</code></a></li><li id="zae_engine.models.builds.autoencoder.VAE.forward"><a href="../../../../../models/VAE.html#zae_engine.models.VAE.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+

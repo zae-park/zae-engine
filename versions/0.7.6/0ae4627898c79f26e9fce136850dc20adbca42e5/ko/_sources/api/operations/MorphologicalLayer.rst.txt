@@ -1,0 +1,10 @@
+MorphologicalLayer
+====================================
+
+공개 import: ``from zae_engine.operation import MorphologicalLayer``
+
+구현 모듈: ``zae_engine.operation._operation``.
+
+.. autoapiclass:: zae_engine.operation.MorphologicalLayer
+   :members: forward
+

@@ -1,0 +1,7 @@
+cbamresnet101
+==========================
+
+Source import path: ``from zae_engine.models.foundations.resnet import cbamresnet101``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet.cbamresnet101
+

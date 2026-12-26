@@ -1,0 +1,10 @@
+VAE
+======
+
+Public import: ``from zae_engine.models import VAE``
+
+Defined in ``zae_engine.models.builds.autoencoder``.
+
+.. autoapiclass:: zae_engine.models.VAE
+   :members: reparameterize, forward
+

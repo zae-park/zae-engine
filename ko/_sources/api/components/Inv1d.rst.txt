@@ -1,0 +1,10 @@
+Inv1d
+==========
+
+공개 import: ``from zae_engine.nn_night import Inv1d``
+
+구현 모듈: ``zae_engine.nn_night.layers.involution``.
+
+.. autoapiclass:: zae_engine.nn_night.Inv1d
+   :members: kernel_generator, forward
+

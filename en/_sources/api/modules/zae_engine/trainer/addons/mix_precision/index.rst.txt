@@ -1,0 +1,18 @@
+zae_engine.trainer.addons.mix_precision
+==============================================================================
+
+.. py:module:: zae_engine.trainer.addons.mix_precision
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.mix_precision.PrecisionMixerAddon"><a href="../../../../../trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon"><code>PrecisionMixerAddon</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.trainer.addons.mix_precision.PrecisionMixerAddon.apply"><a href="../../../../../trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon.apply"><code>apply</code></a></li></ul></details>
+   </li>
+   </ul>
+

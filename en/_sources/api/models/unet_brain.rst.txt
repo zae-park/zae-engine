@@ -1,0 +1,9 @@
+unet_brain
+====================
+
+Public import: ``from zae_engine.models.foundations import unet_brain``
+
+Defined in ``zae_engine.models.foundations.unet``.
+
+.. autoapifunction:: zae_engine.models.foundations.unet_brain
+

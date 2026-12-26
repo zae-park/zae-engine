@@ -1,0 +1,18 @@
+zae_engine.models.builds.nested_autoencoder
+======================================================================================
+
+.. py:module:: zae_engine.models.builds.nested_autoencoder
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.models.builds.nested_autoencoder.NestedUNet"><a href="../../../../../models/NestedUNet.html#zae_engine.models.NestedUNet"><code>NestedUNet</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.models.builds.nested_autoencoder.NestedUNet.forward"><a href="../../../../../models/NestedUNet.html#zae_engine.models.NestedUNet.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+

@@ -1,0 +1,10 @@
+RunList
+==============
+
+공개 import: ``from zae_engine.operation import RunList``
+
+구현 모듈: ``zae_engine.operation.run_length``.
+
+.. autoapiclass:: zae_engine.operation.RunList
+   :members: raw, filtered
+

@@ -1,0 +1,17 @@
+zae_engine.data.dataset.parquet
+==============================================================
+
+.. py:module:: zae_engine.data.dataset.parquet
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.data.dataset.parquet.ParquetDataset"><a href="../../../../../data/ParquetDataset.html#zae_engine.data.ParquetDataset"><code>ParquetDataset</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   </ul>
+

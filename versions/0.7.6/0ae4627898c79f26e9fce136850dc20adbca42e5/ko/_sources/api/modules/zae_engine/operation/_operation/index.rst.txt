@@ -1,0 +1,20 @@
+zae_engine.operation._operation
+==============================================================
+
+.. py:module:: zae_engine.operation._operation
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.operation._operation.arg_nearest"><a href="../../../../operations/arg_nearest.html#zae_engine.operation.arg_nearest"><code>arg_nearest</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.operation._operation.MorphologicalLayer"><a href="../../../../operations/MorphologicalLayer.html#zae_engine.operation.MorphologicalLayer"><code>MorphologicalLayer</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.operation._operation.MorphologicalLayer.forward"><a href="../../../../operations/MorphologicalLayer.html#zae_engine.operation.MorphologicalLayer.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+

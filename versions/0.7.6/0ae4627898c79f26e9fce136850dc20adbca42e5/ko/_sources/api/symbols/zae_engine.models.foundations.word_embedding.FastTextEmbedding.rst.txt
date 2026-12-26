@@ -1,0 +1,8 @@
+FastTextEmbedding
+==================================
+
+소스 import 경로: ``from zae_engine.models.foundations.word_embedding import FastTextEmbedding``
+
+.. autoapiclass:: zae_engine.models.foundations.word_embedding.FastTextEmbedding
+   :members: forward
+

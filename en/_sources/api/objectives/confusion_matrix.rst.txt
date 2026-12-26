@@ -1,0 +1,9 @@
+confusion_matrix
+================================
+
+Public import: ``from zae_engine.metrics import confusion_matrix``
+
+Defined in ``zae_engine.metrics.confusion``.
+
+.. autoapifunction:: zae_engine.metrics.confusion_matrix
+

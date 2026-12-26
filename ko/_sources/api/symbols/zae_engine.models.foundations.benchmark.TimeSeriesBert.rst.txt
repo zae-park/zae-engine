@@ -1,0 +1,8 @@
+TimeSeriesBert
+============================
+
+소스 import 경로: ``from zae_engine.models.foundations.benchmark import TimeSeriesBert``
+
+.. autoapiclass:: zae_engine.models.foundations.benchmark.TimeSeriesBert
+   :members: forward
+

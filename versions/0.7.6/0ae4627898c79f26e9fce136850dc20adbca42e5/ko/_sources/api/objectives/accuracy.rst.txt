@@ -1,0 +1,9 @@
+accuracy
+================
+
+공개 import: ``from zae_engine.metrics import accuracy``
+
+구현 모듈: ``zae_engine.metrics.count``.
+
+.. autoapifunction:: zae_engine.metrics.accuracy
+

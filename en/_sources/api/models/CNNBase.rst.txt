@@ -1,0 +1,14 @@
+CNNBase
+==============
+
+Public import: ``from zae_engine.models import CNNBase``
+
+Defined in ``zae_engine.models.builds.cnn``.
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+Build a 2D CNN from a block type, input/output channels, width and per-stage depths. The dilation option is under review.
+
+.. autoapiclass:: zae_engine.models.CNNBase
+   :members: initializer, zero_initializer, get_output_shape, make_body, forward
+

@@ -1,0 +1,7 @@
+tictoc
+============
+
+Source import path: ``from zae_engine.utils.decorators._tictoc import tictoc``
+
+.. autoapifunction:: zae_engine.utils.decorators._tictoc.tictoc
+

@@ -1,0 +1,18 @@
+zae_engine.trainer.addons.state_manager
+==============================================================================
+
+.. py:module:: zae_engine.trainer.addons.state_manager
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.state_manager.StateManagerAddon"><a href="../../../../../trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon"><code>StateManagerAddon</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.trainer.addons.state_manager.StateManagerAddon.apply"><a href="../../../../../trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon.apply"><code>apply</code></a></li></ul></details>
+   </li>
+   </ul>
+

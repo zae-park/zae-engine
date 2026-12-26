@@ -1,0 +1,18 @@
+zae_engine.trainer.addons.mpu
+==========================================================
+
+.. py:module:: zae_engine.trainer.addons.mpu
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.mpu.MultiGPUAddon"><a href="../../../../../trainer/MultiGPUAddon.html#zae_engine.trainer.addons.MultiGPUAddon"><code>MultiGPUAddon</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.trainer.addons.mpu.MultiGPUAddon.apply"><a href="../../../../../trainer/MultiGPUAddon.html#zae_engine.trainer.addons.MultiGPUAddon.apply"><code>apply</code></a></li></ul></details>
+   </li>
+   </ul>
+

@@ -1,0 +1,9 @@
+ParquetDataset
+============================
+
+공개 import: ``from zae_engine.data import ParquetDataset``
+
+구현 모듈: ``zae_engine.data.dataset.parquet``.
+
+.. autoapiclass:: zae_engine.data.ParquetDataset
+

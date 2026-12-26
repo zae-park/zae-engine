@@ -1,0 +1,10 @@
+SignalScaler
+========================
+
+Public import: ``from zae_engine.data import SignalScaler``
+
+Defined in ``zae_engine.data.collate.modules``.
+
+.. autoapiclass:: zae_engine.data.SignalScaler
+   :members: __call__
+

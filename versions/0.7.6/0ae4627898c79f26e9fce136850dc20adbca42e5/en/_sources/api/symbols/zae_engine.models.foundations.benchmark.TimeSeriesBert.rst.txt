@@ -1,0 +1,8 @@
+TimeSeriesBert
+============================
+
+Source import path: ``from zae_engine.models.foundations.benchmark import TimeSeriesBert``
+
+.. autoapiclass:: zae_engine.models.foundations.benchmark.TimeSeriesBert
+   :members: forward
+

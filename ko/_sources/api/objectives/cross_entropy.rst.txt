@@ -1,0 +1,9 @@
+cross_entropy
+==========================
+
+공개 import: ``from zae_engine.loss import cross_entropy``
+
+구현 모듈: ``zae_engine.loss._loss``.
+
+.. autoapifunction:: zae_engine.loss.cross_entropy
+

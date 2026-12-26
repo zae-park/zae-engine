@@ -1,0 +1,7 @@
+f_beta_from_mat
+==============================
+
+소스 import 경로: ``from zae_engine.metrics.count import f_beta_from_mat``
+
+.. autoapifunction:: zae_engine.metrics.count.f_beta_from_mat
+

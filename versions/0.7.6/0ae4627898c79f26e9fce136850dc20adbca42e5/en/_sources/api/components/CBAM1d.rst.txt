@@ -1,0 +1,10 @@
+CBAM1d
+============
+
+Public import: ``from zae_engine.nn_night import CBAM1d``
+
+Defined in ``zae_engine.nn_night.blocks.spatial_attention``.
+
+.. autoapiclass:: zae_engine.nn_night.CBAM1d
+   :members: spatial_wise, forward
+

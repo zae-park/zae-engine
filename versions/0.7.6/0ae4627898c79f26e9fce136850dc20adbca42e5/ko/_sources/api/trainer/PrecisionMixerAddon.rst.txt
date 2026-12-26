@@ -1,0 +1,10 @@
+PrecisionMixerAddon
+======================================
+
+공개 import: ``from zae_engine.trainer.addons import PrecisionMixerAddon``
+
+구현 모듈: ``zae_engine.trainer.addons.mix_precision``.
+
+.. autoapiclass:: zae_engine.trainer.addons.PrecisionMixerAddon
+   :members: apply
+

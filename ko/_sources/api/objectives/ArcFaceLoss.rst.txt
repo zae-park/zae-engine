@@ -1,0 +1,10 @@
+ArcFaceLoss
+======================
+
+공개 import: ``from zae_engine.loss import ArcFaceLoss``
+
+구현 모듈: ``zae_engine.loss.angular``.
+
+.. autoapiclass:: zae_engine.loss.ArcFaceLoss
+   :members: forward
+

@@ -1,0 +1,10 @@
+Bottleneck
+====================
+
+Public import: ``from zae_engine.nn_night import Bottleneck``
+
+Defined in ``zae_engine.nn_night.blocks.resblock``.
+
+.. autoapiclass:: zae_engine.nn_night.Bottleneck
+   :members: forward
+

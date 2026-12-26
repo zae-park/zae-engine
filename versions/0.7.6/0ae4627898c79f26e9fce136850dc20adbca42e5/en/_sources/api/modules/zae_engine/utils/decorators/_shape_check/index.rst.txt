@@ -1,0 +1,22 @@
+zae_engine.utils.decorators._shape_check
+================================================================================
+
+.. py:module:: zae_engine.utils.decorators._shape_check
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.utils.decorators._shape_check.shape_check"><a href="../../../../../symbols/zae_engine.utils.decorators._shape_check.shape_check.html#zae_engine.utils.decorators._shape_check.shape_check"><code>shape_check</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.utils.decorators._shape_check.shape_check

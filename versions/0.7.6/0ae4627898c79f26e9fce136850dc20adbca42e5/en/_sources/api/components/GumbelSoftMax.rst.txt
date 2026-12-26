@@ -1,0 +1,10 @@
+GumbelSoftMax
+==========================
+
+Public import: ``from zae_engine.nn_night import GumbelSoftMax``
+
+Defined in ``zae_engine.nn_night.layers._gumbel_sotfmax``.
+
+.. autoapiclass:: zae_engine.nn_night.GumbelSoftMax
+   :members: forward, backward
+

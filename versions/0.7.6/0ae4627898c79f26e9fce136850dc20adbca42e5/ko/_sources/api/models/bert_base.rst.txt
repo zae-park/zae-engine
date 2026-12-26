@@ -1,0 +1,11 @@
+bert_base
+==================
+
+공개 import: ``from zae_engine.models.foundations import bert_base``
+
+구현 모듈: ``zae_engine.models.foundations.bert``.
+
+소스에 시그니처는 있으나 Docstring이 없습니다. 사용법 및 반환 동작은 별도로 검증되지 않았습니다.
+
+.. autoapifunction:: zae_engine.models.foundations.bert_base
+

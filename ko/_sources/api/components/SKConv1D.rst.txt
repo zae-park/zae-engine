@@ -1,0 +1,10 @@
+SKConv1D
+================
+
+공개 import: ``from zae_engine.nn_night import SKConv1D``
+
+구현 모듈: ``zae_engine.nn_night.layers.selective_kernel_conv``.
+
+.. autoapiclass:: zae_engine.nn_night.SKConv1D
+   :members: kernel_valid, fuse, forward
+

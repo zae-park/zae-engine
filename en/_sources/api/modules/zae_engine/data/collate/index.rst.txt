@@ -1,0 +1,45 @@
+zae_engine.data.collate
+==============================================
+
+.. py:module:: zae_engine.data.collate
+
+Package
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   core </api/modules/zae_engine/data/collate/core/index>
+   modules </api/modules/zae_engine/data/collate/modules/index>
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.data.collate.Chunk"><a href="../../../../data/Chunk.html#zae_engine.data.Chunk"><code>Chunk</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.modules</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.data.collate.Chunk.__call__"><a href="../../../../data/Chunk.html#zae_engine.data.Chunk.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.data.collate.CollateBase"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase"><code>CollateBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.core</small>
+   <details><summary>Methods (6)</summary><ul><li id="zae_engine.data.collate.CollateBase.io_check"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase.io_check"><code>io_check</code></a></li><li id="zae_engine.data.collate.CollateBase.add_fn"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase.add_fn"><code>add_fn</code></a></li><li id="zae_engine.data.collate.CollateBase.set_batch"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase.set_batch"><code>set_batch</code></a></li><li id="zae_engine.data.collate.CollateBase.accumulate"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase.accumulate"><code>accumulate</code></a></li><li id="zae_engine.data.collate.CollateBase.__call__"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase.__call__"><code>__call__</code></a></li><li id="zae_engine.data.collate.CollateBase.wrap"><a href="../../../../data/CollateBase.html#zae_engine.data.CollateBase.wrap"><code>wrap</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.data.collate.HotEncoder"><a href="../../../../data/HotEncoder.html#zae_engine.data.HotEncoder"><code>HotEncoder</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.modules</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.data.collate.HotEncoder.__call__"><a href="../../../../data/HotEncoder.html#zae_engine.data.HotEncoder.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.data.collate.SignalFilter"><a href="../../../../data/SignalFilter.html#zae_engine.data.SignalFilter"><code>SignalFilter</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.modules</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.data.collate.SignalFilter.__call__"><a href="../../../../data/SignalFilter.html#zae_engine.data.SignalFilter.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.data.collate.SignalScaler"><a href="../../../../data/SignalScaler.html#zae_engine.data.SignalScaler"><code>SignalScaler</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.modules</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.data.collate.SignalScaler.__call__"><a href="../../../../data/SignalScaler.html#zae_engine.data.SignalScaler.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.data.collate.Spliter"><a href="../../../../data/Spliter.html#zae_engine.data.Spliter"><code>Spliter</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.modules</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.data.collate.Spliter.__call__"><a href="../../../../data/Spliter.html#zae_engine.data.Spliter.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.data.collate.UnifiedChunker"><a href="../../../../data/UnifiedChunker.html#zae_engine.data.UnifiedChunker"><code>UnifiedChunker</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.data.collate.modules</small>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.data.collate.UnifiedChunker.__call__"><a href="../../../../data/UnifiedChunker.html#zae_engine.data.UnifiedChunker.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   </ul>
+

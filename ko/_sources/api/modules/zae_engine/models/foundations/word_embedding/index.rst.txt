@@ -1,0 +1,27 @@
+zae_engine.models.foundations.word_embedding
+========================================================================================
+
+.. py:module:: zae_engine.models.foundations.word_embedding
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.models.foundations.word_embedding.FastTextEmbedding"><a href="../../../../../symbols/zae_engine.models.foundations.word_embedding.FastTextEmbedding.html#zae_engine.models.foundations.word_embedding.FastTextEmbedding"><code>FastTextEmbedding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.models.foundations.word_embedding.FastTextEmbedding.forward"><a href="../../../../../symbols/zae_engine.models.foundations.word_embedding.FastTextEmbedding.html#zae_engine.models.foundations.word_embedding.FastTextEmbedding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.foundations.word_embedding.Word2VecEmbedding"><a href="../../../../../symbols/zae_engine.models.foundations.word_embedding.Word2VecEmbedding.html#zae_engine.models.foundations.word_embedding.Word2VecEmbedding"><code>Word2VecEmbedding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.models.foundations.word_embedding.Word2VecEmbedding.forward"><a href="../../../../../symbols/zae_engine.models.foundations.word_embedding.Word2VecEmbedding.html#zae_engine.models.foundations.word_embedding.Word2VecEmbedding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.models.foundations.word_embedding.Word2VecEmbedding
+   /api/symbols/zae_engine.models.foundations.word_embedding.FastTextEmbedding

@@ -1,0 +1,10 @@
+BertEmbedding
+==========================
+
+Source import path: ``from zae_engine.models.foundations.bert import BertEmbedding``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapiclass:: zae_engine.models.foundations.bert.BertEmbedding
+   :members: forward
+
