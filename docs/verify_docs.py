@@ -23,6 +23,7 @@ def verify(root: Path) -> None:
         "segmentation.py": "tutorials/segmentation.html",
         "reconstruction.py": "tutorials/reconstruction.html",
         "conditional_vae.py": "tutorials/conditional-vae.html",
+        "lifecycle_addon.py": "guide/addons.html",
     }
     example_root = Path(__file__).resolve().parent / "examples"
     assert {p.name for p in example_root.glob("*.py")} == set(examples), "Unmapped executable example"

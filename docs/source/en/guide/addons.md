@@ -11,4 +11,31 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
 | Web loggers | Optional W&B / Neptune integrations | Credential-dependent integration is not validated by CPU tests |
 
-Do not assume every ordering or combination of legacy add-ons is safe. Deterministic conflict validation and the typed lifecycle are planned work, not claims about the current release.
+## Lifecycle add-ons
+
+Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one `add_on` call. This is part of the development version, not of published release 0.7.6.
+
+| Hook | When it runs |
+| --- | --- |
+| on_start | Once, before the first epoch |
+| on_epoch_start | Before each pass over the main loader |
+| on_batch_end | After each logged batch, including validation |
+| on_epoch_commit | After validation, the epoch scheduler, the progress update and check_better |
+| on_stop | Once, when a run with a stop request ends without an error |
+| on_error | When the run fails. The exception is raised again |
+| cleanup | Once, in reverse order, for every add-on whose on_start succeeded |
+
+- Hooks receive the trainer and a read-only [TrainingContext](../api/trainer/TrainingContext). They return None or a [HookResult](../api/trainer/HookResult).
+- A stop takes effect before the next nonempty batch. If training or validation batches remain, that epoch is not committed. `trainer.request_stop(reason)` does the same from outside a hook and only sets a flag.
+- Payloads are typed, stored under the add-on ID and discarded when the next run starts.
+- Keyword-only parameters of the add-on's `__init__` become arguments of the extended Trainer.
+- `trainer.addon_state_dict()` and `trainer.load_addon_state_dict(states)` handle versioned add-on state. StateManagerAddon does not save it yet.
+- Direct `run_epoch`, `run_batch` and `inference` calls emit no events.
+
+```{literalinclude} /examples/lifecycle_addon.py
+:language: python
+```
+
+## Current limits
+
+[AddOnSpec](../api/trainer/AddOnSpec) records what an add-on provides, requires and conflicts with. These relationships are not checked yet, and add-ons run in the order you list them. Do not assume every ordering or combination is safe. Conflict validation and automatic ordering are planned.

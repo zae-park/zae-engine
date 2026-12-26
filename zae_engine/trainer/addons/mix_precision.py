@@ -3,6 +3,7 @@ from typing import Type, Union
 import torch
 from torch.cuda.amp import autocast, GradScaler
 
+from .._lifecycle import AddOnSpec
 from .core import AddOnBase
 from .._trainer import T
 
@@ -64,6 +65,8 @@ class PrecisionMixerAddon(AddOnBase):
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
     """
+
+    addon_spec = AddOnSpec("zae.precision", exclusive={"precision"})
 
     @classmethod
     def apply(cls, base_cls: Type[T]) -> Type[T]:

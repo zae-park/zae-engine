@@ -5,6 +5,7 @@ import torch
 import safetensors.torch
 from typing import Type
 
+from .._lifecycle import AddOnSpec
 from .core import AddOnBase, T
 
 
@@ -59,6 +60,8 @@ class StateManagerAddon(AddOnBase):
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
     """
+
+    addon_spec = AddOnSpec("zae.state_manager", provides={"checkpoint"})
 
     def __init__(self, save_path: str, save_format: str = "ckpt"):
         self.save_path = save_path

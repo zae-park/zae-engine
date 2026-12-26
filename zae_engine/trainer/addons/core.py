@@ -1,6 +1,8 @@
-from typing import Type
+import inspect
+from typing import Any, Dict, FrozenSet, Optional, Type
 from abc import ABC, abstractmethod
 
+from .._lifecycle import AddOnSpec, HookResult, TrainingContext, describe_addon
 from .._trainer import T
 
 
@@ -24,6 +26,9 @@ class AddOnBase(ABC):
       to a single Trainer class.
     - Subclasses must override the `apply` method to specify how the add-on modifies
       the behavior of the Trainer class.
+    - Set `addon_spec` to declare a stable ID and relationships. Without it, the qualified class name is
+      used and no interaction with other add-ons is declared. Subclasses inherit the declaration.
+    - Use LifecycleAddon for work that only needs training events instead of method overrides.
 
     Examples
     --------
@@ -56,6 +61,8 @@ class AddOnBase(ABC):
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
     """
+
+    addon_spec: Optional[AddOnSpec] = None
 
     @classmethod
     @abstractmethod
@@ -105,3 +112,106 @@ class AddOnBase(ABC):
         >>> trainer.custom_method()  # Output: Custom method called
         """
         raise NotImplementedError("Add-on must implement the apply method.")
+
+
+class LifecycleAddon(AddOnBase):
+    """
+    Base class for add-ons that observe a run through typed lifecycle hooks.
+
+    Each Trainer instance owns a separate add-on instance. Keyword-only parameters of the
+    add-on's __init__ become keyword arguments of the extended Trainer.
+
+    Attributes
+    ----------
+    addon_spec : AddOnSpec
+        Declare a stable ID when payloads are read by others or state is saved.
+    payload_type : type, optional
+        Type accepted in HookResult.payload. Prefer a frozen dataclass.
+    state_version : int
+        Positive version stored with state_dict. Increase it when the state format changes.
+
+    Notes
+    -----
+    - Trainer.run calls on_start once, then on_epoch_start for every attempted pass, on_batch_end after
+      every logged batch including validation, and on_epoch_commit after validation, the scheduler, progress
+      and check_better. Test mode has no commits.
+    - on_stop is called once if a run with a stop request ends without an error. on_error receives any
+      exception, which is then raised again.
+    - Hooks run in the order the add-ons were applied. cleanup runs once in reverse order, only for add-ons
+      whose on_start returned. An on_start that raises must release what it acquired.
+    - Errors in on_error or cleanup never replace the original one. They are attached to it as notes.
+    - Direct run_epoch, run_batch and inference calls emit no events. Neither do Trainer subclasses that
+      replace run without calling super. Replacing run_epoch loses the batch events.
+    - Acquire resources in on_start, not in __init__, so that every worker process owns its own.
+    - Read counters from the context. Do not change them through the trainer.
+
+    Examples
+    --------
+    >>> class LossLimit(LifecycleAddon):
+    >>>     addon_spec = AddOnSpec("my_project.loss_limit")
+    >>>     def __init__(self, *, max_loss=10.0):
+    >>>         self.max_loss = max_loss
+    >>>     def on_batch_end(self, trainer, context):
+    >>>         if context.metrics.get("loss", 0.0) > self.max_loss:
+    >>>             return HookResult(stop="loss limit exceeded")
+    >>> trainer = MyTrainer.add_on(LossLimit)(model, device, "train", optimizer, max_loss=5.0)
+    """
+
+    payload_type: Optional[type] = None
+    state_version: int = 1
+
+    @classmethod
+    def apply(cls, base_cls: Type[T]) -> Type[T]:
+        """Return a Trainer subclass that creates and registers one add-on per instance."""
+        addon_id = describe_addon(cls).id
+        if any(spec.id == addon_id for spec in base_cls.addon_specs()):
+            raise ValueError(f"Add-on {addon_id!r} is already installed.")
+        options = set()
+        for name, parameter in inspect.signature(cls).parameters.items():
+            if parameter.kind is parameter.KEYWORD_ONLY:
+                options.add(name)
+            elif parameter.kind not in (parameter.VAR_POSITIONAL, parameter.VAR_KEYWORD):
+                raise TypeError(f"{cls.__qualname__}.__init__ parameter {name!r} must be keyword-only.")
+        taken: FrozenSet[str] = getattr(base_cls, "_lifecycle_options", frozenset())
+        if options & taken:
+            raise ValueError(f"Add-on {addon_id!r} reuses options of another add-on: {sorted(options & taken)}.")
+
+        class LifecycleTrainer(base_cls):
+            _lifecycle_options = taken | options
+
+            def __init__(self, *args, **kwargs):
+                addon = cls(**{name: kwargs.pop(name) for name in options & kwargs.keys()})
+                super().__init__(*args, **kwargs)
+                self._register_addon(addon_id, addon)
+
+        return LifecycleTrainer
+
+    def on_start(self, trainer: T, context: TrainingContext) -> Optional[HookResult]:
+        """Acquire resources before the first epoch."""
+
+    def on_epoch_start(self, trainer: T, context: TrainingContext) -> Optional[HookResult]:
+        """Called before each pass over the main loader."""
+
+    def on_batch_end(self, trainer: T, context: TrainingContext) -> Optional[HookResult]:
+        """Called after each logged training, validation or test batch."""
+
+    def on_epoch_commit(self, trainer: T, context: TrainingContext) -> Optional[HookResult]:
+        """Called after a training epoch is counted as completed."""
+
+    def on_stop(self, trainer: T, context: TrainingContext) -> Optional[HookResult]:
+        """Called when a requested stop ended the run."""
+
+    def on_error(self, trainer: T, context: TrainingContext, error: BaseException) -> None:
+        """Called when the run failed. The error is raised again afterwards."""
+
+    def cleanup(self, trainer: T, context: TrainingContext) -> None:
+        """Release resources acquired in on_start."""
+
+    def state_dict(self) -> Dict[str, Any]:
+        """Return the state to save. The default is stateless."""
+        return {}
+
+    def load_state_dict(self, state: Dict[str, Any], version: int) -> None:
+        """Restore state written by this or an older state_version."""
+        if state:
+            raise ValueError(f"{type(self).__qualname__} does not define how to load its state.")

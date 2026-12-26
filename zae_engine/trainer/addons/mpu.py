@@ -8,6 +8,7 @@ import torch.distributed as dist
 import torch.multiprocessing as mp
 from torch.nn.parallel import DistributedDataParallel as DDP
 
+from .._lifecycle import AddOnSpec
 from .core import AddOnBase
 from .._trainer import T
 
@@ -53,6 +54,8 @@ class MultiGPUAddon(AddOnBase):
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
     """
+
+    addon_spec = AddOnSpec("zae.multi_gpu", exclusive={"execution_strategy"})
 
     @classmethod
     def apply(cls, base_cls: Type[T]) -> Type[T]:

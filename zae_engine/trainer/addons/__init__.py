@@ -1,4 +1,5 @@
-from .core import AddOnBase
+from .._lifecycle import AddOnSpec, HookResult, TrainingContext
+from .core import AddOnBase, LifecycleAddon
 from .mpu import MultiGPUAddon
 from .state_manager import StateManagerAddon
 from .mix_precision import PrecisionMixerAddon

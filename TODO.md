@@ -17,7 +17,7 @@ Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% 
 
 ## Security Track — priority gate (in progress 2026-12-26)
 
-[Security design and acceptance criteria](docs/design/security.md). Baseline 0ae4627; 183 Dependabot records, 121 package/title combinations. Hold P1-02 until security exit decision; prior Phase 0/P1-01 approvals are preserved.
+[Security design and acceptance criteria](docs/design/security.md). Baseline 0ae4627; 183 Dependabot records, 121 package/title combinations. Main and PyPI stay on hold until the security exit decision (the P1-02 hold was released on 2026-12-26); prior Phase 0/P1-01 approvals are preserved.
 - [x] SEC-01 Inventory, group advisories, assess code paths and scope.
 - [x] SEC-02 Resolve dependencies, refresh CPU/CI pins, approve Python >=3.11.5 support, verify hosted Linux/Windows.
 - [x] SEC-03 Minimal safe checkpoint, image I/O and BERT boundaries; focused tests and bilingual notes. Independent review pending.
@@ -28,7 +28,7 @@ Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% 
 
 Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
 - [x] P1-01 Core execution contract and scheduler/progress semantics. R01–R05 independently accepted and user-approved. [Review](docs/handoff/p1-01-review.md).
-- [ ] P1-02 Typed Add-on contract and lifecycle (approved scope; on hold pending Security Track exit).
+- [ ] P1-02 Typed Add-on contract and lifecycle. Implemented on feat/p1-02-addon-contract, independent review pending. The user released the security hold for this task on 2026-12-26.
 - [ ] P1-03 AddOnMerger, deterministic composition and conflict validation.
 - [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow).
 - [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics).

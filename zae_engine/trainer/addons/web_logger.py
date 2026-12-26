@@ -6,6 +6,7 @@ import torch
 import wandb
 import neptune as neptune
 
+from .._lifecycle import AddOnSpec
 from .core import AddOnBase, T
 
 
@@ -50,6 +51,8 @@ class WandBLoggerAddon(AddOnBase):
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
     """
+
+    addon_spec = AddOnSpec("zae.wandb_logger")
 
     @classmethod
     def apply(cls, base_cls: T) -> T:
@@ -135,6 +138,8 @@ class NeptuneLoggerAddon(AddOnBase):
     >>> )
     >>> trainer_with_loggers.run(n_epoch=10, loader=train_loader)
     """
+
+    addon_spec = AddOnSpec("zae.neptune_logger")
 
     @classmethod
     def apply(cls, base_cls: T) -> T:

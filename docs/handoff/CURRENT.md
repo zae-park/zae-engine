@@ -1,3 +1,40 @@
+# P1-02 — Typed add-on contract and lifecycle (2026-12-26, independent review pending)
+
+Branch feat/p1-02-addon-contract from dev `ac1bc80d3c2ef87952f8a7efee49c17f5077f87d`. [Design](../design/phase-1.md). The user released the security hold for P1-02 on 2026-12-26. Main, PyPI and the security exit remain on hold. Do not start P1-03 before P1-02 is reviewed.
+
+## Changes
+
+- `AddOnSpec`: immutable ID and relationships, checked for well-formed values. Legacy apply-only classes, including ones outside AddOnBase, get their qualified class name. `Trainer.addon_specs()` keeps the order across chained add_on calls. Built-in add-ons declare IDs.
+- `LifecycleAddon`: typed hooks driven by Trainer.run, one instance per Trainer. `TrainingContext` is a read-only snapshot. `HookResult` replaces the integer codes of #181 and carries a typed payload stored under the add-on ID, or a stop reason.
+- `Trainer.request_stop(reason)` only sets a flag. It takes effect before the next nonempty batch. An epoch with unprocessed training or validation batches is not committed, so validation, scheduler, progress and check_better are skipped.
+- Cleanup runs once in reverse order for add-ons whose on_start returned. Teardown errors are attached as notes and never replace the original error.
+- `addon_state_dict` and `load_addon_state_dict` hold versioned state. All IDs and versions are checked before any add-on changes.
+
+## Compatibility
+
+- add_on still returns a subclass and apply is unchanged. If apply returns its input class, add_on now returns a new subclass so the spec does not leak into the base.
+- Without lifecycle add-ons the training loop order is unchanged. With them, a nested run raises RuntimeError.
+- run was split into run and the private _run_epochs. Subclasses that replace run without super emit no events. Direct run_epoch, run_batch and inference calls emit none either.
+- MultiGPUAddon calls the base run inside each worker, so hooks fire per process with their rank. This was tested only with a mocked rank.
+
+## Verification
+
+Linux, CPython 3.11.18, PyTorch 2.13.0 and torchvision 0.28.0 from PyPI (no GPU), other packages pinned by requirements-cpu-py311.txt.
+
+- `uv build --wheel`, reinstall, `python -I scripts/run_cpu.py`: 530 passed, 7 GPU skips, 1 deselection, coverage 81.12%. `_lifecycle.py` 100%. BERT download and web logger tests excluded as before.
+- `python -I docs/verify_api_imports.py` and `python -I docs/examples/lifecycle_addon.py` on the wheel passed. Strict bilingual `docs/build_docs.py --channel dev` passed on Python 3.13 after fixing one docstring.
+- Passing a dotted module name to `--cov` crashes the interpreter while importing torch, also for existing tests. Use a path.
+
+## Open
+
+- Relationships are declared but not validated, and there is no reordering. That is P1-03.
+- StateManagerAddon does not save add-on state (P1-06). Stop requests are not coordinated across ranks (P1-05 and P1-07).
+- The precision add-on still replaces run_batch. Its batch events work because run_epoch emits them.
+
+Next: independent review of P1-02, then P1-03.
+
+---
+
 # Pillow audit exception (approved 2026-12-26)
 
 PR #185 is merged into dev as `7b9b6bb13365c95e04b9ac3f68d8e35d99ff2de1`. Hosted CPU tests, builds and documentation publication passed on that commit. Only the Pillow advisory failed the audit.

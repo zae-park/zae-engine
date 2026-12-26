@@ -1,7 +1,7 @@
 import sys
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from typing import Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
 
 import tqdm
@@ -11,6 +11,7 @@ from torch import optim
 from torch.utils import data as td
 
 from ..schedulers import core
+from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
 
 T = TypeVar("T", bound="Trainer")
 
@@ -48,6 +49,11 @@ class Trainer(ABC):
       names and values are the corresponding computed values. These metrics will be displayed in
       the progress bar if `log_bar` is enabled.
     """
+
+    # Class defaults keep subclasses working that do not call every base initializer.
+    _addon_specs: Tuple[AddOnSpec, ...] = ()
+    _lifecycle_addons: tuple = ()
+    _run_state: Optional[RunState] = None
 
     def __init__(
         self,
@@ -104,8 +110,86 @@ class Trainer(ABC):
         """
         base_cls = cls
         for add_on in add_on_cls:
-            base_cls = add_on.apply(base_cls)
+            spec = describe_addon(add_on)
+            applied = add_on.apply(base_cls)
+            own_specs = vars(applied).get("_addon_specs")
+            if applied is base_cls or own_specs != (*base_cls._addon_specs, spec):
+                if applied is base_cls or own_specs is not None:
+                    # Do not write this spec onto a class that belongs to someone else.
+                    applied = type(applied)(applied.__name__, (applied,), {"__module__": applied.__module__})
+                applied._addon_specs = (*applied._addon_specs, spec)
+            base_cls = applied
         return base_cls
+
+    @classmethod
+    def addon_specs(cls) -> Tuple[AddOnSpec, ...]:
+        """Specs of all installed add-ons in the order they were applied, across chained add_on calls."""
+        return cls._addon_specs
+
+    def _register_addon(self, addon_id: str, addon) -> None:
+        self._lifecycle_addons = (*self._lifecycle_addons, (addon_id, addon))
+
+    def request_stop(self, reason: str = "requested") -> bool:
+        """
+        Ask the current run to stop before its next nonempty batch.
+
+        This only records the first reason, so it is safe to call from a signal handler.
+        An epoch with unprocessed training or validation batches is not committed.
+
+        Parameters
+        ----------
+        reason : str, optional
+            Nonempty reason exposed as TrainingContext.stop_reason.
+
+        Returns
+        -------
+        bool
+            False if no run is active. The request is then ignored.
+        """
+        if not isinstance(reason, str) or not reason:
+            raise ValueError("A stop request needs a nonempty reason.")
+        state = self._run_state
+        if state is None:
+            return False
+        state.request_stop(reason)
+        return True
+
+    def addon_state_dict(self) -> Dict[str, dict]:
+        """Collect the state and state version of every lifecycle add-on, keyed by add-on ID."""
+        return {
+            addon_id: {"version": addon.state_version, "state": addon.state_dict()}
+            for addon_id, addon in self._lifecycle_addons
+        }
+
+    def load_addon_state_dict(self, states: Dict[str, dict], strict: bool = True) -> None:
+        """
+        Restore lifecycle add-on state. IDs and versions are checked before any add-on changes.
+
+        Parameters
+        ----------
+        states : Dict[str, dict]
+            Result of addon_state_dict.
+        strict : bool, optional
+            Require exactly the installed add-on IDs. If False, load only the IDs in common.
+        """
+        addons = dict(self._lifecycle_addons)
+        if strict and states.keys() != addons.keys():
+            raise ValueError(
+                f"Add-on states do not match. Missing: {sorted(addons.keys() - states.keys())}, "
+                f"unexpected: {sorted(states.keys() - addons.keys())}."
+            )
+        selected = [(addon_id, addon, states[addon_id]) for addon_id, addon in addons.items() if addon_id in states]
+        for addon_id, addon, record in selected:
+            if not isinstance(record, dict) or record.keys() != {"version", "state"}:
+                raise ValueError(f"Invalid state record for add-on {addon_id!r}.")
+            version = record["version"]
+            if type(version) is not int or not 1 <= version <= addon.state_version:
+                raise ValueError(
+                    f"State version {version!r} of add-on {addon_id!r} is not supported. "
+                    f"Installed version is {addon.state_version}."
+                )
+        for _, addon, record in selected:
+            addon.load_state_dict(record["state"], record["version"])
 
     def _to_cpu(self, *args) -> Union[Tuple[torch.Tensor, ...], torch.Tensor]:
         """
@@ -218,21 +302,44 @@ class Trainer(ABC):
         valid_loader : Optional[td.DataLoader], optional
             The data loader for validation data, by default None.
         """
+        if self._run_state is not None and self._lifecycle_addons:
+            raise RuntimeError("Trainer.run cannot be nested when lifecycle add-ons are installed.")
+        outer, self._run_state = self._run_state, RunState(self, self._lifecycle_addons)
+        try:
+            with self._run_state.session() as state:
+                self._run_epochs(state, n_epoch, loader, valid_loader, **kwargs)
+        finally:
+            self._run_state = outer
+
+    def _run_epochs(self, state: RunState, n_epoch, loader, valid_loader, /, **kwargs) -> None:
         self.loader, self.valid_loader = loader, valid_loader
         self._check_batch_size()
         if self.mode == "train" and self.scheduler is not None:
             self._scheduler_step_check(n_epoch)
         start = self.progress_checker.completed_epochs
-        with self._preserve_mode(on_error_only=True), tqdm.tqdm(
-            range(start, start + n_epoch), dynamic_ncols=True, file=sys.stderr, leave=False, disable=not self.log_bar
-        ) as progress:
+        with (
+            self._preserve_mode(on_error_only=True),
+            tqdm.tqdm(
+                range(start, start + n_epoch),
+                dynamic_ncols=True,
+                file=sys.stderr,
+                leave=False,
+                disable=not self.log_bar,
+            ) as progress,
+        ):
             for _ in progress:
+                if state.stop_reason is not None:
+                    break
                 epoch = self.progress_checker.completed_epochs
                 printer = progress.set_description if self.log_bar else print
                 printer(f"Epoch {epoch + 1}/{start + n_epoch}")
                 self._data_count(initial=True)
                 before = self.progress_checker.get_step()
+                state.interrupted = False
+                state.dispatch("on_epoch_start")
                 self.run_epoch(loader, **kwargs)
+                if state.interrupted:
+                    break
                 if self.mode != "train":
                     continue
 
@@ -245,6 +352,8 @@ class Trainer(ABC):
                         self.toggle("test")
                         self.run_epoch(valid_loader, **kwargs)
                         losses = self.log_test.get("loss") or losses
+                    if state.interrupted:
+                        break
 
                 train_summary = ", ".join(f"train_{k}: {v:.4f}" for k, v in self.train_metrics.items())
                 test_summary = ", ".join(f"test_{k}: {v:.4f}" for k, v in self.test_metrics.items())
@@ -257,6 +366,14 @@ class Trainer(ABC):
                 self.progress_checker.update_epoch()
                 if loss is not None:
                     self.check_better(cur_epoch=self.progress_checker.completed_epochs - 1, cur_loss=loss)
+                state.dispatch(
+                    "on_epoch_commit",
+                    lambda: {
+                        **_scalars(self.train_metrics, "train_"),
+                        **_scalars(self.test_metrics, "test_"),
+                        **_scalars({"loss": loss}),
+                    },
+                )
 
     @contextmanager
     def _preserve_mode(self, *, on_error_only=False):
@@ -296,15 +413,31 @@ class Trainer(ABC):
         return found_tensor
 
     def run_epoch(self, loader: td.DataLoader, **kwargs) -> None:
-        """Process one pass. Only run() commits training epochs."""
-        with self._preserve_mode(on_error_only=True), tqdm.tqdm(
-            total=len(loader), position=1, leave=False, dynamic_ncols=True, file=sys.stderr, disable=not self.log_bar
-        ) as progress:
+        """Process one pass. Only run() commits training epochs and drives lifecycle add-ons."""
+        state = self._run_state
+        if state is not None and state.paused:
+            state = None
+        with (
+            self._preserve_mode(on_error_only=True),
+            tqdm.tqdm(
+                total=len(loader),
+                position=1,
+                leave=False,
+                dynamic_ncols=True,
+                file=sys.stderr,
+                disable=not self.log_bar,
+            ) as progress,
+        ):
             self.log_reset()
             for i, batch in enumerate(loader, 1):
                 progress.update()
                 if self._empty_batch(batch):
                     continue
+                if state is not None and state.stop_reason is not None:
+                    state.interrupted = True
+                    return
+                if state is not None:
+                    logged = {k: len(v) for k, v in self._current_log().items()} if state.started else {}
                 self.run_batch(batch, **kwargs)
                 self._data_count(self.batch_size is None)
                 desc = self.print_log(cur_batch=i, num_batch=len(loader))
@@ -312,8 +445,17 @@ class Trainer(ABC):
                     progress.set_postfix(desc)
                 else:
                     print(desc)
+                if state is not None:
+                    state.dispatch("on_batch_end", lambda: self._new_scalars(logged))
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
             target_metrics.update(self.metric_on_epoch_end())
+
+    def _current_log(self) -> dict:
+        return self.log_train if self.mode == "train" else self.log_test
+
+    def _new_scalars(self, logged: Dict[str, int]) -> Dict[str, float]:
+        """Scalars logged since the given list lengths were taken."""
+        return _scalars({k: v[-1] for k, v in self._current_log().items() if len(v) > logged.get(k, 0)})
 
     def _transfer_batch(self, batch):
         if isinstance(batch, dict):
@@ -634,7 +776,7 @@ class Trainer(ABC):
         list
             The inference results.
         """
-        with self._preserve_mode():
+        with self._preserve_mode(), self._run_state.pause() if self._run_state else nullcontext():
             self.toggle("test")
             self.run_epoch(loader)
             return self.log_test.get("output", [])
