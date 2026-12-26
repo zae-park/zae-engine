@@ -5,6 +5,7 @@ import argparse
 import html
 import json
 import os
+import posixpath
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ import tempfile
 import tomllib
 
 from api_catalog import GROUPS, MEMBERS, page_name
+from module_catalog import discover, module_page, signature_name
 
 DOCS = Path(__file__).resolve().parent
 SOURCE = DOCS / "source"
@@ -27,20 +29,112 @@ def toctree(entries: list[str]) -> str:
     return ".. toctree::\n   :maxdepth: 1\n\n" + "".join(f"   {entry}\n" for entry in entries)
 
 
-def write_api(source: Path, language: str) -> None:
+def write_symbol(destination, symbol, anchor, language, import_module=None, existing_members=()):
+    name = anchor.rsplit(".", 1)[1]
+    content = title(name) + (("Public import" if language == "en" else "공개 import") if import_module else
+                             ("Source import path" if language == "en" else "소스 import 경로"))
+    module = import_module or symbol.module
+    content += f": ``from {module} import {name}``\n\n"
+    if symbol.module != module:
+        content += ("Defined in " if language == "en" else "구현 모듈: ") + f"``{symbol.module}``.\n\n"
+    if not symbol.documented:
+        content += ("The source provides a signature but no class/function docstring. Usage and return behavior are "
+                    "not independently specified.\n\n" if language == "en" else
+                    "소스에 시그니처는 있으나 Docstring이 없습니다. 사용법 및 반환 동작은 별도로 검증되지 않았습니다.\n\n")
+    if symbol.module.startswith("zae_engine.examples"):
+        content += ("Legacy research example; not part of the six validated tutorials. External data or optional "
+                    "dependencies may be required.\n\n" if language == "en" else
+                    "기존 연구 예제로, 검증된 6개 튜토리얼에 포함되지 않습니다. 외부 데이터나 선택 의존성이 필요할 수 있습니다.\n\n")
+    if name == "CNNBase":
+        content += ("Build a 2D CNN from a block type, input/output channels, width and per-stage depths. "
+                    "The dilation option is under review.\n\n" if language == "en" else
+                    "블록 종류, 입력/출력 채널, 폭, 단계별 깊이로 2D CNN을 구성합니다. dilation 옵션은 검토 중입니다.\n\n")
+    content += f".. autoapi{symbol.kind}:: {anchor}\n"
+    members = tuple(dict.fromkeys((*symbol.members, *existing_members)))
+    if members and symbol.kind == "class":
+        content += f"   :members: {', '.join(members)}\n"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(content + "\n", encoding="utf-8")
+
+
+def write_module_pages(source, language, modules, exports, curated, targets):
+    root = source / "api/modules"
+    root.mkdir(parents=True)
+    intro = (
+        "Browse every source module and public-name class/function declaration, including package re-exports. "
+        "The listed source paths are not all stable or independently tested APIs. Private names and imported "
+        "third-party objects are not listed. Existing docstrings retain their original language."
+        if language == "en" else
+        "소스의 전체 모듈과 공개 이름의 클래스/함수 선언 및 패키지 re-export를 탐색합니다. "
+        "모든 소스 경로가 안정 API이거나 독립 검증된 것은 아닙니다. 비공개 이름과 외부 라이브러리 import는 제외합니다. "
+        "기존 Docstring은 원문 언어로 유지합니다."
+    )
+    (root / "index.rst").write_text(title("Module index" if language == "en" else "전체 모듈 인덱스") +
+        intro + f"\n\n{len(modules)} modules / {len(targets)} declarations\n\n" +
+        ".. toctree::\n   :maxdepth: 4\n\n   /api/modules/zae_engine/index\n", encoding="utf-8")
+    for name, module in modules.items():
+        page = module_page(name)
+        folder = source / page
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        children = [child for child in modules if child.rpartition(".")[0] == name]
+        content = title(name) + f".. py:module:: {name}\n\n" + (("Package" if language == "en" else "패키지") if module.package else ("Source module" if language == "en" else "소스 모듈")) + "\n\n"
+        if name.startswith("zae_engine.examples"):
+            content += ("Legacy research examples; these are not the validated tutorials.\n\n" if language == "en" else
+                        "기존 연구 예제이며 검증된 튜토리얼과 구분됩니다.\n\n")
+        if children:
+            content += ("Submodules\n----------\n\n" if language == "en" else "하위 모듈\n--------------\n\n")
+            content += toctree([f"{child.rsplit('.', 1)[1]} </{module_page(child)}>" for child in children]) + "\n"
+        if exports[name]:
+            content += ("Classes and functions\n---------------------\n\n" if language == "en" else
+                        "클래스 및 함수\n----------------\n\n")
+            content += ".. raw:: html\n\n"
+            rows = ['<ul class="zae-module-symbols">']
+            for alias, symbol in sorted(exports[name].items(), key=lambda item: item[0].lower()):
+                target = targets[symbol.qual]
+                href = posixpath.relpath(target + ".html", posixpath.dirname(page))
+                anchor = signature_name(target, symbol)
+                status = "No docstring" if language == "en" else "Docstring 없음"
+                origin = "" if symbol.module == name else f" <small>{html.escape(symbol.module)}</small>"
+                rows.append(f'<li id="{html.escape(name + "." + alias)}"><a href="{html.escape(href)}#{html.escape(anchor)}"><code>{html.escape(alias)}</code></a> '
+                            f'<span class="zae-symbol-kind">{symbol.kind}</span>{origin}'
+                            + (f' <small>{status}</small>' if not symbol.documented else ""))
+                if symbol.members:
+                    members = []
+                    for method in symbol.members:
+                        members.append(f'<li id="{html.escape(name + "." + alias + "." + method)}"><a href="{html.escape(href)}#{html.escape(anchor + "." + method)}"><code>{html.escape(method)}</code></a></li>')
+                    rows.append('<details><summary>' + ("Methods" if language == "en" else "메서드") +
+                                f' ({len(members)})</summary><ul>' + "".join(members) + '</ul></details>')
+                rows.append('</li>')
+            rows.append('</ul>')
+            content += "\n".join("   " + row for row in rows) + "\n\n"
+        else:
+            content += ("No public-name class or function declarations in this module.\n\n" if language == "en" else
+                        "이 모듈에 공개 이름의 클래스/함수 선언은 없습니다.\n\n")
+        additional = [targets[s.qual] for s in module.defined.values() if targets[s.qual] not in curated]
+        if additional:
+            content += ".. toctree::\n   :hidden:\n   :maxdepth: 1\n\n" + "".join(f"   /{target}\n" for target in additional)
+        folder.with_suffix(".rst").write_text(content, encoding="utf-8")
+    for module in modules.values():
+        for symbol in module.defined.values():
+            target = targets[symbol.qual]
+            if target not in curated:
+                write_symbol(source / (target + ".rst"), symbol, symbol.qual, language)
+
+
+def write_api(source: Path, language: str, inventory) -> None:
+    modules, exports, curated, targets = inventory
     api = source / "api"
     api.mkdir()
     intro = (
-        "Curated public API reference. Signatures and docstrings are extracted from source. "
-        "Optional integrations are documented without importing their backends. "
-        "Examples and behavior guarantees are covered separately in the user guide."
+        "Find curated APIs by task, or browse the complete source module index with signatures, "
+        "parameters, return values and methods where specified in the source."
         if language == "en" else
-        "선별한 공개 API 레퍼런스입니다. 시그니처와 Docstring은 소스에서 추출하며 원문을 유지합니다. "
-        "선택 통합 백엔드는 import하지 않습니다. 사용 예제와 검증 범위는 사용자 가이드에서 설명합니다."
+        "용도별 주요 API를 찾거나 전체 소스 모듈 인덱스에서 시그니처, 매개변수, 반환값, 메서드를 확인하세요. "
+        "기존 Docstring의 명세 범위를 그대로 표시합니다."
     )
     (api / "index.rst").write_text(
         title("API reference" if language == "en" else "API 레퍼런스") + intro + "\n\n"
-        + toctree([f"{group}/index" for group, _, _, _ in GROUPS]), encoding="utf-8"
+        + toctree(["modules/index", *[f"{group}/index" for group, _, _, _ in GROUPS]]), encoding="utf-8"
     )
     for group, en, ko, entries in GROUPS:
         folder = api / group
@@ -49,57 +143,47 @@ def write_api(source: Path, language: str) -> None:
             title(en if language == "en" else ko) + toctree([page_name(name) for _, name, _ in entries]),
             encoding="utf-8",
         )
-        for module, name, kind in entries:
-            qualified = f"{module}.{name}"
-            label = "Public import" if language == "en" else "공개 import"
-            content = title(name) + f"{label}: ``from {module} import {name}``\n\n"
-            if name == "CNNBase":
-                content += (
-                    "Build a 2D CNN from a block type, input/output channels, width and per-stage depths. "
-                    "The dilation option is under review.\n\n"
-                    if language == "en" else
-                    "블록 종류, 입력/출력 채널, 폭, 단계별 깊이로 2D CNN을 구성합니다. "
-                    "dilation 옵션은 검토 중입니다.\n\n"
-                )
-            content += f".. autoapi{kind}:: {qualified}\n"
-            if name in MEMBERS:
-                content += f"   :members: {MEMBERS[name]}\n"
-            # Keep source extraction narrow and intentional; one symbol per page.
-            (folder / f"{page_name(name)}.rst").write_text(content + "\n", encoding="utf-8")
+        for module, name, _ in entries:
+            page = f"api/{group}/{page_name(name)}"
+            # Extend the curated pages with every declared public method of that class.
+            write_symbol(source / (page + ".rst"), curated[page], f"{module}.{name}", language, module,
+                         tuple(MEMBERS.get(name, "").split(", ")) if name in MEMBERS else ())
+    write_module_pages(source, language, modules, exports, curated, targets)
 
 
-# Preserve the old generated top-level package URLs where a relevant new
-# reference exists. Old symbol fragments are not promised to be unchanged.
-LEGACY = {
-    "modules.html": "api/index.html",
-    "zae_engine.html": "api/index.html",
-    "zae_engine.trainer.html": "api/trainer/index.html",
-    "zae_engine.trainer.addons.html": "api/trainer/index.html",
-    "zae_engine.data.html": "api/data/index.html",
-    "zae_engine.data.collate.html": "api/data/index.html",
-    "zae_engine.data.dataset.html": "api/data/index.html",
-    "zae_engine.models.html": "api/models/index.html",
-    "zae_engine.models.builds.html": "api/models/index.html",
-    "zae_engine.models.foundations.html": "api/models/index.html",
-    "zae_engine.models.converter.html": "api/models/index.html",
-    "zae_engine.loss.html": "api/objectives/index.html",
-    "zae_engine.metrics.html": "api/objectives/index.html",
-    "zae_engine.nn_night.html": "api/components/index.html",
-    "zae_engine.nn_night.blocks.html": "api/components/index.html",
-    "zae_engine.nn_night.layers.html": "api/components/index.html",
-    "zae_engine.schedulers.html": "api/schedulers/index.html",
-    "zae_engine.operation.html": "api/operations/index.html",
-    "zae_engine.utils.html": "api/operations/index.html",
-}
-
-
-def redirects(output: Path) -> None:
-    for old, new in LEGACY.items():
-        # HTML link works with JS disabled.
+def redirects(output: Path, inventory) -> None:
+    modules, exports, _, targets = inventory
+    routes = {}
+    for name, entries in exports.items():
+        for alias, symbol in entries.items():
+            path = targets[symbol.qual]
+            anchor = signature_name(path, symbol)
+            routes[f"{name}.{alias}"] = f"{path}.html#{anchor}"
+            for method in symbol.members:
+                routes[f"{name}.{alias}.{method}"] = f"{path}.html#{anchor}.{method}"
+    redirects = {"modules.html": ("api/modules/index.html", {})}
+    for name in modules:
+        redirects[f"{name}.html"] = (module_page(name) + ".html", {
+            key: value for key, value in routes.items() if key.startswith(name + ".")
+        })
+    for old, (new, anchors) in redirects.items():
+        # Historical Sphinx pages grouped definitions by package, often using
+        # implementation-qualified fragments. Resolve the exact declaration or
+        # the nearest documented class (e.g. for a removed attribute anchor).
+        data = json.dumps(anchors, ensure_ascii=True, separators=(",", ":"))
+        script = (
+            "const routes=JSON.parse(document.getElementById('zae-legacy-routes').textContent);"
+            "let key=location.hash.slice(1);try{key=decodeURIComponent(key)}catch{};"
+            "let match=key;while(match&&!Object.hasOwn(routes,match)){"
+            "const cut=match.lastIndexOf('.');match=cut<0?'':match.slice(0,cut)};"
+            f"location.replace(match?routes[match]:{json.dumps(new)}+location.hash);"
+        )
         (output / old).write_text(
             '<!doctype html><html><head><meta charset="utf-8">'
-            f'<meta http-equiv="refresh" content="0; url={html.escape(new)}">'
+            f'<noscript><meta http-equiv="refresh" content="0; url={html.escape(new)}"></noscript>'
             f'<link rel="canonical" href="{html.escape(new)}"><title>zae-engine API</title>'
+            f'<script type="application/json" id="zae-legacy-routes">{data}</script>'
+            f'<script>{script}</script>'
             f'</head><body><a href="{html.escape(new)}">API reference</a></body></html>',
             encoding="utf-8",
         )
@@ -127,12 +211,13 @@ def main() -> None:
     ko_pages = {p.relative_to(SOURCE / "ko") for p in (SOURCE / "ko").rglob("*.md")}
     if en_pages != ko_pages:
         raise SystemExit(f"Unpaired translations: {en_pages ^ ko_pages}")
+    inventory = discover(root / "zae_engine")
     with tempfile.TemporaryDirectory(prefix="zae-docs-") as temp:
         for lang in LANGUAGES:
             source = Path(temp) / lang
             shutil.copytree(SOURCE / lang, source)
             shutil.copytree(DOCS / "examples", source / "examples")
-            write_api(source, lang)
+            write_api(source, lang, inventory)
             env = {**os.environ, "ZAE_DOCS_LANGUAGE": lang, "ZAE_DOCS_CHANNEL": args.channel, "ZAE_DOCS_REVISION": revision}
             subprocess.run(
                 [sys.executable, "-m", "sphinx", "-W", "--keep-going", "-b", "html",
@@ -140,7 +225,7 @@ def main() -> None:
                 env=env,
                 check=True,
             )
-            redirects(target / lang)
+            redirects(target / lang, inventory)
     landing = (DOCS / "index.html").read_text(encoding="utf-8")
     channel = "DEV / 개발" if args.channel == "dev" else "Stable / 안정"
     status = " (local changes)" if dirty else ""

@@ -51,6 +51,19 @@ class _LegacyAliasFilter(logging.Filter):
 
 def _normalize_reference_markup(app, what, name, obj, options, lines):
     """Preserve legacy numeric references as plain numbered bibliographies."""
+    if any("Applies forward diffusion by adding noise to the input data at a random timestep." in line for line in lines):
+        # Preserve the legacy Returns contents as one paragraph rather than
+        # a malformed nested RST list.
+        for i, line in enumerate(lines):
+            if line.strip() == "Contains:":
+                end = i + 1
+                while end < len(lines) and lines[end].lstrip().startswith("- "):
+                    end += 1
+                if end > i + 1:
+                    indent = line[:len(line) - len(line.lstrip())]
+                    items = "; ".join(item.strip()[2:].rstrip(".") for item in lines[i + 1:end])
+                    lines[i:end] = [indent + "Contains: " + items + "."]
+                break
     for i, line in enumerate(lines):
         line = re.sub(r"^(\s*)\.\. \[(\d+)\]\s*", r"\1\2. ", line)
         line = re.sub(r"\[(\d+)\]_", r"[\1]", line)

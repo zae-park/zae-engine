@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 from bs4 import BeautifulSoup
 
 from api_catalog import GROUPS, page_name
+from module_catalog import discover, module_page, signature_name
 
 
 def verify(root: Path) -> None:
@@ -25,8 +26,11 @@ def verify(root: Path) -> None:
     }
     example_root = Path(__file__).resolve().parent / "examples"
     assert {p.name for p in example_root.glob("*.py")} == set(examples), "Unmapped executable example"
+    modules, exports, curated, targets = discover(Path(__file__).resolve().parents[1] / "zae_engine")
     html_files = sorted(p for p in root.rglob("*.html") if "_static" not in p.relative_to(root).parts)
     pages = {p: BeautifulSoup(p.read_text(encoding="utf-8"), "html.parser") for p in html_files}
+    anchors = {path: {node["id"] for node in soup.select("[id]")} |
+                     {node["name"] for node in soup.select("a[name]")} for path, soup in pages.items()}
     total = 0
     for path, soup in pages.items():
         for link in soup.select("a[href], link[href], script[src], img[src]"):
@@ -46,7 +50,7 @@ def verify(root: Path) -> None:
                 continue
             if url.fragment and target in pages:
                 anchor = unquote(url.fragment)
-                if not pages[target].find(id=anchor) and not pages[target].find("a", attrs={"name": anchor}):
+                if anchor not in anchors[target]:
                     failures.append(f"{path.relative_to(root)}: missing anchor {href}")
     relative = {lang: {p.relative_to(root / lang) for p in pages if p.is_relative_to(root / lang)}
                 for lang in ("en", "ko")}
@@ -72,6 +76,41 @@ def verify(root: Path) -> None:
                 path = root / lang / "api" / group / f"{page_name(name)}.html"
                 if path not in pages or not pages[path].select_one(f'dt[id="{module}.{name}"]'):
                     failures.append(f"Missing API signature: {lang} {module}.{name}")
+        # Every source module and public-name class/function declaration has a reachable target;
+        # aliases and declared methods must have both legacy-fragment and signature anchors.
+        for name, module in modules.items():
+            path = root / lang / (module_page(name) + ".html")
+            if path not in pages:
+                failures.append(f"Missing module page: {lang} {name}")
+                continue
+            old = root / lang / (name + ".html")
+            if old not in pages or not pages[old].select_one('meta[http-equiv="refresh"]'):
+                failures.append(f"Missing legacy module redirect: {lang} {name}")
+            elif pages[old].select_one("#zae-legacy-routes"):
+                routes = json.loads(pages[old].select_one("#zae-legacy-routes").get_text())
+                for key, value in routes.items():
+                    target_url = urlsplit(value)
+                    target_path = root / lang / target_url.path
+                    if target_path not in pages or target_url.fragment not in anchors[target_path]:
+                        failures.append(f"Missing legacy symbol target: {lang} {key} -> {value}")
+            else:
+                failures.append(f"Missing legacy module redirect: {lang} {name}")
+            for alias, symbol in exports[name].items():
+                if f"{name}.{alias}" not in anchors[path]:
+                    failures.append(f"Missing export anchor: {lang} {name}.{alias}")
+                target = targets[symbol.qual]
+                anchor = signature_name(target, symbol)
+                detail = root / lang / (target + ".html")
+                if detail not in pages or anchor not in anchors[detail]:
+                    failures.append(f"Missing declaration: {lang} {symbol.qual}")
+                for method in symbol.members:
+                    if f"{name}.{alias}.{method}" not in anchors[path]:
+                        failures.append(f"Missing method alias: {lang} {name}.{alias}.{method}")
+        for page in ("api/modules/index.html", "api/index.html", "getting-started/quickstart.html"):
+            if not home.select_one(f'a[href="{page}"]'):
+                failures.append(f"Missing home entry point: {lang} {page}")
+            if not pages[root / "index.html"].select_one(f'a[href="{lang}/{page}"]'):
+                failures.append(f"Missing root entry point: {lang} {page}")
         for filename, page in examples.items():
             blocks = pages[root / lang / page].select(".highlight-python pre")
             expected = (example_root / filename).read_text(encoding="utf-8").strip()
@@ -80,7 +119,9 @@ def verify(root: Path) -> None:
     if failures:
         raise SystemExit("\n".join(failures[:100]) + f"\n{len(failures)} documentation verification failures")
     count = sum(len(entries) for _, _, _, entries in GROUPS)
-    print(f"Verified {len(pages)} HTML pages, {total} local links/assets, {count} API symbols per language.")
+    print(f"Verified {len(pages)} HTML pages, {total} links/assets, {len(modules)} source modules, "
+          f"{len(targets)} distinct class/function declarations, {sum(map(len, exports.values()))} module/export entries, "
+          f"and {count} curated API pages per language.")
 
 
 if __name__ == "__main__":

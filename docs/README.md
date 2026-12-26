@@ -4,10 +4,15 @@ The official site uses Sphinx, MyST Markdown, PyData Sphinx Theme and static
 AutoAPI extraction. The documentation dependencies are isolated from the package
 runtime constraints. Guide and tutorial pages are hand-authored in
 `source/en/` and `source/ko/`; add or rename corresponding pages together.
-Generated API pages are built from the explicitly curated `api_catalog.py`,
-not committed. Original-language docstrings are retained, with bilingual section
-titles and guidance. Use the public import path; optional backends are not
-imported by the site build.
+Generated API pages are not committed. `api_catalog.py` supplies the curated
+task-oriented reference. `module_catalog.py` discovers every Python source
+module, public-name top-level class/function declaration, public declared
+method and package re-export through static AST inspection. Source-only and
+legacy/example modules are distinguishable from the curated public API; private
+names, external imports and standalone data/constants are not indexed as
+callable APIs. Original-language docstrings are retained, and missing
+docstrings are explicitly identified. Optional backends are not imported by
+the site build. Installed-wheel checks validate import identity separately.
 
 ## Build and preview
 
@@ -72,8 +77,10 @@ expected build-info.json revision and representative pages; an artifact or
 branch update alone is not successful public deployment. A Pages permission
 or reachability failure remains a failed publication job, not a false PASS.
 
-Existing top-level legacy API links redirect to category indexes; old individual
-anchors are not guaranteed. The archives identify source snapshots, not
+Legacy Sphinx module URLs redirect to the corresponding module index. Known
+class/function/method fragments redirect to the detailed API page, with a
+nearest-class fallback for undocumented or removed attribute fragments. Other
+historical fragments cannot be guaranteed. The archives identify source snapshots, not
 confirmed PyPI releases. Pre-existing historical sites are not backfilled.
 
 For optional external API cross-references, enable

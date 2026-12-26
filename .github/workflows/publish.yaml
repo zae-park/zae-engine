@@ -6,7 +6,39 @@ on:
       - main
 
 jobs:
+  version-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.version.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compare package metadata before and after main update
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python - <<'PYCODE'
+          from pathlib import Path
+          import os, subprocess, tomllib
+          old = tomllib.loads(subprocess.check_output(
+              ["git", "show", os.environ["BEFORE"] + ":pyproject.toml"], text=True))
+          new = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          before = old["tool"]["poetry"]["version"]
+          after = new["tool"]["poetry"]["version"]
+          print(f"Package version: {before} -> {after}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"changed={str(before != after).lower()}\n")
+          PYCODE
   release:
+    needs: version-gate
+    if: needs.version-gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write

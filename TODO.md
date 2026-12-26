@@ -50,7 +50,7 @@ Gate: independent model/method composition demonstrated.
 ## Parallel documentation track (approved 2026-12-26)
 
 Specification and verification: [documentation overhaul handoff](docs/handoff/documentation-overhaul.md).
-- [x] DOC-01 Repair navigation, missing pages, API generation and strict verification (63 curated public symbols per language).
+- [x] DOC-01 Repair navigation, API generation and strict verification (curated task reference plus full source module index with legacy links).
 - [x] DOC-02 Adopt PyData Sphinx Theme and MyST Markdown with isolated build tooling.
 - [x] DOC-03 Pair English/Korean information architecture and same-page language switching.
 - [x] DOC-04 Runnable guides and tutorials: introductory classification, independent components, signal classification, segmentation, reconstruction and conditional VAE; executable CPU checks.

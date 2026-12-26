@@ -18,7 +18,7 @@ def verify(base, revision, channel):
     if (info["revision"], info["channel"], info["dirty"]) != (revision, channel, False):
         raise ValueError(f"Expected {revision}/{channel}, received {info}")
     for lang in ("en", "ko"):
-        for page in ("index.html", "tutorials/signal-classification.html", "api/trainer/Trainer.html"):
+        for page in ("index.html", "tutorials/signal-classification.html", "api/trainer/Trainer.html", "api/modules/index.html"):
             content = fetch(urljoin(root, f"{lang}/{page}?revision={revision}"))
             if "zae-engine" not in content or "zae-language" not in content or revision[:12] not in content:
                 raise ValueError(f"Unexpected documentation content at {lang}/{page}")

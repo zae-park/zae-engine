@@ -119,3 +119,34 @@ Hosted build/browser/live verification results are authoritative in the
 repository Actions workflow for the source commit. Local network access is
 not used as substitute for hosted public-site verification. GPU, online clients,
 pretrained weights and main release remain excluded.
+
+
+## Full module index and stable publication — 2026-12-26
+
+Starting dev `929ab4de605735cd7659087561051cb9d7b48bd2`, main
+`69422c506bd58e7a9908affa9023bfa4f4858eb4`. User explicitly approved
+promotion of Phase 0 and P1-01 to main together with the new stable
+documentation. Approval does not clear P1-02 or the Phase 1 exit, or authorize
+a new PyPI version. Both branches have package metadata 0.7.6; the release
+workflow checks before/after metadata before installing release tools.
+
+Retained the curated 63 API pages and generated a source-derived full module
+tree with 73 modules, 121 distinct public-name class/function declarations and
+291 export/declaration entries per language. Declared public methods are
+included, and legacy package URLs route known symbol fragments to detailed
+pages. Private names, external imports and standalone data/constants are
+outside the callable inventory. A missing docstring is flagged rather than
+inventing a behavioral guarantee. Legacy and optional integrations are
+documented as source, not certified runnable. The homepage includes
+quickstart, full module index, API categories and direct language-specific
+navigation.
+
+Local CPU installed wheel: 111 distinct declarations, 279 module/export
+entries checked for import identity. Explicit exclusions are DDPM research
+example (torchvision), word embedding (gensim) and web loggers (external
+clients); no GPU, download or service validation. Strict Sphinx required
+format-only normalization of one malformed existing DDPM Returns list.
+All package source behavior is unchanged by this documentation work.
+Hosted strict build, HTML anchors, browser navigation and example checks plus
+full CPU CI are required before promotion. Stable publication must verify
+the exact source revision and archive; prior DEV publication is preserved.
