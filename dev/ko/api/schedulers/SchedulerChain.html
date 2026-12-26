@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 9628e688f152">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 7b9b6bb13365">
   0.7.6 / 개발
 </span></div>
     
@@ -649,6 +649,12 @@ they are applied sequentially.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.schedulers.SchedulerChain.load_state_dict">
+<span class="sig-name descname"><span class="pre">load_state_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_dict</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.schedulers.SchedulerChain.load_state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Restore progress into the original children, preserving optimizer identity.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.schedulers.SchedulerChain.sanity_check">
 <span class="sig-name descname"><span class="pre">sanity_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.schedulers.SchedulerChain.sanity_check" title="Link to this definition">#</a></dt>
 <dd><p>Check that all schedulers use the same optimizer.</p>
@@ -663,6 +669,15 @@ they are applied sequentially.</p>
 <dd class="field-odd"><p><strong>AssertionError</strong> – If multiple optimizers are detected.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.schedulers.SchedulerChain.state_dict">
+<span class="sig-name descname"><span class="pre">state_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.schedulers.SchedulerChain.state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Return data-only state; never embed child scheduler or optimizer objects.</p>
+<p>Reconstruct the same chain and restore the optimizer before loading this
+state, as with other PyTorch schedulers. Child states must themselves
+support restricted torch serialization.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -729,7 +744,9 @@ they are applied sequentially.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.schedulers.SchedulerChain"><code class="docutils literal notranslate"><span class="pre">SchedulerChain</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.schedulers.SchedulerChain.get_lr"><code class="docutils literal notranslate"><span class="pre">SchedulerChain.get_lr()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.schedulers.SchedulerChain.load_state_dict"><code class="docutils literal notranslate"><span class="pre">SchedulerChain.load_state_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.schedulers.SchedulerChain.sanity_check"><code class="docutils literal notranslate"><span class="pre">SchedulerChain.sanity_check()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.schedulers.SchedulerChain.state_dict"><code class="docutils literal notranslate"><span class="pre">SchedulerChain.state_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.schedulers.SchedulerChain.step"><code class="docutils literal notranslate"><span class="pre">SchedulerChain.step()</span></code></a></li>
 </ul>
 </li>

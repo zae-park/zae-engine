@@ -6,5 +6,5 @@ Public import: ``from zae_engine.schedulers import SchedulerChain``
 Defined in ``zae_engine.schedulers.core``.
 
 .. autoapiclass:: zae_engine.schedulers.SchedulerChain
-   :members: sanity_check, step, get_lr
+   :members: state_dict, load_state_dict, sanity_check, step, get_lr
 
