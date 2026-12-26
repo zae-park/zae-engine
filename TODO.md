@@ -21,7 +21,7 @@ Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% 
 - [x] SEC-01 Inventory, group advisories, assess code paths and scope.
 - [x] SEC-02 Resolve dependencies, refresh CPU/CI pins, approve Python >=3.11.5 support, verify hosted Linux/Windows.
 - [x] SEC-03 Minimal safe checkpoint, image I/O and BERT boundaries; focused tests and bilingual notes. Independent review pending.
-- [ ] SEC-04 Continuous audit and release gate. Baseline dev CI passed; strict audit holds on upstream Pillow advisory. Follow-up SEC-R04/R05 expands metadata-derived audit scope and gates releases; hosted verification pending.
+- [ ] SEC-04 Continuous audit and release gate. Baseline dev CI passed; the unpatched Pillow advisory has a maintainer-approved exception through 2027-01-25. Follow-up SEC-R04/R05 expands metadata-derived audit scope and gates releases; hosted verification pending.
 - [ ] SEC-05 Independent review, authorized main deployment and re-scan; separate PyPI decision. Follow-up SEC-R01/R02 fixes checkpoint round-trip and Boolean opt-in; SEC-R03 corrects Python support metadata. Re-review before security exit.
 
 ## Phase 1 — Trainer and Add-on (P1-01 PASS — approved 2026-12-26)

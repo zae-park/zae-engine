@@ -56,3 +56,11 @@ Dev review evidence: current source SHA, dependency graph/pins, exact environmen
 - SEC-R04: the combined audit resolves every Poetry group and extra directly from metadata on both supported Python minors; CPU and individual extras remain separately audited, with docs isolated. Scheduled checks target both main and dev after the default branch carries the workflow. Audit actual installed versions, fail on findings and missing data, retain reports and commit identity.
 - SEC-R05: a main push whose package version has no release tag triggers reusable strict audit and full CPU test gates before uv build/publish; already tagged versions are not released again. The version stays pending after a failed gate, so a later fix without another version change is still released. The tag points at the published commit. No permission to publish or update main in this follow-up.
 - Pillow CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9: as of 2026-12-26 the advisory still lists no patched published package; resolving Pillow >=13.1,<14 failed. No vulnerability-independent downgrade, arbitrary fork, or audit waiver. The package does not invoke the affected ImageMath operations, and image_from_url rejects the INT32_MIN pixels that trigger the crash. Every release checked from 11.3.0 to 13.0.0 is affected and wfdb pulls Pillow in through matplotlib, so neither a downgrade nor dropping the direct dependency helps. Upstream patch availability must be rechecked before release; any temporary exception must be explicitly approved separately. Security exit remains HOLD if the finding remains.
+
+## Approved audit exceptions
+
+| Advisory | Approved | Valid through (UTC) | Reason |
+| --- | --- | --- | --- |
+| Pillow CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 | 2026-12-26, by the maintainer | 2027-01-25 | No fixed release. The package does not use ImageMath and image_from_url rejects the triggering pixels. |
+
+This supersedes the earlier statements that no exception was authorized, for this advisory only. The audit workflow enforces the end date and still fails on any other finding. Remove the exception as soon as a fixed Pillow release is adopted. Extending it needs a new approval. It does not authorize a main or PyPI release.

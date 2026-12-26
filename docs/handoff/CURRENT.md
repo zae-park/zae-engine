@@ -1,3 +1,13 @@
+# Pillow audit exception (approved 2026-12-26)
+
+PR #185 is merged into dev as `7b9b6bb13365c95e04b9ac3f68d8e35d99ff2de1`. Hosted CPU tests, builds and documentation publication passed on that commit. Only the Pillow advisory failed the audit.
+
+The maintainer approved a 30-day exception for CVE-2026-137940 only, valid through 2027-01-25 UTC. The audit workflow enforces the date. See [approved exceptions](../design/security.md#approved-audit-exceptions). This is not approval for main, PyPI or the start of P1-02.
+
+Next: independent re-review and the security exit decision. Adopt a fixed Pillow release and remove the exception when one appears.
+
+---
+
 # PR #185 review corrections (2026-12-26)
 
 Start from PR #185 head `022001955cc71148563fbe140757b1c9ef565912`, branch fix/security-regression. Four review findings corrected and the Pillow crash mitigated. The user asked on 2026-12-26 to merge PR #185 into dev. Independent re-review pending; main, PyPI and P1-02 stay on hold.

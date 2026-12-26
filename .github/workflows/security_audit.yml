@@ -71,7 +71,13 @@ jobs:
           uv pip install --python .audit-tool/bin/python pip-audit==2.10.1
           # Findings, skipped dependencies and unavailable advisory data are NOT
           # treated as clean. Do not add ignore-vuln without an approved exception.
-          .audit-tool/bin/pip-audit --strict --no-deps --disable-pip --format json --desc off --progress-spinner off -r audit-requirements.txt -o audit-report.json
+          ignore=()
+          # Maintainer-approved on 2026-12-26 for 30 days: Pillow CVE-2026-137940, no fixed
+          # release. See docs/design/security.md. The audit fails again after this date.
+          if [[ ! "$(date -u +%F)" > "2027-01-25" ]]; then
+            ignore+=(--ignore-vuln GHSA-rr9w-vmjp-9cg9)
+          fi
+          .audit-tool/bin/pip-audit "${ignore[@]}" --strict --no-deps --disable-pip --format json --desc off --progress-spinner off -r audit-requirements.txt -o audit-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
