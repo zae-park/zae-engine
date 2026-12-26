@@ -14,7 +14,7 @@ packages = [
 #    {version = "<0.1.4", python = ">=3.10.0,<3.12"},
 #    {version = "^0.1.4", python = ">=3.10.0"}
 #]
-python = ">=3.11.5,<4"
+python = ">=3.11.5,<3.13"
 torch = ">=2.13.0,<3"
 # Security floor for a transitive torch dependency.
 filelock = ">=4.3.0,<5"

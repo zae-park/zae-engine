@@ -94,3 +94,122 @@ def test_apply_weights_calls_restricted_loader(tmp_path):
     with patch("zae_engine.trainer._trainer.torch.load", wraps=torch.load) as load:
         trainer.apply_weights(str(path))
     assert load.call_args.kwargs["weights_only"] is True
+
+
+@pytest.mark.parametrize("invalid", ["false", "True", 0, 1, None, [], {}])
+def test_legacy_opt_in_rejects_non_boolean(tmp_path, invalid):
+    trainer = make_trainer(tmp_path)
+    trainer.save_state()
+    with (tmp_path / "optimizer.zae").open("wb") as stream:
+        pickle.dump(trainer.optimizer.state_dict(), stream)
+    with patch("zae_engine.trainer.addons.state_manager.pickle.load") as unsafe:
+        with pytest.raises(TypeError, match="must be a boolean"):
+            trainer.load_state(allow_legacy_pickle=invalid)
+        unsafe.assert_not_called()
+
+
+def make_chain_trainer(tmp_path, *, segment_lengths=(3, 3, 1), reverse=False, eta_min=0.001):
+    from zae_engine.schedulers import CosineAnnealingScheduler, SchedulerChain, WarmUpScheduler
+
+    model = nn.Linear(2, 2)
+    optimizer = torch.optim.Adam(
+        [{"params": [model.weight], "lr": 0.01}, {"params": [model.bias], "lr": 0.02}]
+    )
+    classes = [WarmUpScheduler, CosineAnnealingScheduler, WarmUpScheduler]
+    if reverse:
+        classes[:2] = reversed(classes[:2])
+    scheduler = SchedulerChain(*(cls(optimizer, n, eta_min=eta_min) for cls, n in zip(classes, segment_lengths)))
+    return SimpleTrainer.add_on(StateManagerAddon)(
+        model=model, optimizer=optimizer, scheduler=scheduler, device=torch.device("cpu"), mode="train",
+        save_path=str(tmp_path),
+    )
+
+
+def advance(trainer):
+    trainer.optimizer.zero_grad()
+    trainer.model(torch.ones(2, 2)).sum().backward()
+    trainer.optimizer.step()
+    trainer.scheduler.step()
+
+
+@pytest.mark.parametrize("updates", [0, 1, 2, 3, 5, 6, 7])
+def test_chain_checkpoint_resumes_same_rates_and_optimizer(tmp_path, updates):
+    source = make_chain_trainer(tmp_path)
+    for _ in range(updates):
+        advance(source)
+    source.save_state()
+    # Direct restricted loader must accept the persisted state; not just a mock.
+    state = torch.load(tmp_path / "scheduler.zae", map_location="cpu", weights_only=True)
+    assert state["version"] == 1
+    assert all(isinstance(record["state"], dict) for record in state["children"])
+
+    restored = make_chain_trainer(tmp_path)
+    children = restored.scheduler.schedulers
+    with patch("zae_engine.trainer.addons.state_manager.pickle.load") as unsafe:
+        restored.load_state()
+        unsafe.assert_not_called()
+    assert restored.scheduler.schedulers is children
+    assert all(child.optimizer is restored.optimizer for child in children)
+    assert restored.scheduler.optimizer is restored.optimizer
+    for _ in range(source.scheduler.total_iters - updates + 2):
+        assert source.scheduler.i_scheduler == restored.scheduler.i_scheduler
+        assert source.scheduler._step_count == restored.scheduler._step_count
+        assert source.scheduler.get_last_lr() == restored.scheduler.get_last_lr()
+        assert [g["lr"] for g in source.optimizer.param_groups] == [g["lr"] for g in restored.optimizer.param_groups]
+        advance(source)
+        advance(restored)
+        for p1, p2 in zip(source.model.parameters(), restored.model.parameters()):
+            torch.testing.assert_close(p1, p2)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"segment_lengths": (2, 4, 1)}, {"reverse": True}, {"eta_min": 0.002}, {"segment_lengths": (3, 3)},
+])
+def test_chain_incompatible_topology_rejected_without_child_mutation(tmp_path, kwargs):
+    source = make_chain_trainer(tmp_path)
+    advance(source)
+    restored = make_chain_trainer(tmp_path, **kwargs)
+    before = restored.scheduler.state_dict()
+    with pytest.raises(ValueError, match="do(es)? not match"):
+        restored.scheduler.load_state_dict(source.scheduler.state_dict())
+    assert restored.scheduler.state_dict() == before
+
+
+def test_trusted_legacy_chain_migrates_without_replacing_children(tmp_path):
+    source = make_chain_trainer(tmp_path)
+    for _ in range(3):
+        advance(source)
+    source.save_state()
+    legacy = source.scheduler.state_dict()["chain"]
+    legacy["schedulers"] = source.scheduler.schedulers
+    with (tmp_path / "scheduler.zae").open("wb") as stream:
+        pickle.dump(legacy, stream)
+    restored = make_chain_trainer(tmp_path)
+    children = restored.scheduler.schedulers
+    restored.load_state(allow_legacy_pickle=True)
+    assert restored.scheduler.schedulers is children
+    assert all(child.optimizer is restored.optimizer for child in children)
+    assert restored.scheduler.get_last_lr() == source.scheduler.get_last_lr()
+    restored.save_state()
+    torch.load(tmp_path / "scheduler.zae", weights_only=True)
+
+
+@pytest.mark.parametrize("field,value", [("i_scheduler", -1), ("_step_count", 0), ("optimizer", None)])
+def test_chain_invalid_progress_or_fields_rejected(tmp_path, field, value):
+    trainer = make_chain_trainer(tmp_path)
+    before = trainer.scheduler.state_dict()
+    invalid = trainer.scheduler.state_dict()
+    invalid["chain"][field] = value
+    with pytest.raises(ValueError):
+        trainer.scheduler.load_state_dict(invalid)
+    assert trainer.scheduler.state_dict() == before
+
+
+def test_chain_rejects_child_optimizer_field(tmp_path):
+    trainer = make_chain_trainer(tmp_path)
+    before = trainer.scheduler.state_dict()
+    invalid = trainer.scheduler.state_dict()
+    invalid["children"][-1]["state"]["optimizer"] = None
+    with pytest.raises(ValueError, match="child state"):
+        trainer.scheduler.load_state_dict(invalid)
+    assert trainer.scheduler.state_dict() == before

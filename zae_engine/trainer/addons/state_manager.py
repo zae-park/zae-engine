@@ -116,6 +116,8 @@ class StateManagerAddon(AddOnBase):
                 files whose provenance and integrity you trust; pickle may
                 execute code. No automatic unsafe fallback is performed.
                 """
+                if type(allow_legacy_pickle) is not bool:
+                    raise TypeError("allow_legacy_pickle must be a boolean")
                 model_file = os.path.join(self.save_path, f"model.{self.save_format}")
                 optimizer_file = os.path.join(self.save_path, "optimizer.zae")
                 scheduler_file = os.path.join(self.save_path, "scheduler.zae")
@@ -127,7 +129,7 @@ class StateManagerAddon(AddOnBase):
                         if zipfile.is_zipfile(stream):
                             stream.seek(0)
                             return torch.load(stream, map_location="cpu", weights_only=True)
-                        if not allow_legacy_pickle:
+                        if allow_legacy_pickle is not True:
                             raise ValueError(
                                 f"Legacy or invalid state file {filename!r}. "
                                 "Only for trusted legacy files, explicitly pass allow_legacy_pickle=True."

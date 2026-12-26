@@ -9,7 +9,7 @@ python -m pip install zae-engine
 zae hello
 ```
 
-The security-updated development source requires Python 3.11.5 or newer and targets PyTorch 2.13.0 CPU. This approved development compatibility change does not describe older published wheels. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation's source revision.
+The security-updated development source requires Python >=3.11.5 and <3.13 (Python 3.11 or 3.12) and targets PyTorch 2.13.0 CPU. This approved development compatibility change does not describe older published wheels. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation's source revision.
 
 ## Source checkout
 
@@ -34,7 +34,7 @@ The quickstart needs only a CPU and locally generated data.
 
 ## Security boundaries
 
-- Load only trusted checkpoints. New StateManager checkpoint files retain the existing extension but use a restricted tensor/state format. Legacy raw-pickle optimizer/scheduler files require an explicit `load_state(allow_legacy_pickle=True)` migration on a trusted local file. Never use the option for downloaded or untrusted files.
+- Load only trusted checkpoints. New StateManager checkpoint files retain the existing extension but use a restricted tensor/state format. Legacy raw-pickle optimizer/scheduler files require an explicit `load_state(allow_legacy_pickle=True)` migration on a trusted local file. The option accepts only a Boolean, not strings or integers. Never use it for downloaded or untrusted files. SchedulerChain stores child state dictionaries, not objects: rebuild the same chain and optimizer before loading. Object-containing torch archives are not accepted by the restricted loader; the explicit opt-in is only for trusted older raw pickle files.
 - Image URL loading validates HTTP(S) responses, size, pixel count and supported single-frame format. It is not an SSRF filter or a sandbox for untrusted images.
 - Pretrained BERT uses safetensors with remote code disabled; UNet weights use restricted loading.
 - Unpatched advisories and the status of security review are tracked in the [security design](https://github.com/zae-park/zae-engine/blob/dev/docs/design/security.md). Previously published distributions are not retroactively patched.
