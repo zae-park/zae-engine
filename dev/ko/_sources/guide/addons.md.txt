@@ -9,7 +9,7 @@
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | 체크포인트 입출력 | 버전 기반 재개 및 스케줄러 상태 개선 예정 |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | 실제 AMP overflow 및 혼합 정밀도 검증 예정 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 분산 학습 | 실제 멀티 GPU 검증 대기 |
-| 웹 로거 | W&B / Neptune 선택 통합 | 인증이 필요한 연동은 CPU 테스트로 검증되지 않음 |
+| 웹 로거 | W&B 선택 통합 | 인증이 필요한 연동은 CPU 테스트로 검증되지 않음 |
 
 ## 생명주기 Add-on
 
@@ -59,4 +59,6 @@
 
 ## 현재 제약
 
-AddOnSpec이 없는 Add-on이나 `super()`를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다. WandBLoggerAddon과 NeptuneLoggerAddon은 생성자 인자와 속성을 하나씩 공유하므로 아직 함께 사용하지 마세요.
+AddOnSpec이 없는 Add-on이나 `super()`를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다.
+
+Neptune 서비스가 2026년 3월에 종료되어 개발 버전에서 NeptuneLoggerAddon을 제거했습니다. 공개된 0.7.6에는 남아 있습니다. WandBLoggerAddon이나 직접 만든 LifecycleAddon을 사용하세요.

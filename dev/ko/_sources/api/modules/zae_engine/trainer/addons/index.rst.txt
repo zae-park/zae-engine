@@ -41,9 +41,6 @@ zae_engine.trainer.addons
    <li id="zae_engine.trainer.addons.MultiGPUAddon"><a href="../../../../trainer/MultiGPUAddon.html#zae_engine.trainer.addons.MultiGPUAddon"><code>MultiGPUAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.mpu</small>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.MultiGPUAddon.apply"><a href="../../../../trainer/MultiGPUAddon.html#zae_engine.trainer.addons.MultiGPUAddon.apply"><code>apply</code></a></li></ul></details>
    </li>
-   <li id="zae_engine.trainer.addons.NeptuneLoggerAddon"><a href="../../../../trainer/NeptuneLoggerAddon.html#zae_engine.trainer.addons.web_logger.NeptuneLoggerAddon"><code>NeptuneLoggerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.web_logger</small>
-   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.NeptuneLoggerAddon.apply"><a href="../../../../trainer/NeptuneLoggerAddon.html#zae_engine.trainer.addons.web_logger.NeptuneLoggerAddon.apply"><code>apply</code></a></li></ul></details>
-   </li>
    <li id="zae_engine.trainer.addons.PrecisionMixerAddon"><a href="../../../../trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon"><code>PrecisionMixerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.mix_precision</small>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.PrecisionMixerAddon.apply"><a href="../../../../trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon.apply"><code>apply</code></a></li></ul></details>
    </li>

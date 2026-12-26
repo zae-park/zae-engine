@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / c7a72076ae4f">
+      <div class="navbar-item"><span class="zae-version" title="dev / 6692e59742d6">
   0.7.6 / dev
 </span></div>
     
@@ -488,8 +488,8 @@
 <td><p>Distributed execution</p></td>
 <td><p>Real multi-GPU evidence pending</p></td>
 </tr>
-<tr class="row-odd"><td><p>Web loggers</p></td>
-<td><p>Optional W&amp;B / Neptune integrations</p></td>
+<tr class="row-odd"><td><p>Web logger</p></td>
+<td><p>Optional W&amp;B integration</p></td>
 <td><p>Credential-dependent integration is not validated by CPU tests</p></td>
 </tr>
 </tbody>
@@ -646,7 +646,8 @@
 </section>
 <section id="current-limits">
 <h2>Current limits<a class="headerlink" href="#current-limits" title="Link to this heading">#</a></h2>
-<p>Add-ons without an AddOnSpec, and overrides that skip <code class="docutils literal notranslate"><span class="pre">super()</span></code>, can still interfere without an error. WandBLoggerAddon and NeptuneLoggerAddon share one constructor argument and one attribute, so do not rely on using both together yet.</p>
+<p>Add-ons without an AddOnSpec, and overrides that skip <code class="docutils literal notranslate"><span class="pre">super()</span></code>, can still interfere without an error.</p>
+<p>NeptuneLoggerAddon was removed from the development version because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.</p>
 </section>
 </section>
 

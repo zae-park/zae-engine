@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / c7a72076ae4f">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6692e59742d6">
   0.7.6 / 개발
 </span></div>
     
@@ -490,7 +490,7 @@
 <td><p>실제 멀티 GPU 검증 대기</p></td>
 </tr>
 <tr class="row-odd"><td><p>웹 로거</p></td>
-<td><p>W&amp;B / Neptune 선택 통합</p></td>
+<td><p>W&amp;B 선택 통합</p></td>
 <td><p>인증이 필요한 연동은 CPU 테스트로 검증되지 않음</p></td>
 </tr>
 </tbody>
@@ -647,7 +647,8 @@
 </section>
 <section id="id2">
 <span id="현재-제약"></span><h2>현재 제약<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>AddOnSpec이 없는 Add-on이나 <code class="docutils literal notranslate"><span class="pre">super()</span></code>를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다. WandBLoggerAddon과 NeptuneLoggerAddon은 생성자 인자와 속성을 하나씩 공유하므로 아직 함께 사용하지 마세요.</p>
+<p>AddOnSpec이 없는 Add-on이나 <code class="docutils literal notranslate"><span class="pre">super()</span></code>를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다.</p>
+<p>Neptune 서비스가 2026년 3월에 종료되어 개발 버전에서 NeptuneLoggerAddon을 제거했습니다. 공개된 0.7.6에는 남아 있습니다. WandBLoggerAddon이나 직접 만든 LifecycleAddon을 사용하세요.</p>
 </section>
 </section>
 

@@ -3,7 +3,7 @@ Module index
 
 Browse every source module and public-name class/function declaration, including package re-exports. The listed source paths are not all stable or independently tested APIs. Private names and imported third-party objects are not listed. Existing docstrings retain their original language.
 
-75 modules / 129 declarations
+75 modules / 128 declarations
 
 .. toctree::
    :maxdepth: 4

@@ -9,7 +9,7 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Checkpoint I/O | Versioned resume and scheduler state are pending |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Actual AMP overflow and mixed-precision verification pending |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
-| Web loggers | Optional W&B / Neptune integrations | Credential-dependent integration is not validated by CPU tests |
+| Web logger | Optional W&B integration | Credential-dependent integration is not validated by CPU tests |
 
 ## Lifecycle add-ons
 
@@ -59,4 +59,6 @@ The order means two different things:
 
 ## Current limits
 
-Add-ons without an AddOnSpec, and overrides that skip `super()`, can still interfere without an error. WandBLoggerAddon and NeptuneLoggerAddon share one constructor argument and one attribute, so do not rely on using both together yet.
+Add-ons without an AddOnSpec, and overrides that skip `super()`, can still interfere without an error.
+
+NeptuneLoggerAddon was removed from the development version because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.
