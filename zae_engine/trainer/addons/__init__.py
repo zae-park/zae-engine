@@ -5,11 +5,5 @@ from .core import AddOnBase, LifecycleAddon
 from .mpu import MultiGPUAddon
 from .state_manager import StateManagerAddon
 from .mix_precision import PrecisionMixerAddon
-
-
-def __getattr__(name):
-    if name == "WandBLoggerAddon":
-        from .web_logger import WandBLoggerAddon
-
-        return WandBLoggerAddon
-    raise AttributeError(name)
+from .signal_handler import SignalHandlerAddon
+from .web_logger import WandBLoggerAddon

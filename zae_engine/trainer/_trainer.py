@@ -56,6 +56,7 @@ class Trainer(ABC):
     _installed_addons: Tuple[Tuple[type, AddOnSpec], ...] = ()
     _lifecycle_addons: tuple = ()
     _run_state: Optional[RunState] = None
+    _stop_reason: Optional[str] = None
 
     def __init__(
         self,
@@ -171,6 +172,11 @@ class Trainer(ABC):
         state.request_stop(reason)
         return True
 
+    @property
+    def stop_reason(self) -> Optional[str]:
+        """Why the current run, or the last one if none is active, was asked to stop. None if it was not."""
+        return self._stop_reason if self._run_state is None else self._run_state.stop_reason
+
     def addon_state_dict(self) -> Dict[str, dict]:
         """Collect the state and state version of every lifecycle add-on, keyed by add-on ID."""
         return {
@@ -187,7 +193,7 @@ class Trainer(ABC):
         states : Dict[str, dict]
             Result of addon_state_dict.
         strict : bool, optional
-            Require exactly the installed add-on IDs. If False, load only the IDs in common.
+            Require the installed add-on IDs, except for add-ons without state. If False, load only the IDs in common.
         """
         for _, addon, record in self._matching_addon_states(states, strict):
             addon.load_state_dict(record["state"], record["version"])
@@ -195,11 +201,14 @@ class Trainer(ABC):
     def _matching_addon_states(self, states: Dict[str, dict], strict: bool) -> list:
         """Check add-on states without changing any add-on."""
         addons = dict(self._lifecycle_addons)
-        if strict and states.keys() != addons.keys():
-            raise ValueError(
-                f"Add-on states do not match. Missing: {sorted(addons.keys() - states.keys())}, "
-                f"unexpected: {sorted(states.keys() - addons.keys())}."
+        if strict:
+            # Add-ons without state may be added or removed freely.
+            missing = sorted(i for i in addons.keys() - states.keys() if addons[i].state_dict())
+            unexpected = sorted(
+                i for i in states.keys() - addons.keys() if not isinstance(states[i], dict) or states[i].get("state", 1)
             )
+            if missing or unexpected:
+                raise ValueError(f"Add-on states do not match. Missing: {missing}, unexpected: {unexpected}.")
         selected = [(addon_id, addon, states[addon_id]) for addon_id, addon in addons.items() if addon_id in states]
         for addon_id, addon, record in selected:
             if not isinstance(record, dict) or record.keys() != {"version", "state"}:
@@ -330,7 +339,30 @@ class Trainer(ABC):
             with self._run_state.session() as state:
                 self._run_epochs(state, n_epoch, loader, valid_loader, **kwargs)
         finally:
+            self._stop_reason = self._run_state.stop_reason
             self._run_state = outer
+
+    def _batches(self, loader, state: Optional[RunState]):
+        """Yield batches. After a stop, do not depend on loader workers, which Ctrl+C may have ended as well."""
+        workers = getattr(loader, "num_workers", 0)
+        iterator, count = iter(loader), 0
+        while True:
+            stopped = state is not None and state.stop_reason is not None
+            if stopped and workers and count < len(loader):
+                state.interrupted = True
+                return
+            try:
+                batch = next(iterator)
+            except StopIteration:
+                return
+            except RuntimeError as e:
+                stopped = state is not None and state.stop_reason is not None
+                if stopped and workers and "DataLoader worker" in str(e):
+                    state.interrupted = True
+                    return
+                raise
+            count += 1
+            yield batch
 
     def _run_epochs(self, state: RunState, n_epoch, loader, valid_loader, /, **kwargs) -> None:
         self.loader, self.valid_loader = loader, valid_loader
@@ -454,7 +486,7 @@ class Trainer(ABC):
             ) as progress,
         ):
             self.log_reset()
-            for i, batch in enumerate(loader, 1):
+            for i, batch in enumerate(self._batches(loader, state), 1):
                 progress.update()
                 if self._empty_batch(batch):
                     continue
@@ -472,6 +504,8 @@ class Trainer(ABC):
                     print(desc)
                 if state is not None:
                     state.dispatch("on_batch_end", lambda: self._new_scalars(logged))
+            if state is not None and state.interrupted:
+                return
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
             target_metrics.update(self.metric_on_epoch_end())
 

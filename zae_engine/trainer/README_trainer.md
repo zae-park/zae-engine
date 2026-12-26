@@ -75,6 +75,9 @@ Provides functionality to save and load checkpoints during model training, inclu
 #### MultiGPUAddon
 Adds multi-GPU support for distributed training using DDP (Distributed Data Parallel), allowing models to be trained across multiple GPUs in parallel. Includes seamless integration with PyTorch's distributed training utilities.
 
+#### SignalHandlerAddon
+Stops a run before its next batch on Ctrl+C or SIGTERM. `run` returns normally and `trainer.stop_reason` tells why. With `checkpoint_every`, training can continue from the last saved epoch.
+
 #### WandBLoggerAddon
 Enables real-time monitoring of the training process using Weights & Biases (WandB). Logs training metrics automatically and allows users to track progress remotely. NeptuneLoggerAddon was removed because the Neptune service shut down in March 2026.
 

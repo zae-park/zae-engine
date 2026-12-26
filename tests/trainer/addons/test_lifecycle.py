@@ -536,8 +536,12 @@ def test_state_versions_and_validation_before_any_change():
     assert trainer.addon_state_dict()["counter"]["state"] == {"count": 50}
 
     good = {"version": 2, "state": {"count": 1}}
+    # Add-ons without state may be missing on either side.
+    trainer.load_addon_state_dict({"counter": saved["counter"], "gone": {"version": 1, "state": {}}})
+    assert trainer.addon_state_dict() == saved
+    trainer.load_addon_state_dict({"counter": {"version": 1, "state": {"count": 5}}})
     for bad in (
-        {"counter": good},
+        {"other": {"version": 1, "state": {}}},
         {"counter": good, "other": {"version": 1, "state": {}}, "x": good},
         {"counter": good, "other": {"version": 2, "state": {}}},
         {"counter": good, "other": {"version": True, "state": {}}},

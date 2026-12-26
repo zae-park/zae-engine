@@ -1,47 +1,39 @@
-from typing import Dict
-
-import torch
-import wandb
+from typing import Any, Dict, Optional
 
 from .._lifecycle import AddOnSpec
-from .core import AddOnBase, T
+from .core import LifecycleAddon
 
 
-class WandBLoggerAddon(AddOnBase):
+class WandBLoggerAddon(LifecycleAddon):
     """
     Add-on for real-time logging with Weights & Biases (WandB).
-
-    This add-on integrates WandB into the training process, allowing users to log
-    metrics and monitor training progress in real-time.
 
     Parameters
     ----------
     web_logger : dict, optional
-        Configuration dictionary for initializing WandB. Must include a key 'wandb'
-        with WandB initialization parameters.
-
-    Methods
-    -------
-    logging(step_dict: Dict[str, torch.Tensor])
-        Log metrics to WandB during each step.
-    init_wandb(params: dict)
-        Initialize WandB with the given parameters.
+        {"wandb": {...}} with the arguments of wandb.init. Without it, nothing is logged.
 
     Notes
     -----
-    This add-on requires WandB to be installed and a valid API key to be available.
+    - Requires the web_log extra and a W&B login, or mode="offline" in the wandb arguments.
+    - The W&B run opens when Trainer.run starts and is available as trainer.web_logger. It is closed when
+      Trainer.run ends, and marked as failed after an error. Later calls of Trainer.run continue it.
+    - Scalars of every training batch keep their names. Those of validation and test batches get the prefix
+      ``test_``. Results of a completed epoch get the prefix ``epoch/``.
+    - A W&B run that was already active is used but not closed.
+    - Resumable checkpoints contain the run ID, so resumed training continues the same W&B run.
+    - In distributed training only rank 0 logs.
 
     Examples
     --------
-    Using WandBLoggerAddon for real-time logging:
-
     >>> from zae_engine.trainer import Trainer
     >>> from zae_engine.trainer.addons import WandBLoggerAddon
 
     >>> MyTrainer = Trainer.add_on(WandBLoggerAddon)
     >>> trainer = MyTrainer(
     >>>     model=my_model,
-    >>>     device='cuda',
+    >>>     device=torch.device('cuda'),
+    >>>     mode='train',
     >>>     optimizer=my_optimizer,
     >>>     scheduler=my_scheduler,
     >>>     web_logger={"wandb": {"project": "my_project"}}
@@ -51,25 +43,63 @@ class WandBLoggerAddon(AddOnBase):
 
     addon_spec = AddOnSpec("zae.wandb_logger")
 
-    @classmethod
-    def apply(cls, base_cls: T) -> T:
-        class WandBLogger(base_cls):
-            def __init__(self, *args, **kwargs):
-                web_logger = kwargs.pop("web_logger", None)
-                super().__init__(*args, **kwargs)
-                if web_logger and "wandb" in web_logger:
-                    self.web_logger = self.init_wandb(web_logger["wandb"])
+    def __init__(self, *, web_logger: Optional[Dict[str, Dict[str, Any]]] = None):
+        web_logger = web_logger or {}
+        unknown = sorted(web_logger.keys() - {"wandb"})
+        if unknown:
+            raise ValueError(f"web_logger supports only the key 'wandb', got {unknown}.")
+        self.params = dict(web_logger["wandb"] or {}) if "wandb" in web_logger else None
+        self.run_id: Optional[str] = None
+        self._run, self._owned, self._failed = None, False, False
+        if self.params is not None:
+            self._client()  # report a missing package before training
 
-            def init_wandb(self, params: dict):
-                return wandb.init(**params)
+    @staticmethod
+    def _client():
+        try:
+            import wandb
+        except ImportError as e:
+            raise ImportError('WandBLoggerAddon needs W&B. Install it with pip install "zae-engine[web_log]".') from e
+        return wandb
 
-            def logging(self, step_dict: Dict[str, torch.Tensor]) -> None:
-                super().logging(step_dict)
-                if hasattr(self, "web_logger"):
-                    wandb.log({k: v.item() if isinstance(v, torch.Tensor) else v for k, v in step_dict.items()})
+    def on_start(self, trainer, context):
+        if self.params is None or context.rank != 0:
+            return
+        wandb = self._client()
+        params = dict(self.params)
+        if self.run_id is not None and "id" not in params:
+            params["id"] = self.run_id
+            params.setdefault("resume", "allow")
+        self._failed = False
+        self._owned = wandb.run is None
+        self._run = wandb.init(**params) if self._owned else wandb.run
+        self.run_id = self._run.id
+        trainer.web_logger = self._run
 
-            def __del__(self):
-                if hasattr(self, "web_logger"):
-                    self.web_logger.finish()
+    def on_batch_end(self, trainer, context):
+        if self._run is not None and context.metrics:
+            prefix = "" if context.mode == "train" else "test_"
+            self._run.log({f"{prefix}{name}": value for name, value in context.metrics.items()})
 
-        return WandBLogger
+    def on_epoch_commit(self, trainer, context):
+        if self._run is not None:
+            metrics = {f"epoch/{name}": value for name, value in context.metrics.items()}
+            self._run.log({"epoch": context.completed_epochs, **metrics})
+
+    def on_stop(self, trainer, context):
+        if self._run is not None:
+            self._run.summary["stop_reason"] = context.stop_reason
+
+    def on_error(self, trainer, context, error):
+        self._failed = True
+
+    def cleanup(self, trainer, context):
+        run, self._run = self._run, None
+        if run is not None and self._owned:
+            run.finish(exit_code=int(self._failed))
+
+    def state_dict(self):
+        return {} if self.run_id is None else {"run_id": self.run_id}
+
+    def load_state_dict(self, state, version):
+        self.run_id = state.get("run_id")

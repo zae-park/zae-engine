@@ -85,13 +85,6 @@ def discover(root: Path):
     for name in modules:
         exports(name)
 
-    # Include the explicit lazy logger exports without importing service clients.
-    addons = "zae_engine.trainer.addons"
-    web = f"{addons}.web_logger"
-    for name in ("WandBLoggerAddon",):
-        if name in modules[web].defined:
-            cache[addons][name] = modules[web].defined[name]
-
     curated = {}
     targets = {}
     for group, _, _, entries in GROUPS:

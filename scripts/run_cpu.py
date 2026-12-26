@@ -18,7 +18,6 @@ print(f"Testing {package}")
 sys.exit(
     pytest.main([
         "tests", "-q", "-rs", "--import-mode=importlib", "--tb=short",
-        "--ignore=tests/trainer/addons/test_web_logger.py",
         "--ignore=tests/models/foundations/test_bert.py",
         "-k", "not test_image_from_url",
         f"--cov={package}", "--cov-report=term", "--cov-report=xml",

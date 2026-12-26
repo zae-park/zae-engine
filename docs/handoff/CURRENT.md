@@ -1,3 +1,22 @@
+# P1-07 signal handling and W&B logger (2026-12-26)
+
+Branch: feat/p1-07-signal-logger, started from dev `1b85f95e9e3a4a92c04f576620ab2c26122edbb9`. Not merged, no independent review yet.
+
+- SignalHandlerAddon (new): the first SIGINT or SIGTERM only calls request_stop. A second one restores the original handler and raises the signal again. Handlers are restored in cleanup. Ignored signals and handlers installed by others during the run are left alone. Outside the main thread it warns and does nothing. Distributed runs are rejected until P1-05.
+- Trainer: new property stop_reason. After a stop, a loader with workers is not asked for another batch, and dead workers count as part of the stop, because a terminal sends Ctrl+C to workers too.
+- WandBLoggerAddon is now a LifecycleAddon and a normal import. wandb itself is imported only when configured. The run closes on every outcome and is marked failed after errors. Its ID is part of resumable checkpoints. Only rank 0 logs.
+- Checkpoints: add-ons without state no longer have to match when loading, so SignalHandlerAddon can be added or removed later.
+
+Behavior changes: the W&B run opens in Trainer.run, not in the constructor, so trainer.web_logger does not exist before. Epoch results are logged as epoch/..., and unknown web_logger keys are rejected.
+
+Validation (Linux, Python 3.11, torch 2.13 CPU): installed wheel with `python -I scripts/run_cpu.py`, 645 passed, 11 skipped (10 GPU, 1 without wandb), 85.62% coverage. test_web_logger.py is now part of the CPU run with a stand-in client. With wandb 0.17.9 offline, all 11 tests passed. Strict bilingual docs build and verify_api_imports.py passed. Real signals were sent to process groups with fork and spawn workers.
+
+Not run: the W&B service, real Ctrl+C in a Windows console, GPU runs of this change, and several processes with DDP.
+
+Next: review and merge, then P1-05 when several GPUs are available, or P1-08.
+
+---
+
 # Single-GPU validation of P1-04 and P1-06 (2026-12-26)
 
 Run by the user on their own computer at dev `1b85f95e9e3a4a92c04f576620ab2c26122edbb9`. The output was pasted into the session.

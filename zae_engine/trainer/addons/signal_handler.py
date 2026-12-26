@@ -1,0 +1,101 @@
+import os
+import signal
+import threading
+import warnings
+from typing import Iterable, Union
+
+from .._lifecycle import AddOnSpec
+from .core import LifecycleAddon
+
+
+class SignalHandlerAddon(LifecycleAddon):
+    """
+    Add-on that turns SIGINT (Ctrl+C) and SIGTERM into a safe stop of the current run.
+
+    The first signal only requests a stop. The run ends before its next batch, add-ons clean up, and
+    Trainer.run returns normally with trainer.stop_reason set. A second signal gets its original
+    handling, for example a KeyboardInterrupt.
+
+    Parameters
+    ----------
+    signals : iterable of str or signal.Signals, optional
+        Signals to handle. Default is ("SIGINT", "SIGTERM").
+
+    Notes
+    -----
+    - The interrupted epoch is not committed. Use StateManagerAddon with checkpoint_every to continue
+      from the last saved epoch.
+    - Your program keeps running after run returns. Check trainer.stop_reason to exit.
+    - Original handlers are restored when the run ends, also after an error.
+    - Signals that the process already ignores stay ignored.
+    - Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.
+    - SIGKILL and forced termination on Windows cannot be handled.
+    - Distributed runs are rejected, because processes could stop at different batches.
+
+    Examples
+    --------
+    >>> MyTrainer = Trainer.add_on(SignalHandlerAddon, StateManagerAddon)
+    >>> trainer = MyTrainer(model, device, "train", optimizer, save_path="./checkpoints", checkpoint_every=1)
+    >>> trainer.run(n_epoch=10, loader=train_loader)
+    >>> if trainer.stop_reason:
+    >>>     sys.exit(1)
+    """
+
+    addon_spec = AddOnSpec("zae.signal_handler")
+
+    def __init__(self, *, signals: Iterable[Union[str, signal.Signals]] = ("SIGINT", "SIGTERM")):
+        if isinstance(signals, str):
+            raise TypeError("signals must be an iterable of signal names, not a single string.")
+        self.signals = tuple(self._parse(value) for value in signals)
+        self._previous = {}
+
+    @staticmethod
+    def _parse(value) -> signal.Signals:
+        try:
+            return signal.Signals[value] if isinstance(value, str) else signal.Signals(value)
+        except (KeyError, ValueError):
+            raise ValueError(f"Signal {value!r} does not exist on this platform.") from None
+
+    def on_start(self, trainer, context):
+        if context.world_size > 1:
+            raise RuntimeError("SignalHandlerAddon does not support distributed training yet.")
+        if threading.current_thread() is not threading.main_thread():
+            warnings.warn("SignalHandlerAddon needs the main thread. Signals are not handled in this run.")
+            return
+        owner, received = os.getpid(), []
+
+        def handle(signum, frame):
+            # Only flags are set here. Anything slow or unsafe happens in the training loop.
+            if os.getpid() != owner:
+                # Forked data loader workers inherit this handler. The main process ends them after Ctrl+C.
+                if signum != signal.SIGINT:
+                    signal.signal(signum, signal.SIG_DFL)
+                    signal.raise_signal(signum)
+            elif received:
+                self._restore()
+                signal.raise_signal(signum)
+            else:
+                received.append(signum)
+                trainer.request_stop(f"received {signal.Signals(signum).name}")
+
+        self._handler = handle
+        try:
+            for signum in self.signals:
+                previous = signal.getsignal(signum)
+                # None means a handler that was not installed by Python and could not be restored.
+                if previous is not None and previous is not signal.SIG_IGN:
+                    signal.signal(signum, handle)
+                    self._previous[signum] = previous
+        except BaseException:
+            self._restore()
+            raise
+
+    def _restore(self):
+        while self._previous:
+            signum, previous = self._previous.popitem()
+            # Keep a handler that someone else installed during the run.
+            if signal.getsignal(signum) is self._handler:
+                signal.signal(signum, previous)
+
+    def cleanup(self, trainer, context):
+        self._restore()

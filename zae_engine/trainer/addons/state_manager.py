@@ -228,8 +228,8 @@ class StateManagerAddon(AddOnBase):
                 filename : str, optional
                     Source file. Default is resume.ckpt in save_path.
                 strict : bool, optional
-                    Require the same lifecycle add-ons as in the file. If False, add-ons missing on
-                    either side are skipped. Everything else must always match.
+                    Require the same lifecycle add-ons as in the file, except those without state. If False,
+                    add-ons missing on either side are skipped. Everything else must always match.
 
                 Raises
                 ------

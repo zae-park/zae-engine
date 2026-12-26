@@ -9,7 +9,8 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resuming works in a single process only |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU, not with several GPUs |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
-| Web logger | Optional W&B integration | Credential-dependent integration is not validated by CPU tests |
+| [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B logging | Needs the web_log extra. Tested offline, not against the service |
+| [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Single process only |
 
 ## Saving and resuming
 
@@ -37,6 +38,32 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - An interrupted write keeps the previous file. It may leave a `.tmp` file, which you can delete.
 - Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.
 - Distributed training cannot write resumable checkpoints yet.
+
+## Stopping safely
+
+SignalHandlerAddon turns Ctrl+C and SIGTERM into a safe stop. Combine it with `checkpoint_every` to continue later.
+
+```python
+MyTrainer = Trainer.add_on(SignalHandlerAddon, StateManagerAddon)
+trainer = MyTrainer(model, device, "train", optimizer, save_path="./checkpoints", checkpoint_every=1)
+trainer.run(10, train_loader)
+if trainer.stop_reason:
+    sys.exit(1)
+```
+
+- The first signal ends the run before its next batch. `run` then returns normally, so check `trainer.stop_reason`. It is None if no stop was requested.
+- A second signal gets its original handling. Ctrl+C then raises KeyboardInterrupt.
+- The unfinished epoch is not saved. Training continues from the last saved epoch.
+- SIGKILL, power loss and forced termination on Windows cannot be handled. The last completely written checkpoint remains.
+
+## W&B logging
+
+Pass the arguments of `wandb.init` as `web_logger={"wandb": {...}}`.
+
+- The W&B run opens when `run` starts and closes when it ends. After an error it is marked as failed.
+- Training scalars keep their names. Validation scalars start with `test_`, results of completed epochs with `epoch/`.
+- Later `run` calls and training resumed from a checkpoint continue the same W&B run.
+- `trainer.web_logger` is available once `run` has started. Before the development version, it was created together with the trainer.
 
 ## Mixed precision
 

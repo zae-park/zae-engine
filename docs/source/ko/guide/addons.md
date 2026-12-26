@@ -9,7 +9,8 @@
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 재개는 단일 프로세스에서만 지원 |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | CPU와 CUDA GPU 한 장에서 검증, 다중 GPU는 미검증 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 분산 학습 | 실제 멀티 GPU 검증 대기 |
-| 웹 로거 | W&B 선택 통합 | 인증이 필요한 연동은 CPU 테스트로 검증되지 않음 |
+| [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B 로깅 | web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증 |
+| [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Ctrl+C와 SIGTERM에서 안전하게 중단 | 단일 프로세스만 지원 |
 
 ## 저장과 재개
 
@@ -37,6 +38,32 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - 저장이 중단되면 이전 파일이 유지됩니다. 이때 남은 `.tmp` 파일은 삭제해도 됩니다.
 - 사용자 정의 스케줄러와 Add-on의 상태에는 텐서, 숫자, 문자열, 리스트, 딕셔너리만 넣을 수 있습니다.
 - 분산 학습에서는 아직 재개용 체크포인트를 저장할 수 없습니다.
+
+## 안전하게 멈추기
+
+SignalHandlerAddon은 Ctrl+C와 SIGTERM을 받으면 학습을 안전하게 멈춥니다. `checkpoint_every`와 함께 쓰면 나중에 이어서 학습할 수 있습니다.
+
+```python
+MyTrainer = Trainer.add_on(SignalHandlerAddon, StateManagerAddon)
+trainer = MyTrainer(model, device, "train", optimizer, save_path="./checkpoints", checkpoint_every=1)
+trainer.run(10, train_loader)
+if trainer.stop_reason:
+    sys.exit(1)
+```
+
+- 첫 신호를 받으면 다음 배치 전에 멈춥니다. 이때 `run`은 정상적으로 반환되므로 `trainer.stop_reason`을 확인하세요. 중단 요청이 없었다면 None입니다.
+- 두 번째 신호는 원래 방식대로 처리합니다. Ctrl+C라면 KeyboardInterrupt가 발생합니다.
+- 끝나지 않은 에포크는 저장하지 않습니다. 마지막으로 저장된 에포크부터 이어집니다.
+- SIGKILL, 정전, Windows의 강제 종료는 처리할 수 없습니다. 이 경우에도 마지막으로 저장이 끝난 체크포인트는 남습니다.
+
+## W&B 로깅
+
+`wandb.init`의 인자를 `web_logger={"wandb": {...}}`로 전달합니다.
+
+- W&B run은 `run`이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.
+- 학습 값은 이름을 그대로 쓰고, 검증 값에는 `test_`, 완료된 에포크의 결과에는 `epoch/`가 앞에 붙습니다.
+- 이후의 `run` 호출과 체크포인트에서 재개한 학습은 같은 W&B run에 이어서 기록합니다.
+- `trainer.web_logger`는 `run`이 시작된 뒤부터 사용할 수 있습니다. 개발 버전 이전에는 trainer를 만들 때 함께 생성됐습니다.
 
 ## 혼합 정밀도
 
