@@ -1,3 +1,19 @@
+# P1-08 single-process integration (2026-12-26)
+
+Branch: feat/p1-08-integration, started from dev `86a6ba8d`. Not merged, no independent review yet. The library code did not change.
+
+- tests/trainer/test_integration.py runs all 16 combinations of the precision, checkpoint, signal and W&B add-ons, every order of the four, and interrupted then resumed runs after a stop and after an error. Results must equal the reference exactly. CPU fp32 and bf16 run everywhere. CUDA fp32, bf16 and fp16 cases are skipped without a GPU.
+- tests/trainer/addons/test_signal_handler.py now also sends a real Ctrl+C console event on Windows, to the trainer and its loader workers.
+- New bilingual page guide/migration.md, a table of tested versions in getting-started/install.md, and docs/examples/resumable_training.py.
+
+Comparison with the published 0.7.6 wheel (torch 2.13, CPU): eight training setups gave identical weights, best models, learning rates and metrics. Old state files load with allow_legacy_pickle=True. The only removed public import is NeptuneLoggerAddon. Test mode no longer processes valid_loader.
+
+Validation: four faults put into the code on purpose (random state, optimizer state, W&B exit code, signal handlers) all made the integration tests fail. Installed wheel on Python 3.12 with torch 2.16.0: 724 passed, 75 skipped, 85.37% coverage. See the CI of this branch for torch 2.13 on Linux and Windows.
+
+Open for the Phase 1 exit: the CUDA cases of test_integration.py on a real GPU, P1-05 with its per-rank parts of P1-06 and P1-07, all DDP combinations, and independent reviews. Phase 1 is not complete.
+
+---
+
 # P1-07 signal handling and W&B logger (2026-12-26)
 
 Branch: feat/p1-07-signal-logger, started from dev `1b85f95e9e3a4a92c04f576620ab2c26122edbb9`. Merged to dev on 2026-12-26 without independent review.

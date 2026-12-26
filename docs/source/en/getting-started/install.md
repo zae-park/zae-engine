@@ -11,6 +11,16 @@ zae hello
 
 The security-updated development source requires Python >=3.11.5 and <3.13 (Python 3.11 or 3.12) and targets PyTorch 2.13.0 CPU. This approved development compatibility change does not describe older published wheels. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation's source revision.
 
+### Tested versions
+
+| Python | PyTorch | System | Evidence |
+| --- | --- | --- | --- |
+| 3.11, 3.12 | 2.13.0 CPU | Linux, Windows | Full test suite on every change |
+| 3.12 | 2.16.0 | Linux, run on CPU | Full test suite once, on 2026-12-26 |
+| 3.12 | 2.13.0 with CUDA 13.0 | Windows, one RTX 3070 | Precision and checkpoint tests on 2026-12-26 |
+
+Other versions in the allowed range (Python >=3.11.5,<3.13 and PyTorch >=2.13,<3) can be installed but are not tested. Training on several GPUs and on macOS is not tested. See [Migrating from 0.7.6](../guide/migration.md) before you upgrade existing code.
+
 ## Source checkout
 
 For examples matching the documentation, check out the corresponding source commit or release tag, then:

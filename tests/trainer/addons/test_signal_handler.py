@@ -205,7 +205,7 @@ def test_other_loader_errors_are_raised():
 
 
 SCRIPT = """
-import sys, time, torch
+import os, signal, sys, time, torch
 from torch.utils.data import DataLoader, TensorDataset
 from zae_engine.trainer import Trainer
 from zae_engine.trainer.addons import SignalHandlerAddon, StateManagerAddon
@@ -214,12 +214,20 @@ class Task(Trainer):
     def train_step(self, batch):
         if self.progress_checker.consumed_batches == 9:
             print("READY", flush=True)
+            if os.name == "nt":
+                # Ctrl+C reaches every process of this console, including the loader workers.
+                os.kill(0, signal.CTRL_C_EVENT)
         time.sleep(0.05 if self.progress_checker.consumed_batches >= 9 else 0)
         return {"loss": self.model(batch[0]).square().mean()}
     test_step = train_step
 
 if __name__ == "__main__":
     path, context = sys.argv[1:]
+    if os.name == "nt":
+        import ctypes
+
+        # The parent may have passed on the setting to ignore Ctrl+C.
+        assert ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)
     model = torch.nn.Linear(1, 1)
     loader = DataLoader(TensorDataset(torch.ones(200, 1)), batch_size=25, num_workers=2, multiprocessing_context=context)
     trainer = Task.add_on(SignalHandlerAddon, StateManagerAddon)(
@@ -233,29 +241,36 @@ if __name__ == "__main__":
 """
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Signals cannot be sent to a process group this way on Windows.")
-@pytest.mark.parametrize("context, signum", [("fork", "SIGINT"), ("spawn", "SIGINT"), ("fork", "SIGTERM")])
-def test_real_signal_to_the_whole_process_group(tmp_path, context, signum):
+REAL_SIGNALS = [("fork", "SIGINT"), ("spawn", "SIGINT"), ("fork", "SIGTERM")]
+
+
+@pytest.mark.parametrize("context, signum", [("spawn", "SIGINT")] if os.name == "nt" else REAL_SIGNALS)
+def test_real_signal_with_loader_workers(tmp_path, context, signum):
     import zae_engine
 
     script = tmp_path / "train.py"
     script.write_text(textwrap.dedent(SCRIPT))
-    env = {**os.environ, "PYTHONPATH": str(Path(zae_engine.__file__).parents[1])}
+    # The child needs a process group or console of its own, so that the tests do not get the signal.
+    isolated = {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt" else {"start_new_session": True}
     process = subprocess.Popen(
         [sys.executable, str(script), str(tmp_path / "saves"), context],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        env=env,
-        start_new_session=True,
+        env={**os.environ, "PYTHONPATH": str(Path(zae_engine.__file__).parents[1])},
+        **isolated,
     )
-    killer = threading.Timer(60, lambda: os.killpg(process.pid, signal.SIGKILL))
+
+    def kill():
+        process.kill() if os.name == "nt" else os.killpg(process.pid, signal.SIGKILL)
+
+    killer = threading.Timer(120, kill)
     killer.start()
     try:
         output = ""
         for line in process.stdout:
             output += line
-            if line.startswith("READY"):
+            if line.startswith("READY") and os.name != "nt":
                 if signum == "SIGINT":  # a terminal sends Ctrl+C to all processes, kill sends SIGTERM to one
                     os.killpg(process.pid, signal.SIGINT)
                 else:
@@ -264,7 +279,7 @@ def test_real_signal_to_the_whole_process_group(tmp_path, context, signum):
     finally:
         killer.cancel()
         if process.poll() is None:
-            os.killpg(process.pid, signal.SIGKILL)
+            kill()
             process.wait()
     assert f"STOPPED received {signum} 1" in output, output
     assert "RESUMABLE 1" in output, output
