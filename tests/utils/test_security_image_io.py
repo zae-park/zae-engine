@@ -1,10 +1,13 @@
 """Offline security regressions for the external image boundary."""
+
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 from PIL import Image, UnidentifiedImageError
 
+import zae_engine
 from zae_engine.utils.io import image_from_url, _ImageRedirectHandler
 
 
@@ -95,3 +98,30 @@ def test_invalid_bytes_never_saved(tmp_path):
         with pytest.raises(UnidentifiedImageError):
             image_from_url("https://example.invalid/image", dest)
         assert not dest.exists()
+
+
+@pytest.mark.parametrize("save", [False, True])
+def test_int32_min_pixels_rejected(tmp_path, save):
+    """CVE-2026-137940: these pixels can crash the process in ImageMath division."""
+
+    def tiff(value):
+        target = BytesIO()
+        image = Image.new("I", (2, 1))
+        image.putpixel((1, 0), value)
+        image.save(target, format="TIFF")
+        return target.getvalue()
+
+    dest = tmp_path / "image.tiff"
+    with fake_response() as build:
+        build.return_value.open.return_value = Response(tiff(-(2**31)))
+        with pytest.raises(ValueError, match="INT32_MIN"):
+            image_from_url("https://example.invalid/image", dest if save else None)
+        assert not dest.exists()
+        build.return_value.open.return_value = Response(tiff(-(2**31) + 1))
+        with image_from_url("https://example.invalid/image") as image:
+            assert image.mode == "I" and image.getpixel((1, 0)) == -(2**31) + 1
+
+
+def test_package_does_not_use_imagemath():
+    root = Path(zae_engine.__file__).parent
+    assert not [p for p in root.rglob("*.py") if "ImageMath." in p.read_text(encoding="utf-8")]

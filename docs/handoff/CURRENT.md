@@ -1,6 +1,6 @@
 # PR #185 review corrections (2026-12-26)
 
-Start from PR #185 head `022001955cc71148563fbe140757b1c9ef565912`, branch claude/eloquent-johnson-14z3n1. Four review findings corrected. Independent re-review pending; main, PyPI and P1-02 stay on hold.
+Start from PR #185 head `022001955cc71148563fbe140757b1c9ef565912`, branch fix/security-regression. Four review findings corrected and the Pillow crash mitigated. The user asked on 2026-12-26 to merge PR #185 into dev. Independent re-review pending; main, PyPI and P1-02 stay on hold.
 
 - SchedulerChain rejected every chain checkpoint written by 0.7.6, even with the legacy opt-in, because state keys had to match exactly. It now requires only named fields, ignores torch-internal ones and takes missing current rates from the active child. The earlier migration test imitated legacy files using new-format state, so it missed this.
 - Chains containing torch schedulers with total_iters but no eta_min (LinearLR) saved but failed to load. Both now work.
@@ -13,9 +13,10 @@ Environment: Linux, CPython 3.11.18, PyTorch 2.13.0 and torchvision 0.28.0 from 
 - `uv build --wheel`, clean environment, both `uv pip check` runs and isolated ECG/MRI import smoke before pytest passed. `python -I scripts/run_cpu.py` on the installed wheel: 483 passed, 7 GPU skips, 1 deselection, coverage 79.59%. Usual BERT download and web logger exclusions.
 - Chain files saved by actual v0.7.6 code with torch 2.5.1 and 2.13.0, plus a new-format file saved with torch 2.5.1, all load with torch 2.13.0. These files are not committed.
 - The version check script was run for 0.7.6 (not pending), 0.7.7 (pending) and an unreachable remote (fails). The workflow itself, including publish and tagging, has not run.
-- Not run: Python 3.12, Windows, GPU, dependency audit. The Pillow advisory is unchanged.
+- Pillow CVE-2026-137940: the published PoC crashes Pillow 13.0.0 here (SIGFPE) and no fixed version exists. image_from_url now rejects 32-bit images containing INT32_MIN. No installed runtime or test package other than Pillow references ImageMath. This is a mitigation, not a fix: strict audit still fails, and no waiver was added.
+- Hosted CPU CI on the four corrections (abd4929) passed on Linux and Windows, Python 3.11 and 3.12. GPU not run.
 
-Next: hosted checks, independent re-review, then integrate these commits into fix/security-regression or dev.
+Next: verify dev after merging, independent re-review, and a maintainer decision on the Pillow advisory (wait for upstream or approve a time-bounded exception).
 
 ---
 

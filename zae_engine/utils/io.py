@@ -70,7 +70,7 @@ def image_from_url(
     AssertionError
         If destination extension is not supported.
     ValueError
-        If URL, resource limits, dimensions or frame count are invalid.
+        If URL, resource limits, dimensions, frame count or 32-bit pixel values are invalid.
 
     Examples
     --------
@@ -103,6 +103,10 @@ def image_from_url(
             if getattr(image, "n_frames", 1) != 1:
                 raise ValueError("Multi-frame images are not supported by image_from_url.")
             image.load()
+            # Pillow has no fix for CVE-2026-137940 yet: ImageMath crashes the process when
+            # it divides INT32_MIN by -1. Do not hand such pixels to callers.
+            if image.mode == "I" and image.getextrema()[0] == -(2**31):
+                raise ValueError("32-bit integer images containing INT32_MIN are not supported.")
         except BaseException:
             image.close()
             raise
