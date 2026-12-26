@@ -135,7 +135,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 1b85f95e9e3a">
+      <div class="navbar-item"><span class="zae-version" title="dev / 86a6ba8d4908">
   0.7.6 / dev
 </span></div>
     
@@ -494,10 +494,10 @@
 </li>
       <li><a href="api/trainer/AddOnError.html#zae_engine.trainer.addons.AddOnError">AddOnError (class in zae_engine.trainer.addons)</a>
 </li>
-      <li><a href="api/trainer/AddOnMerger.html#zae_engine.trainer.addons.AddOnMerger">AddOnMerger (class in zae_engine.trainer.addons)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/trainer/AddOnMerger.html#zae_engine.trainer.addons.AddOnMerger">AddOnMerger (class in zae_engine.trainer.addons)</a>
+</li>
       <li><a href="api/trainer/AddOnSpec.html#zae_engine.trainer.addons.AddOnSpec">AddOnSpec (class in zae_engine.trainer.addons)</a>
 </li>
       <li><a href="api/trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase.apply">apply() (zae_engine.trainer.addons.AddOnBase class method)</a>
@@ -510,8 +510,6 @@
         <li><a href="api/trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon.apply">(zae_engine.trainer.addons.PrecisionMixerAddon class method)</a>
 </li>
         <li><a href="api/trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon.apply">(zae_engine.trainer.addons.StateManagerAddon class method)</a>
-</li>
-        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.web_logger.WandBLoggerAddon.apply">(zae_engine.trainer.addons.web_logger.WandBLoggerAddon class method)</a>
 </li>
       </ul></li>
       <li><a href="api/models/DimConverter.html#zae_engine.models.converter.DimConverter.apply_new_dict">apply_new_dict() (zae_engine.models.converter.DimConverter method)</a>
@@ -581,15 +579,21 @@
       <li><a href="api/data/Chunk.html#zae_engine.data.Chunk">Chunk (class in zae_engine.data)</a>
 </li>
       <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.cleanup">cleanup() (zae_engine.trainer.addons.LifecycleAddon method)</a>
+
+      <ul>
+        <li><a href="api/trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.cleanup">(zae_engine.trainer.addons.SignalHandlerAddon method)</a>
 </li>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.cleanup">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
+</li>
+      </ul></li>
       <li><a href="api/components/ClippedReLU.html#zae_engine.nn_night.ClippedReLU">ClippedReLU (class in zae_engine.nn_night)</a>
 </li>
       <li><a href="api/models/CNNBase.html#zae_engine.models.CNNBase">CNNBase (class in zae_engine.models)</a>
 </li>
-      <li><a href="api/symbols/zae_engine.models.builds.transformer.CoderBase.html#zae_engine.models.builds.transformer.CoderBase">CoderBase (class in zae_engine.models.builds.transformer)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/symbols/zae_engine.models.builds.transformer.CoderBase.html#zae_engine.models.builds.transformer.CoderBase">CoderBase (class in zae_engine.models.builds.transformer)</a>
+</li>
       <li><a href="api/data/CollateBase.html#zae_engine.data.CollateBase">CollateBase (class in zae_engine.data)</a>
 </li>
       <li><a href="api/trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.completed_epochs">completed_epochs (zae_engine.trainer.ProgressChecker property)</a>
@@ -882,16 +886,18 @@
 </li>
       <li><a href="api/trainer/Trainer.html#zae_engine.trainer.Trainer.load_addon_state_dict">load_addon_state_dict() (zae_engine.trainer.Trainer method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/schedulers/SchedulerChain.html#zae_engine.schedulers.SchedulerChain.load_state_dict">load_state_dict() (zae_engine.schedulers.SchedulerChain method)</a>
 
       <ul>
         <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.load_state_dict">(zae_engine.trainer.addons.LifecycleAddon method)</a>
 </li>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
+</li>
         <li><a href="api/trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.load_state_dict">(zae_engine.trainer.ProgressChecker method)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/trainer/Trainer.html#zae_engine.trainer.Trainer.log_reset">log_reset() (zae_engine.trainer.Trainer method)</a>
 </li>
       <li><a href="api/trainer/Trainer.html#zae_engine.trainer.Trainer.logging">logging() (zae_engine.trainer.Trainer method)</a>
@@ -1050,6 +1056,8 @@
 </li>
         <li><a href="api/modules/zae_engine/trainer/addons/mpu/index.html#module-zae_engine.trainer.addons.mpu">zae_engine.trainer.addons.mpu</a>
 </li>
+        <li><a href="api/modules/zae_engine/trainer/addons/signal_handler/index.html#module-zae_engine.trainer.addons.signal_handler">zae_engine.trainer.addons.signal_handler</a>
+</li>
         <li><a href="api/modules/zae_engine/trainer/addons/state_manager/index.html#module-zae_engine.trainer.addons.state_manager">zae_engine.trainer.addons.state_manager</a>
 </li>
         <li><a href="api/modules/zae_engine/trainer/addons/web_logger/index.html#module-zae_engine.trainer.addons.web_logger">zae_engine.trainer.addons.web_logger</a>
@@ -1104,19 +1112,41 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_batch_end">on_batch_end() (zae_engine.trainer.addons.LifecycleAddon method)</a>
+
+      <ul>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
 </li>
+      </ul></li>
       <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_epoch_commit">on_epoch_commit() (zae_engine.trainer.addons.LifecycleAddon method)</a>
+
+      <ul>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
 </li>
+      </ul></li>
       <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_epoch_start">on_epoch_start() (zae_engine.trainer.addons.LifecycleAddon method)</a>
 </li>
+      <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_error">on_error() (zae_engine.trainer.addons.LifecycleAddon method)</a>
+
+      <ul>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_error">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_error">on_error() (zae_engine.trainer.addons.LifecycleAddon method)</a>
-</li>
       <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_start">on_start() (zae_engine.trainer.addons.LifecycleAddon method)</a>
+
+      <ul>
+        <li><a href="api/trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.on_start">(zae_engine.trainer.addons.SignalHandlerAddon method)</a>
 </li>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_start">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
+</li>
+      </ul></li>
       <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_stop">on_stop() (zae_engine.trainer.addons.LifecycleAddon method)</a>
+
+      <ul>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_stop">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
 </li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -1251,13 +1281,15 @@
 </li>
       <li><a href="api/symbols/zae_engine.trainer._checkpoint.set_rng_state.html#zae_engine.trainer._checkpoint.set_rng_state">set_rng_state() (in module zae_engine.trainer._checkpoint)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/symbols/zae_engine.utils.decorators._shape_check.shape_check.html#zae_engine.utils.decorators._shape_check.shape_check">shape_check() (in module zae_engine.utils.decorators._shape_check)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/objectives/signal_to_noise.html#zae_engine.metrics.signal_to_noise">signal_to_noise() (in module zae_engine.metrics)</a>
 </li>
       <li><a href="api/data/SignalFilter.html#zae_engine.data.SignalFilter">SignalFilter (class in zae_engine.data)</a>
+</li>
+      <li><a href="api/trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon">SignalHandlerAddon (class in zae_engine.trainer.addons)</a>
 </li>
       <li><a href="api/data/SignalScaler.html#zae_engine.data.SignalScaler">SignalScaler (class in zae_engine.data)</a>
 </li>
@@ -1276,12 +1308,16 @@
       <ul>
         <li><a href="api/trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.state_dict">(zae_engine.trainer.addons.LifecycleAddon method)</a>
 </li>
+        <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.state_dict">(zae_engine.trainer.addons.WandBLoggerAddon method)</a>
+</li>
         <li><a href="api/trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.state_dict">(zae_engine.trainer.ProgressChecker method)</a>
 </li>
       </ul></li>
       <li><a href="api/trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon">StateManagerAddon (class in zae_engine.trainer.addons)</a>
 </li>
       <li><a href="api/schedulers/SchedulerChain.html#zae_engine.schedulers.SchedulerChain.step">step() (zae_engine.schedulers.SchedulerChain method)</a>
+</li>
+      <li><a href="api/trainer/Trainer.html#zae_engine.trainer.Trainer.stop_reason">stop_reason (zae_engine.trainer.Trainer property)</a>
 </li>
       <li><a href="api/trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext.stop_requested">stop_requested (zae_engine.trainer.addons.TrainingContext property)</a>
 </li>
@@ -1373,7 +1409,7 @@
 <h2 id="W">W</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.web_logger.WandBLoggerAddon">WandBLoggerAddon (class in zae_engine.trainer.addons.web_logger)</a>
+      <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon">WandBLoggerAddon (class in zae_engine.trainer.addons)</a>
 </li>
       <li><a href="api/schedulers/WarmUpScheduler.html#zae_engine.schedulers.WarmUpScheduler">WarmUpScheduler (class in zae_engine.schedulers)</a>
 </li>
@@ -1657,8 +1693,6 @@
         <li><a href="api/modules/zae_engine/nn_night/index.html#module-zae_engine.nn_night">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     zae_engine.nn_night.blocks
 
@@ -1666,6 +1700,8 @@
         <li><a href="api/modules/zae_engine/nn_night/blocks/index.html#module-zae_engine.nn_night.blocks">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     zae_engine.nn_night.blocks.conv_block
 
@@ -1860,6 +1896,13 @@
 
       <ul>
         <li><a href="api/modules/zae_engine/trainer/addons/mpu/index.html#module-zae_engine.trainer.addons.mpu">module</a>
+</li>
+      </ul></li>
+      <li>
+    zae_engine.trainer.addons.signal_handler
+
+      <ul>
+        <li><a href="api/modules/zae_engine/trainer/addons/signal_handler/index.html#module-zae_engine.trainer.addons.signal_handler">module</a>
 </li>
       </ul></li>
       <li>

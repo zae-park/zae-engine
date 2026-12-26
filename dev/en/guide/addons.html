@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 1b85f95e9e3a">
+      <div class="navbar-item"><span class="zae-version" title="dev / 86a6ba8d4908">
   0.7.6 / dev
 </span></div>
     
@@ -482,15 +482,19 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/PrecisionMixerAddon.html"><span class="doc std std-doc">PrecisionMixerAddon</span></a></p></td>
 <td><p>Precision execution</p></td>
-<td><p>Logic tested on CPU, not yet on real GPUs</p></td>
+<td><p>Tested on CPU and one CUDA GPU, not with several GPUs</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/MultiGPUAddon.html"><span class="doc std std-doc">MultiGPUAddon</span></a></p></td>
 <td><p>Distributed execution</p></td>
 <td><p>Real multi-GPU evidence pending</p></td>
 </tr>
-<tr class="row-odd"><td><p>Web logger</p></td>
-<td><p>Optional W&amp;B integration</p></td>
-<td><p>Credential-dependent integration is not validated by CPU tests</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
+<td><p>W&amp;B logging</p></td>
+<td><p>Needs the web_log extra. Tested offline, not against the service</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
+<td><p>Safe stop on Ctrl+C and SIGTERM</p></td>
+<td><p>Single process only</p></td>
 </tr>
 </tbody>
 </table>
@@ -533,6 +537,33 @@
 <li><p>An interrupted write keeps the previous file. It may leave a <code class="docutils literal notranslate"><span class="pre">.tmp</span></code> file, which you can delete.</p></li>
 <li><p>Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.</p></li>
 <li><p>Distributed training cannot write resumable checkpoints yet.</p></li>
+</ul>
+</section>
+<section id="stopping-safely">
+<h2>Stopping safely<a class="headerlink" href="#stopping-safely" title="Link to this heading">#</a></h2>
+<p>SignalHandlerAddon turns Ctrl+C and SIGTERM into a safe stop. Combine it with <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> to continue later.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">SignalHandlerAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">trainer</span><span class="o">.</span><span class="n">stop_reason</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The first signal ends the run before its next batch. <code class="docutils literal notranslate"><span class="pre">run</span></code> then returns normally, so check <code class="docutils literal notranslate"><span class="pre">trainer.stop_reason</span></code>. It is None if no stop was requested.</p></li>
+<li><p>A second signal gets its original handling. Ctrl+C then raises KeyboardInterrupt.</p></li>
+<li><p>The unfinished epoch is not saved. Training continues from the last saved epoch.</p></li>
+<li><p>SIGKILL, power loss and forced termination on Windows cannot be handled. The last completely written checkpoint remains.</p></li>
+</ul>
+</section>
+<section id="w-b-logging">
+<span id="wb-logging"></span><h2>W&amp;B logging<a class="headerlink" href="#w-b-logging" title="Link to this heading">#</a></h2>
+<p>Pass the arguments of <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code> as <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>.</p>
+<ul class="simple">
+<li><p>The W&amp;B run opens when <code class="docutils literal notranslate"><span class="pre">run</span></code> starts and closes when it ends. After an error it is marked as failed.</p></li>
+<li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">test_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
+<li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same W&amp;B run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started. Before the development version, it was created together with the trainer.</p></li>
 </ul>
 </section>
 <section id="mixed-precision">
@@ -769,6 +800,8 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-resuming">Saving and resuming</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stopping-safely">Stopping safely</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b-logging">W&amp;B logging</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-precision">Mixed precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combining-add-ons">Combining add-ons</a></li>

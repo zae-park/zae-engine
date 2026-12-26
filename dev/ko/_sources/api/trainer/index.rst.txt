@@ -18,3 +18,4 @@
    PrecisionMixerAddon
    MultiGPUAddon
    WandBLoggerAddon
+   SignalHandlerAddon

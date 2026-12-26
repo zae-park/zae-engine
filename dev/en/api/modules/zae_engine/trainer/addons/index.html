@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 1b85f95e9e3a">
+      <div class="navbar-item"><span class="zae-version" title="dev / 86a6ba8d4908">
   0.7.6 / dev
 </span></div>
     
@@ -480,6 +480,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/MultiGPUAddon.html">MultiGPUAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/WandBLoggerAddon.html">WandBLoggerAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../trainer/SignalHandlerAddon.html">SignalHandlerAddon</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../data/index.html">Data and preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -634,6 +635,7 @@
 <li class="toctree-l1"><a class="reference internal" href="core/index.html">core</a></li>
 <li class="toctree-l1"><a class="reference internal" href="mix_precision/index.html">mix_precision</a></li>
 <li class="toctree-l1"><a class="reference internal" href="mpu/index.html">mpu</a></li>
+<li class="toctree-l1"><a class="reference internal" href="signal_handler/index.html">signal_handler</a></li>
 <li class="toctree-l1"><a class="reference internal" href="state_manager/index.html">state_manager</a></li>
 <li class="toctree-l1"><a class="reference internal" href="web_logger/index.html">web_logger</a></li>
 </ul>
@@ -665,14 +667,17 @@
 <li id="zae_engine.trainer.addons.PrecisionMixerAddon"><a href="../../../../trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon"><code>PrecisionMixerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.mix_precision</small>
 <details><summary>Methods (1)</summary><ul><li id="zae_engine.trainer.addons.PrecisionMixerAddon.apply"><a href="../../../../trainer/PrecisionMixerAddon.html#zae_engine.trainer.addons.PrecisionMixerAddon.apply"><code>apply</code></a></li></ul></details>
 </li>
+<li id="zae_engine.trainer.addons.SignalHandlerAddon"><a href="../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon"><code>SignalHandlerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.signal_handler</small>
+<details><summary>Methods (2)</summary><ul><li id="zae_engine.trainer.addons.SignalHandlerAddon.on_start"><a href="../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.SignalHandlerAddon.cleanup"><a href="../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.cleanup"><code>cleanup</code></a></li></ul></details>
+</li>
 <li id="zae_engine.trainer.addons.StateManagerAddon"><a href="../../../../trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon"><code>StateManagerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.state_manager</small>
 <details><summary>Methods (1)</summary><ul><li id="zae_engine.trainer.addons.StateManagerAddon.apply"><a href="../../../../trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon.apply"><code>apply</code></a></li></ul></details>
 </li>
 <li id="zae_engine.trainer.addons.TrainingContext"><a href="../../../../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext"><code>TrainingContext</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
 <details><summary>Methods (2)</summary><ul><li id="zae_engine.trainer.addons.TrainingContext.stop_requested"><a href="../../../../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext.stop_requested"><code>stop_requested</code></a></li><li id="zae_engine.trainer.addons.TrainingContext.payload"><a href="../../../../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext.payload"><code>payload</code></a></li></ul></details>
 </li>
-<li id="zae_engine.trainer.addons.WandBLoggerAddon"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.web_logger.WandBLoggerAddon"><code>WandBLoggerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.web_logger</small>
-<details><summary>Methods (1)</summary><ul><li id="zae_engine.trainer.addons.WandBLoggerAddon.apply"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.web_logger.WandBLoggerAddon.apply"><code>apply</code></a></li></ul></details>
+<li id="zae_engine.trainer.addons.WandBLoggerAddon"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon"><code>WandBLoggerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.web_logger</small>
+<details><summary>Methods (8)</summary><ul><li id="zae_engine.trainer.addons.WandBLoggerAddon.on_start"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end"><code>on_batch_end</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit"><code>on_epoch_commit</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.on_stop"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_stop"><code>on_stop</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.on_error"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_error"><code>on_error</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.cleanup"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.cleanup"><code>cleanup</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.state_dict"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.state_dict"><code>state_dict</code></a></li><li id="zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict"><code>load_state_dict</code></a></li></ul></details>
 </li>
 </ul></section>
 </section>

@@ -47,7 +47,7 @@
     <link rel="icon" href="../../_static/zaevicon.ico"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Data and preprocessing" href="../data/index.html" />
+    <link rel="next" title="SignalHandlerAddon" href="SignalHandlerAddon.html" />
     <link rel="prev" title="MultiGPUAddon" href="MultiGPUAddon.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 1b85f95e9e3a">
+      <div class="navbar-item"><span class="zae-version" title="dev / 86a6ba8d4908">
   0.7.6 / dev
 </span></div>
     
@@ -480,6 +480,7 @@
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">WandBLoggerAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SignalHandlerAddon.html">SignalHandlerAddon</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../data/index.html">Data and preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -620,30 +621,29 @@
                   
   <section id="wandbloggeraddon">
 <h1>WandBLoggerAddon<a class="headerlink" href="#wandbloggeraddon" title="Link to this heading">#</a></h1>
-<p>Public import: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.trainer.addons.web_logger</span> <span class="pre">import</span> <span class="pre">WandBLoggerAddon</span></code></p>
+<p>Public import: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.trainer.addons</span> <span class="pre">import</span> <span class="pre">WandBLoggerAddon</span></code></p>
+<p>Defined in <code class="docutils literal notranslate"><span class="pre">zae_engine.trainer.addons.web_logger</span></code>.</p>
 <dl class="py class">
-<dt class="sig sig-object py" id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.web_logger.</span></span><span class="sig-name descname"><span class="pre">WandBLoggerAddon</span></span><a class="headerlink" href="#zae_engine.trainer.addons.web_logger.WandBLoggerAddon" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.</span></span><span class="sig-name descname"><span class="pre">WandBLoggerAddon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">web_logger</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon" title="Link to this definition">#</a></dt>
 <dd><p>Add-on for real-time logging with Weights &amp; Biases (WandB).</p>
-<p>This add-on integrates WandB into the training process, allowing users to log
-metrics and monitor training progress in real-time.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>web_logger</strong> (<em>dict</em><em>, </em><em>optional</em>) – Configuration dictionary for initializing WandB. Must include a key ‘wandb’
-with WandB initialization parameters.</p>
-</dd>
-</dl>
-<p class="rubric">Methods</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">logging(step_dict:</span> <span class="pre">Dict[str,</span> <span class="pre">torch.Tensor])</span></code></dt><dd><p>Log metrics to WandB during each step.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">init_wandb(params:</span> <span class="pre">dict)</span></code></dt><dd><p>Initialize WandB with the given parameters.</p>
+<dd class="field-odd"><p><strong>web_logger</strong> (<em>dict</em><em>, </em><em>optional</em>) – {“wandb”: {…}} with the arguments of wandb.init. Without it, nothing is logged.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>This add-on requires WandB to be installed and a valid API key to be available.</p>
+<ul class="simple">
+<li><p>Requires the web_log extra and a W&amp;B login, or mode=”offline” in the wandb arguments.</p></li>
+<li><p>The W&amp;B run opens when Trainer.run starts and is available as trainer.web_logger. It is closed when
+Trainer.run ends, and marked as failed after an error. Later calls of Trainer.run continue it.</p></li>
+<li><p>Scalars of every training batch keep their names. Those of validation and test batches get the prefix
+<code class="docutils literal notranslate"><span class="pre">test_</span></code>. Results of a completed epoch get the prefix <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
+<li><p>A W&amp;B run that was already active is used but not closed.</p></li>
+<li><p>Resumable checkpoints contain the run ID, so resumed training continues the same W&amp;B run.</p></li>
+<li><p>In distributed training only rank 0 logs.</p></li>
+</ul>
 <p class="rubric">Examples</p>
-<p>Using WandBLoggerAddon for real-time logging:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">WandBLoggerAddon</span>
 </pre></div>
@@ -651,7 +651,8 @@ with WandB initialization parameters.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">WandBLoggerAddon</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">model</span><span class="o">=</span><span class="n">my_model</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">device</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda'</span><span class="p">),</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">mode</span><span class="o">=</span><span class="s1">'train'</span><span class="p">,</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">optimizer</span><span class="o">=</span><span class="n">my_optimizer</span><span class="p">,</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">scheduler</span><span class="o">=</span><span class="n">my_scheduler</span><span class="p">,</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">web_logger</span><span class="o">=</span><span class="p">{</span><span class="s2">"wandb"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"project"</span><span class="p">:</span> <span class="s2">"my_project"</span><span class="p">}}</span>
@@ -660,49 +661,51 @@ with WandB initialization parameters.</p>
 </pre></div>
 </div>
 <dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.apply">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">apply</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">zae_engine.trainer.addons.core.T</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.trainer.addons.core.T</span></span></span><a class="headerlink" href="#zae_engine.trainer.addons.web_logger.WandBLoggerAddon.apply" title="Link to this definition">#</a></dt>
-<dd><p>Apply the add-on modifications to a base class.</p>
-<p>This method is used to inject additional functionality or modify the behavior of the
-<cite>Trainer</cite> class. It returns a new class that combines the original <cite>Trainer</cite> with
-the behavior defined in the add-on.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>base_cls</strong> (<em>Type</em><em>[</em><em>T</em><em>]</em>) – The base class to which the add-on modifications will be applied. This is typically
-the <cite>Trainer</cite> class or a subclass of it.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A new class that includes the functionality of the base class along with the
-additional behavior defined by the add-on.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Type[T]</p>
-</dd>
-</dl>
-<p class="rubric">Notes</p>
-<ul class="simple">
-<li><p>Subclasses of <cite>AddOnBase</cite> must implement this method to define how the add-on modifies
-the base class.</p></li>
-<li><p>This method is typically called indirectly through the <cite>Trainer.add_on</cite> method.</p></li>
-</ul>
-<p class="rubric">Examples</p>
-<p>Custom implementation in an add-on:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">CustomAddon</span><span class="p">(</span><span class="n">AddOnBase</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="nd">@classmethod</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">base_cls</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>        <span class="k">class</span><span class="w"> </span><span class="nc">TrainerWithCustomAddon</span><span class="p">(</span><span class="n">base_cls</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>            <span class="k">def</span><span class="w"> </span><span class="nf">custom_method</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>                <span class="nb">print</span><span class="p">(</span><span class="s2">"Custom method called"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span>        <span class="k">return</span> <span class="n">TrainerWithCustomAddon</span>
-</pre></div>
-</div>
-<p>Adding the custom add-on to a Trainer:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">CustomAddon</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">my_model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">my_optimizer</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">custom_method</span><span class="p">()</span>  <span class="c1"># Output: Custom method called</span>
-</pre></div>
-</div>
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.cleanup">
+<span class="sig-name descname"><span class="pre">cleanup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.cleanup" title="Link to this definition">#</a></dt>
+<dd><p>Release resources acquired in on_start.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict">
+<span class="sig-name descname"><span class="pre">load_state_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Restore state written by this or an older state_version.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end">
+<span class="sig-name descname"><span class="pre">on_batch_end</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end" title="Link to this definition">#</a></dt>
+<dd><p>Called after each logged training, validation or test batch.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit">
+<span class="sig-name descname"><span class="pre">on_epoch_commit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit" title="Link to this definition">#</a></dt>
+<dd><p>Called after a training epoch is counted as completed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.on_error">
+<span class="sig-name descname"><span class="pre">on_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_error" title="Link to this definition">#</a></dt>
+<dd><p>Called when the run failed. The error is raised again afterwards.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.on_start">
+<span class="sig-name descname"><span class="pre">on_start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_start" title="Link to this definition">#</a></dt>
+<dd><p>Acquire resources before the first epoch.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.on_stop">
+<span class="sig-name descname"><span class="pre">on_stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_stop" title="Link to this definition">#</a></dt>
+<dd><p>Called when a requested stop ended the run.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.WandBLoggerAddon.state_dict">
+<span class="sig-name descname"><span class="pre">state_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.WandBLoggerAddon.state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Return the state to save. The default is stateless.</p>
 </dd></dl>
 
 </dd></dl>
@@ -729,11 +732,11 @@ the base class.</p></li>
       </div>
     </a>
     <a class="right-next"
-       href="../data/index.html"
+       href="SignalHandlerAddon.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Data and preprocessing</p>
+        <p class="prev-next-title">SignalHandlerAddon</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -756,8 +759,15 @@ the base class.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.web_logger.WandBLoggerAddon"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.web_logger.WandBLoggerAddon.apply"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.apply()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.cleanup"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.cleanup()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.load_state_dict()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.on_batch_end()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.on_epoch_commit()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_error"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.on_error()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_start"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.on_start()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.on_stop"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.on_stop()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.WandBLoggerAddon.state_dict"><code class="docutils literal notranslate"><span class="pre">WandBLoggerAddon.state_dict()</span></code></a></li>
 </ul>
 </li>
 </ul>

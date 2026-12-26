@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 1b85f95e9e3a">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 86a6ba8d4908">
   0.7.6 / 개발
 </span></div>
     
@@ -483,15 +483,19 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/PrecisionMixerAddon.html"><span class="doc std std-doc">PrecisionMixerAddon</span></a></p></td>
 <td><p>연산 정밀도 관리</p></td>
-<td><p>로직은 CPU에서 검증, 실제 GPU 검증은 예정</p></td>
+<td><p>CPU와 CUDA GPU 한 장에서 검증, 다중 GPU는 미검증</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/MultiGPUAddon.html"><span class="doc std std-doc">MultiGPUAddon</span></a></p></td>
 <td><p>분산 학습</p></td>
 <td><p>실제 멀티 GPU 검증 대기</p></td>
 </tr>
-<tr class="row-odd"><td><p>웹 로거</p></td>
-<td><p>W&amp;B 선택 통합</p></td>
-<td><p>인증이 필요한 연동은 CPU 테스트로 검증되지 않음</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
+<td><p>W&amp;B 로깅</p></td>
+<td><p>web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
+<td><p>Ctrl+C와 SIGTERM에서 안전하게 중단</p></td>
+<td><p>단일 프로세스만 지원</p></td>
 </tr>
 </tbody>
 </table>
@@ -537,7 +541,34 @@
 </ul>
 </section>
 <section id="id2">
-<span id="혼합-정밀도"></span><h2>혼합 정밀도<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<span id="안전하게-멈추기"></span><h2>안전하게 멈추기<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>SignalHandlerAddon은 Ctrl+C와 SIGTERM을 받으면 학습을 안전하게 멈춥니다. <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code>와 함께 쓰면 나중에 이어서 학습할 수 있습니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">SignalHandlerAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">trainer</span><span class="o">.</span><span class="n">stop_reason</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>첫 신호를 받으면 다음 배치 전에 멈춥니다. 이때 <code class="docutils literal notranslate"><span class="pre">run</span></code>은 정상적으로 반환되므로 <code class="docutils literal notranslate"><span class="pre">trainer.stop_reason</span></code>을 확인하세요. 중단 요청이 없었다면 None입니다.</p></li>
+<li><p>두 번째 신호는 원래 방식대로 처리합니다. Ctrl+C라면 KeyboardInterrupt가 발생합니다.</p></li>
+<li><p>끝나지 않은 에포크는 저장하지 않습니다. 마지막으로 저장된 에포크부터 이어집니다.</p></li>
+<li><p>SIGKILL, 정전, Windows의 강제 종료는 처리할 수 없습니다. 이 경우에도 마지막으로 저장이 끝난 체크포인트는 남습니다.</p></li>
+</ul>
+</section>
+<section id="w-b">
+<span id="wb-로깅"></span><h2>W&amp;B 로깅<a class="headerlink" href="#w-b" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">wandb.init</span></code>의 인자를 <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>로 전달합니다.</p>
+<ul class="simple">
+<li><p>W&amp;B run은 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.</p></li>
+<li><p>학습 값은 이름을 그대로 쓰고, 검증 값에는 <code class="docutils literal notranslate"><span class="pre">test_</span></code>, 완료된 에포크의 결과에는 <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>가 앞에 붙습니다.</p></li>
+<li><p>이후의 <code class="docutils literal notranslate"><span class="pre">run</span></code> 호출과 체크포인트에서 재개한 학습은 같은 W&amp;B run에 이어서 기록합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>는 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작된 뒤부터 사용할 수 있습니다. 개발 버전 이전에는 trainer를 만들 때 함께 생성됐습니다.</p></li>
+</ul>
+</section>
+<section id="id3">
+<span id="혼합-정밀도"></span><h2>혼합 정밀도<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p>PrecisionMixerAddon은 <code class="docutils literal notranslate"><span class="pre">precision</span></code> 인자로 모드를 선택합니다.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -685,8 +716,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id3">
-<span id="add-on-조합"></span><h2>Add-on 조합<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<span id="add-on-조합"></span><h2>Add-on 조합<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a>은 다른 Add-on과의 관계를 선언합니다. <code class="docutils literal notranslate"><span class="pre">add_on</span></code>은 아무것도 적용하기 전에 선언을 검사하며, 다음 경우 <a class="reference internal" href="../api/trainer/AddOnError.html"><span class="doc std std-doc">AddOnError</span></a>가 발생합니다.</p>
 <ul class="simple">
 <li><p>같은 Add-on을 두 번 설치한 경우</p></li>
@@ -715,8 +746,8 @@
 </table>
 </div>
 </section>
-<section id="id4">
-<span id="현재-제약"></span><h2>현재 제약<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<span id="현재-제약"></span><h2>현재 제약<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>AddOnSpec이 없는 Add-on이나 <code class="docutils literal notranslate"><span class="pre">super()</span></code>를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다.</p>
 <p>Neptune 서비스가 2026년 3월에 종료되어 개발 버전에서 NeptuneLoggerAddon을 제거했습니다. 공개된 0.7.6에는 남아 있습니다. WandBLoggerAddon이나 직접 만든 LifecycleAddon을 사용하세요.</p>
 </section>
@@ -770,10 +801,12 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">저장과 재개</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">혼합 정밀도</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">안전하게 멈추기</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b">W&amp;B 로깅</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">혼합 정밀도</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#add-on">생명주기 Add-on</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Add-on 조합</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">현재 제약</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Add-on 조합</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">현재 제약</a></li>
 </ul>
   </nav></div>
 

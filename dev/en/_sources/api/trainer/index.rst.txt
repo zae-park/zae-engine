@@ -18,3 +18,4 @@ Training and add-ons
    PrecisionMixerAddon
    MultiGPUAddon
    WandBLoggerAddon
+   SignalHandlerAddon

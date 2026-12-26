@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 1b85f95e9e3a">
+      <div class="navbar-item"><span class="zae-version" title="dev / 86a6ba8d4908">
   0.7.6 / dev
 </span></div>
     
@@ -480,6 +480,7 @@
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="WandBLoggerAddon.html">WandBLoggerAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SignalHandlerAddon.html">SignalHandlerAddon</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../data/index.html">Data and preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -762,7 +763,7 @@ The criterion is loss. A CPU copy of the best weights replaces the previous one 
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>states</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>dict</em><em>]</em>) – Result of addon_state_dict.</p></li>
-<li><p><strong>strict</strong> (<em>bool</em><em>, </em><em>optional</em>) – Require exactly the installed add-on IDs. If False, load only the IDs in common.</p></li>
+<li><p><strong>strict</strong> (<em>bool</em><em>, </em><em>optional</em>) – Require the installed add-on IDs, except for add-ons without state. If False, load only the IDs in common.</p></li>
 </ul>
 </dd>
 </dl>
@@ -895,6 +896,12 @@ An epoch with unprocessed training or validation batches is not committed.</p>
 <dd class="field-odd"><p><strong>filename</strong> (<em>str</em>) – The name of the file to save the model’s state dictionary.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.stop_reason">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop_reason</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.stop_reason" title="Link to this definition">#</a></dt>
+<dd><p>Why the current run, or the last one if none is active, was asked to stop. None if it was not.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1036,6 +1043,7 @@ Note that this function works only in ‘train’ mode, hence the <cite>backward
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_batch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_batch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_epoch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_epoch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.save_model"><code class="docutils literal notranslate"><span class="pre">Trainer.save_model()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.stop_reason"><code class="docutils literal notranslate"><span class="pre">Trainer.stop_reason</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.test_step"><code class="docutils literal notranslate"><span class="pre">Trainer.test_step()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.toggle"><code class="docutils literal notranslate"><span class="pre">Trainer.toggle()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.train_step"><code class="docutils literal notranslate"><span class="pre">Trainer.train_step()</span></code></a></li>
