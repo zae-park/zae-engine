@@ -36,6 +36,27 @@
 :language: python
 ```
 
+## Add-on 조합
+
+[AddOnSpec](../api/trainer/AddOnSpec)은 다른 Add-on과의 관계를 선언합니다. `add_on`은 아무것도 적용하기 전에 선언을 검사하며, 다음 경우 [AddOnError](../api/trainer/AddOnError)가 발생합니다.
+
+- 같은 Add-on을 두 번 설치한 경우
+- 필요한 기능의 제공자가 없거나, 사용하는 기능의 제공자가 여럿인 경우
+- 한쪽이 독점으로 선언한 기능을 다른 Add-on도 제공하는 경우
+- 충돌한다고 선언된 Add-on을 함께 설치한 경우
+- 선언한 순서가 순환하는 경우
+
+기능을 제공하는 Add-on은 사용하는 Add-on보다 앞에 놓이고, `before`와 `after`를 따릅니다. 그 밖에는 입력한 순서를 유지합니다. `AddOnMerger(MyTrainer).resolve(A, B)`로 결과를 미리 볼 수 있습니다.
+
+이어서 호출한 `add_on`은 이미 설치된 Add-on과 함께 검사하지만 그 순서를 바꾸지는 못합니다. 새 Add-on이 앞에 와야 한다면 한 번의 호출에 모두 전달하세요.
+
+순서의 의미는 두 가지입니다.
+
+| 종류 | 순서 |
+| --- | --- |
+| 메서드 재정의 | 마지막에 적용한 Add-on이 가장 바깥쪽입니다. 먼저 실행되고 `super()`로 나머지를 호출합니다 |
+| 생명주기 훅 | 먼저 적용한 Add-on부터 실행됩니다. cleanup만 역순입니다 |
+
 ## 현재 제약
 
-[AddOnSpec](../api/trainer/AddOnSpec)은 Add-on이 제공하는 기능, 필요한 기능, 충돌 대상을 기록합니다. 아직 이 관계를 검사하지 않으며 Add-on은 나열한 순서대로 실행됩니다. 모든 순서나 조합이 안전하다고 가정하지 마세요. 충돌 검증과 자동 정렬은 계획된 작업입니다.
+AddOnSpec이 없는 Add-on이나 `super()`를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다. WandBLoggerAddon과 NeptuneLoggerAddon은 생성자 인자와 속성을 하나씩 공유하므로 아직 함께 사용하지 마세요.

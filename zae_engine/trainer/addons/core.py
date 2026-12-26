@@ -120,7 +120,7 @@ class LifecycleAddon(AddOnBase):
 
     Each Trainer instance owns a separate add-on instance. Keyword-only parameters of the
     add-on's __init__ become keyword arguments of the extended Trainer. They must not repeat a
-    parameter of the Trainer classes. Names that a class reads from **kwargs cannot be detected.
+    parameter of the Trainer classes. Names that a class reads from ``**kwargs`` cannot be detected.
 
     Attributes
     ----------
@@ -165,8 +165,6 @@ class LifecycleAddon(AddOnBase):
     def apply(cls, base_cls: Type[T]) -> Type[T]:
         """Return a Trainer subclass that creates and registers one add-on per instance."""
         addon_id = describe_addon(cls).id
-        if any(spec.id == addon_id for spec in base_cls.addon_specs()):
-            raise ValueError(f"Add-on {addon_id!r} is already installed.")
         options = set()
         for name, parameter in inspect.signature(cls).parameters.items():
             if parameter.kind is parameter.KEYWORD_ONLY:

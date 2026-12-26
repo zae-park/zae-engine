@@ -17,8 +17,7 @@ class AddOnSpec:
     """
     Immutable declaration of one add-on and its relationships.
 
-    Relationships are recorded but not validated or used for ordering yet.
-    Add-ons are still applied in the order given to Trainer.add_on.
+    Trainer.add_on checks relationships and derives the order from them. See AddOnMerger.
 
     Parameters
     ----------
@@ -29,7 +28,7 @@ class AddOnSpec:
     exclusive : iterable of str
         Capabilities that only one add-on of a Trainer may offer. They are added to provides.
     conflicts, before, after : iterable of str
-        IDs of add-ons that cannot be combined with this one, or that this one precedes or follows.
+        IDs of add-ons that cannot be combined with this one, or that are applied after or before it.
 
     Examples
     --------
@@ -60,7 +59,12 @@ class AddOnSpec:
         for name in ("conflicts", "before", "after"):
             if self.id in getattr(self, name):
                 raise ValueError(f"Add-on {self.id!r} refers to itself in {name}.")
-        for left, right in (("before", "after"), ("requires", "optional")):
+        for left, right in (
+            ("before", "after"),
+            ("requires", "optional"),
+            ("provides", "requires"),
+            ("provides", "optional"),
+        ):
             both = getattr(self, left) & getattr(self, right)
             if both:
                 raise ValueError(f"Add-on {self.id!r} lists {sorted(both)} in both {left} and {right}.")

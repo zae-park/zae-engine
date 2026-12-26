@@ -159,9 +159,9 @@ def test_duck_typed_legacy_class_and_invalid_declaration():
 
 def test_legacy_and_lifecycle_addons_work_together():
     events = []
-    trainer = make(TinyTrainer.add_on(LegacyAddon, recorder("a", events), LegacyAddon))
+    trainer = make(TinyTrainer.add_on(LegacyAddon, recorder("a", events)))
     trainer.run(1, [BATCH])
-    assert trainer.legacy_logs == 2
+    assert trainer.legacy_logs == 1
     assert ("a", "on_epoch_commit") in calls(events)
 
 

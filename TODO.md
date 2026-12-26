@@ -28,8 +28,8 @@ Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% 
 
 Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
 - [x] P1-01 Core execution contract and scheduler/progress semantics. R01–R05 independently accepted and user-approved. [Review](docs/handoff/p1-01-review.md).
-- [ ] P1-02 Typed Add-on contract and lifecycle. Implemented on feat/p1-02-addon-contract, independent review pending. The user released the security hold for this task on 2026-12-26.
-- [ ] P1-03 AddOnMerger, deterministic composition and conflict validation.
+- [x] P1-02 Typed Add-on contract and lifecycle. Merged to dev on 2026-12-26. Self-review found four defects, fixed on feat/p1-03-addon-merger.
+- [ ] P1-03 AddOnMerger, deterministic composition and conflict validation. Implemented on feat/p1-03-addon-merger, review and merge pending.
 - [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow).
 - [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics).
 - [ ] P1-06 Versioned checkpoint and epoch-boundary resume.

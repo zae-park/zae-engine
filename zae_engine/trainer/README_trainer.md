@@ -21,9 +21,9 @@ A normal optimizer return of None counts as success. Returning False skips the b
 - Automatic SchedulerChain stepping uses the initial rate of each child at the transition, including one-update children, and holds the final rate after the configured sequence. Explicit step(epoch) calls still forward the epoch argument to the selected child. Check segment boundaries when replaying older experiments.
 - Omit the scheduler or pass None to disable it. ReduceLROnPlateau uses batch loss or epoch mean validation loss (training loss if unavailable). Pass metrics= to override it. Other schedulers still receive step(**kwargs) unchanged. For another metric API override `_step_scheduler(self, loss, /, **kwargs)`. SchedulerChain now starts at its first child's initial rate, removing a premature extra step during construction. Check the first learning rate when replaying earlier experiments.
 
-## Add-on contract (P1-02)
+## Add-on contract (P1-02, P1-03)
 
-Existing `AddOnBase.apply` add-ons work unchanged. An optional `addon_spec` gives them a stable ID, and `Trainer.addon_specs()` lists installed add-ons. For event-driven add-ons, subclass `LifecycleAddon`. `Trainer.run` calls its typed hooks, and `trainer.request_stop(reason)` stops at the next safe batch boundary. With lifecycle add-ons installed, nested run calls raise RuntimeError. Declared relationships are not validated yet. See the [add-on guide](../../docs/source/en/guide/addons.md).
+Existing `AddOnBase.apply` add-ons work unchanged. An optional `addon_spec` gives them a stable ID, and `Trainer.addon_specs()` lists installed add-ons. For event-driven add-ons, subclass `LifecycleAddon`. `Trainer.run` calls its typed hooks, and `trainer.request_stop(reason)` stops at the next safe batch boundary. With lifecycle add-ons installed, nested run calls raise RuntimeError. `add_on` checks declared relationships, orders add-ons accordingly and raises `AddOnError` for invalid combinations. Installing the same add-on class twice is now an error. See the [add-on guide](../../docs/source/en/guide/addons.md).
 
 ## Key Classes and Features
 

@@ -12,6 +12,7 @@ from torch.utils import data as td
 
 from ..schedulers import core
 from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
+from ._merger import AddOnMerger
 
 T = TypeVar("T", bound="Trainer")
 
@@ -51,7 +52,7 @@ class Trainer(ABC):
     """
 
     # Class defaults keep subclasses working that do not call every base initializer.
-    _addon_specs: Tuple[AddOnSpec, ...] = ()
+    _installed_addons: Tuple[Tuple[type, AddOnSpec], ...] = ()
     _lifecycle_addons: tuple = ()
     _run_state: Optional[RunState] = None
 
@@ -97,36 +98,51 @@ class Trainer(ABC):
         Parameters
         ----------
         add_on_cls : Type[AddOnBase]
-            One or more add-on classes to install.
+            One or more add-on classes to install. Declared relationships are checked before anything
+            is applied, and may change the order. Without them the given order is used.
 
         Returns
         -------
         Type[Trainer]
             The modified Trainer class with the add-ons applied.
 
+        Raises
+        ------
+        AddOnError
+            If the add-ons cannot be combined with each other or with those already installed.
+
         Examples
         --------
         >>> trainer = Trainer.add_on(MultiGPUAddon, SomeOtherAddon)(model, [device1, device2], mode='train', scheduler=scheduler, optimizer=optimizer)
         """
-        base_cls = cls
-        for add_on in add_on_cls:
-            spec = describe_addon(add_on)
+        base_cls, remaining = cls, AddOnMerger(cls).resolve(*add_on_cls)
+        while remaining:
+            add_on, *remaining = remaining
             applied = add_on.apply(base_cls)
-            own_specs = vars(applied).get("_addon_specs")
-            if applied is base_cls or own_specs != (*base_cls._addon_specs, spec):
-                if applied is base_cls or own_specs is not None:
-                    # Do not write this spec onto a class that belongs to someone else.
+            if not isinstance(applied, type) or not issubclass(applied, base_cls):
+                raise TypeError(f"{describe_addon(add_on).id}.apply must return a subclass of the class it was given.")
+            entry = (add_on if isinstance(add_on, type) else type(add_on), describe_addon(add_on))
+            expected = (*base_cls._installed_addons, entry)
+            nested = applied._installed_addons != base_cls._installed_addons
+            if applied._installed_addons != expected or applied is base_cls:
+                if applied is base_cls or "_installed_addons" in vars(applied):
+                    # Do not write this entry onto a class that belongs to someone else.
                     applied = type(applied)(applied.__name__, (applied,), {"__module__": applied.__module__})
-                applied._addon_specs = (*applied._addon_specs, spec)
+                applied._installed_addons = (*applied._installed_addons, entry)
+                if nested:
+                    # apply installed further add-ons that the first check could not see.
+                    remaining = AddOnMerger(applied).resolve(*remaining)
             base_cls = applied
         return base_cls
 
     @classmethod
     def addon_specs(cls) -> Tuple[AddOnSpec, ...]:
         """Specs of all installed add-ons in the order they were applied, across chained add_on calls."""
-        return cls._addon_specs
+        return tuple(spec for _, spec in cls._installed_addons)
 
     def _register_addon(self, addon_id: str, addon) -> None:
+        if addon_id in dict(self._lifecycle_addons):
+            raise ValueError(f"Lifecycle add-on ID {addon_id!r} is used twice. Declare a unique addon_spec.")
         self._lifecycle_addons = (*self._lifecycle_addons, (addon_id, addon))
 
     def request_stop(self, reason: str = "requested") -> bool:

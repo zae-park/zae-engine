@@ -1,3 +1,46 @@
+# P1-03 — AddOnMerger and P1-02 review fixes (2026-12-26, review pending)
+
+Branch feat/p1-03-addon-merger from dev `d1583c222c4ef87b9b0df85c978396f1578c73ed`, which contains P1-02. [Design](../design/phase-1.md). Main, PyPI and the security exit remain on hold.
+
+## P1-02 review
+
+The user asked for a check of the merged P1-02 code. It was done by the author, not an independent reviewer. Four defects were reproduced and fixed in a separate commit:
+
+- An add-on whose on_start acquired resources but returned an invalid result was never cleaned up.
+- A lifecycle option named like a Trainer parameter (for example log_bar) silently took it away from the Trainer. This is now a ValueError. Names read from **kwargs cannot be detected.
+- add_on(instance) worked before P1-02 and raised AttributeError after it.
+- Trainer.inference inside a batch hook erased the epoch logs, so the epoch had no loss and check_better was skipped.
+
+## P1-03 changes
+
+- `AddOnMerger(trainer_cls).resolve(*add_ons)` validates duplicates, missing and ambiguous providers, exclusive capabilities, conflicts and cycles, and returns a stable topological order. `Trainer.add_on` uses it before the first apply. Errors are `AddOnError`, a ValueError.
+- Chained add_on calls check installed add-ons too but never move them. Add-ons that apply installs through a nested add_on are checked before the remaining ones are applied.
+- Wrapping order and event order are documented in both guides and covered by a super chain test.
+
+## Compatibility
+
+- Installing the same add-on class twice is now an error, also for legacy add-ons. Distinct legacy classes that share a qualified name are still accepted.
+- apply must return a subclass of its input, otherwise add_on raises TypeError.
+- Built-in and undeclared add-ons keep the given order.
+
+## Verification
+
+Linux, CPython 3.11.18, no GPU, PyTorch 2.13.0 from PyPI, pins from requirements-cpu-py311.txt.
+
+- Installed wheel, `python -I scripts/run_cpu.py`: 558 passed, 7 GPU skips, 1 deselection, coverage 81.71%. `_merger.py` and `_lifecycle.py` 100% in targeted runs.
+- Merger and lifecycle tests also passed on PyTorch 2.5.1 (72 passed).
+- Order was compared with brute force on 300 random five-node graphs.
+- API imports, the lifecycle example and the strict bilingual docs build passed.
+
+## Open
+
+- WandBLoggerAddon and NeptuneLoggerAddon share the web_logger argument and attribute. Combining them is not rejected, because it was accepted before. P1-07 must separate them.
+- MultiGPUAddon with lifecycle add-ons has not run on real processes (P1-05).
+
+Next: review and merge P1-03. Then P1-04 and P1-05 can proceed independently.
+
+---
+
 # P1-02 — Typed add-on contract and lifecycle (2026-12-26, independent review pending)
 
 Branch feat/p1-02-addon-contract from dev `ac1bc80d3c2ef87952f8a7efee49c17f5077f87d`. [Design](../design/phase-1.md). The user released the security hold for P1-02 on 2026-12-26. Main, PyPI and the security exit remain on hold. Do not start P1-03 before P1-02 is reviewed.

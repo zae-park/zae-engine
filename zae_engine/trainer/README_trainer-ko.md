@@ -21,9 +21,9 @@ def _optimizer_step(self):
 - SchedulerChain 자동 진행 시 한 번만 실행하는 단계도 각 자식의 초기 학습률부터 사용하며 전체 구간 종료 후 마지막 값을 유지합니다. step(epoch)을 명시하면 기존처럼 선택된 자식에게 인자를 전달합니다. 이전 실험 재현 시 단계 전환 지점의 학습률을 확인하세요.
 - 스케줄러를 생략하거나 None으로 지정할 수 있습니다. ReduceLROnPlateau에는 배치 손실 또는 에포크 평균 검증 손실을 전달합니다. 검증 손실이 없으면 학습 손실을 사용합니다. metrics=로 값을 지정할 수 있습니다. 다른 스케줄러에는 기존 step(**kwargs)를 유지합니다. 별도 지표 규약은 `_step_scheduler(self, loss, /, **kwargs)`로 재정의하세요. SchedulerChain 생성 시 중복 호출을 제거해 첫 자식의 초기 학습률부터 시작합니다. 이전 실험을 재현할 때 첫 학습률을 확인하세요.
 
-## Add-on 규약 (P1-02)
+## Add-on 규약 (P1-02, P1-03)
 
-기존 `AddOnBase.apply` Add-on은 그대로 동작합니다. 선택 사항인 `addon_spec`으로 고정 ID를 지정할 수 있고, `Trainer.addon_specs()`로 설치된 Add-on을 확인합니다. 이벤트에 반응하는 Add-on은 `LifecycleAddon`을 상속합니다. `Trainer.run`이 타입이 정해진 훅을 호출하며, `trainer.request_stop(reason)`은 다음 안전한 배치 경계에서 학습을 멈춥니다. 생명주기 Add-on이 설치된 상태에서 run을 중첩 호출하면 RuntimeError가 발생합니다. 선언한 관계는 아직 검증하지 않습니다. [Add-on 안내](../../docs/source/ko/guide/addons.md)를 참고하세요.
+기존 `AddOnBase.apply` Add-on은 그대로 동작합니다. 선택 사항인 `addon_spec`으로 고정 ID를 지정할 수 있고, `Trainer.addon_specs()`로 설치된 Add-on을 확인합니다. 이벤트에 반응하는 Add-on은 `LifecycleAddon`을 상속합니다. `Trainer.run`이 타입이 정해진 훅을 호출하며, `trainer.request_stop(reason)`은 다음 안전한 배치 경계에서 학습을 멈춥니다. 생명주기 Add-on이 설치된 상태에서 run을 중첩 호출하면 RuntimeError가 발생합니다. `add_on`은 선언한 관계를 검사해 순서를 정하고, 잘못된 조합이면 `AddOnError`를 발생시킵니다. 같은 Add-on 클래스를 두 번 설치하면 이제 오류입니다. [Add-on 안내](../../docs/source/ko/guide/addons.md)를 참고하세요.
 
 ## 주요 클래스 및 기능
 
