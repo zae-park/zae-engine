@@ -37,4 +37,4 @@ zae hello
 - 신뢰할 수 있는 체크포인트만 불러옵니다. 새 StateManager 체크포인트는 확장자를 유지하되 제한된 텐서 및 상태 형식을 사용합니다. 기존 raw-pickle 옵티마이저/스케줄러 파일은 신뢰할 수 있는 로컬 파일에 한해서만 `load_state(allow_legacy_pickle=True)`로 명시적으로 마이그레이션합니다. 다운로드했거나 신뢰할 수 없는 파일에는 이 옵션을 사용하지 않습니다.
 - 이미지 URL 로딩은 HTTP(S) 응답과 크기, 픽셀 수, 지원되는 단일 프레임 형식을 검증합니다. SSRF 차단 필터나 신뢰할 수 없는 이미지의 샌드박스가 아닙니다.
 - 사전 학습 BERT는 원격 코드를 비활성화하고 safetensors를 사용하며, UNet 가중치는 제한된 방식으로 불러옵니다.
-- 미패치 취약점과 보안 검수 상태는 [보안 설계](https://github.com/zae-park/zae-engine/blob/fix/security-baseline/docs/design/security.md)를 참고합니다. 이전 공개 패키지에는 소급 적용되지 않습니다.
+- 미패치 취약점과 보안 검수 상태는 [보안 설계](https://github.com/zae-park/zae-engine/blob/dev/docs/design/security.md)를 참고합니다. 이전 공개 패키지에는 소급 적용되지 않습니다.
