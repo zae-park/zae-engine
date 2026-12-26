@@ -196,7 +196,9 @@ def test_worse_epoch_after_resume_does_not_replace_the_best_model(tmp_path):
     first.save_checkpoint()
     best = (tmp_path / "model.ckpt").read_bytes()
     resumed = build(tmp_path, seed_value=1)
+    resumed.weight_buffer["weight"] = [{}]
     resumed.load_checkpoint()
+    assert not resumed.weight_buffer
     resumed.run(1, train)
     assert resumed.loss_buffer == 0.0
     assert (tmp_path / "model.ckpt").read_bytes() == best

@@ -318,3 +318,28 @@ def test_direct_epoch_restores_entry_modes_if_metric_fails(mode):
     assert t.mode == mode
     assert t.model.training == (mode == "test")
     assert counts(t) == (0, 1, int(mode == "train"))
+
+
+def test_apply_weights_restores_the_best_epoch():
+    class Losses(TinyTrainer):
+        def test_step(self, batch):
+            curve = [2.0, 1.0, 3.0, 4.0]
+            return {"loss": torch.tensor(curve[self.progress_checker.completed_epochs])}
+
+        def check_better(self, cur_epoch, cur_loss):
+            better = super().check_better(cur_epoch, cur_loss)
+            if better:
+                self.expected = {k: v.clone() for k, v in self.model.state_dict().items()}
+            return better
+
+    t = make_trainer(Losses)
+    t.run(4, [BATCH], [BATCH])
+    assert t.weight_buffer["epoch"] == [0, 1]
+    assert len(t.weight_buffer["weight"]) == 1
+    assert not torch.equal(t.model.weight, t.expected["weight"])
+    t.apply_weights()
+    for key, value in t.model.state_dict().items():
+        assert torch.equal(value, t.expected[key])
+    # Training on must not change the stored copy.
+    t.run_batch(BATCH)
+    assert torch.equal(t.weight_buffer["weight"][-1]["weight"], t.expected["weight"])

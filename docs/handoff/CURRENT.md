@@ -1,3 +1,17 @@
+# Best weights kept in memory (2026-12-26)
+
+Branch fix/best-weight-buffer from dev `e645faeffcffbcdec1138b78f387052af2f34c9a`, which contains P1-04 and P1-06.
+
+- Fixed: `Trainer.weight_buffer["weight"]` held references to live parameters. `apply_weights()` without a file therefore did not restore the best epoch.
+- It now holds one CPU copy of the best weights. Before, it grew by one entry per improvement, all pointing to the same parameters. `weight_buffer["epoch"]` still lists every improvement.
+- load_checkpoint clears the buffer, because those weights do not belong to the restored best loss.
+- Verification: installed wheel 619 passed, 10 skipped. Total coverage: 84.34%. Strict bilingual docs build passed.
+- CUDA tests are still open. No computer with a GPU was available to the session.
+
+Next: run the CUDA tests of P1-04 and P1-06 on one GPU. Then P1-07 for a single process.
+
+---
+
 # P1-06 — Checkpoint and resume, single process (2026-12-26, review pending)
 
 Branch feat/p1-06-checkpoint on top of feat/p1-04-precision. [Design](../design/phase-1.md). The design makes P1-06 depend on P1-05. The user deferred P1-05, so per-rank random states, rank-zero writes and coordinated errors are left out, and distributed runs with checkpoint_every fail before training.

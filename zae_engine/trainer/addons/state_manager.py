@@ -249,6 +249,8 @@ class StateManagerAddon(AddOnBase):
                     if not isinstance(e, Exception):
                         raise
                     raise CheckpointError(f"The checkpoint could not be restored: {e}") from e
+                # In-memory best weights of earlier training do not belong to the restored best loss.
+                self.weight_buffer.clear()
 
             def _check_compatible(self, state: dict, strict: bool) -> None:
                 saved, current = state["meta"], self._checkpoint_meta()

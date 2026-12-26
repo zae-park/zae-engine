@@ -2,6 +2,7 @@ import sys
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import contextmanager, nullcontext
+from copy import deepcopy
 from typing import Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
 
 import tqdm
@@ -675,7 +676,7 @@ class Trainer(ABC):
     def check_better(self, cur_epoch: int, cur_loss: float) -> bool:
         """
         Compare the current model and the in-buffer model to determine if the current model is better.
-        The criterion is loss.
+        The criterion is loss. A CPU copy of the best weights replaces the previous one in weight_buffer["weight"].
 
         Parameters
         ----------
@@ -687,7 +688,11 @@ class Trainer(ABC):
         if cur_loss >= self.loss_buffer:
             return False
         self.weight_buffer["epoch"].append(cur_epoch)
-        self.weight_buffer["weight"].append(self.model.state_dict())
+        weights = self.model.state_dict()
+        for key, value in weights.items():
+            # state_dict refers to live parameters, which later updates would overwrite.
+            weights[key] = value.detach().to("cpu", copy=True) if isinstance(value, torch.Tensor) else deepcopy(value)
+        self.weight_buffer["weight"] = [weights]
         self.loss_buffer = cur_loss
         return True
 
@@ -763,7 +768,7 @@ class Trainer(ABC):
     def apply_weights(self, filename: str = None, strict: bool = True) -> None:
         """
         Update model's weights.
-        If filename is None, model updated with latest weight buffer in the instance.
+        If filename is None, the model is updated with the best weights of this instance, kept in memory.
         If not, the model is updated with weights loaded from the filename.
         Only load checkpoints from trusted sources. File loading uses the
         restricted weights-only unpickler on a patched PyTorch release.
