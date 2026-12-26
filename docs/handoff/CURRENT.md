@@ -10,6 +10,8 @@ Comparison with the published 0.7.6 wheel (torch 2.13, CPU): eight training setu
 
 Validation: four faults put into the code on purpose (random state, optimizer state, W&B exit code, signal handlers) all made the integration tests fail. Installed wheel on Python 3.12 with torch 2.16.0: 724 passed, 75 skipped, 85.37% coverage. See the CI of this branch for torch 2.13 on Linux and Windows.
 
+The first CI run failed once in the Bottleneck forward test, which could draw a 1x1 input that BatchNorm rejects in training mode. The BasicBlock test wrongly expected errors for sizes 2 to 5, and the Inv1d test could draw an input that leaves one value. All three now use valid sizes, and the residual blocks check the 1x1 error explicitly. All other tests with random sizes were repeated with values near their limits.
+
 Open for the Phase 1 exit: the CUDA cases of test_integration.py on a real GPU, P1-05 with its per-rank parts of P1-06 and P1-07, all DDP combinations, and independent reviews. Phase 1 is not complete.
 
 ---

@@ -24,7 +24,7 @@ class TestInv1d(unittest.TestCase):
 
     def test_divide(self):
         random_ch = randint(3, 32)  # ch must be more than reduction ratio
-        random_dim = randint(3, 2048)
+        random_dim = randint(6, 2048)  # leaves two values per channel for BatchNorm at the largest stride
         random_stride = randint(1, 5)
         sample = torch.zeros(1, random_ch, random_dim)
         if random_ch % self.group:

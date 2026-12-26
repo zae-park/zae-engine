@@ -1,4 +1,4 @@
-from random import randint, choice
+from random import randint
 
 import unittest
 import torch
@@ -39,17 +39,14 @@ class TestBasicBlock(unittest.TestCase):
 
     @torch.no_grad()
     def test_forward(self):
-
-        random_ch = randint(2, 64)  # BatchNorm: Expected more than 1 value per channel
-        random_dim = randint(1, 2048)
-        sample = torch.rand(size=(1, random_ch, random_dim, random_dim), dtype=torch.float32)
-
-        model = BasicBlock(random_ch, random_ch, stride=self.stride, groups=self.group, dilation=self.dilation)
-        if random_dim > 5:
-            out = model(sample)
-        else:
-            with self.assertRaises(RuntimeError):
-                out = model(sample)
+        for dim in (2, 5, randint(6, 256)):
+            with self.subTest(dim=dim):
+                ch = randint(1, 64)
+                model = BasicBlock(ch, ch, stride=self.stride, groups=self.group, dilation=self.dilation)
+                self.assertEqual(model(torch.rand(1, ch, dim, dim)).shape, (1, ch * BasicBlock.expansion, dim, dim))
+        # BatchNorm needs more than one value per channel in training mode.
+        with self.assertRaises(ValueError):
+            model(torch.rand(1, ch, 1, 1))
 
 
 class TestBottleneckBlock(unittest.TestCase):
@@ -88,12 +85,14 @@ class TestBottleneckBlock(unittest.TestCase):
 
     @torch.no_grad()
     def test_forward(self):
-        random_ch = randint(1, 64)
-        random_dim = randint(1, 2048)
-        sample = torch.rand(size=(1, random_ch, random_dim, random_dim), dtype=torch.float32)
-
-        model = Bottleneck(random_ch, random_ch, stride=self.stride, groups=self.group, dilation=self.dilation)
-        out = model(sample)
+        for dim in (2, 5, randint(6, 256)):
+            with self.subTest(dim=dim):
+                ch = randint(1, 64)
+                model = Bottleneck(ch, ch, stride=self.stride, groups=self.group, dilation=self.dilation)
+                self.assertEqual(model(torch.rand(1, ch, dim, dim)).shape, (1, ch * Bottleneck.expansion, dim, dim))
+        # BatchNorm needs more than one value per channel in training mode.
+        with self.assertRaises(ValueError):
+            model(torch.rand(1, ch, 1, 1))
 
 
 if __name__ == "__main__":
