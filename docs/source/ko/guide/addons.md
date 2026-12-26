@@ -7,7 +7,7 @@
 | 구성 요소 | 역할 | 현재 제약 |
 | --- | --- | --- |
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 재개는 단일 프로세스에서만 지원 |
-| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | 로직은 CPU에서 검증, 실제 GPU 검증은 예정 |
+| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | CPU와 CUDA GPU 한 장에서 검증, 다중 GPU는 미검증 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 분산 학습 | 실제 멀티 GPU 검증 대기 |
 | 웹 로거 | W&B 선택 통합 | 인증이 필요한 연동은 CPU 테스트로 검증되지 않음 |
 

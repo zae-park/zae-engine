@@ -1,3 +1,16 @@
+# Single-GPU validation of P1-04 and P1-06 (2026-12-26)
+
+Run by the user on their own computer at dev `1b85f95e9e3a4a92c04f576620ab2c26122edbb9`. The output was pasted into the session.
+
+- Environment: Windows, Python 3.12.10, torch 2.13.0+cu130, NVIDIA GeForce RTX 3070, source tree installed with `pip install -e .`.
+- Command: `python -m pytest tests/trainer/addons/test_precision_policy.py tests/trainer/addons/test_mix_precision.py tests/trainer/addons/test_checkpoint.py -v -rs`
+- Result: 69 passed, none skipped. This covers real fp16 with GradScaler, native bf16, auto selection, and saving and restoring a checkpoint with CUDA random states.
+- Not covered: several GPUs, and speed or memory use of real models. The tests use very small models.
+
+Next: P1-07 for a single process, on this branch (feat/p1-07-signal-logger). Coordinated stops across ranks wait for P1-05.
+
+---
+
 # Best weights kept in memory (2026-12-26)
 
 Branch fix/best-weight-buffer from dev `e645faeffcffbcdec1138b78f387052af2f34c9a`, which contains P1-04 and P1-06.

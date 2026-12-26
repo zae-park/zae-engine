@@ -7,7 +7,7 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | Component | Role | Current limitation |
 | --- | --- | --- |
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resuming works in a single process only |
-| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Logic tested on CPU, not yet on real GPUs |
+| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU, not with several GPUs |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
 | Web logger | Optional W&B integration | Credential-dependent integration is not validated by CPU tests |
 
