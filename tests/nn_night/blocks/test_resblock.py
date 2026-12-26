@@ -37,6 +37,7 @@ class TestBasicBlock(unittest.TestCase):
         with self.assertRaises(NotImplementedError):
             model = BasicBlock(self.ch_in, self.ch_out, stride=self.stride, groups=self.group, dilation=dilation)
 
+    @torch.no_grad()
     def test_forward(self):
 
         random_ch = randint(2, 64)  # BatchNorm: Expected more than 1 value per channel
@@ -85,6 +86,7 @@ class TestBottleneckBlock(unittest.TestCase):
         model = Bottleneck(self.ch_in, self.ch_out, stride=2, groups=self.group, dilation=dilation)
         model = Bottleneck(self.ch_in, self.ch_out, stride=1, groups=self.group, dilation=dilation)
 
+    @torch.no_grad()
     def test_forward(self):
         random_ch = randint(1, 64)
         random_dim = randint(1, 2048)

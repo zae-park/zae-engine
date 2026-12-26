@@ -28,11 +28,11 @@ jobs:
         run: |
           uv venv .venv --python 3.11
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
-          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
+          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.13.0+cpu
           uv pip install -c requirements-cpu-py311.txt dist/*.whl
           uv pip check
           "$py" -I -c "import zae_engine, zae_cli.main; from zae_engine.utils.io import example_ecg, example_mri; example_ecg(); example_mri(); print(zae_engine.__file__)"
-          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torchvision==0.20.1+cpu
+          uv pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torchvision==0.28.0+cpu
           uv pip install -r requirements-cpu-py311.txt
           uv pip check
           "$py" -I scripts/run_cpu.py
@@ -41,7 +41,7 @@ jobs:
           HF_HUB_OFFLINE: "1"
         run: |
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
-          uv pip install -c requirements-cpu-py311.txt transformers==4.57.6
+          uv pip install -c requirements-cpu-py311.txt transformers==5.27.1
           "$py" -I -c "from transformers import AutoModel, BertConfig; print(AutoModel.from_config(BertConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32, num_hidden_layers=1)).__class__)"
       - uses: actions/upload-artifact@v4
         if: always()

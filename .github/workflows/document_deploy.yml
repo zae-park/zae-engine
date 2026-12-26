@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
       - name: Install documentation toolchain
         run: |
           python -m venv .docs-venv
@@ -42,12 +42,15 @@ jobs:
           .docs-venv/bin/python -m pip install playwright==1.62.0
           .docs-venv/bin/python -m playwright install --with-deps chromium --only-shell
           .docs-venv/bin/python docs/verify_browser.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install isolated CPU wheel
         run: |
           python -m pip install uv==0.14.0
           uv build --wheel
           uv venv .runtime-venv --python 3.11
-          uv pip install --python .runtime-venv/bin/python --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
+          uv pip install --python .runtime-venv/bin/python --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.13.0+cpu
           uv pip install --python .runtime-venv/bin/python -c requirements-cpu-py311.txt dist/*.whl
           uv pip check --python .runtime-venv/bin/python
       - name: Run every documented executable example

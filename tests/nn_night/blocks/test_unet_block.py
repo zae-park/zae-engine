@@ -29,6 +29,7 @@ class TestRSUBlock(unittest.TestCase):
         self.assertEqual(len(self.model.decoder_blocks), self.height - 1, "Incorrect number of decoder blocks.")
         self.assertEqual(len(self.model.ups), self.height - 1, "Incorrect number of upsampling layers.")
 
+    @torch.no_grad()
     def test_forward_pass_default_config(self):
         """기본 설정에서 순전파가 정상적으로 동작하고 출력 형태가 올바른지 확인합니다."""
         x = torch.randn(1, self.ch_in, 256, 256)
@@ -39,6 +40,7 @@ class TestRSUBlock(unittest.TestCase):
         except Exception as e:
             self.fail(f"Forward pass failed with exception: {e}")
 
+    @torch.no_grad()
     def test_forward_pass_different_input_sizes(self):
         """다양한 입력 크기에서 순전파가 정상적으로 동작하고 출력 형태가 올바른지 확인합니다."""
         input_sizes = [(1, self.ch_in, 128, 128), (2, self.ch_in, 256, 256), (4, self.ch_in, 512, 512)]
@@ -52,6 +54,7 @@ class TestRSUBlock(unittest.TestCase):
                 except Exception as e:
                     self.fail(f"Forward pass failed for input size {size} with exception: {e}")
 
+    @torch.no_grad()
     def test_forward_pass_custom_channels(self):
         """입력 및 출력 채널을 변경하여 순전파가 정상적으로 동작하는지 확인합니다."""
         custom_ch_in = 1
@@ -74,6 +77,7 @@ class TestRSUBlock(unittest.TestCase):
         except Exception as e:
             self.fail(f"Forward pass with custom channels failed with exception: {e}")
 
+    @torch.no_grad()
     def test_forward_pass_dilation_mode(self):
         """Dilation 모드에서 순전파가 정상적으로 동작하는지 확인합니다."""
         # height=4, dilation_height=2 설정으로 이미 dilation mode 적용됨

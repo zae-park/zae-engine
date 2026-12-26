@@ -1,7 +1,9 @@
-# Standalone documentation toolchain, separate from CPU runtime pins.
-sphinx==7.4.7
-pydata-sphinx-theme==0.16.1
-myst-parser==3.0.1
+# Standalone documentation toolchain (Python 3.13), separate from CPU runtime pins.
+sphinx==9.2.0
+pydata-sphinx-theme==0.25.0
+myst-parser==5.2.1
 sphinx-autoapi==3.9.0
 astroid==4.4.2
 beautifulsoup4==4.15.0
+soupsieve==4.1.6
+docutils==0.23.2

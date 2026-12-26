@@ -15,11 +15,20 @@ Composable PyTorch research implementations with paper-based defaults, customiza
 - [x] Establish AGENTS.md, contribution and review conventions.
 Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% on Ubuntu and 77.22% on Windows. See the [verification report and open items](docs/handoff/CI.md). Independent review accepted the CPU baseline and hosted CI on e09b243 and 9f630cc; user approved proceeding on 2026-12-22. GPU, excluded integrations and production Pages remain unverified. See [review](docs/handoff/phase-0-review.md).
 
+## Security Track — priority gate (in progress 2026-12-26)
+
+[Security design and acceptance criteria](docs/design/security.md). Baseline 0ae4627; 183 Dependabot records, 121 package/title combinations. Hold P1-02 until security exit decision; prior Phase 0/P1-01 approvals are preserved.
+- [x] SEC-01 Inventory, group advisories, assess code paths and scope.
+- [ ] SEC-02 Candidate resolution and pins implemented; approval of Python support and hosted platform verification pending.
+- [x] SEC-03 Minimal safe checkpoint, image I/O and BERT boundaries; focused tests and bilingual notes. Independent review pending.
+- [ ] SEC-04 Audit/configuration implemented; full regression, hosted checks, unpatched advisory and browser review pending.
+- [ ] SEC-05 Independent review, authorized main deployment and re-scan; separate PyPI decision.
+
 ## Phase 1 — Trainer and Add-on (P1-01 PASS — approved 2026-12-26)
 
 Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
 - [x] P1-01 Core execution contract and scheduler/progress semantics. R01–R05 independently accepted and user-approved. [Review](docs/handoff/p1-01-review.md).
-- [ ] P1-02 Typed Add-on contract and lifecycle (next; approved to start).
+- [ ] P1-02 Typed Add-on contract and lifecycle (approved scope; on hold pending Security Track exit).
 - [ ] P1-03 AddOnMerger, deterministic composition and conflict validation.
 - [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow).
 - [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics).

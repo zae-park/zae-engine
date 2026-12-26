@@ -1,0 +1,66 @@
+name: Dependency security audit
+on:
+  push:
+    branches: [main, dev, 'fix/security-*']
+  pull_request:
+    branches: [main, dev]
+  schedule:
+    - cron: '31 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [cpu, bert, web_log, dev, docs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.scope == 'docs' && '3.13' || '3.11' }}
+      - run: python -m pip install uv==0.14.0
+      - name: Resolve and install the target environment
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -eu
+          uv venv .audit-target --python "$(command -v python)"
+          p=.audit-target/bin/python
+          if [ "$SCOPE" = docs ]; then
+            uv pip install --python "$p" -r docs/requirements.txt
+          elif [ "$SCOPE" = dev ]; then
+            uv pip install --python "$p" -c requirements-cpu-py311.txt 'matplotlib==3.11.2' 'seaborn==0.12.2' 'jupyter==1.1.1' 'minio==7.2.20' 'tornado>=6.6.1,<7' 'soupsieve>=4,<5'
+          else
+            uv build --wheel
+            uv pip install --python "$p" --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.13.0+cpu torchvision==0.28.0+cpu
+            wheel=$(find dist -name '*.whl' -print -quit)
+            uv pip install --python "$p" -c requirements-cpu-py311.txt "$wheel"
+            uv pip install --python "$p" -r requirements-cpu-py311.txt
+            if [ "$SCOPE" = bert ]; then
+              uv pip install --python "$p" -c requirements-cpu-py311.txt "${wheel}[bert]" transformers==5.27.1
+            elif [ "$SCOPE" = web_log ]; then
+              uv pip install --python "$p" -c requirements-cpu-py311.txt "${wheel}[web_log]" wandb==0.17.9 neptune==1.14.0.post2 protobuf==5.29.6
+            fi
+          fi
+          uv pip check --python "$p"
+          "$p" -I scripts/security_inventory.py audit-requirements.txt
+      - name: Audit actual installed versions
+        run: |
+          uv venv .audit-tool --python "$(command -v python)"
+          uv pip install --python .audit-tool/bin/python pip-audit==2.10.1
+          # Findings, skipped dependencies and unavailable advisory data are NOT
+          # treated as clean. Do not add ignore-vuln without an approved exception.
+          .audit-tool/bin/pip-audit --strict --no-deps --disable-pip --format json --desc off --progress-spinner off -r audit-requirements.txt -o audit-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.scope }}
+          path: |
+            audit-requirements.txt
+            audit-report.json
+          if-no-files-found: warn

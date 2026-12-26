@@ -1,8 +1,27 @@
+# Security Track — candidate implementation, review HOLD (2026-12-26)
+
+Start from remote dev/main `0ae4627898c79f26e9fce136850dc20adbca42e5`. [Security design](../design/security.md). P1-02 remains on hold until security exit review; P1-01 approval is historical and unchanged. Main and PyPI are approval-gated. A separate local worktree mirrors the verified remote source tree; preserve the previous documentation worktree. Candidate branch fix/security-baseline. Draft PR targets dev; Python compatibility approval and independent review required. The candidate must not be merged or released as a security PASS yet.
+
+
+## Candidate implementation and evidence
+
+- Runtime: PyTorch 2.13.0+cpu / torchvision 0.28.0+cpu, Pillow 13.0.0, filelock 4.6.1, safetensors 0.8.0, pytest 9.2.0 / pytest-cov 7.1.0; candidate Requires-Python >=3.11.5,<4 (user decision pending). Separate docs Python 3.13.5.
+- Code: safe weight loading on CPU; StateManager keeps existing filenames but writes torch serialization, legacy raw pickle requires explicit trusted opt-in. No unsafe automatic fallback. Validate all state deserialization before application, not atomic application. BERT safetensors and no remote code; restricted UNet loader. Size/pixel/frame-limited HTTP(S) image input, not an SSRF filter. Bilingual installation/security notes and focused tests.
+- Wheel built with uv; clean isolated runtime imports and bundled ECG/MRI smoke before pytest; 60 compatible packages including installed wheel and torchvision. CPU test environment pip check 66 packages. Targeted source regressions 32 passed (StateManager, security tests and UNet). Actual BERT 5.27.1 offline model construction passed; W&B 0.17.9/Neptune 1.14.0.post2/protobuf 5.29.6 import and pip check passed. Credential-dependent service calls, GPU and online model downloads not tested.
+- Full installed-wheel CPU suite was killed (exit 137) at 31%, not a test PASS. Split run passed 389 tests across fully completed groups, 7 GPU skips (includes separate NestedUNet re-run, 6 passes, 1 skip, 3 subtests), 1 historical URL deselection; nn_night group did not complete. Initial split coverage 73% is incomplete, below gate. Large forward-only shape tests now use no_grad, retaining inputs, training/eval modes and assertions. Final hosted full run and >=75% coverage are pending; no added exclusions. No tests in tests/cli and __init__.py from initial split were not actual test failures.
+- Docs Python 3.13.5 clean install, pip check, Sphinx strict bilingual build passed: 597 HTML pages, 68,206 links/assets, 73 modules, 121 distinct declarations, 291 entries, 63 curated API pages/language. Local browser launch unavailable (Chromium wrapper exists, executable missing); hosted desktop/mobile smoke pending. Runtime examples and source imports must pass hosted docs workflow.
+- Dependency audit installed inventory: CPU 65, BERT 79, combined optional 120, dev 110 packages each have the same unpatched Pillow CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9. Docs 34 packages: zero known findings. Initial docs audit detected docutils CVE-2026-144963 and CVE-2026-144966, resolved by docutils 0.23.2 in isolated Python 3.13. Audit returns nonzero on unresolved findings, no waivers. GitHub settings/alerts not dismissed or modified. Audit tool environment separate.
+- Verification commands: `uv build --wheel`; `uv pip check --python <target>`; `python -I scripts/run_cpu.py`; `python -I -m pytest <module> --import-mode=importlib`; `python docs/build_docs.py --channel dev`; `python -I scripts/security_inventory.py audit-requirements.txt`; `pip-audit --strict --no-deps --disable-pip --format json --desc off --progress-spinner off -r audit-requirements.txt -o audit-report.json`.
+- CPU constraints built from previous reproducible pins updated together, resolved using `uv pip compile <input> --python-version 3.11.18 --python-platform linux|windows --torch-backend cpu --no-annotate --no-header`; CPU torch pair separately installed from official CPU index and exact pins, identical resolution at Linux 3.11.5. No TLS checks disabled.
+- Next: confirm Python support decision, obtain hosted Ubuntu/Windows, docs browser/guide and audit runs; independently review scope, known unpatched risk, and decide remediation or time-bounded exception explicitly. Do not start P1-02, merge main or increment/PyPI publish before security exit and approval. Stable 0.7.6 remains unchanged.
+
+---
+
 # P1-01 — Independent re-review PASS (approved 2026-12-26)
 
 Reviewed dev `e1f1ab3a6e82292752b700f4f81c572fd94142e5`. See the [independent re-review and approval](p1-01-review.md). The R01–R05 corrections are accepted and the P1-01 gate is released.
 
-**Next action: implement P1-02 (typed Add-on contract and lifecycle) from refreshed dev, following [the design](../design/phase-1.md).** Use core committed progress for context snapshots. P1-03 remains subsequent to P1-02 review. Phase 1 exit, real GPU verification, integration exclusions and 80% coverage target remain open.
+**Historical next action (now held by Security Track above): implement P1-02 (typed Add-on contract and lifecycle) from refreshed dev, following [the design](../design/phase-1.md).** Use core committed progress for context snapshots. P1-03 remains subsequent to P1-02 review. Phase 1 exit, real GPU verification, integration exclusions and 80% coverage target remain open.
 
 Approval-only update via GitHub connector (no local code changes or independent test rerun); reviewed existing source/regression tests and hosted CI conclusions. No main or Pages deployment.
 

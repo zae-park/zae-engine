@@ -117,10 +117,12 @@ def bert_base(pretrained=False) -> tuple:
     zae_bert = BertBase(encoder_embedding=zae_emb, encoder=zae_enc, dim_hidden=dim_model, sep_token_id=sep_token_id)
 
     tokenizer_name = model_name
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_name, clean_up_tokenization_spaces=True)
+    tokenizer = AutoTokenizer.from_pretrained(
+        tokenizer_name, clean_up_tokenization_spaces=True, trust_remote_code=False
+    )
 
     if pretrained:
-        pre_model = AutoModel.from_pretrained(model_name)
+        pre_model = AutoModel.from_pretrained(model_name, trust_remote_code=False, use_safetensors=True)
         new_weight = __model_weight_mapper(pre_model.state_dict(), zae_bert.state_dict())
         zae_bert.load_state_dict(new_weight, strict=True)
 

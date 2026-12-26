@@ -599,6 +599,8 @@ class Trainer(ABC):
         Update model's weights.
         If filename is None, model updated with latest weight buffer in the instance.
         If not, the model is updated with weights loaded from the filename.
+        Only load checkpoints from trusted sources. File loading uses the
+        restricted weights-only unpickler on a patched PyTorch release.
 
         Parameters
         ----------
@@ -609,7 +611,7 @@ class Trainer(ABC):
         """
         try:
             if filename:
-                weights = torch.load(filename, map_location=torch.device("cpu"))
+                weights = torch.load(filename, map_location=torch.device("cpu"), weights_only=True)
             else:
                 weights = self.weight_buffer["weight"][-1]
             self.model.load_state_dict(weights, strict=strict)

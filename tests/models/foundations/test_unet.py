@@ -41,6 +41,7 @@ class TestUNetBrain(unittest.TestCase):
 
         # Verify that the mock function was called
         mock_load_state_dict_from_url.assert_called_once()
+        self.assertTrue(mock_load_state_dict_from_url.call_args.kwargs["weights_only"])
 
         # Check if the weights were loaded into the model
         model_state_dict = model.state_dict()
