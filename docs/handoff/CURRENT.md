@@ -1,3 +1,40 @@
+# PR #185 review corrections (2026-12-26)
+
+Start from PR #185 head `022001955cc71148563fbe140757b1c9ef565912`, branch fix/security-regression. Four review findings corrected and the Pillow crash mitigated. The user asked on 2026-12-26 to merge PR #185 into dev. Independent re-review pending; main, PyPI and P1-02 stay on hold.
+
+- SchedulerChain rejected every chain checkpoint written by 0.7.6, even with the legacy opt-in, because state keys had to match exactly. It now requires only named fields, ignores torch-internal ones and takes missing current rates from the active child. The earlier migration test imitated legacy files using new-format state, so it missed this.
+- Chains containing torch schedulers with total_iters but no eta_min (LinearLR) saved but failed to load. Both now work.
+- Release gate: a version is pending until its tag exists, replacing the comparison with the previous push. A fix after a failed gate no longer needs another version change. Runs are serialized and retries skip identical files already on PyPI.
+- The release tag is set to the published commit.
+
+Environment: Linux, CPython 3.11.18, PyTorch 2.13.0 and torchvision 0.28.0 from PyPI (CUDA builds, no GPU; the PyTorch CPU index was not reachable). Other packages pinned by requirements-cpu-py311.txt.
+
+- `python -m pytest tests/trainer/addons/test_security_checkpoint.py tests/trainer/addons/test_state_manager.py tests/schedulers -q`: 48 passed.
+- `uv build --wheel`, clean environment, both `uv pip check` runs and isolated ECG/MRI import smoke before pytest passed. `python -I scripts/run_cpu.py` on the installed wheel: 483 passed, 7 GPU skips, 1 deselection, coverage 79.59%. Usual BERT download and web logger exclusions.
+- Chain files saved by actual v0.7.6 code with torch 2.5.1 and 2.13.0, plus a new-format file saved with torch 2.5.1, all load with torch 2.13.0. These files are not committed.
+- The version check script was run for 0.7.6 (not pending), 0.7.7 (pending) and an unreachable remote (fails). The workflow itself, including publish and tagging, has not run.
+- Pillow CVE-2026-137940: the published PoC crashes Pillow 13.0.0 here (SIGFPE) and no fixed version exists. image_from_url now rejects 32-bit images containing INT32_MIN. No installed runtime or test package other than Pillow references ImageMath. This is a mitigation, not a fix: strict audit still fails, and no waiver was added.
+- Hosted CPU CI on the four corrections (abd4929) passed on Linux and Windows, Python 3.11 and 3.12. GPU not run.
+
+Next: verify dev after merging, independent re-review, and a maintainer decision on the Pillow advisory (wait for upstream or approve a time-bounded exception).
+
+---
+
+# Security Track follow-up — SEC-R01–R05 (2026-12-26)
+
+Start from exact remote dev `9628e688f152859d4e4a458cc4f90f3be9ed2ba5`, source tree `c9635b35b4659536021fb4482d03f7f51950575b`. Focused branch fix/security-regression. Previous dev CI passed 449 CPU tests on Linux/Windows, strict audit reported one distinct unpatched Pillow advisory. See [follow-up acceptance](../design/security.md#follow-up-acceptance-sec-r01-through-sec-r05).
+
+- R01/R02: data-only SchedulerChain state and restore into existing children with topology/progress checks; trusted raw legacy migration; Boolean-only legacy gate. Test before/at/after transitions and exhaustion, two optimizer groups, resumed model parameter trajectory, incompatible topology, invalid state and non-Boolean opt-in. No unsafe torch fallback and no atomic full-resume claim.
+- R03: development support >=3.11.5,<3.13; 3.11/3.12 CPU CI on Linux/Windows. Range correction reflects NumPy 1.x wheel compatibility. Bilingual install guidance updated.
+- R04/R05: metadata-derived all-groups/all-extras audit for both supported Python minors, isolated docs and individual extra checks, scheduled main/dev scans once workflow exists on default branch. Strict audit and CPU CI are prerequisite reusable workflows for version-changing main releases; no unpinned shell installer; unchanged version means no release. No actual release exercised.
+- Local Linux CPython 3.11.18 and 3.12.16, PyTorch 2.13.0+cpu: `uv build --wheel`, reinstall wheel in each test environment, `uv pip check`, isolated import and ECG/MRI checks passed, wheel metadata >=3.11.5,<3.13. The same targeted installed-wheel selection passed 62 tests on each. Source regression selection initial two failures due only to assertions' regex (plural error message); corrected, 35 passed. Full local CPU selection, complete audit environment and hosted checks in progress.
+- Commands: `python -I -m pytest tests/trainer/addons/test_security_checkpoint.py tests/trainer/addons/test_state_manager.py tests/schedulers tests/utils/test_security_image_io.py tests/models/foundations/test_security_bert.py tests/models/foundations/test_unet.py -q --import-mode=importlib --tb=short`; `uv run --no-project --with poetry-core==2.1.3 python scripts/security_groups.py OUTPUT`; strict audit of actual installed inventories. Existing historical CPU exclusions remain: 7 GPU skips, external URL image test deselected, BERT online download and web logger integrations excluded. No GPU, actual remote-model weights or service-training claim.
+- Pillow: official GHSA remains unpatched and resolver cannot install >=13.1,<14. Do not weaken dependency constraints or audit failure, and do not dismiss alerts. Recheck upstream patch; maintainer exception separate from dev integration. Main/PyPI and P1-02 remain held pending security exit.
+
+Next: confirm candidate checks, exact dev integration tree and hosted workflow results, record re-review and residual advisories. No main or PyPI authorization. Historical records below are preserved.
+
+---
+
 # Security Track — dev integration authorized; security exit HOLD (2026-12-26)
 
 Start from remote dev/main `0ae4627898c79f26e9fce136850dc20adbca42e5`. [Security design](../design/security.md). P1-02 remains on hold until security exit review; P1-01 approval is historical and unchanged. Main and PyPI are approval-gated. A separate local worktree mirrors the verified remote source tree; preserve the previous documentation worktree. Candidate branch fix/security-baseline. On 2026-12-26 the maintainer approved Python >=3.11.5,<4 and explicitly authorized integration into dev via PR #184. This is not a security exception or authorization to release main/PyPI. Independent security exit review remains required.
