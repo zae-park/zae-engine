@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ac1bc80d3c2e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / d1583c222c4e">
   0.7.6 / 개발
 </span></div>
     
@@ -450,6 +450,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="../index.html">trainer</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4 current active"><a aria-current="page" class="current reference internal" href="#">addons</a></li>
 </ul>
@@ -467,6 +468,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/Trainer.html">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/ProgressChecker.html">ProgressChecker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/AddOnBase.html">AddOnBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../trainer/LifecycleAddon.html">LifecycleAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../trainer/AddOnSpec.html">AddOnSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../trainer/TrainingContext.html">TrainingContext</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../trainer/HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../trainer/MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -637,6 +642,13 @@
 <li id="zae_engine.trainer.addons.AddOnBase"><a href="../../../../trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase"><code>AddOnBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.core</small>
 <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.AddOnBase.apply"><a href="../../../../trainer/AddOnBase.html#zae_engine.trainer.addons.AddOnBase.apply"><code>apply</code></a></li></ul></details>
 </li>
+<li id="zae_engine.trainer.addons.AddOnSpec"><a href="../../../../trainer/AddOnSpec.html#zae_engine.trainer.addons.AddOnSpec"><code>AddOnSpec</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
+</li>
+<li id="zae_engine.trainer.addons.HookResult"><a href="../../../../trainer/HookResult.html#zae_engine.trainer.addons.HookResult"><code>HookResult</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
+</li>
+<li id="zae_engine.trainer.addons.LifecycleAddon"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon"><code>LifecycleAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.core</small>
+<details><summary>메서드 (10)</summary><ul><li id="zae_engine.trainer.addons.LifecycleAddon.apply"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.apply"><code>apply</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.on_start"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.on_epoch_start"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_epoch_start"><code>on_epoch_start</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.on_batch_end"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_batch_end"><code>on_batch_end</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.on_epoch_commit"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_epoch_commit"><code>on_epoch_commit</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.on_stop"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_stop"><code>on_stop</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.on_error"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.on_error"><code>on_error</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.cleanup"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.cleanup"><code>cleanup</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.state_dict"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.state_dict"><code>state_dict</code></a></li><li id="zae_engine.trainer.addons.LifecycleAddon.load_state_dict"><a href="../../../../trainer/LifecycleAddon.html#zae_engine.trainer.addons.LifecycleAddon.load_state_dict"><code>load_state_dict</code></a></li></ul></details>
+</li>
 <li id="zae_engine.trainer.addons.MultiGPUAddon"><a href="../../../../trainer/MultiGPUAddon.html#zae_engine.trainer.addons.MultiGPUAddon"><code>MultiGPUAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.mpu</small>
 <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.MultiGPUAddon.apply"><a href="../../../../trainer/MultiGPUAddon.html#zae_engine.trainer.addons.MultiGPUAddon.apply"><code>apply</code></a></li></ul></details>
 </li>
@@ -648,6 +660,9 @@
 </li>
 <li id="zae_engine.trainer.addons.StateManagerAddon"><a href="../../../../trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon"><code>StateManagerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.state_manager</small>
 <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.StateManagerAddon.apply"><a href="../../../../trainer/StateManagerAddon.html#zae_engine.trainer.addons.StateManagerAddon.apply"><code>apply</code></a></li></ul></details>
+</li>
+<li id="zae_engine.trainer.addons.TrainingContext"><a href="../../../../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext"><code>TrainingContext</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._lifecycle</small>
+<details><summary>메서드 (2)</summary><ul><li id="zae_engine.trainer.addons.TrainingContext.stop_requested"><a href="../../../../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext.stop_requested"><code>stop_requested</code></a></li><li id="zae_engine.trainer.addons.TrainingContext.payload"><a href="../../../../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext.payload"><code>payload</code></a></li></ul></details>
 </li>
 <li id="zae_engine.trainer.addons.WandBLoggerAddon"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.web_logger.WandBLoggerAddon"><code>WandBLoggerAddon</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer.addons.web_logger</small>
 <details><summary>메서드 (1)</summary><ul><li id="zae_engine.trainer.addons.WandBLoggerAddon.apply"><a href="../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.web_logger.WandBLoggerAddon.apply"><code>apply</code></a></li></ul></details>

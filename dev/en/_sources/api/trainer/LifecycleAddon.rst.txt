@@ -1,0 +1,10 @@
+LifecycleAddon
+============================
+
+Public import: ``from zae_engine.trainer.addons import LifecycleAddon``
+
+Defined in ``zae_engine.trainer.addons.core``.
+
+.. autoapiclass:: zae_engine.trainer.addons.LifecycleAddon
+   :members: apply, on_start, on_epoch_start, on_batch_end, on_epoch_commit, on_stop, on_error, cleanup, state_dict, load_state_dict
+

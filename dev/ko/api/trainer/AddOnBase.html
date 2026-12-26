@@ -48,7 +48,7 @@
     <link rel="icon" href="../../_static/zaevicon.ico"/>
     <link rel="index" title="색인" href="../../genindex.html" />
     <link rel="search" title="검색" href="../../search.html" />
-    <link rel="next" title="StateManagerAddon" href="StateManagerAddon.html" />
+    <link rel="next" title="LifecycleAddon" href="LifecycleAddon.html" />
     <link rel="prev" title="ProgressChecker" href="ProgressChecker.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ac1bc80d3c2e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / d1583c222c4e">
   0.7.6 / 개발
 </span></div>
     
@@ -450,6 +450,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -467,6 +468,10 @@
 <li class="toctree-l2"><a class="reference internal" href="Trainer.html">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ProgressChecker.html">ProgressChecker</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">AddOnBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LifecycleAddon.html">LifecycleAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AddOnSpec.html">AddOnSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TrainingContext.html">TrainingContext</a></li>
+<li class="toctree-l2"><a class="reference internal" href="HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -633,6 +638,9 @@ new features. This method must be implemented by subclasses.</p>
 to a single Trainer class.</p></li>
 <li><p>Subclasses must override the <cite>apply</cite> method to specify how the add-on modifies
 the behavior of the Trainer class.</p></li>
+<li><p>Set <cite>addon_spec</cite> to declare a stable ID and relationships. Without it, the qualified class name is
+used and no interaction with other add-ons is declared. Subclasses inherit the declaration.</p></li>
+<li><p>Use LifecycleAddon for work that only needs training events instead of method overrides.</p></li>
 </ul>
 <p class="rubric">예제</p>
 <p>Creating a custom add-on:</p>
@@ -735,11 +743,11 @@ the base class.</p></li>
       </div>
     </a>
     <a class="right-next"
-       href="StateManagerAddon.html"
+       href="LifecycleAddon.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">다음</p>
-        <p class="prev-next-title">StateManagerAddon</p>
+        <p class="prev-next-title">LifecycleAddon</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

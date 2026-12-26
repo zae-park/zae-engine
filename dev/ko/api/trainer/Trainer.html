@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ac1bc80d3c2e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / d1583c222c4e">
   0.7.6 / 개발
 </span></div>
     
@@ -450,6 +450,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -467,6 +468,10 @@
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ProgressChecker.html">ProgressChecker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnBase.html">AddOnBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="LifecycleAddon.html">LifecycleAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AddOnSpec.html">AddOnSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TrainingContext.html">TrainingContext</a></li>
+<li class="toctree-l2"><a class="reference internal" href="HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -664,6 +669,18 @@ the progress bar if <cite>log_bar</cite> is enabled.</p></li>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.addon_specs">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">addon_specs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">zae_engine.trainer._lifecycle.AddOnSpec</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.addon_specs" title="Link to this definition">#</a></dt>
+<dd><p>Specs of all installed add-ons in the order they were applied, across chained add_on calls.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.addon_state_dict">
+<span class="sig-name descname"><span class="pre">addon_state_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.addon_state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Collect the state and state version of every lifecycle add-on, keyed by add-on ID.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer.Trainer.apply_weights">
 <span class="sig-name descname"><span class="pre">apply_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.apply_weights" title="Link to this definition">#</a></dt>
 <dd><p>Update model’s weights.
@@ -726,6 +743,20 @@ The criterion is loss.</p>
 </dd>
 <dt class="field-odd">반환 형식<span class="colon">:</span></dt>
 <dd class="field-odd"><p>list</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.load_addon_state_dict">
+<span class="sig-name descname"><span class="pre">load_addon_state_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">states</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.load_addon_state_dict" title="Link to this definition">#</a></dt>
+<dd><p>Restore lifecycle add-on state. IDs and versions are checked before any add-on changes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>states</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>dict</em><em>]</em>) – Result of addon_state_dict.</p></li>
+<li><p><strong>strict</strong> (<em>bool</em><em>, </em><em>optional</em>) – Require exactly the installed add-on IDs. If False, load only the IDs in common.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -803,6 +834,25 @@ training/testing.</p></li>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.request_stop">
+<span class="sig-name descname"><span class="pre">request_stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'requested'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.request_stop" title="Link to this definition">#</a></dt>
+<dd><p>Ask the current run to stop before its next nonempty batch.</p>
+<p>This only records the first reason, so it is safe to call from a signal handler.
+An epoch with unprocessed training or validation batches is not committed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>reason</strong> (<em>str</em><em>, </em><em>optional</em>) – Nonempty reason exposed as TrainingContext.stop_reason.</p>
+</dd>
+<dt class="field-even">반환<span class="colon">:</span></dt>
+<dd class="field-even"><p>False if no run is active. The request is then ignored.</p>
+</dd>
+<dt class="field-odd">반환 형식<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer.Trainer.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_epoch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.run" title="Link to this definition">#</a></dt>
 <dd><p>Run the training/testing process for a given number of epochs.</p>
@@ -826,7 +876,7 @@ training/testing.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer.Trainer.run_epoch">
 <span class="sig-name descname"><span class="pre">run_epoch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.run_epoch" title="Link to this definition">#</a></dt>
-<dd><p>Process one pass. Only run() commits training epochs.</p>
+<dd><p>Process one pass. Only run() commits training epochs and drives lifecycle add-ons.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -963,14 +1013,18 @@ Note that this function works only in ‘train’ mode, hence the <cite>backward
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer"><code class="docutils literal notranslate"><span class="pre">Trainer</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.add_on"><code class="docutils literal notranslate"><span class="pre">Trainer.add_on()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.addon_specs"><code class="docutils literal notranslate"><span class="pre">Trainer.addon_specs()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.addon_state_dict"><code class="docutils literal notranslate"><span class="pre">Trainer.addon_state_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.apply_weights"><code class="docutils literal notranslate"><span class="pre">Trainer.apply_weights()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.check_better"><code class="docutils literal notranslate"><span class="pre">Trainer.check_better()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.get_loss_history"><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.inference"><code class="docutils literal notranslate"><span class="pre">Trainer.inference()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.load_addon_state_dict"><code class="docutils literal notranslate"><span class="pre">Trainer.load_addon_state_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.log_reset"><code class="docutils literal notranslate"><span class="pre">Trainer.log_reset()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.logging"><code class="docutils literal notranslate"><span class="pre">Trainer.logging()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.metric_on_epoch_end"><code class="docutils literal notranslate"><span class="pre">Trainer.metric_on_epoch_end()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.print_log"><code class="docutils literal notranslate"><span class="pre">Trainer.print_log()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.request_stop"><code class="docutils literal notranslate"><span class="pre">Trainer.request_stop()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run"><code class="docutils literal notranslate"><span class="pre">Trainer.run()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_batch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_batch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_epoch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_epoch()</span></code></a></li>

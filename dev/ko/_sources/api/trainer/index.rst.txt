@@ -7,6 +7,10 @@
    Trainer
    ProgressChecker
    AddOnBase
+   LifecycleAddon
+   AddOnSpec
+   TrainingContext
+   HookResult
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon

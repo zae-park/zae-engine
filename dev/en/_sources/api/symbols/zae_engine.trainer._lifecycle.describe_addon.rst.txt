@@ -1,0 +1,7 @@
+describe_addon
+============================
+
+Source import path: ``from zae_engine.trainer._lifecycle import describe_addon``
+
+.. autoapifunction:: zae_engine.trainer._lifecycle.describe_addon
+

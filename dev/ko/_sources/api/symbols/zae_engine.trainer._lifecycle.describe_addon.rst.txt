@@ -1,0 +1,7 @@
+describe_addon
+============================
+
+소스 import 경로: ``from zae_engine.trainer._lifecycle import describe_addon``
+
+.. autoapifunction:: zae_engine.trainer._lifecycle.describe_addon
+

@@ -1,0 +1,9 @@
+AddOnSpec
+==================
+
+공개 import: ``from zae_engine.trainer.addons import AddOnSpec``
+
+구현 모듈: ``zae_engine.trainer._lifecycle``.
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnSpec
+

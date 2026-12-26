@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / ac1bc80d3c2e">
+      <div class="navbar-item"><span class="zae-version" title="dev / d1583c222c4e">
   0.7.6 / dev
 </span></div>
     
@@ -264,6 +264,10 @@
     </div>
   
 
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
   
 </div>
 
@@ -491,7 +495,129 @@
 </tbody>
 </table>
 </div>
-<p>Do not assume every ordering or combination of legacy add-ons is safe. Deterministic conflict validation and the typed lifecycle are planned work, not claims about the current release.</p>
+<section id="lifecycle-add-ons">
+<h2>Lifecycle add-ons<a class="headerlink" href="#lifecycle-add-ons" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="../api/trainer/LifecycleAddon.html"><span class="doc std std-doc">LifecycleAddon</span></a> when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one <code class="docutils literal notranslate"><span class="pre">add_on</span></code> call. This is part of the development version, not of published release 0.7.6.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>When it runs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>on_start</p></td>
+<td><p>Once, before the first epoch</p></td>
+</tr>
+<tr class="row-odd"><td><p>on_epoch_start</p></td>
+<td><p>Before each pass over the main loader</p></td>
+</tr>
+<tr class="row-even"><td><p>on_batch_end</p></td>
+<td><p>After each logged batch, including validation</p></td>
+</tr>
+<tr class="row-odd"><td><p>on_epoch_commit</p></td>
+<td><p>After validation, the epoch scheduler, the progress update and check_better</p></td>
+</tr>
+<tr class="row-even"><td><p>on_stop</p></td>
+<td><p>Once, when a run with a stop request ends without an error</p></td>
+</tr>
+<tr class="row-odd"><td><p>on_error</p></td>
+<td><p>When the run fails. The exception is raised again</p></td>
+</tr>
+<tr class="row-even"><td><p>cleanup</p></td>
+<td><p>Once, in reverse order, for every add-on whose on_start succeeded</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Hooks receive the trainer and a read-only <a class="reference internal" href="../api/trainer/TrainingContext.html"><span class="doc std std-doc">TrainingContext</span></a>. They return None or a <a class="reference internal" href="../api/trainer/HookResult.html"><span class="doc std std-doc">HookResult</span></a>.</p></li>
+<li><p>A stop takes effect before the next nonempty batch. If training or validation batches remain, that epoch is not committed. <code class="docutils literal notranslate"><span class="pre">trainer.request_stop(reason)</span></code> does the same from outside a hook and only sets a flag.</p></li>
+<li><p>Payloads are typed, stored under the add-on ID and discarded when the next run starts.</p></li>
+<li><p>Keyword-only parameters of the add-on’s <code class="docutils literal notranslate"><span class="pre">__init__</span></code> become arguments of the extended Trainer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.addon_state_dict()</span></code> and <code class="docutils literal notranslate"><span class="pre">trainer.load_addon_state_dict(states)</span></code> handle versioned add-on state. StateManagerAddon does not save it yet.</p></li>
+<li><p>Direct <code class="docutils literal notranslate"><span class="pre">run_epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">run_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">inference</span></code> calls emit no events.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Stop training when validation stops improving, and report every committed epoch."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">AddOnSpec</span><span class="p">,</span> <span class="n">HookResult</span><span class="p">,</span> <span class="n">LifecycleAddon</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Best</span><span class="p">:</span>
+    <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">loss</span><span class="p">:</span> <span class="nb">float</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">EarlyStop</span><span class="p">(</span><span class="n">LifecycleAddon</span><span class="p">):</span>
+    <span class="n">addon_spec</span> <span class="o">=</span> <span class="n">AddOnSpec</span><span class="p">(</span><span class="s2">"example.early_stop"</span><span class="p">,</span> <span class="n">provides</span><span class="o">=</span><span class="p">{</span><span class="s2">"best_epoch"</span><span class="p">})</span>
+    <span class="n">payload_type</span> <span class="o">=</span> <span class="n">Best</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">=</span> <span class="n">patience</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_commit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">loss</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best</span><span class="o">.</span><span class="n">loss</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">best</span> <span class="o">=</span> <span class="n">Best</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">,</span> <span class="n">loss</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">HookResult</span><span class="p">(</span><span class="n">payload</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">best</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">context</span><span class="o">.</span><span class="n">completed_epochs</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">best</span><span class="o">.</span><span class="n">epoch</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">HookResult</span><span class="p">(</span><span class="n">stop</span><span class="o">=</span><span class="sa">f</span><span class="s2">"no improvement for </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="si">}</span><span class="s2"> epochs"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Report</span><span class="p">(</span><span class="n">LifecycleAddon</span><span class="p">):</span>
+    <span class="n">addon_spec</span> <span class="o">=</span> <span class="n">AddOnSpec</span><span class="p">(</span><span class="s2">"example.report"</span><span class="p">,</span> <span class="n">requires</span><span class="o">=</span><span class="p">{</span><span class="s2">"best_epoch"</span><span class="p">},</span> <span class="n">after</span><span class="o">=</span><span class="p">{</span><span class="s2">"example.early_stop"</span><span class="p">})</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_commit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">payload</span><span class="p">(</span><span class="s2">"example.early_stop"</span><span class="p">,</span> <span class="n">Best</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epoch </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">completed_epochs</span><span class="si">}</span><span class="s2">: loss </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'loss'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, best epoch </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">epoch</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stopped: </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">stop_reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Task</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">batch</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">y</span><span class="p">)}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+        <span class="c1"># A fixed validation curve keeps this example deterministic.</span>
+        <span class="n">curve</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">curve</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">])}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">trainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">EarlyStop</span><span class="p">,</span> <span class="n">Report</span><span class="p">)(</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">),</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span>
+        <span class="n">optimizer</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">),</span>
+        <span class="n">log_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">batch</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="p">[</span><span class="n">batch</span><span class="p">],</span> <span class="n">valid_loader</span><span class="o">=</span><span class="p">[</span><span class="n">batch</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span> <span class="o">==</span> <span class="mi">4</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="current-limits">
+<h2>Current limits<a class="headerlink" href="#current-limits" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a> records what an add-on provides, requires and conflicts with. These relationships are not checked yet, and add-ons run in the order you list them. Do not assume every ordering or combination is safe. Conflict validation and automatic ordering are planned.</p>
+</section>
 </section>
 
 
@@ -528,6 +654,25 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#current-limits">Current limits</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

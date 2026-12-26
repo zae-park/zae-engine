@@ -48,7 +48,7 @@
     <link rel="icon" href="../../../../_static/zaevicon.ico"/>
     <link rel="index" title="색인" href="../../../../genindex.html" />
     <link rel="search" title="검색" href="../../../../search.html" />
-    <link rel="next" title="zae_engine.trainer._trainer" href="_trainer/index.html" />
+    <link rel="next" title="zae_engine.trainer._lifecycle" href="_lifecycle/index.html" />
     <link rel="prev" title="zae_engine.schedulers.scheduler" href="../schedulers/scheduler/index.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ac1bc80d3c2e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / d1583c222c4e">
   0.7.6 / 개발
 </span></div>
     
@@ -450,6 +450,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3 current active has-children"><a aria-current="page" class="current reference internal" href="#">trainer</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="addons/index.html">addons</a></li>
 </ul>
@@ -467,6 +468,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../trainer/Trainer.html">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../trainer/ProgressChecker.html">ProgressChecker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../trainer/AddOnBase.html">AddOnBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../trainer/LifecycleAddon.html">LifecycleAddon</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../trainer/AddOnSpec.html">AddOnSpec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../trainer/TrainingContext.html">TrainingContext</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../trainer/HookResult.html">HookResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../trainer/StateManagerAddon.html">StateManagerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../trainer/PrecisionMixerAddon.html">PrecisionMixerAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../trainer/MultiGPUAddon.html">MultiGPUAddon</a></li>
@@ -620,6 +625,7 @@
 <h2>하위 모듈<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l1"><a class="reference internal" href="_trainer/index.html">_trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons/index.html">addons</a></li>
 </ul>
@@ -632,7 +638,7 @@
 <details><summary>메서드 (8)</summary><ul><li id="zae_engine.trainer.ProgressChecker.completed_epochs"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.completed_epochs"><code>completed_epochs</code></a></li><li id="zae_engine.trainer.ProgressChecker.consumed_batches"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.consumed_batches"><code>consumed_batches</code></a></li><li id="zae_engine.trainer.ProgressChecker.update_step"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_step"><code>update_step</code></a></li><li id="zae_engine.trainer.ProgressChecker.update_epoch"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_epoch"><code>update_epoch</code></a></li><li id="zae_engine.trainer.ProgressChecker.set_epoch"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.set_epoch"><code>set_epoch</code></a></li><li id="zae_engine.trainer.ProgressChecker.get_step"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.get_step"><code>get_step</code></a></li><li id="zae_engine.trainer.ProgressChecker.get_epoch"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.get_epoch"><code>get_epoch</code></a></li><li id="zae_engine.trainer.ProgressChecker.init_state"><a href="../../../trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.init_state"><code>init_state</code></a></li></ul></details>
 </li>
 <li id="zae_engine.trainer.Trainer"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer"><code>Trainer</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.trainer._trainer</small>
-<details><summary>메서드 (16)</summary><ul><li id="zae_engine.trainer.Trainer.add_on"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.add_on"><code>add_on</code></a></li><li id="zae_engine.trainer.Trainer.run"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.run"><code>run</code></a></li><li id="zae_engine.trainer.Trainer.run_epoch"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.run_epoch"><code>run_epoch</code></a></li><li id="zae_engine.trainer.Trainer.run_batch"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.run_batch"><code>run_batch</code></a></li><li id="zae_engine.trainer.Trainer.train_step"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.train_step"><code>train_step</code></a></li><li id="zae_engine.trainer.Trainer.test_step"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.test_step"><code>test_step</code></a></li><li id="zae_engine.trainer.Trainer.metric_on_epoch_end"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.metric_on_epoch_end"><code>metric_on_epoch_end</code></a></li><li id="zae_engine.trainer.Trainer.logging"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.logging"><code>logging</code></a></li><li id="zae_engine.trainer.Trainer.toggle"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.toggle"><code>toggle</code></a></li><li id="zae_engine.trainer.Trainer.check_better"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.check_better"><code>check_better</code></a></li><li id="zae_engine.trainer.Trainer.log_reset"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.log_reset"><code>log_reset</code></a></li><li id="zae_engine.trainer.Trainer.get_loss_history"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.get_loss_history"><code>get_loss_history</code></a></li><li id="zae_engine.trainer.Trainer.print_log"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.print_log"><code>print_log</code></a></li><li id="zae_engine.trainer.Trainer.save_model"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.save_model"><code>save_model</code></a></li><li id="zae_engine.trainer.Trainer.apply_weights"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.apply_weights"><code>apply_weights</code></a></li><li id="zae_engine.trainer.Trainer.inference"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.inference"><code>inference</code></a></li></ul></details>
+<details><summary>메서드 (20)</summary><ul><li id="zae_engine.trainer.Trainer.add_on"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.add_on"><code>add_on</code></a></li><li id="zae_engine.trainer.Trainer.addon_specs"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.addon_specs"><code>addon_specs</code></a></li><li id="zae_engine.trainer.Trainer.request_stop"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.request_stop"><code>request_stop</code></a></li><li id="zae_engine.trainer.Trainer.addon_state_dict"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.addon_state_dict"><code>addon_state_dict</code></a></li><li id="zae_engine.trainer.Trainer.load_addon_state_dict"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.load_addon_state_dict"><code>load_addon_state_dict</code></a></li><li id="zae_engine.trainer.Trainer.run"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.run"><code>run</code></a></li><li id="zae_engine.trainer.Trainer.run_epoch"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.run_epoch"><code>run_epoch</code></a></li><li id="zae_engine.trainer.Trainer.run_batch"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.run_batch"><code>run_batch</code></a></li><li id="zae_engine.trainer.Trainer.train_step"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.train_step"><code>train_step</code></a></li><li id="zae_engine.trainer.Trainer.test_step"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.test_step"><code>test_step</code></a></li><li id="zae_engine.trainer.Trainer.metric_on_epoch_end"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.metric_on_epoch_end"><code>metric_on_epoch_end</code></a></li><li id="zae_engine.trainer.Trainer.logging"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.logging"><code>logging</code></a></li><li id="zae_engine.trainer.Trainer.toggle"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.toggle"><code>toggle</code></a></li><li id="zae_engine.trainer.Trainer.check_better"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.check_better"><code>check_better</code></a></li><li id="zae_engine.trainer.Trainer.log_reset"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.log_reset"><code>log_reset</code></a></li><li id="zae_engine.trainer.Trainer.get_loss_history"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.get_loss_history"><code>get_loss_history</code></a></li><li id="zae_engine.trainer.Trainer.print_log"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.print_log"><code>print_log</code></a></li><li id="zae_engine.trainer.Trainer.save_model"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.save_model"><code>save_model</code></a></li><li id="zae_engine.trainer.Trainer.apply_weights"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.apply_weights"><code>apply_weights</code></a></li><li id="zae_engine.trainer.Trainer.inference"><a href="../../../trainer/Trainer.html#zae_engine.trainer.Trainer.inference"><code>inference</code></a></li></ul></details>
 </li>
 </ul></section>
 </section>
@@ -657,11 +663,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="_trainer/index.html"
+       href="_lifecycle/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">다음</p>
-        <p class="prev-next-title">zae_engine.trainer._trainer</p>
+        <p class="prev-next-title">zae_engine.trainer._lifecycle</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

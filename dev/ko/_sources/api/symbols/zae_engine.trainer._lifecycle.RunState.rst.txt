@@ -1,0 +1,8 @@
+RunState
+================
+
+소스 import 경로: ``from zae_engine.trainer._lifecycle import RunState``
+
+.. autoapiclass:: zae_engine.trainer._lifecycle.RunState
+   :members: context, pause, request_stop, dispatch, session
+

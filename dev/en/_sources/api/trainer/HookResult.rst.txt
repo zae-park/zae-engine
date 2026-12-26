@@ -1,0 +1,9 @@
+HookResult
+====================
+
+Public import: ``from zae_engine.trainer.addons import HookResult``
+
+Defined in ``zae_engine.trainer._lifecycle``.
+
+.. autoapiclass:: zae_engine.trainer.addons.HookResult
+
