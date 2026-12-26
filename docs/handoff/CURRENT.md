@@ -1,6 +1,6 @@
 # P1-07 signal handling and W&B logger (2026-12-26)
 
-Branch: feat/p1-07-signal-logger, started from dev `1b85f95e9e3a4a92c04f576620ab2c26122edbb9`. Not merged, no independent review yet.
+Branch: feat/p1-07-signal-logger, started from dev `1b85f95e9e3a4a92c04f576620ab2c26122edbb9`. Merged to dev on 2026-12-26 without independent review.
 
 - SignalHandlerAddon (new): the first SIGINT or SIGTERM only calls request_stop. A second one restores the original handler and raises the signal again. Handlers are restored in cleanup. Ignored signals and handlers installed by others during the run are left alone. Outside the main thread it warns and does nothing. Distributed runs are rejected until P1-05.
 - Trainer: new property stop_reason. After a stop, a loader with workers is not asked for another batch, and dead workers count as part of the stop, because a terminal sends Ctrl+C to workers too.
@@ -13,7 +13,7 @@ Validation (Linux, Python 3.11, torch 2.13 CPU): installed wheel with `python -I
 
 Not run: the W&B service, real Ctrl+C in a Windows console, GPU runs of this change, and several processes with DDP.
 
-Next: review and merge, then P1-05 when several GPUs are available, or P1-08.
+Next: P1-08 for the single-process scope, or P1-05 when several GPUs are available.
 
 ---
 
