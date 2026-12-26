@@ -7,9 +7,23 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | Component | Role | Current limitation |
 | --- | --- | --- |
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Checkpoint I/O | Versioned resume and scheduler state are pending |
-| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Actual AMP overflow and mixed-precision verification pending |
+| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Logic tested on CPU, not yet on real GPUs |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
 | Web logger | Optional W&B integration | Credential-dependent integration is not validated by CPU tests |
+
+## Mixed precision
+
+PrecisionMixerAddon selects a mode with the `precision` argument.
+
+| Value | Behavior |
+| --- | --- |
+| auto | On CUDA, bf16 if every device supports it natively, otherwise fp16. On CPU, fp32 |
+| fp32 | No autocast |
+| fp16 | Autocast with gradient scaling. CUDA only |
+| bf16 | Autocast without scaling. CPU, or CUDA with native support |
+| list | First supported entry, for example `["bf16", "fp16"]` |
+
+An unsupported mode raises ValueError instead of running at another precision. `trainer.active_precision` shows the mode in use. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or `optimizer_updates`. The first few fp16 updates are often skipped while the scale settles.
 
 ## Lifecycle add-ons
 

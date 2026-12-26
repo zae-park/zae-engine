@@ -30,8 +30,8 @@ Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
 - [x] P1-01 Core execution contract and scheduler/progress semantics. R01–R05 independently accepted and user-approved. [Review](docs/handoff/p1-01-review.md).
 - [x] P1-02 Typed Add-on contract and lifecycle. Merged to dev on 2026-12-26. Self-review found four defects, fixed on feat/p1-03-addon-merger.
 - [x] P1-03 AddOnMerger, deterministic composition and conflict validation. Merged to dev on 2026-12-26 at the user's request, without independent review.
-- [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow).
-- [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics).
+- [ ] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow). Implemented on feat/p1-04-precision, review and real CUDA runs pending.
+- [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics). Deferred by the user on 2026-12-26, multi-GPU hardware needed for final validation.
 - [ ] P1-06 Versioned checkpoint and epoch-boundary resume.
 - [ ] P1-07 Safe SignalHandler and logger (WandB only, Neptune removed); offline mock tests.
 - [ ] P1-08 Integration, compatibility, documentation and exit review.

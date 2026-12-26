@@ -7,9 +7,23 @@
 | 구성 요소 | 역할 | 현재 제약 |
 | --- | --- | --- |
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | 체크포인트 입출력 | 버전 기반 재개 및 스케줄러 상태 개선 예정 |
-| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | 실제 AMP overflow 및 혼합 정밀도 검증 예정 |
+| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | 로직은 CPU에서 검증, 실제 GPU 검증은 예정 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 분산 학습 | 실제 멀티 GPU 검증 대기 |
 | 웹 로거 | W&B 선택 통합 | 인증이 필요한 연동은 CPU 테스트로 검증되지 않음 |
+
+## 혼합 정밀도
+
+PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
+
+| 값 | 동작 |
+| --- | --- |
+| auto | CUDA에서는 모든 장치가 bf16을 기본 지원하면 bf16, 아니면 fp16. CPU에서는 fp32 |
+| fp32 | autocast를 사용하지 않음 |
+| fp16 | 기울기 스케일링과 함께 autocast. CUDA 전용 |
+| bf16 | 스케일링 없이 autocast. CPU 또는 bf16을 기본 지원하는 CUDA 장치 |
+| 리스트 | 지원되는 첫 항목. 예: `["bf16", "fp16"]` |
+
+지원하지 않는 모드는 다른 정밀도로 바꿔 실행하지 않고 ValueError를 발생시킵니다. 사용 중인 모드는 `trainer.active_precision`으로 확인합니다. fp16에서는 스케일을 되돌린 기울기로 클리핑합니다. overflow로 건너뛴 업데이트는 배치 스케줄러와 `optimizer_updates`를 진행시키지 않습니다. fp16은 스케일이 안정될 때까지 처음 몇 번의 업데이트를 건너뛰는 경우가 많습니다.
 
 ## 생명주기 Add-on
 

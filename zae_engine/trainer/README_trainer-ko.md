@@ -13,7 +13,7 @@ def _optimizer_step(self):
     return super()._optimizer_step()
 ```
 
-옵티마이저가 정상적으로 None을 반환하면 성공으로 처리합니다. False를 반환하면 배치 스케줄러도 건너뜁니다. 예외는 호출자에게 전달됩니다. run, run_epoch, run_batch를 재정의하고 super를 호출하지 않으면 생략된 단계와 업데이트 집계를 직접 처리해야 합니다. 기존 정밀도 애드온도 run_batch를 대체하므로 같은 제한이 있습니다.
+옵티마이저가 정상적으로 None을 반환하면 성공으로 처리합니다. False를 반환하면 배치 스케줄러도 건너뜁니다. 예외는 호출자에게 전달됩니다. run, run_epoch, run_batch를 재정의하고 super를 호출하지 않으면 생략된 단계와 업데이트 집계를 직접 처리해야 합니다. PrecisionMixerAddon은 P1-04부터 이 단계들을 그대로 사용합니다. CPU에서 `precision='auto'`는 이제 오류 대신 fp32를 선택합니다.
 
 - `progress_checker.completed_epochs`는 run에서 완료한 비어 있지 않은 학습 에포크 수입니다. `consumed_batches`는 검증·추론을 포함해 기록한 배치 수입니다. `optimizer_updates`는 후속 스케줄링이나 로깅 실패와 무관하게 성공한 업데이트를 셉니다. 기존 get_epoch와 get_step은 앞의 두 값에 각각 1을 더합니다. 반복 실행 시 init_state 전까지 누적합니다.
 - None과 최상위 빈 컨테이너는 건너뜁니다. 딕셔너리 값, 튜플, 리스트를 재귀적으로 확인해 차원이 있는 텐서가 하나 이상이고 그 첫 차원이 모두 0일 때만 빈 배치로 판단합니다. 스칼라나 메타데이터만 있는 입력, (3, 0) 형태의 텐서, 정상 입력에 빈 주석이 섞인 배치는 유지합니다. 다른 배치 축을 쓰는 작업은 `_empty_batch(self, batch)`를 재정의하세요.

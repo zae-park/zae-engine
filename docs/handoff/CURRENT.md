@@ -1,3 +1,18 @@
+# P1-04 — Precision policy (2026-12-26, review pending)
+
+Branch feat/p1-04-precision from dev `6692e59742d6e6afdc92a73a3dd021e412eee66d`. The user asked for P1-04 and then P1-06, and deferred P1-05 because final validation needs several GPUs.
+
+- PrecisionMixerAddon now uses the Trainer hooks instead of replacing run_batch. Clipping, optimizer_updates and scheduler rules therefore apply to it too.
+- Fixed: bf16 ran float16 autocast, and with "auto" also a scaler. gradient_clip was ignored. A batch scheduler advanced after a skipped overflow update. CUDA was synchronized after every batch.
+- Unsupported modes raise ValueError. Before, unknown names were accepted silently.
+- Compatibility: precision="auto" on CPU selects fp32 instead of raising. `trainer.precision` is still a list in priority order, now without unsupported entries. `active_precision` is new. Reduced precision outputs are logged as float32.
+- Verification: installed wheel 581 passed, 9 GPU skips, 1 deselection, coverage 83.53%. Strict bilingual docs build passed. fp16 logic ran with a real GradScaler and float16 autocast on CPU, with only the device check replaced.
+- Not run: any CUDA test, including the two new ones in test_precision_policy.py. No performance claim.
+
+Next: P1-06 on top of this branch, limited to a single process.
+
+---
+
 # Neptune removal (2026-12-26)
 
 Branch feat/remove-neptune from dev `c7a72076ae4fe02979ea8d082b2d518c64ceef6c`, which contains P1-03. The user requested the removal. Neptune's [transition hub](https://docs.neptune.ai/transition_hub) gives March 5, 2026 as the shutdown date.

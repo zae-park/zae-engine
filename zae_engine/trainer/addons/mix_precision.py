@@ -1,41 +1,70 @@
-from typing import Type, Union
+from typing import List, Sequence, Type, Union
 
 import torch
-from torch.cuda.amp import autocast, GradScaler
 
 from .._lifecycle import AddOnSpec
 from .core import AddOnBase
 from .._trainer import T
+
+_DTYPES = {"fp32": None, "bf16": torch.bfloat16, "fp16": torch.float16}
+
+
+def _supported(mode: str, devices: Sequence[torch.device]) -> bool:
+    """Whether every device can run a mode without emulation."""
+    if mode == "fp32":
+        return True
+    if any(device.type == "cuda" for device in devices):
+        if any(device.type != "cuda" for device in devices):
+            return False
+        if mode == "fp16":
+            return True
+        for device in devices:
+            with torch.cuda.device(device):
+                if not torch.cuda.is_bf16_supported(including_emulation=False):
+                    return False
+        return True
+    return mode == "bf16" and all(device.type == "cpu" for device in devices)
 
 
 class PrecisionMixerAddon(AddOnBase):
     """
     Add-on for mixed precision training.
 
-    This add-on enables mixed precision training to improve computational efficiency and reduce memory usage.
-    It supports automatic precision selection or user-defined precision settings (e.g., 'fp32', 'fp16', 'bf16').
+    The forward pass and the loss run under autocast. Backward, clipping, optimizer and scheduler
+    steps follow the same path as in Trainer.
 
     Parameters
     ----------
     precision : Union[str, list], optional
         The precision setting for training. Default is "auto".
-        - "auto": Automatically selects the best precision based on hardware capabilities.
-        - "fp32": Uses full precision (default in PyTorch).
-        - "fp16": Uses half precision for accelerated computation.
-        - "bf16": Uses Brain Float 16 precision for supported hardware.
-        - List: Specifies a priority order for precision (e.g., ["bf16", "fp16"]).
+        - "auto": On CUDA, bf16 if every device supports it natively, otherwise fp16. Elsewhere fp32.
+        - "fp32": Full precision without autocast.
+        - "fp16": Autocast to float16 with gradient scaling. Requires CUDA.
+        - "bf16": Autocast to bfloat16 without gradient scaling. Requires CPU or a CUDA device with native support.
+        - List: Priority order. The first supported mode is used (e.g., ["bf16", "fp16"]).
 
-    Methods
-    -------
-    run_batch(batch, **kwargs)
-        Override the batch processing method to apply mixed precision.
+    Attributes
+    ----------
+    precision : list of str
+        Supported modes in priority order.
+    active_precision : str
+        The mode in use, which is the first entry of precision.
+    scaler : torch.amp.GradScaler or None
+        Gradient scaler, only present for fp16.
+
+    Raises
+    ------
+    ValueError
+        If a mode is unknown, or none of the requested modes is supported.
 
     Notes
     -----
-    - Mixed precision improves training speed and reduces memory usage by performing certain operations
-      in lower precision (e.g., FP16) while maintaining stability in others (e.g., FP32 for loss calculation).
-    - Automatically handles loss scaling via `torch.cuda.amp.GradScaler` to prevent overflow issues
-      when using FP16.
+    - With fp16, gradients are unscaled before clipping. An update with non-finite gradients is skipped. It does
+      not count as an optimizer update and does not advance a batch scheduler.
+    - Reduced precision tensors returned by train_step and test_step are converted to float32 for the
+      backward pass, logs and metrics.
+    - Evaluation uses the same autocast mode without gradients.
+    - Trainers that replace run_batch without calling super get no mixed precision.
 
     Examples
     --------
@@ -47,7 +76,8 @@ class PrecisionMixerAddon(AddOnBase):
     >>> MyTrainer = Trainer.add_on(PrecisionMixerAddon)
     >>> trainer = MyTrainer(
     >>>     model=my_model,
-    >>>     device='cuda',
+    >>>     device=torch.device('cuda'),
+    >>>     mode='train',
     >>>     optimizer=my_optimizer,
     >>>     scheduler=my_scheduler,
     >>>     precision='auto'  # Automatically selects best precision
@@ -58,10 +88,11 @@ class PrecisionMixerAddon(AddOnBase):
 
     >>> trainer = MyTrainer(
     >>>     model=my_model,
-    >>>     device='cuda',
+    >>>     device=torch.device('cuda'),
+    >>>     mode='train',
     >>>     optimizer=my_optimizer,
     >>>     scheduler=my_scheduler,
-    >>>     precision=["bf16", "fp16"]  # Tries bf16 first, falls back to fp16
+    >>>     precision=["bf16", "fp16"]  # Uses bf16 if supported, otherwise fp16
     >>> )
     >>> trainer.run(n_epoch=10, loader=train_loader)
     """
@@ -71,136 +102,80 @@ class PrecisionMixerAddon(AddOnBase):
     @classmethod
     def apply(cls, base_cls: Type[T]) -> Type[T]:
         class PrecisionTrainer(base_cls):
-            def __init__(self, *args, precision: Union[str, list] = "auto", **kwargs):
+            def __init__(self, *args, precision: Union[str, Sequence[str]] = "auto", **kwargs):
                 super().__init__(*args, **kwargs)
-
-                # Check if all devices are CPU
-                if all("cpu" in str(device) for device in self.device):
-                    raise ValueError("PrecisionMixerAddon requires at least one GPU device to function.")
-
-                # Determine precision settings
                 self.precision = self._determine_precision(precision)
-                self.scaler = GradScaler() if "fp16" in self.precision else None
+                self.active_precision = self.precision[0]
+                self.scaler = self._new_scaler() if self.active_precision == "fp16" else None
+                self._scaler_in_use = False
 
-            def _determine_precision(self, precision):
-                """
-                Determine the appropriate precision settings based on user input or hardware capabilities.
+            def _autocast_device(self) -> str:
+                return torch.device(self.device[self.primary_device_index]).type
 
-                Parameters
-                ----------
-                precision : Union[str, list]
-                    The user-specified precision setting.
-                    - "auto": Automatically selects the best precision based on the GPU's hardware capabilities.
-                    - str: A single precision mode (e.g., "fp32", "fp16", "bf16").
-                    - list: A priority order for precision modes (e.g., ["bf16", "fp16"]).
+            def _new_scaler(self):
+                return torch.amp.GradScaler(self._autocast_device())
 
-                Returns
-                -------
-                list
-                    A list of supported precision modes, ordered by priority.
-
-                Raises
-                ------
-                ValueError
-                    If the `precision` argument is not a valid string or list.
-
-                Notes
-                -----
-                - When "auto" is specified, the method checks the hardware's compute capability to determine
-                  the best available precision (e.g., "bf16" on NVIDIA Ampere GPUs, otherwise "fp16").
-                - If multiple precision modes are specified in a list, the method validates their compatibility
-                  with the hardware and prioritizes them as given.
-
-                Examples
-                --------
-                Automatically select the best precision:
-
-                >>> addon._determine_precision("auto")
-                ['bf16', 'fp16']
-
-                Use a specific precision:
-
-                >>> addon._determine_precision("fp32")
-                ['fp32']
-
-                Provide a priority list:
-
-                >>> addon._determine_precision(["bf16", "fp16"])
-                ['bf16', 'fp16']
-                """
+            def _determine_precision(self, precision) -> List[str]:
+                """Return the supported modes of a request in priority order."""
+                devices = [torch.device(device) for device in self.device]
                 if precision == "auto":
-                    if torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8:
-                        return ["bf16", "fp16"]  # Take BF16 first @ over `Ampere`
-                    elif torch.cuda.is_available():
-                        return ["fp16"]
-                    else:
-                        return ["fp32"]
+                    modes = ["bf16", "fp16"] if all(d.type == "cuda" for d in devices) else ["fp32"]
                 elif isinstance(precision, str):
-                    return [precision]
-                elif isinstance(precision, list):
-                    return precision
+                    modes = [precision]
+                elif isinstance(precision, (list, tuple)) and precision:
+                    modes = list(dict.fromkeys(precision))
                 else:
-                    raise ValueError("Invalid precision setting.")
+                    raise ValueError(f"Invalid precision setting {precision!r}.")
+                unknown = [mode for mode in modes if mode not in _DTYPES]
+                if unknown:
+                    raise ValueError(f"Unknown precision {unknown}. Choose from {list(_DTYPES)} or 'auto'.")
+                supported = [mode for mode in modes if _supported(mode, devices)]
+                if not supported:
+                    raise ValueError(
+                        f"Precision {modes} is not supported on {[str(d) for d in devices]}. "
+                        "Use 'auto' or add 'fp32' as a fallback."
+                    )
+                return supported
 
-            def run_batch(self, batch, **kwargs):
-                """
-                Override the batch processing method to enable mixed precision training.
+            def _execute_batch(self, batch, /, **kwargs):
+                if self.scaler is None or self.mode != "train":
+                    return super()._execute_batch(batch, **kwargs)
+                if self._scaler_in_use:
+                    # The last batch may have failed between unscaling and update. Keep only the scale.
+                    state = self.scaler.state_dict()
+                    self.scaler = self._new_scaler()
+                    self.scaler.load_state_dict(state)
+                self._scaler_in_use = True
+                super()._execute_batch(batch, **kwargs)
+                self._scaler_in_use = False
 
-                Parameters
-                ----------
-                batch : Union[tuple, dict]
-                    The batch of data to process.
-                kwargs : dict
-                    Additional arguments for batch processing.
+            def _forward_loss(self, batch):
+                dtype = _DTYPES[self.active_precision]
+                if dtype is None:
+                    return super()._forward_loss(batch)
+                with torch.autocast(self._autocast_device(), dtype=dtype):
+                    step_dict = super()._forward_loss(batch)
+                return {
+                    k: v.float() if isinstance(v, torch.Tensor) and v.dtype in (torch.float16, torch.bfloat16) else v
+                    for k, v in step_dict.items()
+                }
 
-                Notes
-                -----
-                - If precision is set to "fp16" or "bf16", this method uses `torch.cuda.amp.autocast`
-                  to enable mixed precision operations for the forward pass.
-                - Loss scaling is automatically applied when using FP16 to prevent overflow issues.
-                - The precision setting does not affect the input data's original precision; it only
-                  applies during model computations and optimizer steps.
+            def _backward(self, loss):
+                super()._backward(loss if self.scaler is None else self.scaler.scale(loss))
 
-                Examples
-                --------
-                Forward pass and gradient scaling with mixed precision:
+            def _clip_gradients(self):
+                if self.scaler is not None:
+                    self.scaler.unscale_(self.optimizer)
+                super()._clip_gradients()
 
-                >>> trainer.run_batch(batch)
-                >>> # AutoCast ensures model operations are performed in fp16 or bf16
-                """
-                batch = self._to_device(**batch) if isinstance(batch, dict) else self._to_device(*batch)
-
-                if self.mode == "train":
-                    self.model.train()
-                    self.optimizer.zero_grad()
-
-                    with autocast(enabled="fp16" in self.precision or "bf16" in self.precision, dtype=torch.float16):
-                        step_dict = self.train_step(batch)
-                        loss = step_dict["loss"]
-
-                    if self.scaler:
-                        self.scaler.scale(loss).backward()
-                        self.scaler.step(self.optimizer)
-                        self.scaler.update()
-                    else:
-                        loss.backward()
-                        self.optimizer.step()
-
-                    if self.scheduler_step_on_batch:
-                        self.scheduler.step(**kwargs)
-
-                elif self.mode == "test":
-                    self.model.eval()
-                    with torch.no_grad():
-                        with autocast(
-                            enabled="fp16" in self.precision or "bf16" in self.precision, dtype=torch.float16
-                        ):
-                            step_dict = self.test_step(batch)
-                else:
-                    raise ValueError(f"Unexpected mode {self.mode}.")
-
-                torch.cuda.synchronize()
-                self.logging(step_dict)
-                self.progress_checker.update_step()
+            def _optimizer_step(self) -> bool:
+                if self.scaler is None:
+                    return super()._optimizer_step()
+                before = self.scaler.get_scale()
+                result = self.scaler.step(self.optimizer)
+                self.scaler.update()
+                after = self.scaler.get_scale()
+                # The scale only shrinks after an overflow, until it reaches zero.
+                return result is not False and after >= before and after > 0
 
         return PrecisionTrainer

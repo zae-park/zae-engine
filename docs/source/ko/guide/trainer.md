@@ -17,6 +17,6 @@
 
 개발 버전 P1-01의 [ProgressChecker](../api/trainer/ProgressChecker)는 완료된 비어 있지 않은 학습 epoch, 성공적으로 로깅한 배치(평가 포함), 성공한 옵티마이저 업데이트를 구분합니다. 배치 스케줄러는 실제 업데이트 성공 시, epoch 스케줄러는 비어 있지 않은 학습 epoch 완료 시 진행합니다. 빈 epoch 시도는 완료로 기록하지 않습니다.
 
-super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. 기존 정밀도 및 분산 학습 통합은 별도 검증 대상이며, 체크포인트와 재개 계약은 개선 중입니다.
+super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. PrecisionMixerAddon은 같은 훅을 사용합니다. 분산 학습 통합은 별도 검증 대상이며, 체크포인트와 재개 계약은 개선 중입니다.
 
 [CPU 첫 학습 예제](../getting-started/quickstart)에서 완전한 문제별 서브클래스를 확인할 수 있습니다.

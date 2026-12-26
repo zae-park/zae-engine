@@ -13,7 +13,7 @@ def _optimizer_step(self):
     return super()._optimizer_step()
 ```
 
-A normal optimizer return of None counts as success. Returning False skips the batch scheduler. Exceptions propagate. Overrides of run, run_epoch or run_batch that bypass super own the skipped hooks and bookkeeping, including update counting. The existing precision add-on replaces run_batch and has this limitation.
+A normal optimizer return of None counts as success. Returning False skips the batch scheduler. Exceptions propagate. Overrides of run, run_epoch or run_batch that bypass super own the skipped hooks and bookkeeping, including update counting. PrecisionMixerAddon uses these hooks since P1-04. On CPU, `precision='auto'` now selects fp32 instead of raising.
 
 - `progress_checker.completed_epochs` counts nonempty training epochs committed by run. `consumed_batches` counts logged batches, including validation and inference. `optimizer_updates` counts successful updates even if later scheduling or logging fails. The one-based get_epoch/get_step adapter adds one to the first two counters. Repeated runs accumulate until init_state.
 - Skip None, empty top-level containers and inputs whose non-scalar tensors all have leading dimension zero. Inspect dict values, tuples and lists recursively. Keep scalars, metadata-only tasks, shapes like (3, 0) and batches with empty annotations alongside nonempty inputs. Override `_empty_batch(self, batch)` for a different batch axis or task-specific policy.

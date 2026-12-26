@@ -46,22 +46,19 @@ class TestPrecisionMixerAddon(unittest.TestCase):
         dataset = TensorDataset(data, labels)
         self.loader = DataLoader(dataset, batch_size=10, shuffle=True)
 
-    def test_cpu_device_error(self):
-        """Test that using a CPU-only device raises an error."""
-        if torch.cuda.is_available():
-            self.skipTest("Skipping CPU-only test on a CUDA-enabled machine.")
-
-        with self.assertRaises(ValueError) as context:
-            trainer_cls = CustomTrainer.add_on(PrecisionMixerAddon)
-            trainer = trainer_cls(
-                model=self.model,
-                device=torch.device("cpu"),
-                mode="train",
-                optimizer=self.optimizer,
-                scheduler=self.scheduler,
-                precision="auto",
-            )
-        self.assertIn("requires at least one GPU device", str(context.exception))
+    def test_auto_on_cpu_uses_fp32(self):
+        """Test that auto precision falls back to FP32 on a CPU."""
+        trainer = CustomTrainer.add_on(PrecisionMixerAddon)(
+            model=self.model,
+            device=torch.device("cpu"),
+            mode="train",
+            optimizer=self.optimizer,
+            scheduler=self.scheduler,
+            precision="auto",
+        )
+        trainer.run(n_epoch=1, loader=self.loader)
+        self.assertEqual(trainer.precision, ["fp32"])
+        self.assertIsNone(trainer.scaler)
 
     def test_fp32_precision(self):
         """Test FP32 precision with a GPU or CPU."""
