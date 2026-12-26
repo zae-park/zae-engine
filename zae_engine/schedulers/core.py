@@ -3,7 +3,6 @@ from abc import ABC, abstractmethod
 
 from torch.optim import lr_scheduler, Optimizer
 
-
 T = TypeVar("T", bound="SchedulerBase")
 
 
@@ -170,9 +169,7 @@ class SchedulerChain(SchedulerBase):
             state_dict = {
                 "version": 1,
                 "chain": {k: v for k, v in state_dict.items() if k != "schedulers"},
-                "children": [
-                    {"type": self._scheduler_type(child), "state": child.state_dict()} for child in legacy
-                ],
+                "children": [{"type": self._scheduler_type(child), "state": child.state_dict()} for child in legacy],
             }
         if type(state_dict.get("version")) is not int or state_dict["version"] != 1:
             raise ValueError("Unsupported SchedulerChain state version")
