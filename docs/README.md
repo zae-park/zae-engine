@@ -16,10 +16,10 @@ the site build. Installed-wheel checks validate import identity separately.
 
 ## Build and preview
 
-From the repository root, create a docs-only environment with Python 3.11+:
+From the repository root, create a docs-only environment with Python 3.13 (isolated from the package runtime):
 
 ```bash
-python -m venv .docs-venv
+python3.13 -m venv .docs-venv
 source .docs-venv/bin/activate
 python -m pip install -r docs/requirements.txt
 python docs/build_docs.py

@@ -4,6 +4,9 @@ import time
 import nibabel.arrayproxy
 from PIL import Image
 import urllib.request
+from urllib.parse import urlsplit
+import math
+import warnings
 from typing import Union, Tuple
 from io import BytesIO
 
@@ -12,61 +15,105 @@ import numpy as np
 import nibabel as nib
 from importlib.resources import files
 
-IMAGE_FORMAT = ["png", "jpg", "jpeg", "til"]
+IMAGE_FORMAT = ["png", "jpg", "jpeg", "gif", "tif", "tiff"]
+_IMAGE_DECODERS = ["PNG", "JPEG", "GIF", "TIFF"]
 
 
-def image_from_url(url: str, save_dst: str = None) -> Union[None, Image.Image]:
+def _validate_image_url(url):
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None:
+        raise ValueError("Image URL must be HTTP(S) without embedded credentials.")
+
+
+class _ImageRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _validate_image_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def image_from_url(
+    url: str,
+    save_dst: str = None,
+    *,
+    max_bytes: int = 32 * 1024 * 1024,
+    max_pixels: int = 40_000_000,
+    timeout: float = 15.0,
+) -> Union[None, Image.Image]:
     """
-    Download an image from a URL and optionally save it to a specified path.
+    Download and validate a single-frame image from a caller-trusted HTTP(S) URL.
 
-    This function downloads an image from the provided URL. If a save destination is provided, the image is saved
-    to the specified path. If no save destination is provided, the image is temporarily saved, opened, and returned
-    as a PIL Image object.
+    Only PNG, JPEG, GIF and TIFF are accepted, with byte and pixel limits.
+    Saving preserves the validated original bytes, not an extension-based
+    conversion. This is not an SSRF sandbox; do not expose arbitrary URL
+    fetching to untrusted web clients.
 
     Parameters
     ----------
     url : str
-        The URL of the image to be downloaded.
+        Caller-trusted HTTP(S) image URL.
     save_dst : str, optional
-        The file path where the image should be saved. If not provided, the image is temporarily saved and returned as a PIL Image object.
+        Destination file path. If omitted, return the decoded image.
+    max_bytes : int, optional
+        Maximum compressed download size (default 32 MiB).
+    max_pixels : int, optional
+        Maximum decoded image width times height (default 40 million).
+    timeout : float, optional
+        Positive network socket timeout in seconds (default 15).
 
     Returns
     -------
     None or Image.Image
-        If `save_dst` is provided, the function returns None after saving the image.
-        If `save_dst` is not provided, the function returns the image as a PIL Image object.
+        None if saved to a file, otherwise a loaded Pillow image.
 
     Raises
     ------
     AssertionError
-        If the file extension of `save_dst` is not one of the supported formats: 'png', 'jpg', 'jpeg', 'tif'.
-
-    Notes
-    -----
-    The supported image formats are defined in the `IMAGE_FORMAT` list.
+        If destination extension is not supported.
+    ValueError
+        If URL, resource limits, dimensions or frame count are invalid.
 
     Examples
     --------
-    Download and save an image:
     >>> image_from_url('https://example.com/image.png', 'downloaded_image.png')
-
-    Download an image and return it as a PIL Image object:
     >>> img = image_from_url('https://example.com/image.png')
-    >>> img.show()
-
     """
-
+    _validate_image_url(url)
+    if type(max_bytes) is not int or max_bytes <= 0 or type(max_pixels) is not int or max_pixels <= 0:
+        raise ValueError("Image byte and pixel limits must be positive integers.")
+    if not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("HTTP timeout must be positive and finite.")
     if save_dst is not None:
-        # Saving mode
-        if ext := os.path.splitext(save_dst)[-1][1:].lower() not in IMAGE_FORMAT:
+        ext = os.path.splitext(save_dst)[-1][1:].lower()
+        if ext not in IMAGE_FORMAT:
             raise AssertionError(f'Invalid extension. Expect one of {IMAGE_FORMAT}, but receive "{ext}".')
-        urllib.request.urlretrieve(url, save_dst)
-        return None
-    else:
-        # Return Image without saving.
-        with urllib.request.urlopen(url) as response:
-            img_data = response.read()
-        return Image.open(BytesIO(img_data))
+
+    opener = urllib.request.build_opener(_ImageRedirectHandler())
+    with opener.open(url, timeout=timeout) as response:
+        _validate_image_url(response.geturl())
+        img_data = response.read(max_bytes + 1)
+    if len(img_data) > max_bytes:
+        raise ValueError("Image download exceeds max_bytes.")
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        image = Image.open(BytesIO(img_data), formats=_IMAGE_DECODERS)
+        try:
+            if image.width * image.height > max_pixels:
+                raise ValueError("Image dimensions exceed max_pixels.")
+            if getattr(image, "n_frames", 1) != 1:
+                raise ValueError("Multi-frame images are not supported by image_from_url.")
+            image.load()
+        except BaseException:
+            image.close()
+            raise
+    if save_dst is None:
+        return image
+    try:
+        with open(save_dst, "wb") as stream:
+            stream.write(img_data)
+    finally:
+        image.close()
+    return None
 
 
 def example_ecg(beat_idx: int = None) -> Tuple[np.ndarray, ...]:

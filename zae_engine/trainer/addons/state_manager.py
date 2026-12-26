@@ -1,8 +1,9 @@
 import os
 import pickle
+import zipfile
 import torch
 import safetensors.torch
-from typing import Type, Union, Optional, Dict
+from typing import Type
 
 from .core import AddOnBase, T
 
@@ -26,8 +27,9 @@ class StateManagerAddon(AddOnBase):
     -------
     save_state()
         Save the state of the model, optimizer, and scheduler.
-    load_state()
-        Load the state of the model, optimizer, and scheduler.
+    load_state(allow_legacy_pickle=False)
+        Load trusted state files using restricted loading by default.
+        Explicitly opt in only for trusted legacy optimizer/scheduler pickle files.
     save_model(filename: str)
         Save the model's state dictionary to a file.
     save_optimizer()
@@ -85,12 +87,12 @@ class StateManagerAddon(AddOnBase):
                     safetensors.torch.save_file(self.model.state_dict(), filename)
 
             def save_optimizer(self) -> None:
-                with open(os.path.join(self.save_path, "optimizer.zae"), "wb") as f:
-                    pickle.dump(self.optimizer.state_dict(), f)
+                if self.optimizer is not None:
+                    torch.save(self.optimizer.state_dict(), os.path.join(self.save_path, "optimizer.zae"))
 
             def save_scheduler(self) -> None:
-                with open(os.path.join(self.save_path, "scheduler.zae"), "wb") as f:
-                    pickle.dump(self.scheduler.state_dict(), f)
+                if self.scheduler is not None:
+                    torch.save(self.scheduler.state_dict(), os.path.join(self.save_path, "scheduler.zae"))
 
             def save_result(self) -> None:
                 # TODO: Save result for validation set (or test)
@@ -104,25 +106,53 @@ class StateManagerAddon(AddOnBase):
                 self.save_optimizer()
                 self.save_scheduler()
 
-            def load_state(self) -> None:
+            def load_state(self, *, allow_legacy_pickle: bool = False) -> None:
                 """
-                Load the state of the model, optimizer, and scheduler.
+                Load model, optimizer, and scheduler state from trusted files.
+
+                New optimizer and scheduler files use torch serialization with
+                restricted weights-only loading. Older raw pickle files require
+                explicit `allow_legacy_pickle=True`. This must only be used for
+                files whose provenance and integrity you trust; pickle may
+                execute code. No automatic unsafe fallback is performed.
                 """
                 model_file = os.path.join(self.save_path, f"model.{self.save_format}")
                 optimizer_file = os.path.join(self.save_path, "optimizer.zae")
                 scheduler_file = os.path.join(self.save_path, "scheduler.zae")
 
+                def read_auxiliary(filename):
+                    # Inspect and read from the same opened handle, not two
+                    # successive opens of a potentially replaced path.
+                    with open(filename, "rb") as stream:
+                        if zipfile.is_zipfile(stream):
+                            stream.seek(0)
+                            return torch.load(stream, map_location="cpu", weights_only=True)
+                        if not allow_legacy_pickle:
+                            raise ValueError(
+                                f"Legacy or invalid state file {filename!r}. "
+                                "Only for trusted legacy files, explicitly pass allow_legacy_pickle=True."
+                            )
+                        stream.seek(0)
+                        return pickle.load(stream)
+
+                # Read all present files before mutating model/optimizer/scheduler
+                # state. Atomic application/resume belongs to P1-06.
+                model_state = optimizer_state = scheduler_state = None
                 if self.save_format == "ckpt" and os.path.exists(model_file):
-                    self.model.load_state_dict(torch.load(model_file))
+                    model_state = torch.load(model_file, map_location="cpu", weights_only=True)
                 elif self.save_format == "safetensor" and os.path.exists(model_file):
-                    self.model.load_state_dict(safetensors.torch.load_file(model_file))
+                    model_state = safetensors.torch.load_file(model_file, device="cpu")
 
-                if os.path.exists(optimizer_file):
-                    with open(optimizer_file, "rb") as f:
-                        self.optimizer.load_state_dict(pickle.load(f))
+                if self.optimizer is not None and os.path.exists(optimizer_file):
+                    optimizer_state = read_auxiliary(optimizer_file)
+                if self.scheduler is not None and os.path.exists(scheduler_file):
+                    scheduler_state = read_auxiliary(scheduler_file)
 
-                if os.path.exists(scheduler_file):
-                    with open(scheduler_file, "rb") as f:
-                        self.scheduler.load_state_dict(pickle.load(f))
+                if model_state is not None:
+                    self.model.load_state_dict(model_state)
+                if optimizer_state is not None:
+                    self.optimizer.load_state_dict(optimizer_state)
+                if scheduler_state is not None:
+                    self.scheduler.load_state_dict(scheduler_state)
 
         return TrainerWithStateManager

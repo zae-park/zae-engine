@@ -22,6 +22,7 @@ class TestNestedUNet(unittest.TestCase):
         )
         self.model.eval()
 
+    @torch.no_grad()
     def test_forward_pass_default_config(self):
         """기본 설정에서 순전파가 정상적으로 동작하고 출력 형태가 올바른지 확인합니다."""
         x = torch.randn(1, self.in_ch, 256, 256)
@@ -34,6 +35,7 @@ class TestNestedUNet(unittest.TestCase):
         except Exception as e:
             self.fail(f"Forward pass failed with exception: {e}")
 
+    @torch.no_grad()
     def test_forward_pass_different_input_sizes(self):
         """다양한 입력 크기에서 순전파가 정상적으로 동작하고 출력 형태가 올바른지 확인합니다."""
         input_sizes = [(1, self.in_ch, 128, 128), (2, self.in_ch, 256, 256), (4, self.in_ch, 256, 512)]
@@ -59,6 +61,7 @@ class TestNestedUNet(unittest.TestCase):
                 except Exception as e:
                     self.fail(f"Forward pass failed for input size {size} with exception: {e}")
 
+    @torch.no_grad()
     def test_forward_pass_custom_heights_and_dilations(self):
         """커스텀 heights와 dilation_heights를 사용하여 순전파가 정상적으로 동작하는지 확인합니다."""
         custom_heights = [4, 3, 3, 3]
@@ -90,6 +93,7 @@ class TestNestedUNet(unittest.TestCase):
         except Exception as e:
             self.fail(f"Forward pass with custom heights and dilations failed with exception: {e}")
 
+    @torch.no_grad()
     def test_forward_pass_different_channels(self):
         """입력 및 출력 채널을 변경하여 모델이 올바르게 동작하는지 확인합니다."""
         in_ch = 1
@@ -120,6 +124,7 @@ class TestNestedUNet(unittest.TestCase):
         """모델에 최소한 하나 이상의 파라미터가 존재하는지 확인합니다."""
         self.assertTrue(len(list(self.model.parameters())) > 0, "Model has no parameters.")
 
+    @torch.no_grad()
     def test_side_outputs_count(self):
         """생성되는 사이드 아웃풋의 개수가 레이어 수와 일치하는지 확인합니다."""
         x = torch.randn(1, self.in_ch, 256, 256)
