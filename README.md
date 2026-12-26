@@ -34,7 +34,7 @@
 It aims to standardize every step of AI projects, reduce repetitive code, and accelerate data science workflows.
 Additionally, it enhances code simplicity and flexibility, making it easier to manage and maintain complex deep learning projects.
 
-[Official documentation (EN)](https://zae-park.github.io/zae-engine/en/) | [한국어 문서](https://zae-park.github.io/zae-engine/ko/)
+[Official documentation (EN)](https://zae-park.github.io/zae-engine/en/) | [한국어 문서](https://zae-park.github.io/zae-engine/ko/) | [DEV preview](https://zae-park.github.io/zae-engine/dev/)
 
 ## Advantages over unstructured PyTorch
 - Improves code readability by organizing commonly used boilerplate code.

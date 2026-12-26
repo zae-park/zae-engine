@@ -50,12 +50,13 @@ Gate: independent model/method composition demonstrated.
 ## Parallel documentation track (approved 2026-12-26)
 
 Specification and verification: [documentation overhaul handoff](docs/handoff/documentation-overhaul.md).
-- [ ] DOC-01 Repair navigation, missing pages, API generation and strict verification (implemented; review/hosted CI pending).
-- [ ] DOC-02 Adopt PyData Sphinx Theme and MyST Markdown with isolated build tooling (implemented; browser review pending).
-- [ ] DOC-03 Pair English/Korean information architecture and same-page language switching (implemented; browser review pending).
-- [ ] DOC-04 Runnable tutorials and guides (classification quickstart and independent components implemented; broader verified task examples remain).
-- [ ] DOC-05 Extend validated models and research examples alongside Phases 2–4.
-- [ ] DOC-06 Release/preview distinction, version archives and live production Pages verification (dev artifacts gated; publication and archives pending).
+- [x] DOC-01 Repair navigation, missing pages, API generation and strict verification (63 curated public symbols per language).
+- [x] DOC-02 Adopt PyData Sphinx Theme and MyST Markdown with isolated build tooling.
+- [x] DOC-03 Pair English/Korean information architecture and same-page language switching.
+- [x] DOC-04 Runnable guides and tutorials: introductory classification, independent components, signal classification, segmentation, reconstruction and conditional VAE; executable CPU checks.
+- [x] DOC-05 Current validated model and research recipes, including CNN dimension conversion, U-Net foundation, AutoEncoder builder and conditional VAE research objective. Extend this baseline alongside implementation and review of Phases 2–4 (open in those phases).
+- [x] DOC-06 Implement isolated dev/stable publication, source-identified immutable stable archives, publication staging checks and live revision verification.
+  - Acceptance: the documentation workflow must pass both build and public DEV verification on the published source revision. Stable root publication and population of stable archives require an authorized main release and a separate live verification. Historical archives are not fabricated.
 
 This track does not block or replace P1-02 and must not claim planned Trainer features as implemented. Main release remains approval-gated.
 

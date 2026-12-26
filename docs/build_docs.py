@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 from api_catalog import GROUPS, MEMBERS, page_name
 
@@ -108,6 +110,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=DOCS / "build" / "html")
     parser.add_argument("--channel", choices=("stable", "dev"), default="dev")
     args = parser.parse_args()
+    root = DOCS.parent
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True))
+    version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["poetry"]["version"]
+    info = dict(version=version, revision=revision, channel=args.channel, dirty=dirty)
     target = args.output.resolve()
     # Refuse arbitrary existing output outside the documentation build directory.
     build_root = (DOCS / "build").resolve()
@@ -126,7 +133,7 @@ def main() -> None:
             shutil.copytree(SOURCE / lang, source)
             shutil.copytree(DOCS / "examples", source / "examples")
             write_api(source, lang)
-            env = {**os.environ, "ZAE_DOCS_LANGUAGE": lang, "ZAE_DOCS_CHANNEL": args.channel}
+            env = {**os.environ, "ZAE_DOCS_LANGUAGE": lang, "ZAE_DOCS_CHANNEL": args.channel, "ZAE_DOCS_REVISION": revision}
             subprocess.run(
                 [sys.executable, "-m", "sphinx", "-W", "--keep-going", "-b", "html",
                  "-c", str(SOURCE), str(source), str(target / lang)],
@@ -134,7 +141,12 @@ def main() -> None:
                 check=True,
             )
             redirects(target / lang)
-    shutil.copyfile(DOCS / "index.html", target / "index.html")
+    landing = (DOCS / "index.html").read_text(encoding="utf-8")
+    channel = "DEV / 개발" if args.channel == "dev" else "Stable / 안정"
+    status = " (local changes)" if dirty else ""
+    landing = landing.replace("<!-- build-info -->", f"<p>{html.escape(version)} / {channel} / <code>{revision[:12]}</code>{status}</p>")
+    (target / "index.html").write_text(landing, encoding="utf-8")
+    (target / "build-info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     (target / ".nojekyll").touch()
     subprocess.run([sys.executable, str(DOCS / "verify_docs.py"), str(target)], check=True)
 

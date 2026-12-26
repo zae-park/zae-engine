@@ -34,7 +34,7 @@ AI 프로젝트의 모든 단계를 표준화하여 반복적인 코드를 줄�
 또, 코드의 단순성과 유연성을 높여 복잡한 딥러닝 프로젝트를 쉽게 관리하고 유지 보수할 수 있습니다.
 
 
-[공식 문서 (한국어)](https://zae-park.github.io/zae-engine/ko/) | [English documentation](https://zae-park.github.io/zae-engine/en/)
+[공식 문서 (한국어)](https://zae-park.github.io/zae-engine/ko/) | [English documentation](https://zae-park.github.io/zae-engine/en/) | [개발 문서](https://zae-park.github.io/zae-engine/dev/)
 
 ## Advantages over unstructured PyTorch
 - 빈번하게 사용되는 boilerplate를 정리하여 코드의 가독성을 높입니다.

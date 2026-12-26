@@ -7,3 +7,5 @@ A dataset defines one sample; a collator defines how samples are transformed and
 Use `DataLoader(..., collate_fn=collate)` to integrate with PyTorch, or call the collator directly to verify the output shape. Use [ParquetDataset](../api/data/ParquetDataset) when a compatible parquet data source is needed; inspect the schema and constructor first.
 
 The [component tutorial](../tutorials/components) demonstrates composing normalized inputs and scalar labels.
+
+Compare the label contracts in [signal classification](../tutorials/signal-classification), [segmentation](../tutorials/segmentation) and [reconstruction](../tutorials/reconstruction). The shape of the target follows the research task, not the name of the model.

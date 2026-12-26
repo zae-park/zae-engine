@@ -43,8 +43,7 @@ In a separate runtime environment, install the CPU wheel per the
 not from source imports:
 
 ```bash
-python -I docs/examples/quickstart.py
-python -I docs/examples/components.py
+for example in docs/examples/*.py; do python -I "$example"; done
 ```
 
 Examples use locally generated data; no credentials or downloaded weights.
@@ -55,14 +54,27 @@ and run it in CI.
 
 ## Deployment
 
-Dev and pull-request builds produce a preview artifact; publication remains
-restricted to main pushes, through the existing Pages deployment branch.
-The generated site must be opened and verified following an authorized release.
-In particular, an Actions-token push to the publication branch may not trigger
-a new live Pages build. Do not confuse a successful preview artifact with a
-successful public deployment. Versioned historical archives and release-to-
-PyPI mapping are future work. Existing top-level legacy API links redirect to
-category indexes; old individual anchors are not guaranteed.
+Review branches and pull requests produce preview artifacts only. Verified dev
+pushes publish to the existing Pages branch under /dev/; stable root content
+is preserved. Only a main push updates the stable root and creates an immutable
+archive under /versions/<metadata-version>/<full-source-sha>/. The index lists
+actual archives (it does not manufacture historical snapshots). The build
+manifest identifies the channel, exact source commit and whether the worktree
+was dirty. Dirty artifacts are not publishable.
+
+The staging script replaces only the selected channel, rejects stale
+provenance and preserves the other channel and existing archives. Run
+`python docs/test_publish_docs.py` for offline staging tests. The publication
+job checks the existing branch-root Pages configuration, never changes it,
+pushes without force and explicitly requests a Pages build because an
+Actions-token push alone does not trigger one. The live check polls for the
+expected build-info.json revision and representative pages; an artifact or
+branch update alone is not successful public deployment. A Pages permission
+or reachability failure remains a failed publication job, not a false PASS.
+
+Existing top-level legacy API links redirect to category indexes; old individual
+anchors are not guaranteed. The archives identify source snapshots, not
+confirmed PyPI releases. Pre-existing historical sites are not backfilled.
 
 For optional external API cross-references, enable
 `ZAE_DOCS_INTERSPHINX=1` during a network-enabled build. The default build uses

@@ -69,3 +69,53 @@ architecture recipes follow validated implementation phases. DOC-05/06 remain
 open. Full historical version archives, old symbol anchor redirects, external
 Intersphinx inventory validation, complete API inventory, and all legacy
 docstring examples are not claimed complete.
+
+
+## Completion pass — 2026-12-26
+
+Starting dev: `2e4d7f07bfc07104e518d56c709558a3c0506484`. Focused branch
+`review/docs-completion`. P1-02 remains independent and main is not authorized.
+The previous documentation workflow passed strict bilingual HTML and browser,
+installed-wheel import and example checks; dev CPU unittest and build passed.
+
+- DOC-01–03: reviewed the existing bilingual navigation, AutoAPI selection and
+  desktop/mobile language-switch and overflow checks. Expanded exact code block
+  parity checks to all six runnable examples and browser checks to new tutorials
+  plus a nested mount path.
+- DOC-04: added four bilingual tutorials and source scripts: 1D signal
+  classification, binary segmentation, noisy-input reconstruction, conditional
+  VAE. Each script is tested from the installed package and uses generated
+  CPU data only. Existing quickstart and components remain.
+- DOC-05: verified the current architecture contracts, including fresh 1D
+  converted layers, sigmoid U-Net probabilities, four-stage AutoEncoder,
+  conditional VAE output tuple and a research-defined loss. Do not imply
+  transfer of pretrained weights, arbitrary-depth support, export parity,
+  diffusion or contrastive features. Future validated recipes remain tied to
+  Phases 2–4.
+- DOC-06: artifact provenance records version, full commit, channel and dirty
+  marker. DEV publication replaces only docs-branch /dev and the versions
+  index; stable main publication replaces only stable root content and archives
+  source-identifiable snapshots under /versions/<version>/<commit>. Main
+  publication is not exercised in this task. Existing stable source is preserved;
+  no fabricated past-release archives. Workflow explicitly requests a branch
+  Pages build and checks the live revision manifest, language pages and archive
+  index. A successful artifact alone is not a public deployment PASS.
+
+Local verification on CPython 3.12 with the existing isolated documentation
+environment and installed-wheel torch 2.5.1+cpu: all six scripts passed when
+run via `python -I docs/examples/<file>.py` with OMP_NUM_THREADS=1 and HF_HUB_OFFLINE=1.
+Signal classification: eight optimizer updates, held-out accuracy 1.0; binary
+segmentation: six updates, foreground IoU 0.333; reconstruction: six updates,
+input MSE 0.02747, output MSE 0.12503 (not better than identity baseline; explicitly
+a smoke test); conditional VAE: valid outputs, gradient and missing-condition
+rejection. No clinical, model-performance or pretrained claims.
+
+Both Sphinx builds passed after correcting a nonconsecutive Markdown heading.
+HTML validation: 221 pages, 17,885 local links/assets, 63 symbols per language;
+six exact source examples rendered per language. Offline publication staging
+tests: 3 passed, covering DEV replacement and stable preservation, immutable
+same-version/multiple-commit archives and rejecting invalid provenance.
+Hosted build/browser/live verification results are authoritative in the
+repository Actions workflow for the source commit. Local network access is
+not used as substitute for hosted public-site verification. GPU, online clients,
+pretrained weights and main release remain excluded.

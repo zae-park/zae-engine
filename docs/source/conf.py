@@ -101,5 +101,6 @@ html_context = {
     "doc_language": language,
     "other_language": "ko" if language == "en" else "en",
     "doc_channel": channel,
+    "doc_revision": os.environ.get("ZAE_DOCS_REVISION", "unknown"),
     "ga_measurement_id": os.getenv("GA_MEASUREMENT_ID"),
 }

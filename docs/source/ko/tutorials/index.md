@@ -1,10 +1,12 @@
 # 튜토리얼
 
-합성 데이터를 사용하여 CPU에서 실행하며 예상 동작을 검증합니다. 인증 정보, 사전 학습 가중치, 외부 데이터셋은 필요하지 않습니다.
+합성 데이터로 CPU에서 실행하며 성능이 아니라 동작 계약을 검증합니다. 인증 정보, 사전학습 가중치, 외부 데이터셋이 필요하지 않습니다. [첫 분류 실험](../getting-started/quickstart)으로 시작하세요.
 
 ```{toctree}
 :maxdepth: 1
 components
+signal-classification
+segmentation
+reconstruction
+conditional-vae
 ```
-
-[분류 모델 학습](../getting-started/quickstart)으로 시작할 수 있습니다. 세그멘테이션, 신호 분류, 복원, 내보내기와 배포 예제는 관련 계약 및 검증이 완료되는 단계에 맞춰 추가합니다.

@@ -13,3 +13,10 @@ Foundation은 초기 설정을 제공하고, Builder는 모델 전체를 복제�
 [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다. [DimConverter](../api/models/DimConverter)는 구조 변환 도구이며, 다른 차원으로 변환한 가중치 및 출력이 의미적으로 동등하다고 가정하지 않습니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
+
+## 검증된 연구 예제
+
+- [1D CNN 분류](../tutorials/signal-classification): 구조적 차원 변환 및 학습.
+- [U-Net 분할](../tutorials/segmentation): 픽셀 단위 확률을 반환하는 Foundation.
+- [AutoEncoder 복원](../tutorials/reconstruction): 4단계 Builder와 쌍으로 구성된 정답.
+- [조건부 VAE](../tutorials/conditional-vae): 연구자가 정의한 목표와 잠재 텐서 계약.

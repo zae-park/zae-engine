@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+import json
 from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
@@ -12,6 +13,18 @@ from api_catalog import GROUPS, page_name
 
 def verify(root: Path) -> None:
     failures = []
+    info = json.loads((root / "build-info.json").read_text(encoding="utf-8"))
+    assert info["channel"] in ("stable", "dev") and len(info["revision"]) == 40
+    examples = {
+        "quickstart.py": "getting-started/quickstart.html",
+        "components.py": "tutorials/components.html",
+        "signal_classification.py": "tutorials/signal-classification.html",
+        "segmentation.py": "tutorials/segmentation.html",
+        "reconstruction.py": "tutorials/reconstruction.html",
+        "conditional_vae.py": "tutorials/conditional-vae.html",
+    }
+    example_root = Path(__file__).resolve().parent / "examples"
+    assert {p.name for p in example_root.glob("*.py")} == set(examples), "Unmapped executable example"
     html_files = sorted(p for p in root.rglob("*.html") if "_static" not in p.relative_to(root).parts)
     pages = {p: BeautifulSoup(p.read_text(encoding="utf-8"), "html.parser") for p in html_files}
     total = 0
@@ -59,9 +72,11 @@ def verify(root: Path) -> None:
                 path = root / lang / "api" / group / f"{page_name(name)}.html"
                 if path not in pages or not pages[path].select_one(f'dt[id="{module}.{name}"]'):
                     failures.append(f"Missing API signature: {lang} {module}.{name}")
-        for page in ("getting-started/quickstart.html", "tutorials/components.html"):
-            if not pages[root / lang / page].select_one(".highlight-python pre"):
-                failures.append(f"Missing rendered Python example: {lang} {page}")
+        for filename, page in examples.items():
+            blocks = pages[root / lang / page].select(".highlight-python pre")
+            expected = (example_root / filename).read_text(encoding="utf-8").strip()
+            if not any(block.get_text().strip() == expected for block in blocks):
+                failures.append(f"Missing or different rendered Python example: {lang} {page}")
     if failures:
         raise SystemExit("\n".join(failures[:100]) + f"\n{len(failures)} documentation verification failures")
     count = sum(len(entries) for _, _, _, entries in GROUPS)

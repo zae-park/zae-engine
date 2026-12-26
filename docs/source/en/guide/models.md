@@ -13,3 +13,10 @@ A foundation provides a starting configuration. A builder lets researchers repla
 Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Study their constructor and output contracts before replacing blocks. The [DimConverter](../api/models/DimConverter) is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.
 
 Use the [independent component tutorial](../tutorials/components) for a CPU CNN example with no Trainer.
+
+## Verified research recipes
+
+- [1D CNN classification](../tutorials/signal-classification): structural dimension conversion and training.
+- [U-Net segmentation](../tutorials/segmentation): a foundation with pixel-level probabilities.
+- [AutoEncoder reconstruction](../tutorials/reconstruction): a four-stage custom builder and paired targets.
+- [Conditional VAE](../tutorials/conditional-vae): research-defined objective and latent tensor contract.

@@ -10,9 +10,9 @@ DOCS = Path(__file__).resolve().parent
 
 
 def main():
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=DOCS / "build/html"))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=DOCS / "build"))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{server.server_port}"
+    base = f"http://127.0.0.1:{server.server_port}/html"
     screenshots = DOCS / "build" / "qa"
     screenshots.mkdir(parents=True, exist_ok=True)
     try:
@@ -22,7 +22,9 @@ def main():
                 page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 600, is_mobile=width < 600, device_scale_factor=1)
                 page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
                 for lang in ("en", "ko"):
-                    for path in ("index.html", "getting-started/quickstart.html", "api/trainer/Trainer.html"):
+                    for path in ("index.html", "getting-started/quickstart.html", "tutorials/signal-classification.html",
+                                 "tutorials/segmentation.html", "tutorials/reconstruction.html",
+                                 "tutorials/conditional-vae.html", "api/trainer/Trainer.html"):
                         page.goto(f"{base}/{lang}/{path}", wait_until="networkidle")
                         assert page.locator("article h1").count() == 1
                         # Long code/signatures may scroll inside their container, not the entire page.
@@ -37,7 +39,7 @@ def main():
                     page.wait_for_url(f"**/{other}/api/trainer/Trainer.html")
                 page.close()
             browser.close()
-        print("Browser checks passed: desktop/mobile, both languages, home/quickstart/API, nested language switch.")
+        print("Browser checks passed: desktop/mobile, both languages, home, tutorials, API, nested language switch, subpath serving.")
     finally:
         server.shutdown()
         server.server_close()

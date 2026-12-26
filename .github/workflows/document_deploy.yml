@@ -28,6 +28,8 @@ jobs:
           python -m venv .docs-venv
           .docs-venv/bin/python -m pip install -r docs/requirements.txt
           .docs-venv/bin/python -m pip check
+      - name: Check safe publication staging
+        run: python docs/test_publish_docs.py
       - name: Strict bilingual build and HTML checks
         env:
           GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
@@ -71,18 +73,62 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pages: write
+    concurrency:
+      group: documentation-publication
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: documentation
           path: docs/build/html
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Confirm Pages configuration and current source revision
+        id: publication
+        run: |
+          set -eu
+          gh api "repos/${GITHUB_REPOSITORY}/pages" > /tmp/pages-config.json
+          # Never silently change repository settings or replace another publishing source.
+          jq -e '.source.branch == "docs" and .source.path == "/" and .build_type == "legacy"' /tmp/pages-config.json
+          echo "base=$(jq -er .html_url /tmp/pages-config.json)" >> "$GITHUB_OUTPUT"
+          channel=dev
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then channel=stable; fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+      - uses: actions/checkout@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: docs
-          publish_dir: docs/build/html
+          ref: docs
+          path: pages-worktree
+      - name: Stage documentation without changing the other channel
+        run: |
+          python docs/publish_docs.py --source docs/build/html --pages pages-worktree \
+            --channel "${{ steps.publication.outputs.channel }}" --revision "$GITHUB_SHA"
+      - name: Push verified Pages tree without force
+        run: |
+          set -eu
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          cd pages-worktree
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if [ "${{ steps.publication.outputs.channel }}" = "dev" ]; then
+            git diff --cached --name-only -z | python -c 'import sys; paths = sys.stdin.buffer.read().split(b"\0"); assert all(not p or p.startswith(b"dev/") or p == b"versions/index.html" for p in paths), paths'
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: publish ${{ steps.publication.outputs.channel }} $GITHUB_SHA"
+            git push origin HEAD:docs
+          fi
+      - name: Request Pages build explicitly
+        run: |
+          # A push with GITHUB_TOKEN does not itself trigger a branch-source Pages build.
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+      - name: Verify public documentation revision and representative pages
+        run: |
+          python docs/verify_live.py --base "${{ steps.publication.outputs.base }}" \
+            --channel "${{ steps.publication.outputs.channel }}" --revision "$GITHUB_SHA"
