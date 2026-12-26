@@ -92,6 +92,10 @@ class SchedulerChain(SchedulerBase):
         The index of the current scheduler in the chain.
     """
 
+    # Only these fields are restored. Other fields belong to torch internals that
+    # differ between torch versions (for example verbose or _is_initial).
+    _STATE_FIELDS = ("next_iters", "total_iters", "i_scheduler", "base_lrs", "last_epoch", "_step_count")
+
     def __init__(self, *schedulers: SchedulerBase):
         self.schedulers = schedulers
         self.optimizer = self.sanity_check()
@@ -138,6 +142,19 @@ class SchedulerChain(SchedulerBase):
             ],
         }
 
+    @classmethod
+    def _current_rates(cls, state):
+        """Find the current rates in a child state, descending into nested chains."""
+        while isinstance(state, dict) and "children" in state:
+            chain, children = state.get("chain"), state["children"]
+            if isinstance(chain, dict) and chain.get("_last_lr") is not None:
+                return chain["_last_lr"]
+            try:
+                state = children[chain["i_scheduler"]]["state"]
+            except (IndexError, KeyError, TypeError):
+                return None
+        return state.get("_last_lr") if isinstance(state, dict) else None
+
     def _validated_state(self, state_dict):
         """Validate topology before changing any of the existing child objects."""
         if not isinstance(state_dict, dict):
@@ -146,7 +163,9 @@ class SchedulerChain(SchedulerBase):
             # Older trusted callers may have already deserialized a raw pickle.
             # This does not enable object deserialization in the safe loader.
             legacy = state_dict.get("schedulers")
-            if not isinstance(legacy, (tuple, list)) or not all(isinstance(s, SchedulerBase) for s in legacy):
+            if not isinstance(legacy, (tuple, list)) or not all(
+                isinstance(s, lr_scheduler.LRScheduler) for s in legacy
+            ):
                 raise ValueError("Unsupported legacy SchedulerChain state")
             state_dict = {
                 "version": 1,
@@ -158,9 +177,11 @@ class SchedulerChain(SchedulerBase):
         if type(state_dict.get("version")) is not int or state_dict["version"] != 1:
             raise ValueError("Unsupported SchedulerChain state version")
         chain, children = state_dict.get("chain"), state_dict.get("children")
-        expected = super().state_dict()
-        del expected["schedulers"]
-        if not isinstance(chain, dict) or chain.keys() != expected.keys():
+        if (
+            not isinstance(chain, dict)
+            or not chain.keys() >= set(self._STATE_FIELDS)
+            or chain.keys() & {"optimizer", "schedulers"}
+        ):
             raise ValueError("Invalid SchedulerChain state fields")
         if chain["total_iters"] != self.total_iters or chain["next_iters"] != self.next_iters:
             raise ValueError("SchedulerChain segment lengths do not match")
@@ -172,6 +193,13 @@ class SchedulerChain(SchedulerBase):
         # An explicit step(epoch) is allowed beyond total_iters by the existing API.
         if type(count) is not int or count < 1 or index != sum(b < count for b in self.next_iters):
             raise ValueError("Invalid SchedulerChain progress")
+        last_lr = chain.get("_last_lr")
+        if last_lr is None:
+            # Chains saved by zae-engine 0.7.6 kept the current rates only in the active child.
+            active = children[index]
+            active_state = active.get("state") if isinstance(active, dict) else None
+            last_lr = self._current_rates(active_state)
+        chain = {**{name: chain[name] for name in self._STATE_FIELDS}, "_last_lr": last_lr}
         for rates in (chain["base_lrs"], chain["_last_lr"]):
             if not isinstance(rates, (list, tuple)) or len(rates) != len(self.optimizer.param_groups):
                 raise ValueError("SchedulerChain optimizer group count does not match")
@@ -184,8 +212,10 @@ class SchedulerChain(SchedulerBase):
             if isinstance(child, SchedulerChain):
                 child._validated_state(child_state)
             else:
-                if child_state.get("total_iters") != child.total_iters or child_state.get("eta_min") != child.eta_min:
-                    raise ValueError("SchedulerChain child configuration does not match")
+                # Torch schedulers such as LinearLR have total_iters but no eta_min.
+                for name in ("total_iters", "eta_min"):
+                    if child_state.get(name) != getattr(child, name, None):
+                        raise ValueError("SchedulerChain child configuration does not match")
                 for name in ("base_lrs", "_last_lr"):
                     rates = child_state.get(name)
                     if not isinstance(rates, (list, tuple)) or len(rates) != len(self.optimizer.param_groups):

@@ -213,3 +213,86 @@ def test_chain_rejects_child_optimizer_field(tmp_path):
     with pytest.raises(ValueError, match="child state"):
         trainer.scheduler.load_state_dict(invalid)
     assert trainer.scheduler.state_dict() == before
+
+
+def legacy_076_state(chain, **torch_fields):
+    """Raw chain state as written by zae-engine 0.7.6: child objects, no _last_lr, torch-dependent extras."""
+    state = {k: v for k, v in chain.state_dict()["chain"].items() if k != "_last_lr"}
+    return {**state, "schedulers": chain.schedulers, **torch_fields}
+
+
+@pytest.mark.parametrize("torch_fields", [{"verbose": False}, {"_is_initial": False}])
+@pytest.mark.parametrize("updates", [0, 2, 4])
+def test_release_076_chain_state_resumes(tmp_path, torch_fields, updates):
+    source = make_chain_trainer(tmp_path)
+    for _ in range(updates):
+        advance(source)
+    source.save_state()
+    with (tmp_path / "scheduler.zae").open("wb") as stream:
+        pickle.dump(legacy_076_state(source.scheduler, **torch_fields), stream)
+    restored = make_chain_trainer(tmp_path)
+    restored.load_state(allow_legacy_pickle=True)
+    for _ in range(source.scheduler.total_iters):
+        assert restored.scheduler.get_last_lr() == source.scheduler.get_last_lr()
+        assert [g["lr"] for g in source.optimizer.param_groups] == [g["lr"] for g in restored.optimizer.param_groups]
+        advance(source)
+        advance(restored)
+    assert not torch_fields.keys() & restored.scheduler.state_dict()["chain"].keys()
+
+
+def test_nested_076_chain_state_restores_active_rates(tmp_path):
+    from zae_engine.schedulers import CosineAnnealingScheduler, SchedulerChain, WarmUpScheduler
+
+    def build():
+        optimizer = torch.optim.SGD([nn.Parameter(torch.ones(2))], lr=0.1)
+        inner = SchedulerChain(WarmUpScheduler(optimizer, 2), CosineAnnealingScheduler(optimizer, 2))
+        return optimizer, SchedulerChain(inner, WarmUpScheduler(optimizer, 3))
+
+    optimizer, source = build()
+    for _ in range(2):
+        optimizer.step()
+        source.step()
+    expected = source.get_last_lr()
+    state = legacy_076_state(source)
+    del source.schedulers[0]._last_lr
+    _, restored = build()
+    restored.load_state_dict(state)
+    assert restored.get_last_lr() == expected
+    assert restored.schedulers[0].get_last_lr() == expected
+
+
+def test_chain_state_ignores_unknown_torch_fields(tmp_path):
+    source = make_chain_trainer(tmp_path)
+    advance(source)
+    state = source.scheduler.state_dict()
+    state["chain"]["_future_torch_field"] = 1
+    restored = make_chain_trainer(tmp_path)
+    restored.scheduler.load_state_dict(state)
+    assert restored.scheduler.get_last_lr() == source.scheduler.get_last_lr()
+    assert not hasattr(restored.scheduler, "_future_torch_field")
+
+
+@pytest.mark.parametrize("updates", [1, 3, 5])
+def test_chain_with_torch_scheduler_child_resumes(updates):
+    from zae_engine.schedulers import CosineAnnealingScheduler, SchedulerChain
+
+    def build(total_iters=3):
+        optimizer = torch.optim.SGD([nn.Parameter(torch.ones(2))], lr=0.1)
+        first = torch.optim.lr_scheduler.LinearLR(optimizer, total_iters=total_iters)
+        return optimizer, SchedulerChain(first, CosineAnnealingScheduler(optimizer, 4))
+
+    def step(optimizer, scheduler):
+        optimizer.step()
+        scheduler.step()
+        return optimizer.param_groups[0]["lr"]
+
+    source = build()
+    for _ in range(updates):
+        step(*source)
+    restored = build()
+    restored[0].load_state_dict(source[0].state_dict())
+    restored[1].load_state_dict(source[1].state_dict())
+    for _ in range(7):
+        assert step(*restored) == step(*source)
+    with pytest.raises(ValueError, match="do not match"):
+        build(total_iters=2)[1].load_state_dict(source[1].state_dict())

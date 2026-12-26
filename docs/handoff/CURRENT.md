@@ -1,3 +1,24 @@
+# PR #185 review corrections (2026-12-26)
+
+Start from PR #185 head `022001955cc71148563fbe140757b1c9ef565912`, branch claude/eloquent-johnson-14z3n1. Four review findings corrected. Independent re-review pending; main, PyPI and P1-02 stay on hold.
+
+- SchedulerChain rejected every chain checkpoint written by 0.7.6, even with the legacy opt-in, because state keys had to match exactly. It now requires only named fields, ignores torch-internal ones and takes missing current rates from the active child. The earlier migration test imitated legacy files using new-format state, so it missed this.
+- Chains containing torch schedulers with total_iters but no eta_min (LinearLR) saved but failed to load. Both now work.
+- Release gate: a version is pending until its tag exists, replacing the comparison with the previous push. A fix after a failed gate no longer needs another version change. Runs are serialized and retries skip identical files already on PyPI.
+- The release tag is set to the published commit.
+
+Environment: Linux, CPython 3.11.18, PyTorch 2.13.0 and torchvision 0.28.0 from PyPI (CUDA builds, no GPU; the PyTorch CPU index was not reachable). Other packages pinned by requirements-cpu-py311.txt.
+
+- `python -m pytest tests/trainer/addons/test_security_checkpoint.py tests/trainer/addons/test_state_manager.py tests/schedulers -q`: 48 passed.
+- `uv build --wheel`, clean environment, both `uv pip check` runs and isolated ECG/MRI import smoke before pytest passed. `python -I scripts/run_cpu.py` on the installed wheel: 483 passed, 7 GPU skips, 1 deselection, coverage 79.59%. Usual BERT download and web logger exclusions.
+- Chain files saved by actual v0.7.6 code with torch 2.5.1 and 2.13.0, plus a new-format file saved with torch 2.5.1, all load with torch 2.13.0. These files are not committed.
+- The version check script was run for 0.7.6 (not pending), 0.7.7 (pending) and an unreachable remote (fails). The workflow itself, including publish and tagging, has not run.
+- Not run: Python 3.12, Windows, GPU, dependency audit. The Pillow advisory is unchanged.
+
+Next: hosted checks, independent re-review, then integrate these commits into fix/security-regression or dev.
+
+---
+
 # Security Track follow-up — SEC-R01–R05 (2026-12-26)
 
 Start from exact remote dev `9628e688f152859d4e4a458cc4f90f3be9ed2ba5`, source tree `c9635b35b4659536021fb4482d03f7f51950575b`. Focused branch fix/security-regression. Previous dev CI passed 449 CPU tests on Linux/Windows, strict audit reported one distinct unpatched Pillow advisory. See [follow-up acceptance](../design/security.md#follow-up-acceptance-sec-r01-through-sec-r05).

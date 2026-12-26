@@ -5,54 +5,57 @@ on:
     branches:
       - main
 
+# A push made while a release is running waits, then sees the finished tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   version-gate:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
-      changed: ${{ steps.version.outputs.changed }}
+      pending: ${{ steps.version.outputs.pending }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compare package metadata before and after main update
+      # The tag is created last, so a version stays pending until its release is
+      # complete. A fix pushed after a failed gate is therefore still released.
+      - name: Check whether the package version is already released
         id: version
-        env:
-          BEFORE: ${{ github.event.before }}
         run: |
-          python - <<'PYCODE'
-          from pathlib import Path
-          import os, subprocess, tomllib
-          old = tomllib.loads(subprocess.check_output(
-              ["git", "show", os.environ["BEFORE"] + ":pyproject.toml"], text=True))
-          new = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
-          before = old["tool"]["poetry"]["version"]
-          after = new["tool"]["poetry"]["version"]
-          print(f"Package version: {before} -> {after}")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"changed={str(before != after).lower()}\n")
-          PYCODE
+          set -eu
+          tag=$(python -c 'import tomllib; print("v" + tomllib.load(open("pyproject.toml", "rb"))["tool"]["poetry"]["version"])')
+          status=0
+          git ls-remote --exit-code origin "refs/tags/$tag" || status=$?
+          case "$status" in
+            0) pending=false ;;
+            2) pending=true ;;
+            *) exit "$status" ;;
+          esac
+          echo "Release of $tag pending: $pending"
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+
   security-gate:
     needs: version-gate
-    if: needs.version-gate.outputs.changed == 'true'
+    if: needs.version-gate.outputs.pending == 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/security_audit.yml
 
   cpu-gate:
     needs: version-gate
-    if: needs.version-gate.outputs.changed == 'true'
+    if: needs.version-gate.outputs.pending == 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/unittest_badge.yml
 
   release:
     needs: [version-gate, security-gate, cpu-gate]
-    if: needs.version-gate.outputs.changed == 'true'
+    if: needs.version-gate.outputs.pending == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,9 +80,12 @@ jobs:
       - name: Publish to PyPI
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
-        run: uv publish
+        # On a retry, skip identical files that already reached PyPI.
+        run: uv publish --check-url https://pypi.org/simple/
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
+          # Tag the published commit, not whatever main points to by now.
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
