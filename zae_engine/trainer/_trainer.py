@@ -776,10 +776,19 @@ class Trainer(ABC):
         list
             The inference results.
         """
-        with self._preserve_mode(), self._run_state.pause() if self._run_state else nullcontext():
+        state = self._run_state
+        # A lifecycle hook may run inference mid-epoch. Keep the logs and metrics of that epoch.
+        kept = (self.log_train, self.log_test, self.test_metrics) if state is not None and state.paused else ()
+        copies = [dict(values) for values in kept]
+        with self._preserve_mode(), state.pause() if state is not None else nullcontext():
             self.toggle("test")
-            self.run_epoch(loader)
-            return self.log_test.get("output", [])
+            try:
+                self.run_epoch(loader)
+                return self.log_test.get("output", [])
+            finally:
+                for values, copy in zip(kept, copies):
+                    values.clear()
+                    values.update(copy)
 
 
 class ProgressChecker:

@@ -119,7 +119,8 @@ class LifecycleAddon(AddOnBase):
     Base class for add-ons that observe a run through typed lifecycle hooks.
 
     Each Trainer instance owns a separate add-on instance. Keyword-only parameters of the
-    add-on's __init__ become keyword arguments of the extended Trainer.
+    add-on's __init__ become keyword arguments of the extended Trainer. They must not repeat a
+    parameter of the Trainer classes. Names that a class reads from **kwargs cannot be detected.
 
     Attributes
     ----------
@@ -175,6 +176,12 @@ class LifecycleAddon(AddOnBase):
         taken: FrozenSet[str] = getattr(base_cls, "_lifecycle_options", frozenset())
         if options & taken:
             raise ValueError(f"Add-on {addon_id!r} reuses options of another add-on: {sorted(options & taken)}.")
+        # Taking a parameter that a Trainer class already accepts would silently hide it from that class.
+        for owner in base_cls.__mro__:
+            init = vars(owner).get("__init__")
+            used = options & inspect.signature(init).parameters.keys() if inspect.isfunction(init) else set()
+            if used:
+                raise ValueError(f"Add-on {addon_id!r} options {sorted(used)} are parameters of {owner.__qualname__}.")
 
         class LifecycleTrainer(base_cls):
             _lifecycle_options = taken | options

@@ -148,6 +148,8 @@ def test_duck_typed_legacy_class_and_invalid_declaration():
 
     assert TinyTrainer.add_on(Duck).addon_specs()[0].id.endswith("<locals>.Duck")
 
+    assert TinyTrainer.add_on(LegacyAddon()).addon_specs() == TinyTrainer.add_on(LegacyAddon).addon_specs()
+
     class Wrong(LegacyAddon):
         addon_spec = "wrong"
 
@@ -181,6 +183,13 @@ def test_options_are_forwarded_and_ambiguity_rejected():
 
     with pytest.raises(ValueError, match="reuses options"):
         cls.add_on(Other)
+
+    class HidesTrainerOption(LifecycleAddon):
+        def __init__(self, *, log_bar=True):
+            pass
+
+    with pytest.raises(ValueError, match="log_bar.*Trainer"):
+        TinyTrainer.add_on(HidesTrainerOption)
     with pytest.raises(ValueError, match="already installed"):
         cls.add_on(Limit)
 
@@ -282,6 +291,27 @@ def test_batch_metrics_only_contain_values_of_that_batch():
     make(Sometimes.add_on(recorder("a", events))).run(1, [BATCH, BATCH])
     batches = [e[2].metrics.keys() for e in events if e[1] == "on_batch_end"]
     assert batches == [{"loss", "extra"}, {"loss"}]
+
+
+def test_inference_in_a_batch_hook_keeps_epoch_results():
+    events, outputs = [], []
+
+    class Outputs(TinyTrainer):
+        def test_step(self, batch):
+            return {"loss": torch.tensor(3.0), "output": torch.ones(1)}
+
+        def metric_on_epoch_end(self):
+            return {"batches": len(self.log_test["loss"])}
+
+    def infer(trainer, context):
+        outputs.append(trainer.inference([BATCH, BATCH]))
+
+    trainer = make(Outputs.add_on(recorder("a", events, {"on_batch_end": infer})))
+    trainer.run(1, [BATCH, BATCH], [BATCH])
+    assert [len(o) for o in outputs] == [2, 2, 2]
+    commit = next(e[2] for e in events if e[1] == "on_epoch_commit")
+    assert commit.metrics == {"train_batches": 0.0, "test_batches": 1.0, "loss": 3.0}
+    assert trainer.weight_buffer
 
 
 # Payloads
@@ -422,6 +452,13 @@ def test_failed_start_cleans_only_started_addons():
     with pytest.raises(RuntimeError, match="start"):
         trainer.run(1, [BATCH])
     assert calls(events) == [("a", "on_start"), ("b", "on_start"), ("a", "on_error"), ("a", "cleanup")]
+
+
+def test_invalid_start_result_still_cleans_that_addon():
+    events = []
+    with pytest.raises(TypeError, match="a.on_start"):
+        make(TinyTrainer.add_on(recorder("a", events, {"on_start": 1}))).run(1, [BATCH])
+    assert calls(events) == [("a", "on_start"), ("a", "on_error"), ("a", "cleanup")]
 
 
 def test_teardown_failures_do_not_hide_the_original_error():

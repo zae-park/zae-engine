@@ -75,6 +75,8 @@ class AddOnSpec:
 
 def describe_addon(add_on: type) -> AddOnSpec:
     """Return the declared spec, or one using the qualified class name for legacy add-ons."""
+    if not isinstance(add_on, type):
+        add_on = type(add_on)  # add_on has always accepted instances, as apply is a classmethod
     spec = getattr(add_on, "addon_spec", None)
     if spec is None:
         return AddOnSpec(f"{add_on.__module__}.{add_on.__qualname__}")
@@ -206,6 +208,9 @@ class RunState:
     def _call(self, addon_id, addon, event, metrics=None):
         with self.pause():
             result = getattr(addon, event)(self.trainer, self.context(metrics))
+        if event == "on_start":
+            # Resources exist from here on, even if the result below is rejected.
+            self.started.append((addon_id, addon))
         if result is None:
             return
         if not isinstance(result, HookResult):
@@ -235,7 +240,6 @@ class RunState:
         try:
             for addon_id, addon in self.addons:
                 self._call(addon_id, addon, "on_start")
-                self.started.append((addon_id, addon))
             yield self
             if self.stop_reason is not None:
                 self.dispatch("on_stop")
