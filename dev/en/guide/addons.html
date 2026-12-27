@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Add-ons &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>Add-ons &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f804bf77"></script>
+    <script src="../_static/documentation_options.js?v=cce5339e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/addons';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +138,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
-  0.7.6 / dev
+      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+  0.8.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -483,11 +483,11 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/PrecisionMixerAddon.html"><span class="doc std std-doc">PrecisionMixerAddon</span></a></p></td>
 <td><p>Precision execution</p></td>
-<td><p>Tested on CPU and one CUDA GPU, not with several GPUs</p></td>
+<td><p>Tested on CPU and one CUDA GPU. On two GPUs, fp32 and fp16 are tested, bf16 is not</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/MultiGPUAddon.html"><span class="doc std std-doc">MultiGPUAddon</span></a></p></td>
 <td><p>One process per device</p></td>
-<td><p>Tested with two processes on the CPU and on one shared GPU. Not yet run on several GPUs</p></td>
+<td><p>Tested with two processes on the CPU and on two GPUs of one Linux machine. More GPUs and several machines are not tested</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
 <td><p>W&amp;B logging</p></td>
@@ -598,7 +598,7 @@
 <li><p>The W&amp;B run opens when <code class="docutils literal notranslate"><span class="pre">run</span></code> starts and closes when it ends. After an error it is marked as failed.</p></li>
 <li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">test_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
 <li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same W&amp;B run.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started. Before the development version, it was created together with the trainer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started. Before 0.8.0, it was created together with the trainer.</p></li>
 </ul>
 </section>
 <section id="mixed-precision">
@@ -633,7 +633,7 @@
 </section>
 <section id="lifecycle-add-ons">
 <h2>Lifecycle add-ons<a class="headerlink" href="#lifecycle-add-ons" title="Link to this heading">#</a></h2>
-<p>Use <a class="reference internal" href="../api/trainer/LifecycleAddon.html"><span class="doc std std-doc">LifecycleAddon</span></a> when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one <code class="docutils literal notranslate"><span class="pre">add_on</span></code> call. This is part of the development version, not of published release 0.7.6.</p>
+<p>Use <a class="reference internal" href="../api/trainer/LifecycleAddon.html"><span class="doc std std-doc">LifecycleAddon</span></a> when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one <code class="docutils literal notranslate"><span class="pre">add_on</span></code> call. It is available since 0.8.0.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Hook</p></th>
@@ -783,7 +783,7 @@
 <section id="current-limits">
 <h2>Current limits<a class="headerlink" href="#current-limits" title="Link to this heading">#</a></h2>
 <p>Add-ons without an AddOnSpec, and overrides that skip <code class="docutils literal notranslate"><span class="pre">super()</span></code>, can still interfere without an error.</p>
-<p>NeptuneLoggerAddon was removed from the development version because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.</p>
+<p>NeptuneLoggerAddon was removed in 0.8.0 because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.</p>
 </section>
 </section>
 

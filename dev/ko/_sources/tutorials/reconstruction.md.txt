@@ -8,7 +8,7 @@
 | 정답 | (B, 1, 32, 32) | 깨끗한 참조 이미지 |
 | 복원 | (B, 1, 32, 32) | 복원된 추정 이미지 |
 
-Skip connection 없이 [AutoEncoder](../api/models/AutoEncoder)를 구성합니다. 현행 구현의 bottleneck은 4단계 구성을 가정하므로 임의 단계 수로 변경할 수 있다고 보장하지 않습니다. 생성한 이미지의 값은 0~1 범위이므로 sigmoid 출력과 일치합니다.
+Skip connection 없이 [AutoEncoder](../api/models/AutoEncoder)를 구성합니다. `layers`로 단계 수를 정하며, 단계마다 해상도가 절반으로 줄어듭니다. 생성한 이미지의 값은 0~1 범위이므로 sigmoid 출력과 일치합니다.
 
 ```{literalinclude} /examples/reconstruction.py
 :language: python

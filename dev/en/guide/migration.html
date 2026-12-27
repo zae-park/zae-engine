@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Migrating from 0.7.6 &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>Migrating from 0.7.6 &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f804bf77"></script>
+    <script src="../_static/documentation_options.js?v=cce5339e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/migration';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +138,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
-  0.7.6 / dev
+      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+  0.8.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -467,14 +467,14 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="migrating-from-0-7-6">
 <span id="migrating-from-076"></span><h1>Migrating from 0.7.6<a class="headerlink" href="#migrating-from-0-7-6" title="Link to this heading">#</a></h1>
-<p>This page lists what changes for Trainer code written for release 0.7.6. The development version is not published on PyPI yet.</p>
+<p>This page lists what changes for code written for release 0.7.6 when you upgrade to 0.8.0.</p>
 <p>Task subclasses with <code class="docutils literal notranslate"><span class="pre">train_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">Trainer.add_on(...)</span></code> and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.</p>
 <section id="what-you-may-have-to-change">
 <h2>What you may have to change<a class="headerlink" href="#what-you-may-have-to-change" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>0.7.6</p></th>
-<th class="head"><p>Development version</p></th>
+<th class="head"><p>0.8.0</p></th>
 <th class="head"><p>What to do</p></th>
 </tr>
 </thead>
@@ -536,7 +536,7 @@
 <td><p>Nothing</p></td>
 </tr>
 <tr class="row-even"><td><p>MultiGPUAddon uses port 12355</p></td>
-<td><p>It needs no port</p></td>
+<td><p>It uses a temporary file instead</p></td>
 <td><p>Remove <code class="docutils literal notranslate"><span class="pre">init_method</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>SchedulerChain runs one step ahead and exceeds the peak of the warm-up</p></td>
@@ -575,9 +575,17 @@
 <td><p>It uses them</p></td>
 <td><p>Models saved with other values than the defaults do not load. Train them again</p></td>
 </tr>
-<tr class="row-even"><td><p>Subclasses of AutoEncoder collect features in <code class="docutils literal notranslate"><span class="pre">feature_vectors</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">encoder.fc</span></code> of AutoEncoder is trainable, although it does not affect the output</p></td>
+<td><p>It is frozen, because distributed training would fail</p></td>
+<td><p>Before you use the encoder as a classifier, call <code class="docutils literal notranslate"><span class="pre">model.encoder.fc.requires_grad_(True)</span></code>. Do the same before creating the optimizer if you load an old optimizer state that only covers trainable parameters</p></td>
+</tr>
+<tr class="row-odd"><td><p>Subclasses of AutoEncoder collect features in <code class="docutils literal notranslate"><span class="pre">feature_vectors</span></code></p></td>
 <td><p>That still works. <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">decode</span></code> are simpler</p></td>
 <td><p>See <a class="reference internal" href="models.html"><span class="std std-doc">models</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resnet50(pretrained=True)</span></code> and the other ResNets fail with recent torchvision, or keep random biases and give other results than torchvision</p></td>
+<td><p>They load and give the results of torchvision</p></td>
+<td><p>Nothing</p></td>
 </tr>
 <tr class="row-odd"><td><p>Epochs without data count</p></td>
 <td><p>They do not</p></td>

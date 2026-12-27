@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Reconstruct a corrupted input &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>Reconstruct a corrupted input &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f804bf77"></script>
+    <script src="../_static/documentation_options.js?v=cce5339e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/reconstruction';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +138,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
-  0.7.6 / dev
+      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+  0.8.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -485,7 +485,7 @@
 </tbody>
 </table>
 </div>
-<p>Build an <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a> without skip connections using the existing four-stage contract. Its bottleneck currently assumes four stages; changing the stage count arbitrarily is outside this verified example. The sigmoid output is appropriate for the generated values in [0, 1].</p>
+<p>Build an <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a> without skip connections. <code class="docutils literal notranslate"><span class="pre">layers</span></code> sets the number of stages, and each stage halves the resolution. The sigmoid output is appropriate for the generated values in [0, 1].</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Denoise synthetic images using paired corrupted and clean inputs."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>

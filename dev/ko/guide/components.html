@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>레이어, 스케줄러 및 연산 &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>레이어, 스케줄러 및 연산 &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=ae339996"></script>
+    <script src="../_static/documentation_options.js?v=9ad2157f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -139,8 +139,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f9fc1d166b0b">
-  0.7.6 / 개발
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / fb6da1417315">
+  0.8.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -470,7 +470,7 @@
 <li><p><a class="reference internal" href="../api/schedulers/WarmUpScheduler.html"><span class="doc std std-doc">WarmUpScheduler</span></a>, <a class="reference internal" href="../api/schedulers/CosineAnnealingScheduler.html"><span class="doc std std-doc">CosineAnnealingScheduler</span></a>, <a class="reference internal" href="../api/schedulers/SchedulerChain.html"><span class="doc std std-doc">SchedulerChain</span></a>은 옵티마이저에 적용합니다. total_iters를 갱신 또는 epoch 단위 정책과 맞추고 실제 학습률 시퀀스를 검증합니다.</p></li>
 <li><p><a class="reference internal" href="../api/operations/RunLengthCodec.html"><span class="doc std std-doc">RunLengthCodec</span></a>과 <a class="reference internal" href="../api/operations/arg_nearest.html"><span class="doc std std-doc">arg_nearest</span></a>는 후처리 및 인덱싱 문제에 활용합니다.</p></li>
 </ul>
-<p>개발 버전의 SchedulerChain 수정 사항은 자동 구간 전환 시 첫 학습률을 유지하고 소진 시 마지막 값을 보존합니다. 이전 실험을 재현할 때 시퀀스가 달라질 수 있으므로 패키지 버전과 스케줄 설정을 기록하세요.</p>
+<p>0.8.0부터 SchedulerChain은 자동 구간 전환 시 첫 학습률을 유지하고 소진 시 마지막 값을 보존합니다. 이전 실험을 재현할 때 시퀀스가 달라질 수 있으므로 패키지 버전과 스케줄 설정을 기록하세요.</p>
 </section>
 
 

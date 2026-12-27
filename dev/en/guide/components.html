@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Layers, schedulers and operations &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>Layers, schedulers and operations &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f804bf77"></script>
+    <script src="../_static/documentation_options.js?v=cce5339e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/components';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +138,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
-  0.7.6 / dev
+      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+  0.8.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -469,7 +469,7 @@
 <li><p><a class="reference internal" href="../api/schedulers/WarmUpScheduler.html"><span class="doc std std-doc">WarmUpScheduler</span></a>, <a class="reference internal" href="../api/schedulers/CosineAnnealingScheduler.html"><span class="doc std std-doc">CosineAnnealingScheduler</span></a> and <a class="reference internal" href="../api/schedulers/SchedulerChain.html"><span class="doc std std-doc">SchedulerChain</span></a> operate on an optimizer. Match total_iters to the selected update or epoch policy, and test the actual learning rate sequence.</p></li>
 <li><p><a class="reference internal" href="../api/operations/RunLengthCodec.html"><span class="doc std std-doc">RunLengthCodec</span></a> and <a class="reference internal" href="../api/operations/arg_nearest.html"><span class="doc std std-doc">arg_nearest</span></a> support postprocessing and indexing tasks.</p></li>
 </ul>
-<p>The development SchedulerChain correction preserves the initial rate at automatic segment transitions and holds the final rate on exhaustion. Old experiments can replay a different sequence; record package revision and schedule settings.</p>
+<p>Since 0.8.0, SchedulerChain preserves the initial rate at automatic segment transitions and holds the final rate on exhaustion. Old experiments can replay a different sequence; record package revision and schedule settings.</p>
 </section>
 
 

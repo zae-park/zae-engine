@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>MultiGPUAddon &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>MultiGPUAddon &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=ae339996"></script>
+    <script src="../../_static/documentation_options.js?v=9ad2157f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -139,8 +139,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f9fc1d166b0b">
-  0.7.6 / 개발
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / fb6da1417315">
+  0.8.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -638,7 +638,8 @@
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>init_method</strong> (<em>str</em><em>, </em><em>optional</em>) – Address for the first contact between processes started by run, such as ‘<a class="reference external" href="tcp://localhost:12355">tcp://localhost:12355</a>’.
-The default uses a temporary file and needs no port. torchrun ignores it.</p></li>
+PyTorch then listens on this port on all network interfaces, even with localhost, so only use it in a
+trusted network. The default uses a temporary file instead. torchrun ignores init_method.</p></li>
 <li><p><strong>backend</strong> (<em>str</em><em>, </em><em>optional</em>) – Backend for gradients. The default is ‘nccl’ for CUDA where available, otherwise ‘gloo’.
 An explicit ‘gloo’ lets several processes share one CUDA device, which is only useful for tests.</p></li>
 <li><p><strong>timeout</strong> (<em>float</em><em>, </em><em>optional</em>) – Seconds that a process waits for the others before it fails. Default is 1800.</p></li>

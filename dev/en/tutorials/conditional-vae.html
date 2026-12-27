@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Customize a conditional variational autoencoder &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>Customize a conditional variational autoencoder &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=f804bf77"></script>
+    <script src="../_static/documentation_options.js?v=cce5339e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/conditional-vae';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +138,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
-  0.7.6 / dev
+      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+  0.8.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -508,7 +508,7 @@
 </pre></div>
 </div>
 <p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">conditional_vae.py</span></code>. The assertions validate the output contract, latent gradient, one optimizer step and missing-condition rejection. Reparameterization remains stochastic; a successful optimization step does not certify a generative model.</p>
-<p>Modify condition encoding, latent width or the objective deliberately. Fixed-stage AutoEncoder internals and general model conversion remain Phase 2 work. Deployment and validated diffusion/contrastive workflows remain Phase 3–4 work.</p>
+<p>Modify condition encoding, latent width or the objective deliberately. If you change the number of stages or the block, adjust <code class="docutils literal notranslate"><span class="pre">encoder_output_shape</span></code>. General model conversion remains Phase 2 work. Deployment and validated diffusion/contrastive workflows remain Phase 3–4 work.</p>
 </section>
 
 

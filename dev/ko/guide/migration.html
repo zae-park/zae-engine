@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>0.7.6에서 이전하기 &#8212; zae-engine 0.7.6 (dev)</title>
+    <title>0.7.6에서 이전하기 &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=ae339996"></script>
+    <script src="../_static/documentation_options.js?v=9ad2157f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.7.6" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -139,8 +139,8 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f9fc1d166b0b">
-  0.7.6 / 개발
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / fb6da1417315">
+  0.8.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -468,14 +468,14 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
 <span id="076에서-이전하기"></span><h1>0.7.6에서 이전하기<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>릴리스 0.7.6에 맞춰 작성한 Trainer 코드에서 달라지는 점을 정리합니다. 개발 버전은 아직 PyPI에 공개되지 않았습니다.</p>
+<p>릴리스 0.7.6에 맞춰 작성한 코드를 0.8.0으로 업그레이드할 때 달라지는 점을 정리합니다.</p>
 <p><code class="docutils literal notranslate"><span class="pre">train_step</span></code>과 <code class="docutils literal notranslate"><span class="pre">test_step</span></code>을 구현한 하위 클래스, <code class="docutils literal notranslate"><span class="pre">Trainer.add_on(...)</span></code>, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. 아래 표의 기능을 쓰지 않는 학습 스크립트를 CPU에서 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.</p>
 <section id="id2">
 <span id="바꿔야-할-수-있는-부분"></span><h2>바꿔야 할 수 있는 부분<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>0.7.6</p></th>
-<th class="head"><p>개발 버전</p></th>
+<th class="head"><p>0.8.0</p></th>
 <th class="head"><p>할 일</p></th>
 </tr>
 </thead>
@@ -537,7 +537,7 @@
 <td><p>없음</p></td>
 </tr>
 <tr class="row-even"><td><p>MultiGPUAddon이 포트 12355를 사용</p></td>
-<td><p>포트가 필요 없음</p></td>
+<td><p>포트 대신 임시 파일을 사용</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">init_method</span></code> 삭제</p></td>
 </tr>
 <tr class="row-odd"><td><p>SchedulerChain이 한 단계 앞서 나가고 warm-up의 최댓값을 넘음</p></td>
@@ -576,9 +576,17 @@
 <td><p>지정한 값을 사용</p></td>
 <td><p>기본값이 아닌 설정으로 저장한 모델은 불러올 수 없으므로 다시 학습</p></td>
 </tr>
-<tr class="row-even"><td><p>AutoEncoder를 상속한 클래스가 <code class="docutils literal notranslate"><span class="pre">feature_vectors</span></code>로 특징을 수집</p></td>
+<tr class="row-even"><td><p>AutoEncoder의 <code class="docutils literal notranslate"><span class="pre">encoder.fc</span></code>는 출력에 영향이 없는데도 학습 대상</p></td>
+<td><p>분산 학습이 실패하지 않도록 고정됨</p></td>
+<td><p>인코더를 분류기로 쓰려면 먼저 <code class="docutils literal notranslate"><span class="pre">model.encoder.fc.requires_grad_(True)</span></code> 호출. 학습 대상 파라미터만 담은 이전 옵티마이저 상태를 불러올 때도 옵티마이저를 만들기 전에 호출</p></td>
+</tr>
+<tr class="row-odd"><td><p>AutoEncoder를 상속한 클래스가 <code class="docutils literal notranslate"><span class="pre">feature_vectors</span></code>로 특징을 수집</p></td>
 <td><p>그대로 동작하지만 <code class="docutils literal notranslate"><span class="pre">encode</span></code>와 <code class="docutils literal notranslate"><span class="pre">decode</span></code>가 더 간단</p></td>
 <td><p><a class="reference internal" href="models.html"><span class="std std-doc">모델 안내</span></a> 참고</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">resnet50(pretrained=True)</span></code>을 비롯한 ResNet이 최신 torchvision에서 실패하거나, bias가 무작위로 남아 torchvision과 결과가 다름</p></td>
+<td><p>정상적으로 불러오고 torchvision과 결과가 같음</p></td>
+<td><p>없음</p></td>
 </tr>
 <tr class="row-odd"><td><p>데이터가 없는 에포크도 셈</p></td>
 <td><p>세지 않음</p></td>
