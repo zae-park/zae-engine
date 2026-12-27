@@ -27,7 +27,9 @@ One process:
 
 Every new regression test was run against `ae6ef909` and failed there (the torchrun test did not end), except the zae doctor test, the CUDA test and the unit tests of new helpers.
 
-Not run: NCCL, two GPUs, several computers, the W&B service.
+Validation at `b717c9f0`: installed wheel 845 passed, 81 skipped, 82% coverage (Linux, Python 3.11, torch 2.13). Hosted CI 7/7 on Linux and Windows with Python 3.11 and 3.12. Python 3.12 with torch 2.16: test_mpu.py 87 passed, 7 skipped. The documentation builds and the API import check passes.
+
+Not run: CUDA after these changes, NCCL, two GPUs, several computers, the W&B service.
 
 Next: run `python -m pytest tests/trainer/addons/test_mpu.py -k cuda` on a computer with a GPU, merge to dev on approval, then a run on two GPUs with NCCL before Phase 1 ends.
 
