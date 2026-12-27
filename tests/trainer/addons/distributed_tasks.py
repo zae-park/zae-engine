@@ -36,6 +36,8 @@ class Task(Trainer):
     def train_step(self, batch):
         if self.fault and self.fault[1:] == (rank(), self.progress_checker.consumed_batches):
             self.fail(self.fault[0])
+        if self.fault and (self.fault[0], self.fault[2]) == ("stuck", self.progress_checker.consumed_batches):
+            time.sleep(600)  # like a rank whose communication does not notice the failed one
         x, y = batch
         prediction = self.model(x)
         return {"loss": (prediction - y).square().mean(), "output": prediction}

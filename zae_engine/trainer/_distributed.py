@@ -23,6 +23,7 @@ from torch.utils import data as td
 # What a process has at a batch boundary.
 END, PENDING, EMPTY, BATCH = range(4)
 GRACE = 15.0  # seconds that other processes get to clean up after one failed
+STUCK = 5.0  # seconds after which a process still waiting for the failed one is cleaned up by its watcher
 
 
 class Coordinator:
@@ -248,8 +249,8 @@ def build_class(recipe) -> type:
 class Launch:
     """Files and flags shared by the starting process and its workers."""
 
-    def __init__(self, directory: str, world_size: int, stop):
-        self.directory, self.world_size, self.stop = directory, world_size, stop
+    def __init__(self, directory: str, world_size: int, stop, failed):
+        self.directory, self.world_size, self.stop, self.failed = directory, world_size, stop, failed
 
     def path(self, name: str) -> str:
         return os.path.join(self.directory, name)
@@ -266,13 +267,24 @@ class Launch:
             return stream.read()
 
 
-def _exit_with_parent() -> None:
-    multiprocessing.parent_process().join()
+def _watch(launch: Launch, trainer) -> None:
+    """End this process with the one that started it, and end the add-ons if another rank failed."""
+    parent = multiprocessing.parent_process()
+    while parent.is_alive() and not launch.failed.value:
+        parent.join(0.5)
+    if launch.failed.value:
+        # The communication library does not always notice a lost rank. Python cannot interrupt such a call.
+        parent.join(STUCK)
+        state = trainer._run_state
+        if state is not None and state.abandon(RuntimeError("Another rank failed while this one waited for it.")):
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(1)
+    parent.join()
     os._exit(1)
 
 
 def _worker(rank: int, launch: Launch) -> None:
-    threading.Thread(target=_exit_with_parent, daemon=True).start()
     code = 1
     try:
         # Written by the starting process into a private directory, and loaded on CPU for every rank separately.
@@ -280,6 +292,7 @@ def _worker(rank: int, launch: Launch) -> None:
         cls = build_class(payload["recipe"])
         trainer = cls.__new__(cls)
         trainer.__dict__.update(payload["state"])
+        threading.Thread(target=_watch, args=(launch, trainer), daemon=True).start()
         result = trainer._run_worker(rank, launch, *payload["args"], **payload["kwargs"])
         if rank == 0:
             torch.save(result, launch.path("result"))
@@ -306,7 +319,7 @@ def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
     """
     context = mp.get_context("spawn")
     with tempfile.TemporaryDirectory(prefix="zae-", ignore_cleanup_errors=True) as directory:
-        launch = Launch(directory, world_size, context.RawValue("i", 0))
+        launch = Launch(directory, world_size, context.RawValue("i", 0), context.RawValue("i", 0))
         try:
             torch.save(payload, launch.path("payload"))
         except Exception as e:
@@ -322,6 +335,7 @@ def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
                 processes.append(process)
             _wait(processes, launch, state)
         except BaseException:
+            launch.failed.value = 1
             _finish(processes, GRACE)
             raise
         silent = [
@@ -329,6 +343,7 @@ def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
         ]
         if all(process.exitcode == 0 for process in processes):
             return torch.load(launch.path("result"), map_location="cpu", weights_only=False)
+        launch.failed.value = 1
         _finish(processes, GRACE)
         if state.stop_reason is not None and not os.path.exists(launch.path("started")):
             return None

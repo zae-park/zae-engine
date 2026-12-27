@@ -300,7 +300,10 @@ def test_checkpoint_with_another_number_of_processes(tasks, tmp_path):
 # Failures
 
 
-@pytest.mark.parametrize("kind, message", [("error", "broken on rank 1"), ("exit", "Rank 1 ended with exit code 7")])
+@pytest.mark.parametrize(
+    "kind, message",
+    [("error", "broken on rank 1"), ("exit", "Rank 1 ended with exit code 7"), ("stuck", "broken on rank 1")],
+)
 def test_failure_on_one_rank_ends_all(tasks, tmp_path, kind, message):
     trainer = tasks.make(tasks.Events, events=str(tmp_path / "events"))
     trainer.fault = (kind, 1, 4)
@@ -349,7 +352,7 @@ def run_script(arguments, on_line=lambda process, line: None, timeout=150):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        env={**os.environ, "PYTHONPATH": PATHS, "OMP_NUM_THREADS": "1"},
+        env={**os.environ, "PYTHONPATH": PATHS, "OMP_NUM_THREADS": "1", "USE_LIBUV": "0"},
         **isolated,
     )
 

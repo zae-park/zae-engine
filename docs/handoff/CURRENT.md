@@ -5,7 +5,7 @@ Branch: feat/p1-05-distributed, started from dev `97589a2d`. Not merged, no inde
 - MultiGPUAddon was rewritten. It starts one process per device, or uses those of torchrun. New module trainer/_distributed.py holds launching, sharding and coordination.
 - Training shards are even. Evaluation deals out the original batches without repetition. Rank 0 collects the logs of a pass, computes metric_on_epoch_end and shares the result.
 - Before every batch the ranks exchange their status over a separate Gloo group. Stops, missing batches and dead loader workers are therefore handled at the same batch everywhere.
-- The first failure is raised in the starting process. Other ranks get 15 seconds to clean up.
+- The first failure is raised in the starting process. Other ranks get 15 seconds to clean up. A rank stuck in communication cannot raise, so after 5 seconds a watcher thread runs on_error and cleanup of its add-ons and ends it. The first Windows CI run showed that rank 0 did not clean up there.
 - Checkpoint format 2 adds the random states of ranks 1 and up. Format 1 files still load. Only rank 0 writes files.
 - SignalHandlerAddon works with MultiGPUAddon. The starting process forwards a stop to its workers.
 - Workers leave with os._exit after running exit functions. With a normal interpreter shutdown, a worker sometimes aborted with SIGABRT after its work was done. The abort was seen repeatedly in one test before the change and not after it. Its origin inside torch was not traced.

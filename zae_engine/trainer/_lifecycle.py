@@ -1,5 +1,6 @@
 """Typed add-on contract and the per-run lifecycle driven by Trainer.run."""
 
+import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
 from numbers import Real
@@ -180,6 +181,7 @@ class RunState:
         self.stop_reason: Optional[str] = None
         self.interrupted = False
         self.paused = False
+        self._teardown = threading.Lock()  # taken by whoever ends the add-ons
 
     def context(self, metrics: Optional[Mapping[str, float]] = None) -> TrainingContext:
         progress = self.trainer.progress_checker
@@ -240,7 +242,7 @@ class RunState:
     @contextmanager
     def session(self):
         """Start add-ons, report a stop or an error, and always clean up what was started."""
-        error = None
+        error = mine = None
         try:
             for addon_id, addon in self.addons:
                 self._call(addon_id, addon, "on_start")
@@ -249,19 +251,39 @@ class RunState:
                 self.dispatch("on_stop")
         except BaseException as e:
             error = e
-            for addon_id, addon in self.started:
-                self._guard(error, addon_id, "on_error", lambda: addon.on_error(self.trainer, self.context(), error))
+            mine = self._teardown.acquire(blocking=False)
+            if mine:
+                self._report(error)
             raise
         finally:
-            first = None
-            while self.started:
-                addon_id, addon = self.started.pop()
-                failure = self._guard(
-                    error or first, addon_id, "cleanup", lambda: addon.cleanup(self.trainer, self.context())
-                )
-                first = first or failure
+            if mine is None:
+                mine = self._teardown.acquire(blocking=False)
+            first = self._clean_up(error) if mine else None
             if error is None and first is not None:
                 raise first
+
+    def abandon(self, error: BaseException) -> bool:
+        """End the add-ons from another thread if the session itself is stuck. False if it is already ending."""
+        if not self._teardown.acquire(blocking=False):
+            return False
+        self._report(error)
+        self._clean_up(error)
+        return True
+
+    def _report(self, error: BaseException) -> None:
+        for addon_id, addon in self.started:
+            self._guard(error, addon_id, "on_error", lambda: addon.on_error(self.trainer, self.context(), error))
+
+    def _clean_up(self, error: Optional[BaseException]) -> Optional[BaseException]:
+        """Clean up in reverse order and return the first failure."""
+        first = None
+        while self.started:
+            addon_id, addon = self.started.pop()
+            failure = self._guard(
+                error or first, addon_id, "cleanup", lambda: addon.cleanup(self.trainer, self.context())
+            )
+            first = first or failure
+        return first
 
     def _guard(self, primary, addon_id, event, call):
         """Run a teardown hook without hiding the primary error or skipping later add-ons."""
