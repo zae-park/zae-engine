@@ -51,6 +51,8 @@ class MultiGPUAddon(AddOnBase):
     - Processes started by run need classes and functions defined at the top level of a module, and a script
       with ``if __name__ == "__main__":``. Attributes that a step sets on the trainer are not copied back.
     - If training fails in processes started by run, this trainer keeps its state from before the run.
+    - On Windows, gradients of CUDA models are averaged in CPU memory, because PyTorch crashes otherwise. This is
+      slower, and find_unused_parameters, static_graph and SyncBatchNorm are rejected there.
     - A single device runs in this process.
 
     Examples
@@ -261,8 +263,13 @@ class MultiGPUAddon(AddOnBase):
                     self._distributed, self._silent = coordinator, rank != 0
                     self.log_bar, log_bar = self.log_bar and rank == 0, self.log_bar
                     if self.mode == "train":
+                        through_cpu = distributed.gloo_crashes(device, dist.get_backend())
+                        if through_cpu:
+                            distributed.check_reducible(module, self.ddp_options)
                         ids = [device] if device.type == "cuda" else None
                         self.model = DDP(module, device_ids=ids, **self.ddp_options)
+                        if through_cpu:
+                            self.model.register_comm_hook(world_size, distributed.reduce_on_cpu)
                     super().run(n_epoch, loader, valid_loader, **kwargs)
                     self._sync_buffers()
                     # The next run or a checkpoint continues the random numbers of every rank.

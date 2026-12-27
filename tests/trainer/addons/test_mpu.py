@@ -299,6 +299,24 @@ def test_checkpoint_with_another_number_of_processes(tasks, tmp_path):
     assert (one.progress_checker.completed_epochs, two.progress_checker.completed_epochs) == (2, 3)
 
 
+def test_gradients_averaged_on_cpu_equal_those_of_ddp(tasks, tmp_path):
+    torch.multiprocessing.spawn(tasks.reduced, (str(tmp_path),), nprocs=2)
+
+
+def test_what_crashes_pytorch_on_windows_is_known_or_rejected(monkeypatch):
+    cuda, model = torch.device("cuda:0"), torch.nn.Linear(1, 1)
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert distributed.gloo_crashes(cuda, "gloo") and not distributed.gloo_crashes(CPU, "gloo")
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert not distributed.gloo_crashes(cuda, "gloo")
+    distributed.check_reducible(model, {"find_unused_parameters": False, "gradient_as_bucket_view": True})
+    for option in ("find_unused_parameters", "static_graph"):
+        with pytest.raises(ValueError, match=option):
+            distributed.check_reducible(model, {option: True})
+    with pytest.raises(ValueError, match="SyncBatchNorm"):
+        distributed.check_reducible(torch.nn.Sequential(torch.nn.SyncBatchNorm(1)), {})
+
+
 # Failures
 
 

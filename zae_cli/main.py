@@ -48,8 +48,15 @@ def tree():
 
 @click.command()
 @click.option("--verbose", is_flag=True, help="Show detailed output.")
-def doctor(verbose):
+@click.option("--distributed", is_flag=True, help="Train small models with two processes. Takes about a minute.")
+def doctor(verbose, distributed):
     """Prints the installation status and system information."""
+    if distributed:
+        from .modules.distributed_doctor import run_distributed_doctor
+
+        if not run_distributed_doctor():
+            raise SystemExit(1)
+        return
     run_doctor(verbose=verbose)
 
 

@@ -23,6 +23,8 @@ Code in worker processes does not count towards the coverage figure.
 
 torchrun is tested on Linux only. PyTorch 2.13 cannot start it on Windows (no libuv, USE_LIBUV=0 is ignored), so Windows tests start the processes with the same environment variables.
 
+First GPU run (Windows, RTX 3070, torch 2.13.0+cu130, two processes on one GPU): all three shared cases crashed with 0xC0000005 in the first backward. A script without zae-engine showed that all_reduce of CUDA tensors with Gloo crashes there, while broadcast and averaging in CPU memory work. Windows with CUDA now uses a DDP communication hook that averages in CPU memory. The GPU tests have to be repeated. New command: zae doctor --distributed runs such checks for users and names the culprit.
+
 Not run: NCCL, two GPUs, several machines. test_cuda_training_and_resume has a "shared" variant that puts two processes on one GPU with Gloo, and a "separate" one that needs two GPUs. Known: zae_cli/example_mpu_script.py passes options that no version accepts, and was not changed.
 
 ---

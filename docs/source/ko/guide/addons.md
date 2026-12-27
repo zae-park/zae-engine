@@ -78,7 +78,16 @@ if __name__ == "__main__":
 - 모델은 DDP로 감싸집니다. `train_step`에서 모델의 속성을 쓰려면 `self.model.module`을 사용하세요.
 - 종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 `run`에서 그 오류가 발생합니다.
 - 파일과 W&B 로그는 rank 0만 기록합니다.
+- Windows에서는 PyTorch 2.13이 CUDA 텐서를 합칠 때 비정상 종료되므로 CPU 메모리에서 기울기의 평균을 구합니다. 그만큼 느립니다. Windows CUDA에서는 `find_unused_parameters`, `static_graph`, SyncBatchNorm을 거부하므로 Linux를 사용하세요.
 - 직접 만든 sampler나 batch sampler, IterableDataset을 쓰는 로더는 거부합니다. 이 경우 DistributedSampler를 사용하세요.
+
+먼저 컴퓨터에서 동작하는지 검사해 보세요.
+
+```bash
+zae doctor --distributed
+```
+
+CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패하면 PyTorch와 zae-engine 중 어느 쪽 문제인지 알려 줍니다. GPU가 한 장이면 두 프로세스가 함께 쓰므로 GPU 간 통신은 검사하지 않습니다.
 
 ## W&B 로깅
 

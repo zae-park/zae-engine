@@ -200,6 +200,35 @@ def seed_everything(seed: int) -> None:
     torch.manual_seed(seed)  # also seeds CUDA
 
 
+def gloo_crashes(device: torch.device, backend: str) -> bool:
+    """
+    Whether summing tensors on this device ends the process.
+
+    all_reduce of CUDA tensors with Gloo is an access violation in PyTorch 2.13 for Windows. NCCL does not exist there.
+    """
+    return sys.platform == "win32" and device.type == "cuda" and "gloo" in backend
+
+
+def check_reducible(model: torch.nn.Module, ddp_options: dict) -> None:
+    """Reject what sums CUDA tensors outside of the gradients, where reduce_on_cpu cannot help."""
+    used = [name for name in ("find_unused_parameters", "static_graph") if ddp_options.get(name)]
+    if any(isinstance(module, torch.nn.SyncBatchNorm) for module in model.modules()):
+        used.append("SyncBatchNorm")
+    if used:
+        raise ValueError(f"{' and '.join(used)} would crash PyTorch on Windows with CUDA. Use Linux instead.")
+
+
+def reduce_on_cpu(world_size: int, bucket) -> torch.futures.Future[torch.Tensor]:
+    """Communication hook of DDP that averages gradients in CPU memory."""
+    gradient = bucket.buffer()
+    total = gradient.cpu()
+    dist.all_reduce(total)
+    gradient.copy_(total.div_(world_size))
+    future = torch.futures.Future()
+    future.set_result(gradient)
+    return future
+
+
 def track_updates(optimizer) -> None:
     """Restore the wrapper of step that a scheduler installed, which pickling drops. Schedulers warn without it."""
     step = optimizer.step

@@ -11,6 +11,7 @@ import torch.distributed as dist
 from torch.utils.data import DataLoader, TensorDataset
 
 from zae_engine.trainer import Trainer
+from zae_engine.trainer import _distributed as distributed
 from zae_engine.trainer.addons import (
     AddOnSpec,
     LifecycleAddon,
@@ -177,6 +178,23 @@ def launched(path):
     resumed.run(2, loader(shuffle=True), loader(18, 5))
     with open(os.path.join(path, f"launched{os.environ['RANK']}"), "w") as stream:
         json.dump([outcome(full), outcome(resumed)], stream)
+
+
+def reduced(rank, path):
+    """Compare gradients averaged by DDP and in CPU memory."""
+    store = dist.FileStore(os.path.join(path, "store"), 2)
+    dist.init_process_group("gloo", store=store, rank=rank, world_size=2)
+    gradients = []
+    for hook in (False, True):
+        model = torch.nn.Linear(3, 1)
+        torch.nn.init.ones_(model.weight)
+        model = torch.nn.parallel.DistributedDataParallel(model)
+        if hook:
+            model.register_comm_hook(2, distributed.reduce_on_cpu)
+        model(torch.full((2, 3), rank + 1.0)).sum().backward()
+        gradients.append(model.module.weight.grad)
+    assert torch.equal(*gradients) and gradients[0].tolist() == [[3.0] * 3]
+    dist.destroy_process_group()
 
 
 class Announce(LifecycleAddon):

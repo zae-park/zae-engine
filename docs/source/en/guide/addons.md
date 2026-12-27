@@ -78,7 +78,16 @@ You can also start the script with `torchrun --nproc-per-node=2 train.py`. Pass 
 - The model is wrapped in DDP. Use `self.model.module` in `train_step` to reach its attributes.
 - All processes stop together after a signal or a stop request. If one fails, all end, and `run` raises its error.
 - Files and W&B logs are written by rank 0 only.
+- On Windows, gradients are averaged in CPU memory, because PyTorch 2.13 crashes when it sums CUDA tensors there. This is slower. `find_unused_parameters`, `static_graph` and SyncBatchNorm are rejected on Windows with CUDA. Use Linux for them.
 - Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Use a DistributedSampler for them.
+
+Check your computer first:
+
+```bash
+zae doctor --distributed
+```
+
+It trains small models with two processes, on the CPU and on your GPUs, and tells whether a failure comes from PyTorch or from zae-engine. With a single GPU, both processes share it, so communication between GPUs is not checked.
 
 ## W&B logging
 
