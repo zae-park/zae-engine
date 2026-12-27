@@ -20,7 +20,7 @@ CNNBase accepts any block that is called as `block(ch_in, ch_out, stride=..., gr
 
 AutoEncoder uses the same blocks. `layers` sets the number of stages and the blocks in each. Every stage halves the resolution, so the input size should be divisible by `2 ** len(layers)`.
 
-With `skip_connect=True`, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block can offer the first variant with a parameter `return_feature` in its forward method, which then returns the output and the feature.
+With `skip_connect=True`, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block uses the first variant if it has a layer named `relu2`, which must come before downsampling. Otherwise the second is used.
 
 To change what happens between encoder and decoder, use `encode` and `decode`:
 

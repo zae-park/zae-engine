@@ -1,5 +1,7 @@
 """Stages, blocks and features of AutoEncoder and VAE."""
 
+import copy
+import pickle
 from functools import partial
 
 import pytest
@@ -69,8 +71,56 @@ def test_subclass_with_hooks_of_the_former_release():
 
     former, current = build(cls=Former, skip_connect=True).eval(), build(skip_connect=True).eval()
     assert torch.equal(former(X), current(X))
+    assert current.feature_vectors == []
     current.remove_hooks()
-    assert torch.equal(former(X), current(X)) and current.feature_vectors == []
+    with pytest.raises(RuntimeError, match="remove_hooks"):
+        current(X)
+
+
+class Scaled(UNetBlock):
+    def forward(self, x):
+        return 0.5 * super().forward(x)
+
+
+class Independent(torch.nn.Module):
+    """Not a subclass, but with the layers that release 0.7.6 required."""
+
+    def __init__(self, ch_in, ch_out, stride=1, groups=1, norm_layer=nn.BatchNorm2d):
+        super().__init__()
+        self.conv = nn.Conv2d(ch_in, ch_out, 3, padding=1, groups=groups)
+        self.relu2 = nn.ReLU()
+        self.pool = nn.MaxPool2d(stride, stride)
+
+    def forward(self, x):
+        return self.pool(self.relu2(self.conv(x)))
+
+
+@pytest.mark.parametrize("block", [Scaled, Independent, partial(Scaled)])
+def test_custom_unet_blocks_keep_the_architecture_of_the_former_release(block):
+    model = build(block, (1, 1, 1, 1), skip_connect=True)
+    inputs = [next(m for m in stage.modules() if isinstance(m, nn.Conv2d)).in_channels for stage in model.decoder]
+    assert inputs == [64, 32, 16, 8]
+    assert model(X).shape == (2, 1, 32, 32)
+
+
+def test_changes_and_hooks_of_the_encoder_are_used():
+    model = build(skip_connect=True).eval()
+    calls, reference = [], model(X)
+    for module in (model.encoder, model.encoder.body, model.encoder.body[0], model.encoder.body[0][0]):
+        module.register_forward_hook(lambda module, args, output: calls.append(type(output)))
+    assert torch.equal(model(X), reference) and calls == [torch.Tensor] * 4
+    model.encoder.stem = nn.Conv2d(3, 3, 1)
+    assert not torch.allclose(model(X), reference)
+
+
+def test_copies_and_exports():
+    model = build(skip_connect=True).eval()
+    reference = model(X)
+    assert torch.equal(copy.deepcopy(model)(X), reference) and model.feature_vectors == []
+    assert torch.equal(pickle.loads(pickle.dumps(model))(X), reference)
+    assert torch.allclose(torch.export.export(model, (X,)).module()(X), reference)
+    assert torch.allclose(torch.compile(model, backend="eager")(X), reference)
+    assert torch.allclose(torch.jit.trace(model, X)(X), reference)
 
 
 @pytest.mark.parametrize("skip_connect", [False, True])

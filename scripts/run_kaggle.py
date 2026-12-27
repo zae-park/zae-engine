@@ -96,6 +96,18 @@ def wait(api, kernel: str, limit: float = WAIT_LIMIT, poll: float = POLL) -> str
     return "TIMEOUT"
 
 
+def fetch_log(api, kernel: str, attempts: int = 5) -> str:
+    """Return the log. A failed request must not waste a finished run."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return read_log(api.kernels_logs(kernel))
+        except Exception as e:
+            if attempt == attempts:
+                raise
+            print(f"No log: {type(e).__name__}", flush=True)
+            time.sleep(30)
+
+
 def main(api, commit: str) -> int:
     user = api.get_config_value("username")
     if not user:
@@ -110,7 +122,7 @@ def main(api, commit: str) -> int:
     # Without the version, Kaggle could still report the run before this one.
     kernel = f"{user}/{NAME}/{pushed.version_number}"
     status = wait(api, kernel)
-    log = "" if status == "TIMEOUT" else read_log(api.kernels_logs(kernel))
+    log = "" if status == "TIMEOUT" else fetch_log(api, kernel)
     print(log)
     passed = status == "COMPLETE" and f"PASSED {commit}" in log.splitlines()
     print(f"Kaggle: {status}, tests {'passed' if passed else 'did not pass'}")

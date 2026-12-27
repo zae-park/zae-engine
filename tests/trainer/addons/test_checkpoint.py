@@ -453,6 +453,8 @@ def test_partial_epoch_is_not_saved_as_a_checkpoint(tmp_path, fail):
         trainer.run(2, train)
     assert trainer.progress_checker.optimizer_updates == 8
     content = (tmp_path / "resume.ckpt").read_bytes()
+    if fail:
+        trainer.run(1, [])  # an epoch without data does not finish the earlier one
     with pytest.raises(CheckpointError, match="between two epochs"):
         trainer.save_checkpoint()
     assert (tmp_path / "resume.ckpt").read_bytes() == content

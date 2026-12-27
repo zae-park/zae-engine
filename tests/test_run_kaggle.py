@@ -57,6 +57,19 @@ def test_other_results_fail(statuses, output):
     assert script.main(FakeKaggle(statuses, output), "abc") == 1
 
 
+def test_log_download_is_repeated():
+    api = FakeKaggle(["COMPLETE"], ["PASSED abc\n"])
+    download, failures = api.kernels_logs, [OSError(), OSError()]
+
+    def flaky(kernel):
+        if failures:
+            raise failures.pop()
+        return download(kernel)
+
+    api.kernels_logs = flaky
+    assert script.main(api, "abc") == 0
+
+
 def test_refused_and_unreachable_runs_fail(monkeypatch):
     assert script.main(FakeKaggle([], [], error="quota"), "abc") == 1
     with pytest.raises(OSError):

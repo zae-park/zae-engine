@@ -1,6 +1,6 @@
 # Migrating from 0.7.6
 
-This page lists what changes for Trainer code written for release 0.7.6 when you upgrade to 0.8.0.
+This page lists what changes for code written for release 0.7.6 when you upgrade to 0.8.0.
 
 Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.
 
@@ -32,6 +32,7 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | `dilation` of CNNBase and AutoEncoder is ignored, and BasicBlock and Bottleneck fail with it | It is applied in every block. Weight shapes stay the same, but outputs change | Pass 1 for models trained with 0.7.6 |
 | AutoEncoder needs exactly four stages, and skip connections need UNetBlock | Any number of stages and any [block](models.md) work | Nothing |
 | The bottleneck of AutoEncoder ignores `groups` and `norm_layer` | It uses them | Models saved with other values than the defaults do not load. Train them again |
+| `encoder.fc` of AutoEncoder is trainable, although it does not affect the output | It is frozen, because distributed training would fail | Before you use the encoder as a classifier, call `model.encoder.fc.requires_grad_(True)`. Do the same before creating the optimizer if you load an old optimizer state that only covers trainable parameters |
 | Subclasses of AutoEncoder collect features in `feature_vectors` | That still works. `encode` and `decode` are simpler | See [models](models.md) |
 | `resnet50(pretrained=True)` and the other ResNets fail with recent torchvision, or keep random biases and give other results than torchvision | They load and give the results of torchvision | Nothing |
 | Epochs without data count | They do not | Nothing |

@@ -64,3 +64,18 @@ Dev review evidence: current source SHA, dependency graph/pins, exact environmen
 | Pillow CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 | 2026-12-26, by the maintainer | 2027-01-25 | No fixed release. The package does not use ImageMath and image_from_url rejects the triggering pixels. |
 
 This supersedes the earlier statements that no exception was authorized, for this advisory only. The audit workflow enforces the end date and still fails on any other finding. Remove the exception as soon as a fixed Pillow release is adopted. Extending it needs a new approval. It does not authorize a main or PyPI release.
+
+## Independent review before 0.8.0 (2026-12-27)
+
+A reviewer who had not written the code examined `f9fc1d16`: 54 attempts to load malicious or damaged files, the temporary files of distributed training, image downloads, the workflows, fresh dependency resolutions on Python 3.11 and 3.12, the commits and the built packages. No code ran through a default load path, and the only advisory was the approved one for Pillow.
+
+One finding blocked the release and is fixed on fix/release-0.8.0-review: pretrained ResNets called torchvision with wrong arguments. The call failed, and the obvious correction would have loaded pickle files without `weights_only=True`. Also fixed: malformed fields in checkpoints, non-atomic image files, the Kaggle token visible to a whole job, unpinned third-party actions in jobs with secrets, and too low version floors of scikit-learn and tqdm.
+
+Known and accepted for 0.8.0:
+
+- Processes started by `run` exchange gradients and Python objects over unauthenticated sockets of PyTorch. Use distributed training only in a trusted network. With `init_method="tcp://..."`, PyTorch also listens on all interfaces.
+- `load_state` can apply the model before an optimizer file with a wrong structure fails. `load_checkpoint` rolls back.
+- `timeout` of image_from_url applies to each socket operation, not to the whole download.
+- Old fsspec versions with an advisory satisfy the declared range. New installations get a fixed one.
+- code_review_gpt.yml would pass secrets to a third-party action on a comment by anyone if its trigger, which never fires at present, were repaired. The maintainer decides whether to remove it.
+- main has no required status checks. PyPI uses a long-lived token instead of Trusted Publishing.

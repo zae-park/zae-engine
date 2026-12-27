@@ -41,7 +41,7 @@ Gate: installed-wheel CPU CI, coverage >=75% with 80% target, combination/resume
 Started on 2026-12-27 at the user's request, before the Phase 1 exit. The missing two-GPU evidence and the main and PyPI hold are unchanged.
 - [ ] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility.
 - [x] Fix CNNBase dilation and custom block contracts. Merged to dev on 2026-12-27.
-- [ ] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Implemented on feat/p2-02-autoencoder, not merged. HookManager is not needed, because features no longer depend on hooks.
+- [x] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Merged to dev on 2026-12-27. HookManager is not needed, because encode returns the features.
 - [ ] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests.
 Gate: representative model construction, forward and customization tests; no implied semantic equivalence across dimensions.
 

@@ -32,6 +32,7 @@
 | CNNBase와 AutoEncoder가 `dilation`을 무시하고, BasicBlock과 Bottleneck은 이 값을 쓰면 실패 | 모든 블록에 적용. 가중치 모양은 같지만 출력이 달라짐 | 0.7.6에서 학습한 모델에는 1 전달 |
 | AutoEncoder는 단계가 정확히 4개여야 하고 skip 연결은 UNetBlock에서만 동작 | 단계 수에 제한이 없고 모든 [블록](models.md)에서 동작 | 없음 |
 | AutoEncoder의 bottleneck이 `groups`와 `norm_layer`를 무시 | 지정한 값을 사용 | 기본값이 아닌 설정으로 저장한 모델은 불러올 수 없으므로 다시 학습 |
+| AutoEncoder의 `encoder.fc`는 출력에 영향이 없는데도 학습 대상 | 분산 학습이 실패하지 않도록 고정됨 | 인코더를 분류기로 쓰려면 먼저 `model.encoder.fc.requires_grad_(True)` 호출. 학습 대상 파라미터만 담은 이전 옵티마이저 상태를 불러올 때도 옵티마이저를 만들기 전에 호출 |
 | AutoEncoder를 상속한 클래스가 `feature_vectors`로 특징을 수집 | 그대로 동작하지만 `encode`와 `decode`가 더 간단 | [모델 안내](models.md) 참고 |
 | `resnet50(pretrained=True)`을 비롯한 ResNet이 최신 torchvision에서 실패하거나, bias가 무작위로 남아 torchvision과 결과가 다름 | 정상적으로 불러오고 torchvision과 결과가 같음 | 없음 |
 | 데이터가 없는 에포크도 셈 | 세지 않음 | 없음 |

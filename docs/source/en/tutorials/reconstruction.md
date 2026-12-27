@@ -8,7 +8,7 @@ For reconstruction the target is the clean observation itself, rather than a cla
 | Clean target | (B, 1, 32, 32) | Reference image |
 | Reconstruction | (B, 1, 32, 32) | Estimated clean image |
 
-Build an [AutoEncoder](../api/models/AutoEncoder) without skip connections using the existing four-stage contract. Its bottleneck currently assumes four stages; changing the stage count arbitrarily is outside this verified example. The sigmoid output is appropriate for the generated values in [0, 1].
+Build an [AutoEncoder](../api/models/AutoEncoder) without skip connections. `layers` sets the number of stages, and each stage halves the resolution. The sigmoid output is appropriate for the generated values in [0, 1].
 
 ```{literalinclude} /examples/reconstruction.py
 :language: python
