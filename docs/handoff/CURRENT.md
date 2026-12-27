@@ -15,7 +15,7 @@ Validation (Linux, Python 3.11, torch 2.13, two CPU processes with Gloo): update
 
 scripts/run_cpu.py now has a main guard. Without it every worker started the whole suite again and memory ran out. At `d7c9d151`: installed wheel 807 passed, 80 skipped, 82.28%, and hosted CI 7/7 on Linux and Windows with Python 3.11 and 3.12. Python 3.12 with torch 2.16 passed test_mpu.py (74 passed, 6 skipped) at an earlier state of the branch.
 
-Next: run test_cuda_training_and_resume on a GPU, review, merge to dev on approval, then a run on two GPUs with NCCL.
+Next: review, merge to dev on approval, then a run on two GPUs with NCCL.
 
 On Ubuntu CI, one SIGINT run failed with FileNotFoundError from the socket of a loader worker. Such errors after a stop now end the run normally, also with one process. The exact order of events was not reproduced locally.
 
@@ -23,7 +23,7 @@ Code in worker processes does not count towards the coverage figure.
 
 torchrun is tested on Linux only. PyTorch 2.13 cannot start it on Windows (no libuv, USE_LIBUV=0 is ignored), so Windows tests start the processes with the same environment variables.
 
-First GPU run (Windows, RTX 3070, torch 2.13.0+cu130, two processes on one GPU): all three shared cases crashed with 0xC0000005 in the first backward. A script without zae-engine showed that all_reduce of CUDA tensors with Gloo crashes there, while broadcast and averaging in CPU memory work. Windows with CUDA now uses a DDP communication hook that averages in CPU memory. The GPU tests have to be repeated. New command: zae doctor --distributed runs such checks for users and names the culprit.
+First GPU run (Windows, RTX 3070, torch 2.13.0+cu130, two processes on one GPU): all three shared cases crashed with 0xC0000005 in the first backward. A script without zae-engine showed that all_reduce of CUDA tensors with Gloo crashes there, while broadcast and averaging in CPU memory work. Windows with CUDA now uses a DDP communication hook that averages in CPU memory. At `a94ceec6` the user repeated them on the same computer: fp32, fp16 and bf16 passed with resume (3 passed, 3 skipped for lack of a second GPU), and zae doctor --distributed reported the two PyTorch failures and a working MultiGPUAddon. New command: zae doctor --distributed runs such checks for users and names the culprit.
 
 Not run: NCCL, two GPUs, several machines. test_cuda_training_and_resume has a "shared" variant that puts two processes on one GPU with Gloo, and a "separate" one that needs two GPUs. Known: zae_cli/example_mpu_script.py passes options that no version accepts, and was not changed.
 

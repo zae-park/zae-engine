@@ -8,7 +8,7 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | --- | --- | --- |
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resumes from the end of an epoch only |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU, not with several GPUs |
-| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with CPU processes. Not yet run on several GPUs |
+| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with two processes on the CPU and on one shared GPU. Not yet run on several GPUs |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B logging | Needs the web_log extra. Tested offline, not against the service |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Several processes need MultiGPUAddon |
 
