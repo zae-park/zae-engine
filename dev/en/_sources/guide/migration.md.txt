@@ -30,6 +30,9 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | `weight_buffer["weight"]` has an entry per improvement | It only holds the best weights | Nothing |
 | A NaN loss can become the best loss | It never does | Nothing |
 | `dilation` of CNNBase and AutoEncoder is ignored, and BasicBlock and Bottleneck fail with it | It is applied in every block. Weight shapes stay the same, but outputs change | Pass 1 for models trained with 0.7.6 |
+| AutoEncoder needs exactly four stages, and skip connections need UNetBlock | Any number of stages and any [block](models.md) work | Nothing |
+| The bottleneck of AutoEncoder ignores `groups` and `norm_layer` | It uses them | Models saved with other values than the defaults do not load. Train them again |
+| Subclasses of AutoEncoder collect features in `feature_vectors` | That still works. `encode` and `decode` are simpler | See [models](models.md) |
 | Epochs without data count | They do not | Nothing |
 
 Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.

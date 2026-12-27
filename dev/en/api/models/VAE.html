@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / ab66391a249b">
+      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
   0.7.6 / dev
 </span></div>
     
@@ -635,13 +635,14 @@
 <li><p><strong>ch_in</strong> (<em>int</em>) – Number of input channels.</p></li>
 <li><p><strong>ch_out</strong> (<em>int</em>) – Number of output channels.</p></li>
 <li><p><strong>width</strong> (<em>int</em>) – Base width for the encoder and decoder layers.</p></li>
-<li><p><strong>layers</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em>) – Number of blocks in each stage of the encoder and decoder.</p></li>
+<li><p><strong>layers</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em>) – Number of blocks in each stage of the encoder and decoder. The number of stages is free. Every stage halves
+the resolution, so the input size should be divisible by 2 ** len(layers).</p></li>
 <li><p><strong>encoder_output_shape</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em>) – The shape of the encoder’s output (excluding batch size), e.g., [channels, height, width].</p></li>
 <li><p><strong>condition_dim</strong> (<em>int</em><em>, </em><em>optional</em>) – Dimension of the condition vector (e.g., number of classes for one-hot encoding). Default is None.</p></li>
-<li><p><strong>groups</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of groups for group normalization in the block. Default is 1.</p></li>
+<li><p><strong>groups</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of groups for the convolutions of the blocks. Default is 1.</p></li>
 <li><p><strong>dilation</strong> (<em>int</em><em>, </em><em>optional</em>) – Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.</p></li>
 <li><p><strong>norm_layer</strong> (<em>Callable</em><em>[</em><em>...</em><em>, </em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Normalization layer to use. Default is <cite>nn.BatchNorm2d</cite>.</p></li>
-<li><p><strong>skip_connect</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, adds skip connections for U-Net style. Default is False.</p></li>
+<li><p><strong>skip_connect</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, adds skip connections for U-Net style. Default is False. See Notes of AutoEncoder.</p></li>
 <li><p><strong>latent_dim</strong> (<em>int</em><em>, </em><em>optional</em>) – Dimension of the latent space. Default is 128.</p></li>
 </ul>
 </dd>
@@ -650,7 +651,7 @@
 <li><p><strong>encoder</strong> (<em>nn.Module</em>) – The encoder module that encodes the input image.</p></li>
 <li><p><strong>bottleneck</strong> (<em>nn.Module</em>) – The bottleneck layer between the encoder and decoder.</p></li>
 <li><p><strong>decoder</strong> (<em>nn.ModuleList</em>) – The decoder module that reconstructs the input image.</p></li>
-<li><p><strong>feature_vectors</strong> (<em>list</em>) – Stores intermediate feature maps for skip connections when <cite>skip_connect</cite> is True.</p></li>
+<li><p><strong>feature_vectors</strong> (<em>list</em>) – Filled by hooks when a subclass calls <cite>self.encoder(x)</cite>. Kept for subclasses written for release 0.7.6.</p></li>
 <li><p><strong>up_pools</strong> (<em>nn.ModuleList</em>) – List of transposed convolution layers for upsampling in the decoder.</p></li>
 <li><p><strong>fc</strong> (<em>nn.Conv2d</em>) – The final output convolutional layer.</p></li>
 <li><p><strong>sig</strong> (<em>nn.Sigmoid</em>) – Sigmoid activation function for the output.</p></li>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ab66391a249b">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f9fc1d166b0b">
   0.7.6 / 개발
 </span></div>
     
@@ -673,17 +673,20 @@
 </ol>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.nn_night.blocks.unet_block.UNetBlock.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.nn_night.blocks.unet_block.UNetBlock.forward" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_feature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.nn_night.blocks.unet_block.UNetBlock.forward" title="Link to this definition">#</a></dt>
 <dd><p>Forward pass for the UNetBlock.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<em>Tensor</em>) – Input tensor.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<em>Tensor</em>) – Input tensor.</p></li>
+<li><p><strong>return_feature</strong> (<em>bool</em><em>, </em><em>optional</em>) – Also return the tensor before downsampling, which a U-Net passes to its decoder. Default is False.</p></li>
+</ul>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
-<dd class="field-even"><p>Output tensor after applying the block operations.</p>
+<dd class="field-even"><p>Output tensor after applying the block operations, and the tensor before downsampling if requested.</p>
 </dd>
 <dt class="field-odd">반환 형식<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Tensor</p>
+<dd class="field-odd"><p>Tensor or Tuple[Tensor, Tensor]</p>
 </dd>
 </dl>
 </dd></dl>

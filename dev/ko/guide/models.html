@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ab66391a249b">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f9fc1d166b0b">
   0.7.6 / 개발
 </span></div>
     
@@ -497,6 +497,18 @@
 <span id="직접-만든-블록-사용하기"></span><h2>직접 만든 블록 사용하기<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>CNNBase는 <code class="docutils literal notranslate"><span class="pre">block(ch_in,</span> <span class="pre">ch_out,</span> <span class="pre">stride=...,</span> <span class="pre">groups=...,</span> <span class="pre">norm_layer=...)</span></code>로 호출할 수 있는 블록을 모두 받습니다. 블록은 <code class="docutils literal notranslate"><span class="pre">ch_out</span> <span class="pre">*</span> <span class="pre">expansion</span></code>개의 채널을 반환하고 해상도를 <code class="docutils literal notranslate"><span class="pre">stride</span></code>만큼 줄여야 합니다. <code class="docutils literal notranslate"><span class="pre">expansion</span></code>이 1이 아니면 클래스 속성으로 지정하세요.</p>
 <p><code class="docutils literal notranslate"><span class="pre">dilation</span></code>은 출력 모양과 파라미터 수를 바꾸지 않고 모든 블록의 수용 영역을 넓힙니다. 값이 1이 아닐 때만 블록에 전달되며, 이 인자를 받지 않는 블록에서는 TypeError가 발생합니다.</p>
+</section>
+<section id="autoencoder-u-net">
+<span id="autoencoder와-u-net"></span><h2>AutoEncoder와 U-Net<a class="headerlink" href="#autoencoder-u-net" title="Link to this heading">#</a></h2>
+<p>AutoEncoder도 같은 블록을 사용합니다. <code class="docutils literal notranslate"><span class="pre">layers</span></code>로 단계 수와 단계별 블록 수를 정합니다. 단계마다 해상도가 절반으로 줄어들므로 입력 크기는 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>로 나누어떨어져야 합니다.</p>
+<p><code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>이면 디코더의 각 단계가 해상도가 같은 인코더 특징을 함께 받습니다. UNetBlock에서는 U-Net처럼 각 단계 첫 블록의 풀링 전 출력을 사용하고, 다른 블록에서는 그 단계의 입력을 사용합니다. 직접 만든 블록에서 첫 번째 방식을 쓰려면 forward 메서드에 <code class="docutils literal notranslate"><span class="pre">return_feature</span></code> 인자를 추가하고, 이 값이 참일 때 출력과 특징을 함께 반환하세요.</p>
+<p>인코더와 디코더 사이의 동작을 바꾸려면 <code class="docutils literal notranslate"><span class="pre">encode</span></code>와 <code class="docutils literal notranslate"><span class="pre">decode</span></code>를 사용합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
+        <span class="n">feature</span><span class="p">,</span> <span class="n">skips</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
+</pre></div>
+</div>
 <p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다. <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a>는 구조 변환 도구이며, 다른 차원으로 변환한 가중치 및 출력이 의미적으로 동등하다고 가정하지 않습니다.</p>
 <p><a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">독립 컴포넌트 튜토리얼</span></a>에서는 Trainer 없이 CPU CNN을 생성합니다.</p>
 </section>
@@ -559,6 +571,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">직접 만든 블록 사용하기</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-u-net">AutoEncoder와 U-Net</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">검증된 연구 예제</a></li>
 </ul>
   </nav></div>

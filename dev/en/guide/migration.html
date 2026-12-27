@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / ab66391a249b">
+      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
   0.7.6 / dev
 </span></div>
     
@@ -567,7 +567,19 @@
 <td><p>It is applied in every block. Weight shapes stay the same, but outputs change</p></td>
 <td><p>Pass 1 for models trained with 0.7.6</p></td>
 </tr>
-<tr class="row-even"><td><p>Epochs without data count</p></td>
+<tr class="row-even"><td><p>AutoEncoder needs exactly four stages, and skip connections need UNetBlock</p></td>
+<td><p>Any number of stages and any <a class="reference internal" href="models.html"><span class="std std-doc">block</span></a> work</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>The bottleneck of AutoEncoder ignores <code class="docutils literal notranslate"><span class="pre">groups</span></code> and <code class="docutils literal notranslate"><span class="pre">norm_layer</span></code></p></td>
+<td><p>It uses them</p></td>
+<td><p>Models saved with other values than the defaults do not load. Train them again</p></td>
+</tr>
+<tr class="row-even"><td><p>Subclasses of AutoEncoder collect features in <code class="docutils literal notranslate"><span class="pre">feature_vectors</span></code></p></td>
+<td><p>That still works. <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">decode</span></code> are simpler</p></td>
+<td><p>See <a class="reference internal" href="models.html"><span class="std std-doc">models</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Epochs without data count</p></td>
 <td><p>They do not</p></td>
 <td><p>Nothing</p></td>
 </tr>

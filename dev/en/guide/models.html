@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / ab66391a249b">
+      <div class="navbar-item"><span class="zae-version" title="dev / f9fc1d166b0b">
   0.7.6 / dev
 </span></div>
     
@@ -496,6 +496,18 @@
 <h2>Your own block<a class="headerlink" href="#your-own-block" title="Link to this heading">#</a></h2>
 <p>CNNBase accepts any block that is called as <code class="docutils literal notranslate"><span class="pre">block(ch_in,</span> <span class="pre">ch_out,</span> <span class="pre">stride=...,</span> <span class="pre">groups=...,</span> <span class="pre">norm_layer=...)</span></code>, returns <code class="docutils literal notranslate"><span class="pre">ch_out</span> <span class="pre">*</span> <span class="pre">expansion</span></code> channels and divides the resolution by <code class="docutils literal notranslate"><span class="pre">stride</span></code>. Set the class attribute <code class="docutils literal notranslate"><span class="pre">expansion</span></code> if it is not 1.</p>
 <p><code class="docutils literal notranslate"><span class="pre">dilation</span></code> widens the receptive field of every block without changing output shapes or the number of parameters. It is only passed to blocks if it is not 1. A block without this parameter then raises TypeError.</p>
+</section>
+<section id="autoencoder-and-u-net">
+<h2>AutoEncoder and U-Net<a class="headerlink" href="#autoencoder-and-u-net" title="Link to this heading">#</a></h2>
+<p>AutoEncoder uses the same blocks. <code class="docutils literal notranslate"><span class="pre">layers</span></code> sets the number of stages and the blocks in each. Every stage halves the resolution, so the input size should be divisible by <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block can offer the first variant with a parameter <code class="docutils literal notranslate"><span class="pre">return_feature</span></code> in its forward method, which then returns the output and the feature.</p>
+<p>To change what happens between encoder and decoder, use <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">decode</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
+        <span class="n">feature</span><span class="p">,</span> <span class="n">skips</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
+</pre></div>
+</div>
 <p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Study their constructor and output contracts before replacing blocks. The <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
 </section>
@@ -558,6 +570,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-and-u-net">AutoEncoder and U-Net</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
 </ul>
   </nav></div>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ab66391a249b">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f9fc1d166b0b">
   0.7.6 / 개발
 </span></div>
     
@@ -636,11 +636,12 @@
 <li><p><strong>ch_in</strong> (<em>int</em>) – Number of input channels.</p></li>
 <li><p><strong>ch_out</strong> (<em>int</em>) – Number of output channels.</p></li>
 <li><p><strong>width</strong> (<em>int</em>) – Base width for the encoder and decoder layers.</p></li>
-<li><p><strong>layers</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em>) – Number of blocks in each stage of the encoder and decoder.</p></li>
-<li><p><strong>groups</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of groups for group normalization in the block. Default is 1.</p></li>
+<li><p><strong>layers</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em>) – Number of blocks in each stage of the encoder and decoder. The number of stages is free. Every stage halves
+the resolution, so the input size should be divisible by 2 ** len(layers).</p></li>
+<li><p><strong>groups</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of groups for the convolutions of the blocks. Default is 1.</p></li>
 <li><p><strong>dilation</strong> (<em>int</em><em>, </em><em>optional</em>) – Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.</p></li>
 <li><p><strong>norm_layer</strong> (<em>Callable</em><em>[</em><em>...</em><em>, </em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Normalization layer to use. Default is <cite>nn.BatchNorm2d</cite>.</p></li>
-<li><p><strong>skip_connect</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, adds skip connections for U-Net style. Default is False.</p></li>
+<li><p><strong>skip_connect</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, adds skip connections for U-Net style. Default is False. See Notes.</p></li>
 </ul>
 </dd>
 <dt class="field-even">변수<span class="colon">:</span></dt>
@@ -648,14 +649,57 @@
 <li><p><strong>encoder</strong> (<em>nn.Module</em>) – The encoder module that encodes the input image.</p></li>
 <li><p><strong>bottleneck</strong> (<em>nn.Module</em>) – The bottleneck layer between the encoder and decoder.</p></li>
 <li><p><strong>decoder</strong> (<em>nn.ModuleList</em>) – The decoder module that reconstructs the input image.</p></li>
-<li><p><strong>feature_vectors</strong> (<em>list</em>) – Stores intermediate feature maps for skip connections when <cite>skip_connect</cite> is True.</p></li>
+<li><p><strong>feature_vectors</strong> (<em>list</em>) – Filled by hooks when a subclass calls <cite>self.encoder(x)</cite>. Kept for subclasses written for release 0.7.6.</p></li>
 <li><p><strong>up_pools</strong> (<em>nn.ModuleList</em>) – List of transposed convolution layers for upsampling in the decoder.</p></li>
 <li><p><strong>fc</strong> (<em>nn.Conv2d</em>) – The final output convolutional layer.</p></li>
 <li><p><strong>sig</strong> (<em>nn.Sigmoid</em>) – Sigmoid activation function for the output.</p></li>
-<li><p><strong>hook_handles</strong> (<em>OrderedDict</em>) – List of hook handles for encoder and bottleneck hooks.</p></li>
+<li><p><strong>hook_handles</strong> (<em>OrderedDict</em>) – Handles of the hooks that fill <cite>feature_vectors</cite>. <cite>encode</cite> and <cite>forward</cite> do not need them.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">참고</p>
+<p>Blocks follow the contract in <cite>CNNBase</cite>. With <cite>skip_connect</cite>, each decoder stage also receives a feature of the
+encoder with the same resolution. If forward of the block has the parameter <cite>return_feature</cite>, as in UNetBlock, this
+is the output of the first block of a stage before downsampling. For other blocks it is the input of the stage.</p>
+<p>To change what happens between encoder and decoder, override forward and use <cite>encode</cite> and <cite>decode</cite>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.models.AutoEncoder.decode">
+<span class="sig-name descname"><span class="pre">decode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skips</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.models.AutoEncoder.decode" title="Link to this definition">#</a></dt>
+<dd><p>Run the decoder and the output layer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<em>torch.Tensor</em>) – The output of the bottleneck.</p></li>
+<li><p><strong>skips</strong> (<em>Sequence</em><em>[</em><em>Tensor</em><em>]</em><em>, </em><em>optional</em>) – The features returned by encode.</p></li>
+</ul>
+</dd>
+<dt class="field-even">반환<span class="colon">:</span></dt>
+<dd class="field-even"><p>The reconstructed output tensor. Shape: (batch_size, channels, height, width).</p>
+</dd>
+<dt class="field-odd">반환 형식<span class="colon">:</span></dt>
+<dd class="field-odd"><p>torch.Tensor</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.models.AutoEncoder.encode">
+<span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.models.AutoEncoder.encode" title="Link to this definition">#</a></dt>
+<dd><p>Run the encoder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<em>torch.Tensor</em>) – The input tensor. Shape: (batch_size, channels, height, width).</p>
+</dd>
+<dt class="field-even">반환<span class="colon">:</span></dt>
+<dd class="field-even"><p>The input of the bottleneck, and the features for skip connections from high to low resolution. The list
+is empty without skip connections.</p>
+</dd>
+<dt class="field-odd">반환 형식<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple[Tensor, List[Tensor]]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.AutoEncoder.feature_hook">
 <span class="sig-name descname"><span class="pre">feature_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_tensor</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.AutoEncoder.feature_hook" title="Link to this definition">#</a></dt>
@@ -749,6 +793,8 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.AutoEncoder"><code class="docutils literal notranslate"><span class="pre">AutoEncoder</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.AutoEncoder.decode"><code class="docutils literal notranslate"><span class="pre">AutoEncoder.decode()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.AutoEncoder.encode"><code class="docutils literal notranslate"><span class="pre">AutoEncoder.encode()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.AutoEncoder.feature_hook"><code class="docutils literal notranslate"><span class="pre">AutoEncoder.feature_hook()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.AutoEncoder.feature_output_hook"><code class="docutils literal notranslate"><span class="pre">AutoEncoder.feature_output_hook()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.AutoEncoder.forward"><code class="docutils literal notranslate"><span class="pre">AutoEncoder.forward()</span></code></a></li>
