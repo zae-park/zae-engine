@@ -51,7 +51,7 @@ web_log = ["wandb", "protobuf"]
 
 [tool.poetry.group.dev.dependencies]
 matplotlib = "^3.7.2"
-seaborn = "^0.12.2"
+seaborn = ">=0.12.2,<0.14.0"
 jupyter = "^1.0.0"
 # Security floors for development-only notebook dependencies.
 tornado = ">=6.6.1,<7"
