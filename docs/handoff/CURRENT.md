@@ -1,6 +1,6 @@
 # P1-08 single-process integration (2026-12-26)
 
-Branch: feat/p1-08-integration, started from dev `86a6ba8d`. Not merged, no independent review yet. One library bug was found and fixed, see below.
+Branch: feat/p1-08-integration, started from dev `86a6ba8d`. Merged to dev on 2026-12-27 without independent review. One library bug was found and fixed, see below.
 
 - tests/trainer/test_integration.py runs all 16 combinations of the precision, checkpoint, signal and W&B add-ons, every order of the four, and interrupted then resumed runs after a stop and after an error. Results must equal the reference exactly. CPU fp32 and bf16 run everywhere. CUDA fp32, bf16 and fp16 cases are skipped without a GPU.
 - tests/trainer/addons/test_signal_handler.py now also sends a real Ctrl+C console event on Windows, to the trainer and its loader workers.
