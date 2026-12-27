@@ -1,6 +1,21 @@
+# CUDA tests on two GPUs of Kaggle (2026-12-27)
+
+Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Not merged, and never run on Kaggle yet.
+
+- scripts/run_kaggle.py sends one commit to a private Kaggle notebook with two T4 GPUs, waits and prints its log. It only succeeds if the log ends the tests of exactly this commit. On Kaggle it installs the repository into a new environment, requires two GPUs, and runs zae doctor --distributed and the CUDA, MultiGPUAddon and integration tests.
+- The workflow GPU (Kaggle) runs it after pushes to dev that change the trainer, its tests or the dependencies. Runs do not overlap. Without the repository secret KAGGLE_API_TOKEN it only shows a warning that the tests did not run.
+- T4 has no native bf16, so those cases are skipped there. They passed on one RTX 3070 before.
+- A manual start needs the workflow file on main.
+
+Checked here: the script that runs on Kaggle was executed on a CPU machine, without the choice of the PyTorch build for the driver and with zero instead of two expected GPUs. The Kaggle API was replaced by a stand-in in the tests.
+
+Next: the maintainer creates a Kaggle account with a verified phone number and stores the token as a repository secret. The first run after a merge then gives the missing NCCL evidence for Phase 1.
+
+---
+
 # P2-01 CNNBase dilation and custom blocks (2026-12-27)
 
-Branch: feat/p2-01-cnnbase, started from dev `a7dd8046`. Not merged.
+Branch: feat/p2-01-cnnbase, started from dev `a7dd8046`. Merged to dev as `ab66391a` on 2026-12-27.
 
 - CNNBase and AutoEncoder accepted dilation and ignored it. UNetBlock swallowed it, BasicBlock refused it, and Bottleneck failed in the residual sum because its padding did not follow. All blocks now apply it. Strides, output shapes and weight shapes do not change.
 - Decision: dilation keeps the strides of the stages. Replacing strides with dilation, as in DeepLab, is not offered.

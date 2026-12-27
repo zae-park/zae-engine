@@ -1,0 +1,45 @@
+# CUDA tests on two GPUs of Kaggle, after merges to dev. A failure does not block anything.
+# Needs the repository secret KAGGLE_API_TOKEN. Manual runs only work once this file is on main.
+name: GPU (Kaggle)
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "zae_engine/trainer/**"
+      - "zae_cli/modules/distributed_*.py"
+      - "tests/trainer/**"
+      - "pyproject.toml"
+      - "scripts/run_kaggle.py"
+      - ".github/workflows/gpu_kaggle.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+# One notebook is reused, so runs must not overlap. Only the newest waiting run is kept.
+concurrency:
+  group: kaggle
+
+jobs:
+  two-gpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - name: Look for the token
+        id: token
+        run: |
+          if [ -n "$KAGGLE_API_TOKEN" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GPU tests did NOT run. The secret KAGGLE_API_TOKEN is missing."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.found
+      - uses: actions/setup-python@v5
+        if: steps.token.outputs.found
+        with:
+          python-version: "3.12"
+      - if: steps.token.outputs.found
+        run: python -m pip install kaggle==2.2.6
+      - if: steps.token.outputs.found
+        run: python scripts/run_kaggle.py "$GITHUB_SHA"
