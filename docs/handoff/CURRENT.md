@@ -13,7 +13,9 @@ Branch: feat/p1-05-distributed, started from dev `97589a2d`. Not merged, no inde
 
 Validation (Linux, Python 3.11, torch 2.13, two CPU processes with Gloo): updates equal one process with the doubled batch within 2e-6. Interrupted and resumed runs with shuffling, dropout, bf16, W&B stand-in and scheduler equal uninterrupted runs exactly. Also tested: torchrun, SIGINT, SIGTERM, a killed starting process, a failing and a vanishing rank, a failed write, empty batches. Removing the buffer sync, the per-rank random states or the log order each made a test fail.
 
-scripts/run_cpu.py now has a main guard. Without it every worker started the whole suite again and memory ran out. Installed wheel: 800 passed, 80 skipped, 82.51%, before the last small fix of the launcher and its test. Python 3.12 with torch 2.16: 74 passed, 6 skipped in test_mpu.py.
+scripts/run_cpu.py now has a main guard. Without it every worker started the whole suite again and memory ran out. At `d7c9d151`: installed wheel 807 passed, 80 skipped, 82.28%, and hosted CI 7/7 on Linux and Windows with Python 3.11 and 3.12. Python 3.12 with torch 2.16 passed test_mpu.py (74 passed, 6 skipped) at an earlier state of the branch.
+
+Next: run test_cuda_training_and_resume on a GPU, review, merge to dev on approval, then a run on two GPUs with NCCL.
 
 On Ubuntu CI, one SIGINT run failed with FileNotFoundError from the socket of a loader worker. Such errors after a stop now end the run normally, also with one process. The exact order of events was not reproduced locally.
 
