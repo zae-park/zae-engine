@@ -1,0 +1,7 @@
+shard_loader
+========================
+
+Source import path: ``from zae_engine.trainer._distributed import shard_loader``
+
+.. autoapifunction:: zae_engine.trainer._distributed.shard_loader
+

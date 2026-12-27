@@ -1,0 +1,8 @@
+Coordinator
+======================
+
+Source import path: ``from zae_engine.trainer._distributed import Coordinator``
+
+.. autoapiclass:: zae_engine.trainer._distributed.Coordinator
+   :members: all_gather, gather, broadcast, on_main, exchange
+

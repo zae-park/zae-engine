@@ -1,0 +1,7 @@
+ShardSampler
+========================
+
+Source import path: ``from zae_engine.trainer._distributed import ShardSampler``
+
+.. autoapiclass:: zae_engine.trainer._distributed.ShardSampler
+

@@ -17,7 +17,7 @@ The security-updated development source requires Python >=3.11.5 and <3.13 (Pyth
 | --- | --- | --- | --- |
 | 3.11, 3.12 | 2.13.0 CPU | Linux, Windows | Full test suite on every change |
 | 3.12 | 2.16.0 | Linux, run on CPU | Full test suite once, on 2026-12-26 |
-| 3.12 | 2.13.0 with CUDA 13.0 | Windows, one RTX 3070 | Precision, checkpoint and add-on combination tests, last on 2026-12-27 |
+| 3.12 | 2.13.0 with CUDA 13.0 | Windows, one RTX 3070 | Precision, checkpoint and add-on combination tests, and two processes sharing the GPU, last on 2026-12-27 |
 
 Other versions in the allowed range (Python >=3.11.5,<3.13 and PyTorch >=2.13,<3) can be installed but are not tested. Training on several GPUs and on macOS is not tested. See [Migrating from 0.7.6](../guide/migration.md) before you upgrade existing code.
 

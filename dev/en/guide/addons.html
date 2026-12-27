@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 97589a2db5e3">
+      <div class="navbar-item"><span class="zae-version" title="dev / ae6ef90996aa">
   0.7.6 / dev
 </span></div>
     
@@ -479,15 +479,15 @@
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/StateManagerAddon.html"><span class="doc std std-doc">StateManagerAddon</span></a></p></td>
 <td><p>Best model export and resumable checkpoints</p></td>
-<td><p>Resuming works in a single process only</p></td>
+<td><p>Resumes from the end of an epoch only</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/PrecisionMixerAddon.html"><span class="doc std std-doc">PrecisionMixerAddon</span></a></p></td>
 <td><p>Precision execution</p></td>
 <td><p>Tested on CPU and one CUDA GPU, not with several GPUs</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/MultiGPUAddon.html"><span class="doc std std-doc">MultiGPUAddon</span></a></p></td>
-<td><p>Distributed execution</p></td>
-<td><p>Real multi-GPU evidence pending</p></td>
+<td><p>One process per device</p></td>
+<td><p>Tested with two processes on the CPU and on one shared GPU. Not yet run on several GPUs</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
 <td><p>W&amp;B logging</p></td>
@@ -495,7 +495,7 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
 <td><p>Safe stop on Ctrl+C and SIGTERM</p></td>
-<td><p>Single process only</p></td>
+<td><p>Several processes need MultiGPUAddon</p></td>
 </tr>
 </tbody>
 </table>
@@ -537,7 +537,7 @@
 <li><p>A file that is damaged, unsafe or made for a different setup raises <a class="reference internal" href="../api/trainer/CheckpointError.html"><span class="doc std std-doc">CheckpointError</span></a>, and the trainer stays unchanged. There is no partial restore. Use <code class="docutils literal notranslate"><span class="pre">apply_weights</span></code> to load only a model.</p></li>
 <li><p>An interrupted write keeps the previous file. It may leave a <code class="docutils literal notranslate"><span class="pre">.tmp</span></code> file, which you can delete.</p></li>
 <li><p>Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.</p></li>
-<li><p>Distributed training cannot write resumable checkpoints yet.</p></li>
+<li><p>With MultiGPUAddon, rank 0 writes one file that contains the random states of all processes. You can resume with another number of processes, but the results then differ.</p></li>
 </ul>
 </section>
 <section id="stopping-safely">
@@ -556,6 +556,34 @@
 <li><p>The unfinished epoch is not saved. Training continues from the last saved epoch.</p></li>
 <li><p>SIGKILL, power loss and forced termination on Windows cannot be handled. The last completely written checkpoint remains.</p></li>
 </ul>
+</section>
+<section id="training-on-several-gpus">
+<h2>Training on several GPUs<a class="headerlink" href="#training-on-several-gpus" title="Link to this heading">#</a></h2>
+<p>MultiGPUAddon runs one process per device. Pass the devices and call <code class="docutils literal notranslate"><span class="pre">run</span></code> as usual:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MultiGPUAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">)</span>
+    <span class="n">devices</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda:0"</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda:1"</span><span class="p">)]</span>
+    <span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">devices</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">)</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> starts the processes and copies the model, optimizer, progress, logs and metrics back into this trainer. <code class="docutils literal notranslate"><span class="pre">Task</span></code> and everything it uses must be defined at the top level of a module. Keep <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code>, because each process imports your script again.</p>
+<p>You can also start the script with <code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--nproc-per-node=2</span> <span class="pre">train.py</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">torch.device(&quot;cuda&quot;)</span></code>, and every process uses its own GPU. This also works for classes defined in functions, and on several machines, which is not tested. torchrun of PyTorch 2.13 does not start on Windows, because that build lacks libuv. Use <code class="docutils literal notranslate"><span class="pre">run</span></code> as above there.</p>
+<ul class="simple">
+<li><p>The batch size counts per process. Two processes with batch size 16 train like one with 32.</p></li>
+<li><p>Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> runs on rank 0 with the logs of all processes. Do not return large outputs from a step if you do not need them, because they are collected.</p></li>
+<li><p>The model is wrapped in DDP. Use <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code> in <code class="docutils literal notranslate"><span class="pre">train_step</span></code> to reach its attributes.</p></li>
+<li><p>All processes stop together after a signal or a stop request. If one fails, all end, and <code class="docutils literal notranslate"><span class="pre">run</span></code> raises its error.</p></li>
+<li><p>Files and W&amp;B logs are written by rank 0 only.</p></li>
+<li><p>On Windows, gradients are averaged in CPU memory, because PyTorch 2.13 crashes when it sums CUDA tensors there. This is slower. <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">static_graph</span></code> and SyncBatchNorm are rejected on Windows with CUDA. Use Linux for them.</p></li>
+<li><p>Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Use a DistributedSampler for them.</p></li>
+</ul>
+<p>Check your computer first:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>doctor<span class="w"> </span>--distributed
+</pre></div>
+</div>
+<p>It trains small models with two processes, on the CPU and on your GPUs, and tells whether a failure comes from PyTorch or from zae-engine. With a single GPU, both processes share it, so communication between GPUs is not checked.</p>
 </section>
 <section id="w-b-logging">
 <span id="wb-logging"></span><h2>W&amp;B logging<a class="headerlink" href="#w-b-logging" title="Link to this heading">#</a></h2>
@@ -802,6 +830,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-resuming">Saving and resuming</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stopping-safely">Stopping safely</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-on-several-gpus">Training on several GPUs</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b-logging">W&amp;B logging</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-precision">Mixed precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>

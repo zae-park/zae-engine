@@ -1,0 +1,8 @@
+Launch
+============
+
+소스 import 경로: ``from zae_engine.trainer._distributed import Launch``
+
+.. autoapiclass:: zae_engine.trainer._distributed.Launch
+   :members: path, request_stop, poll
+

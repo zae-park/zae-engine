@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 97589a2db5e3">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ae6ef90996aa">
   0.7.6 / 개발
 </span></div>
     
@@ -451,6 +451,7 @@
 </details></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4 current active"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
@@ -637,6 +638,12 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer._lifecycle.</span></span><span class="sig-name descname"><span class="pre">RunState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">addons</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer._lifecycle.RunState" title="Link to this definition">#</a></dt>
 <dd><p>Stop request, payloads and started add-ons of a single Trainer.run call.</p>
 <dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer._lifecycle.RunState.abandon">
+<span class="sig-name descname"><span class="pre">abandon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BaseException</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#zae_engine.trainer._lifecycle.RunState.abandon" title="Link to this definition">#</a></dt>
+<dd><p>End the add-ons from another thread if the session itself is stuck. False if it is already ending.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer._lifecycle.RunState.context">
 <span class="sig-name descname"><span class="pre">context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metrics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../trainer/TrainingContext.html#zae_engine.trainer.addons.TrainingContext" title="zae_engine.trainer.addons.TrainingContext"><span class="pre">TrainingContext</span></a></span></span><a class="headerlink" href="#zae_engine.trainer._lifecycle.RunState.context" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
@@ -716,6 +723,7 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer._lifecycle.RunState"><code class="docutils literal notranslate"><span class="pre">RunState</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer._lifecycle.RunState.abandon"><code class="docutils literal notranslate"><span class="pre">RunState.abandon()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer._lifecycle.RunState.context"><code class="docutils literal notranslate"><span class="pre">RunState.context()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer._lifecycle.RunState.dispatch"><code class="docutils literal notranslate"><span class="pre">RunState.dispatch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer._lifecycle.RunState.pause"><code class="docutils literal notranslate"><span class="pre">RunState.pause()</span></code></a></li>

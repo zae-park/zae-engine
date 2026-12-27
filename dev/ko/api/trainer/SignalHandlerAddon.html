@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 97589a2db5e3">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ae6ef90996aa">
   0.7.6 / 개발
 </span></div>
     
@@ -451,6 +451,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
@@ -645,7 +646,7 @@ from the last saved epoch.</p></li>
 <li><p>Signals that the process already ignores stay ignored.</p></li>
 <li><p>Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.</p></li>
 <li><p>SIGKILL and forced termination on Windows cannot be handled.</p></li>
-<li><p>Distributed runs are rejected, because processes could stop at different batches.</p></li>
+<li><p>With MultiGPUAddon, all processes stop at the same batch. Other distributed runs are rejected.</p></li>
 </ul>
 <p class="rubric">예제</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">SignalHandlerAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">)</span>
@@ -659,6 +660,12 @@ from the last saved epoch.</p></li>
 <dt class="sig sig-object py" id="zae_engine.trainer.addons.SignalHandlerAddon.cleanup">
 <span class="sig-name descname"><span class="pre">cleanup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.trainer.addons.SignalHandlerAddon.cleanup" title="Link to this definition">#</a></dt>
 <dd><p>Release resources acquired in on_start.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.addons.SignalHandlerAddon.install">
+<span class="sig-name descname"><span class="pre">install</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request_stop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.addons.SignalHandlerAddon.install" title="Link to this definition">#</a></dt>
+<dd><p>Replace the handlers until cleanup, passing the reason of the first signal to request_stop.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -720,6 +727,7 @@ from the last saved epoch.</p></li>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.SignalHandlerAddon"><code class="docutils literal notranslate"><span class="pre">SignalHandlerAddon</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.SignalHandlerAddon.cleanup"><code class="docutils literal notranslate"><span class="pre">SignalHandlerAddon.cleanup()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.SignalHandlerAddon.install"><code class="docutils literal notranslate"><span class="pre">SignalHandlerAddon.install()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.addons.SignalHandlerAddon.on_start"><code class="docutils literal notranslate"><span class="pre">SignalHandlerAddon.on_start()</span></code></a></li>
 </ul>
 </li>

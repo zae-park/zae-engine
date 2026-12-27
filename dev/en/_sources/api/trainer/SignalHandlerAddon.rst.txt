@@ -6,5 +6,5 @@ Public import: ``from zae_engine.trainer.addons import SignalHandlerAddon``
 Defined in ``zae_engine.trainer.addons.signal_handler``.
 
 .. autoapiclass:: zae_engine.trainer.addons.SignalHandlerAddon
-   :members: on_start, cleanup
+   :members: on_start, install, cleanup
 

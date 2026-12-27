@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 97589a2db5e3">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ae6ef90996aa">
   0.7.6 / 개발
 </span></div>
     
@@ -523,6 +523,22 @@
 <tr class="row-even"><td><p>테스트 모드의 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 <code class="docutils literal notranslate"><span class="pre">valid_loader</span></code>도 처리</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">loader</span></code>만 처리</p></td>
 <td><p>로더마다 <code class="docutils literal notranslate"><span class="pre">run</span></code> 호출</p></td>
+</tr>
+<tr class="row-odd"><td><p>MultiGPUAddon의 검증 샘플이 중복되고 지표는 프로세스별로 계산됨</p></td>
+<td><p>중복 없이 검증하고 전체 프로세스의 지표를 계산</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p>MultiGPUAddon이 학습 데이터를 항상 섞음</p></td>
+<td><p>로더의 <code class="docutils literal notranslate"><span class="pre">shuffle</span></code> 설정을 따름</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">shuffle=True</span></code> 지정</p></td>
+</tr>
+<tr class="row-odd"><td><p>MultiGPUAddon이 진행 상태, 로그, 지표를 돌려주지 않음</p></td>
+<td><p>모델, optimizer와 함께 trainer로 다시 복사됨</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p>MultiGPUAddon이 포트 12355를 사용</p></td>
+<td><p>포트가 필요 없음</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">init_method</span></code> 삭제</p></td>
 </tr>
 <tr class="row-odd"><td><p>데이터가 없는 에포크도 셈</p></td>
 <td><p>세지 않음</p></td>

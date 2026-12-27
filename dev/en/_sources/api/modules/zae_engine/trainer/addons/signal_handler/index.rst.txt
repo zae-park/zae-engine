@@ -12,7 +12,7 @@ Classes and functions
 
    <ul class="zae-module-symbols">
    <li id="zae_engine.trainer.addons.signal_handler.SignalHandlerAddon"><a href="../../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon"><code>SignalHandlerAddon</code></a> <span class="zae-symbol-kind">class</span>
-   <details><summary>Methods (2)</summary><ul><li id="zae_engine.trainer.addons.signal_handler.SignalHandlerAddon.on_start"><a href="../../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.signal_handler.SignalHandlerAddon.cleanup"><a href="../../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.cleanup"><code>cleanup</code></a></li></ul></details>
+   <details><summary>Methods (3)</summary><ul><li id="zae_engine.trainer.addons.signal_handler.SignalHandlerAddon.on_start"><a href="../../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.signal_handler.SignalHandlerAddon.install"><a href="../../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.install"><code>install</code></a></li><li id="zae_engine.trainer.addons.signal_handler.SignalHandlerAddon.cleanup"><a href="../../../../../trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.cleanup"><code>cleanup</code></a></li></ul></details>
    </li>
    </ul>
 

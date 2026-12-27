@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 97589a2db5e3">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ae6ef90996aa">
   0.7.6 / 개발
 </span></div>
     
@@ -451,6 +451,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
@@ -627,39 +628,47 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.trainer.addons.MultiGPUAddon">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.</span></span><span class="sig-name descname"><span class="pre">MultiGPUAddon</span></span><a class="headerlink" href="#zae_engine.trainer.addons.MultiGPUAddon" title="Link to this definition">#</a></dt>
-<dd><p>Add-on for distributed multi-GPU training.</p>
-<p>This add-on enables distributed training across multiple GPUs using PyTorch’s
-Distributed Data Parallel (DDP). It handles process initialization, data distribution,
-and model synchronization for efficient multi-GPU training.</p>
+<dd><p>Add-on for training with one process per device, using Distributed Data Parallel (DDP).</p>
+<p>There are two ways to start the processes.</p>
+<ul class="simple">
+<li><p>Pass several devices. run starts one process per device and copies the result back into this trainer.</p></li>
+<li><p>Start the script with torchrun. Every process then uses the device of its local rank.</p></li>
+</ul>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>init_method</strong> (<em>str</em><em>, </em><em>optional</em>) – Initialization method for the distributed process group, typically a URL in the format
-<cite>tcp://hostname:port</cite>. Default is ‘<a class="reference external" href="tcp://localhost:12355">tcp://localhost:12355</a>’.</p>
-</dd>
-</dl>
-<p class="rubric">Methods</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">run(n_epoch,</span> <span class="pre">loader,</span> <span class="pre">valid_loader=None,</span> <span class="pre">**aux_run_kwargs)</span></code></dt><dd><p>Run the distributed training or testing process across multiple GPUs.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">train_process(rank,</span> <span class="pre">device_list,</span> <span class="pre">init_method,</span> <span class="pre">n_epoch,</span> <span class="pre">loader,</span> <span class="pre">valid_loader,</span> <span class="pre">aux_run_kwargs)</span></code></dt><dd><p>Train the model on a specific GPU in the distributed setup.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>init_method</strong> (<em>str</em><em>, </em><em>optional</em>) – Address for the first contact between processes started by run, such as ‘<a class="reference external" href="tcp://localhost:12355">tcp://localhost:12355</a>’.
+The default uses a temporary file and needs no port. torchrun ignores it.</p></li>
+<li><p><strong>backend</strong> (<em>str</em><em>, </em><em>optional</em>) – Backend for gradients. The default is ‘nccl’ for CUDA where available, otherwise ‘gloo’.
+An explicit ‘gloo’ lets several processes share one CUDA device, which is only useful for tests.</p></li>
+<li><p><strong>timeout</strong> (<em>float</em><em>, </em><em>optional</em>) – Seconds that a process waits for the others before it fails. Default is 1800.</p></li>
+<li><p><strong>ddp_options</strong> (<em>dict</em><em>, </em><em>optional</em>) – Further arguments of DistributedDataParallel, such as find_unused_parameters.</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">참고</p>
-<p>This add-on requires multiple GPUs to be available and properly configured.</p>
+<ul class="simple">
+<li><p>The batch size counts per process. Two processes with batch size 16 make the same updates as one
+process with batch size 32, if the loss is a mean and the model has no batch-dependent layers.</p></li>
+<li><p>Training data is divided evenly. A few samples are repeated if it cannot be divided. Validation and test
+batches are dealt out without repetition.</p></li>
+<li><p>After each pass, rank 0 collects the logs of all ranks and calls metric_on_epoch_end. All ranks then
+use its metrics and loss. Batch events of add-ons see the values of their own rank.</p></li>
+<li><p>Within a run, trainer.model is the DDP wrapper while training. Call self.model(x) in train_step, and
+reach attributes of your model through self.model.module.</p></li>
+<li><p>Processes started by run need classes and functions defined at the top level of a module, and a script
+with <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code>. Attributes that a step sets on the trainer are not copied back.</p></li>
+<li><p>If training fails in processes started by run, this trainer keeps its state from before the run.</p></li>
+<li><p>On Windows, gradients of CUDA models are averaged in CPU memory, because PyTorch crashes otherwise. This is
+slower, and find_unused_parameters, static_graph and SyncBatchNorm are rejected there.</p></li>
+<li><p>A single device runs in this process.</p></li>
+</ul>
 <p class="rubric">예제</p>
-<p>Using MultiGPUAddon for distributed training:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiGPUAddon</span>
-</pre></div>
-</div>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MultiGPUAddon</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">model</span><span class="o">=</span><span class="n">my_model</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">device</span><span class="o">=</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda:0'</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda:1'</span><span class="p">)],</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">optimizer</span><span class="o">=</span><span class="n">my_optimizer</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">scheduler</span><span class="o">=</span><span class="n">my_scheduler</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MultiGPUAddon</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">devices</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda:0"</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda:1"</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">devices</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">)</span>
 </pre></div>
 </div>
 <dl class="py method">
