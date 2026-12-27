@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / a7dd80461744">
+      <div class="navbar-item"><span class="zae-version" title="dev / ab66391a249b">
   0.7.6 / dev
 </span></div>
     
@@ -492,8 +492,13 @@
 </table>
 </div>
 <p>A foundation provides a starting configuration. A builder lets researchers replace architectural elements without copying the whole model. Blocks and layers can be used in ordinary torch.nn.Module code.</p>
+<section id="your-own-block">
+<h2>Your own block<a class="headerlink" href="#your-own-block" title="Link to this heading">#</a></h2>
+<p>CNNBase accepts any block that is called as <code class="docutils literal notranslate"><span class="pre">block(ch_in,</span> <span class="pre">ch_out,</span> <span class="pre">stride=...,</span> <span class="pre">groups=...,</span> <span class="pre">norm_layer=...)</span></code>, returns <code class="docutils literal notranslate"><span class="pre">ch_out</span> <span class="pre">*</span> <span class="pre">expansion</span></code> channels and divides the resolution by <code class="docutils literal notranslate"><span class="pre">stride</span></code>. Set the class attribute <code class="docutils literal notranslate"><span class="pre">expansion</span></code> if it is not 1.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dilation</span></code> widens the receptive field of every block without changing output shapes or the number of parameters. It is only passed to blocks if it is not 1. A block without this parameter then raises TypeError.</p>
 <p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Study their constructor and output contracts before replacing blocks. The <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
+</section>
 <section id="verified-research-recipes">
 <h2>Verified research recipes<a class="headerlink" href="#verified-research-recipes" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -552,6 +557,7 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
 </ul>
   </nav></div>

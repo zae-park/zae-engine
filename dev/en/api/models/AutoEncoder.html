@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / a7dd80461744">
+      <div class="navbar-item"><span class="zae-version" title="dev / ab66391a249b">
   0.7.6 / dev
 </span></div>
     
@@ -637,7 +637,7 @@
 <li><p><strong>width</strong> (<em>int</em>) – Base width for the encoder and decoder layers.</p></li>
 <li><p><strong>layers</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em>) – Number of blocks in each stage of the encoder and decoder.</p></li>
 <li><p><strong>groups</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of groups for group normalization in the block. Default is 1.</p></li>
-<li><p><strong>dilation</strong> (<em>int</em><em>, </em><em>optional</em>) – Dilation rate for convolutional layers. Default is 1.</p></li>
+<li><p><strong>dilation</strong> (<em>int</em><em>, </em><em>optional</em>) – Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.</p></li>
 <li><p><strong>norm_layer</strong> (<em>Callable</em><em>[</em><em>...</em><em>, </em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Normalization layer to use. Default is <cite>nn.BatchNorm2d</cite>.</p></li>
 <li><p><strong>skip_connect</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, adds skip connections for U-Net style. Default is False.</p></li>
 </ul>

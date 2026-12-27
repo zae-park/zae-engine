@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / a7dd80461744">
+      <div class="navbar-item"><span class="zae-version" title="dev / ab66391a249b">
   0.7.6 / dev
 </span></div>
     
@@ -563,7 +563,11 @@
 <td><p>It never does</p></td>
 <td><p>Nothing</p></td>
 </tr>
-<tr class="row-odd"><td><p>Epochs without data count</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dilation</span></code> of CNNBase and AutoEncoder is ignored, and BasicBlock and Bottleneck fail with it</p></td>
+<td><p>It is applied in every block. Weight shapes stay the same, but outputs change</p></td>
+<td><p>Pass 1 for models trained with 0.7.6</p></td>
+</tr>
+<tr class="row-even"><td><p>Epochs without data count</p></td>
 <td><p>They do not</p></td>
 <td><p>Nothing</p></td>
 </tr>

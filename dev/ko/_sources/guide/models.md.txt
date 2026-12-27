@@ -10,6 +10,12 @@
 
 Foundation은 초기 설정을 제공하고, Builder는 모델 전체를 복제하지 않고 구조의 일부를 바꿀 수 있게 합니다. Block과 Layer는 일반적인 torch.nn.Module 코드 안에서도 활용할 수 있습니다.
 
+## 직접 만든 블록 사용하기
+
+CNNBase는 `block(ch_in, ch_out, stride=..., groups=..., norm_layer=...)`로 호출할 수 있는 블록을 모두 받습니다. 블록은 `ch_out * expansion`개의 채널을 반환하고 해상도를 `stride`만큼 줄여야 합니다. `expansion`이 1이 아니면 클래스 속성으로 지정하세요.
+
+`dilation`은 출력 모양과 파라미터 수를 바꾸지 않고 모든 블록의 수용 영역을 넓힙니다. 값이 1이 아닐 때만 블록에 전달되며, 이 인자를 받지 않는 블록에서는 TypeError가 발생합니다.
+
 [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다. [DimConverter](../api/models/DimConverter)는 구조 변환 도구이며, 다른 차원으로 변환한 가중치 및 출력이 의미적으로 동등하다고 가정하지 않습니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
