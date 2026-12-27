@@ -19,6 +19,8 @@ On Ubuntu CI, one SIGINT run failed with FileNotFoundError from the socket of a 
 
 Code in worker processes does not count towards the coverage figure.
 
+torchrun is tested on Linux only. PyTorch 2.13 cannot start it on Windows (no libuv, USE_LIBUV=0 is ignored), so Windows tests start the processes with the same environment variables.
+
 Not run: NCCL, two GPUs, several machines. test_cuda_training_and_resume has a "shared" variant that puts two processes on one GPU with Gloo, and a "separate" one that needs two GPUs. Known: zae_cli/example_mpu_script.py passes options that no version accepts, and was not changed.
 
 ---

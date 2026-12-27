@@ -70,7 +70,7 @@ if __name__ == "__main__":
 
 `run` starts the processes and copies the model, optimizer, progress, logs and metrics back into this trainer. `Task` and everything it uses must be defined at the top level of a module. Keep `if __name__ == "__main__":`, because each process imports your script again.
 
-You can also start the script with `torchrun --nproc-per-node=2 train.py`. Pass `torch.device("cuda")`, and every process uses its own GPU. This also works for classes defined in functions, and on several machines, which is not tested. On Windows, set the environment variable `USE_LIBUV=0` first, because PyTorch for Windows lacks libuv.
+You can also start the script with `torchrun --nproc-per-node=2 train.py`. Pass `torch.device("cuda")`, and every process uses its own GPU. This also works for classes defined in functions, and on several machines, which is not tested. torchrun of PyTorch 2.13 does not start on Windows, because that build lacks libuv. Use `run` as above there.
 
 - The batch size counts per process. Two processes with batch size 16 train like one with 32.
 - Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.

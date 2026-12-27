@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -346,14 +347,14 @@ def test_checkpoints_of_other_distributed_runs_are_rejected(tasks, tmp_path, mon
 # Other ways to start and stop
 
 
-def run_script(arguments, on_line=lambda process, line: None, timeout=150):
+def run_script(arguments, on_line=lambda process, line: None, timeout=150, env=None):
     isolated = {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt" else {"start_new_session": True}
     process = subprocess.Popen(
         [sys.executable, *map(str, arguments)],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        env={**os.environ, "PYTHONPATH": PATHS, "OMP_NUM_THREADS": "1", "USE_LIBUV": "0"},
+        env={**os.environ, "PYTHONPATH": PATHS, "OMP_NUM_THREADS": "1", "USE_LIBUV": "0", **(env or {})},
         **isolated,
     )
 
@@ -379,14 +380,21 @@ def test_script_without_main_guard_fails_with_the_explanation_of_python(tmp_path
     assert code == 1 and "freeze_support" in output and "can only join" not in output, output
 
 
-def test_torchrun(tmp_path):
-    with socket.socket() as free:
-        free.bind(("127.0.0.1", 0))
-        port = free.getsockname()[1]
-    # The c10d rendezvous behind --standalone ignores USE_LIBUV=0, which Windows needs.
-    launch = ["-m", "torch.distributed.run", "--master-addr=127.0.0.1", f"--master-port={port}", "--nproc-per-node=2"]
-    code, output = run_script([*launch, HERE / "distributed_tasks.py", "launched", tmp_path])
-    assert code == 0, output
+# torchrun of PyTorch 2.13 does not start on Windows. It creates its store with libuv, which that build lacks, and
+# ignores USE_LIBUV=0. Processes started with the same environment variables cover the code of this package there.
+@pytest.mark.parametrize("launcher", ["processes"] if os.name == "nt" else ["processes", "torchrun"])
+def test_processes_started_outside(tmp_path, launcher):
+    script = [HERE / "distributed_tasks.py", "launched", tmp_path]
+    if launcher == "torchrun":
+        done = [run_script(["-m", "torch.distributed.run", "--standalone", "--nproc-per-node=2", *script])]
+    else:
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            shared = {"WORLD_SIZE": "2", "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": str(free.getsockname()[1])}
+        ranks = [{**shared, "RANK": r, "LOCAL_RANK": r} for r in "01"]
+        with ThreadPoolExecutor() as pool:
+            done = list(pool.map(lambda env: run_script(script, env=env), ranks))
+    assert all(code == 0 for code, _ in done), "\n".join(output for _, output in done)
     results = [json.loads((tmp_path / f"launched{r}").read_text()) for r in (0, 1)]
     assert results[0] == results[1]
     full, resumed = results[0]

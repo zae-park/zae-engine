@@ -356,7 +356,10 @@ def _wait(processes: Sequence, launch: Launch, state) -> None:
         alive = [process.sentinel for process in processes if process.exitcode is None]
         if not alive or any(process.exitcode for process in processes):
             return
-        connection.wait(alive, timeout=0.2)
+        try:
+            connection.wait(alive, timeout=0.2)
+        except InterruptedError:
+            pass  # Ctrl+C on Windows, after its handler ran
         if state.stop_reason is not None and not launch.stop.value:
             launch.request_stop(state.stop_reason)
 
