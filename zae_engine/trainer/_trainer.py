@@ -1,4 +1,5 @@
 import sys
+import time
 from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import contextmanager, nullcontext
@@ -370,12 +371,11 @@ class Trainer(ABC):
                 batch = next(iterator)
             except StopIteration:
                 return
-            except RuntimeError as e:
-                stopped = state is not None and state.stop_reason is not None
-                if stopped and workers and "DataLoader worker" in str(e):
-                    state.interrupted = True
-                    return
-                raise
+            except Exception as e:
+                if state is None or not self._workers_interrupted(e, loader, state):
+                    raise
+                state.interrupted = True
+                return
             count += 1
             if self._empty_batch(batch):
                 continue
@@ -383,6 +383,18 @@ class Trainer(ABC):
                 state.interrupted = True
                 return
             yield count, batch
+
+    @staticmethod
+    def _workers_interrupted(error: Exception, loader, state: RunState) -> bool:
+        """Whether a loader failed only because its workers ended together with a requested stop."""
+        message = str(error)
+        if not getattr(loader, "num_workers", 0) or message.startswith("Caught "):
+            return False  # raised by the dataset, and passed on by a worker
+        if not isinstance(error, (OSError, EOFError)) and "DataLoader worker" not in message:
+            return False
+        if state.stop_reason is None:
+            time.sleep(0.1)  # Ctrl+C may reach the workers first
+        return state.stop_reason is not None
 
     def _stop_agreed(self, state: RunState) -> bool:
         """Whether to end the run between two epochs."""

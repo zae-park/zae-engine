@@ -3,6 +3,7 @@
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -379,7 +380,11 @@ def test_script_without_main_guard_fails_with_the_explanation_of_python(tmp_path
 
 
 def test_torchrun(tmp_path):
-    launch = ["-m", "torch.distributed.run", "--standalone", "--nproc-per-node=2"]
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    # The c10d rendezvous behind --standalone ignores USE_LIBUV=0, which Windows needs.
+    launch = ["-m", "torch.distributed.run", "--master-addr=127.0.0.1", f"--master-port={port}", "--nproc-per-node=2"]
     code, output = run_script([*launch, HERE / "distributed_tasks.py", "launched", tmp_path])
     assert code == 0, output
     results = [json.loads((tmp_path / f"launched{r}").read_text()) for r in (0, 1)]

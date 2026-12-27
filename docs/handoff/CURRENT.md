@@ -15,6 +15,8 @@ Validation (Linux, Python 3.11, torch 2.13, two CPU processes with Gloo): update
 
 scripts/run_cpu.py now has a main guard. Without it every worker started the whole suite again and memory ran out. Installed wheel: 800 passed, 80 skipped, 82.51%, before the last small fix of the launcher and its test. Python 3.12 with torch 2.16: 74 passed, 6 skipped in test_mpu.py.
 
+On Ubuntu CI, one SIGINT run failed with FileNotFoundError from the socket of a loader worker. Such errors after a stop now end the run normally, also with one process. The exact order of events was not reproduced locally.
+
 Code in worker processes does not count towards the coverage figure.
 
 Not run: NCCL, two GPUs, several machines. test_cuda_training_and_resume has a "shared" variant that puts two processes on one GPU with Gloo, and a "separate" one that needs two GPUs. Known: zae_cli/example_mpu_script.py passes options that no version accepts, and was not changed.

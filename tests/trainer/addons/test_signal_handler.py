@@ -170,7 +170,8 @@ def test_checkpoint_written_with_or_without_the_handler_can_be_loaded(tmp_path):
 class DyingLoader:
     """Loader whose workers ended with the signal, like spawned workers after Ctrl+C."""
 
-    batch_size, num_workers, message = 2, 1, "DataLoader worker (pid(s) 1) exited unexpectedly"
+    batch_size, num_workers = 2, 1
+    error = RuntimeError("DataLoader worker (pid(s) 1) exited unexpectedly")
 
     def __init__(self, trainer, during_fetch):
         self.trainer, self.during_fetch = trainer, during_fetch
@@ -182,11 +183,14 @@ class DyingLoader:
         yield BATCH
         if self.during_fetch:
             self.trainer.request_stop("fetch")
-        raise RuntimeError(self.message)
+        raise self.error
 
 
+# The socket of a worker disappears shortly before the worker itself.
+@pytest.mark.parametrize("error", [DyingLoader.error, FileNotFoundError(2, "No such file"), EOFError()])
 @pytest.mark.parametrize("during_fetch", [True, False])
-def test_dead_workers_after_a_stop_are_not_an_error(during_fetch):
+def test_dead_workers_after_a_stop_are_not_an_error(monkeypatch, during_fetch, error):
+    monkeypatch.setattr(DyingLoader, "error", error)
     trainer = make(LifecycleAddon)
     trainer.action_at, trainer.action = (None if during_fetch else 0), lambda: trainer.request_stop("step")
     trainer.run(2, DyingLoader(trainer, during_fetch))
@@ -196,9 +200,11 @@ def test_dead_workers_after_a_stop_are_not_an_error(during_fetch):
 def test_other_loader_errors_are_raised():
     trainer = make(LifecycleAddon)
     loader = DyingLoader(trainer, True)
-    loader.message = "bad sample"
-    with pytest.raises(RuntimeError, match="bad sample"):
-        trainer.run(1, loader)
+    sent = "Caught {} in DataLoader worker process 0."
+    for error in (ValueError("bad"), RuntimeError(sent.format("RuntimeError")), OSError(sent.format("OSError"))):
+        loader.error = error
+        with pytest.raises(type(error)):
+            trainer.run(1, loader)
     loader = DyingLoader(trainer, False)
     with pytest.raises(RuntimeError, match="exited unexpectedly"):
         trainer.run(1, loader)

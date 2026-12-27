@@ -323,8 +323,8 @@ class MultiGPUAddon(AddOnBase):
                             count += 1
                         except StopIteration:
                             status, count = distributed.END, size
-                        except RuntimeError as e:
-                            if state.stop_reason is None or "DataLoader worker" not in str(e):
+                        except Exception as e:
+                            if not self._workers_interrupted(e, loader, state):
                                 raise
                             status = distributed.PENDING  # Ctrl+C ended the loader workers
                     # All ranks meet here before every batch, so that they stop or continue together.
