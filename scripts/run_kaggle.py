@@ -46,6 +46,34 @@ run(*uv, "pip", "install", "-q", "--python", python, "--torch-backend=auto", "."
 check = "import torch; print(torch.__version__, torch.cuda.device_count()); assert torch.cuda.device_count() == 2"
 run(python, "-c", check)
 run(python, "-m", "zae_cli.main", "doctor", "--distributed")
+# Temporary measurement: how long a dead rank stays visible.
+open("exit_diag.py", "w").write('''
+import threading, time
+from zae_engine.trainer import _distributed as d
+wait = d._wait
+def state(pid):
+    try:
+        lines = open(f"/proc/{{pid}}/status").read().splitlines()
+        return [l for l in lines if l.startswith(("State", "Threads", "VmRSS"))]
+    except OSError as e:
+        return repr(e)
+def watch(processes, launch, start):
+    last = None
+    while time.monotonic() - start < 40:
+        now = [(p.exitcode, bool(launch.failure(r)), state(p.pid)) for r, p in enumerate(processes)]
+        key = [(a, b, c[0] if isinstance(c, list) and c else c) for a, b, c in now]
+        if key != last:
+            print("DIAG", round(time.monotonic() - start, 3), now, flush=True)
+            last = key
+        time.sleep(0.02)
+def patched(processes, launch, st):
+    wait(processes, launch, st)
+    print("DIAG wait returned", [p.exitcode for p in processes], flush=True)
+    threading.Thread(target=watch, args=(list(processes), launch, time.monotonic()), daemon=True).start()
+d._wait = patched
+''')
+subprocess.run([python, "-m", "pytest", "-p", "exit_diag", "-s", "-q", "--tb=line", "tests/trainer/addons/test_mpu.py",
+                "-k", "failure_on_one_rank and exit"], stderr=subprocess.STDOUT)
 tests = ("tests/trainer/addons", "tests/trainer/test_integration.py")
 run(python, "-m", "pytest", *tests, "-q", "-rs", "--tb=short", "-k", "cuda or test_mpu or integration")
 print("PASSED", commit)
