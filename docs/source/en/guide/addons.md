@@ -6,11 +6,11 @@ A task subclass should not have to implement checkpoint writing, precision handl
 
 | Component | Role | Current limitation |
 | --- | --- | --- |
-| [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resuming works in a single process only |
+| [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resumes from the end of an epoch only |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU, not with several GPUs |
-| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | Distributed execution | Real multi-GPU evidence pending |
+| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with CPU processes. Not yet run on several GPUs |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B logging | Needs the web_log extra. Tested offline, not against the service |
-| [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Single process only |
+| [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Several processes need MultiGPUAddon |
 
 ## Saving and resuming
 
@@ -37,7 +37,7 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - A file that is damaged, unsafe or made for a different setup raises [CheckpointError](../api/trainer/CheckpointError), and the trainer stays unchanged. There is no partial restore. Use `apply_weights` to load only a model.
 - An interrupted write keeps the previous file. It may leave a `.tmp` file, which you can delete.
 - Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.
-- Distributed training cannot write resumable checkpoints yet.
+- With MultiGPUAddon, rank 0 writes one file that contains the random states of all processes. You can resume with another number of processes, but the results then differ.
 
 ## Stopping safely
 
@@ -55,6 +55,30 @@ if trainer.stop_reason:
 - A second signal gets its original handling. Ctrl+C then raises KeyboardInterrupt.
 - The unfinished epoch is not saved. Training continues from the last saved epoch.
 - SIGKILL, power loss and forced termination on Windows cannot be handled. The last completely written checkpoint remains.
+
+## Training on several GPUs
+
+MultiGPUAddon runs one process per device. Pass the devices and call `run` as usual:
+
+```python
+if __name__ == "__main__":
+    MyTrainer = Task.add_on(MultiGPUAddon, StateManagerAddon)
+    devices = [torch.device("cuda:0"), torch.device("cuda:1")]
+    trainer = MyTrainer(model, devices, "train", optimizer, save_path="./checkpoints")
+    trainer.run(10, train_loader, valid_loader)
+```
+
+`run` starts the processes and copies the model, optimizer, progress, logs and metrics back into this trainer. `Task` and everything it uses must be defined at the top level of a module. Keep `if __name__ == "__main__":`, because each process imports your script again.
+
+You can also start the script with `torchrun --nproc-per-node=2 train.py`. Pass `torch.device("cuda")`, and every process uses its own GPU. This also works for classes defined in functions, and on several machines, which is not tested.
+
+- The batch size counts per process. Two processes with batch size 16 train like one with 32.
+- Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.
+- `metric_on_epoch_end` runs on rank 0 with the logs of all processes. Do not return large outputs from a step if you do not need them, because they are collected.
+- The model is wrapped in DDP. Use `self.model.module` in `train_step` to reach its attributes.
+- All processes stop together after a signal or a stop request. If one fails, all end, and `run` raises its error.
+- Files and W&B logs are written by rank 0 only.
+- Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Use a DistributedSampler for them.
 
 ## W&B logging
 

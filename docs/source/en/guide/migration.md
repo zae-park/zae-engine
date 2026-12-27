@@ -19,6 +19,10 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | An unsupported precision is accepted | It raises ValueError | Use `auto`, or a list with a fallback |
 | An add-on can be installed twice | It raises AddOnError | Install each add-on once |
 | `run` in test mode also processes `valid_loader` | It only processes `loader` | Call `run` once per loader |
+| MultiGPUAddon validates on repeated samples and per-process metrics | Validation is exact, metrics cover all processes | Nothing |
+| MultiGPUAddon always shuffles training data | It follows the `shuffle` setting of your loader | Set `shuffle=True` |
+| MultiGPUAddon does not return progress, logs and metrics | They are copied back into your trainer, with the model and optimizer | Nothing |
+| MultiGPUAddon uses port 12355 | It needs no port | Remove `init_method` |
 | Epochs without data count | They do not | Nothing |
 
 Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.

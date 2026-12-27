@@ -6,11 +6,11 @@
 
 | 구성 요소 | 역할 | 현재 제약 |
 | --- | --- | --- |
-| [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 재개는 단일 프로세스에서만 지원 |
+| [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 끝난 에포크부터만 재개 |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | CPU와 CUDA GPU 한 장에서 검증, 다중 GPU는 미검증 |
-| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 분산 학습 | 실제 멀티 GPU 검증 대기 |
+| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 장치마다 프로세스 하나씩 실행 | CPU 프로세스로 검증, 여러 GPU에서는 아직 미실행 |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B 로깅 | web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증 |
-| [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Ctrl+C와 SIGTERM에서 안전하게 중단 | 단일 프로세스만 지원 |
+| [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Ctrl+C와 SIGTERM에서 안전하게 중단 | 여러 프로세스에서는 MultiGPUAddon 필요 |
 
 ## 저장과 재개
 
@@ -37,7 +37,7 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - 파일이 손상됐거나 안전하지 않거나 다른 설정에서 만들어졌다면 [CheckpointError](../api/trainer/CheckpointError)가 발생하고 trainer는 바뀌지 않습니다. 부분 복원은 지원하지 않습니다. 모델만 불러오려면 `apply_weights`를 사용하세요.
 - 저장이 중단되면 이전 파일이 유지됩니다. 이때 남은 `.tmp` 파일은 삭제해도 됩니다.
 - 사용자 정의 스케줄러와 Add-on의 상태에는 텐서, 숫자, 문자열, 리스트, 딕셔너리만 넣을 수 있습니다.
-- 분산 학습에서는 아직 재개용 체크포인트를 저장할 수 없습니다.
+- MultiGPUAddon을 쓰면 rank 0이 모든 프로세스의 난수 상태를 파일 하나에 저장합니다. 프로세스 수를 바꿔 재개할 수도 있지만 결과는 달라집니다.
 
 ## 안전하게 멈추기
 
@@ -55,6 +55,30 @@ if trainer.stop_reason:
 - 두 번째 신호는 원래 방식대로 처리합니다. Ctrl+C라면 KeyboardInterrupt가 발생합니다.
 - 끝나지 않은 에포크는 저장하지 않습니다. 마지막으로 저장된 에포크부터 이어집니다.
 - SIGKILL, 정전, Windows의 강제 종료는 처리할 수 없습니다. 이 경우에도 마지막으로 저장이 끝난 체크포인트는 남습니다.
+
+## 여러 GPU로 학습하기
+
+MultiGPUAddon은 장치마다 프로세스를 하나씩 실행합니다. 장치 목록을 넘기고 평소처럼 `run`을 호출합니다.
+
+```python
+if __name__ == "__main__":
+    MyTrainer = Task.add_on(MultiGPUAddon, StateManagerAddon)
+    devices = [torch.device("cuda:0"), torch.device("cuda:1")]
+    trainer = MyTrainer(model, devices, "train", optimizer, save_path="./checkpoints")
+    trainer.run(10, train_loader, valid_loader)
+```
+
+`run`은 프로세스를 시작하고, 끝나면 모델, optimizer, 진행 상태, 로그, 지표를 이 trainer로 다시 가져옵니다. `Task`와 여기서 쓰는 클래스와 함수는 모듈 최상위에 정의해야 합니다. 프로세스마다 스크립트를 다시 불러오므로 `if __name__ == "__main__":`를 빼면 안 됩니다.
+
+`torchrun --nproc-per-node=2 train.py`로 스크립트를 시작할 수도 있습니다. `torch.device("cuda")`를 넘기면 프로세스마다 다른 GPU를 사용합니다. 함수 안에서 정의한 클래스도 쓸 수 있습니다. 여러 컴퓨터에서도 실행할 수 있지만 검증하지는 않았습니다.
+
+- 배치 크기는 프로세스마다 적용됩니다. 배치 크기 16인 프로세스 두 개는 배치 크기 32인 프로세스 하나처럼 학습합니다.
+- 학습 데이터는 똑같이 나누며, 필요하면 일부 샘플을 반복합니다. 검증 배치는 반복하지 않습니다.
+- `metric_on_epoch_end`는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 반환한 출력을 모두 모으므로, 필요 없는 큰 출력은 step에서 반환하지 마세요.
+- 모델은 DDP로 감싸집니다. `train_step`에서 모델의 속성을 쓰려면 `self.model.module`을 사용하세요.
+- 종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 `run`에서 그 오류가 발생합니다.
+- 파일과 W&B 로그는 rank 0만 기록합니다.
+- 직접 만든 sampler나 batch sampler, IterableDataset을 쓰는 로더는 거부합니다. 이 경우 DistributedSampler를 사용하세요.
 
 ## W&B 로깅
 

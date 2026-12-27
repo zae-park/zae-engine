@@ -1,75 +1,460 @@
+"""Distributed training with two processes. CPU runs use Gloo. CUDA runs are skipped without suitable devices."""
+
+import json
 import os
-from typing import Union, Dict
-import unittest
+import signal
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
 import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
-import torch.distributed as dist
-import torch.multiprocessing as mp
+from torch.utils.data import (
+    BatchSampler,
+    DataLoader,
+    DistributedSampler,
+    IterableDataset,
+    RandomSampler,
+    SequentialSampler,
+)
 
-from zae_engine.trainer import Trainer
-from zae_engine.trainer.addons import MultiGPUAddon
+import zae_engine
+from zae_engine.trainer import _distributed as distributed
+from zae_engine.trainer.addons import (
+    CheckpointError,
+    MultiGPUAddon,
+    PrecisionMixerAddon,
+    StateManagerAddon,
+    WandBLoggerAddon,
+)
 
-
-class DummyDataset(Dataset):
-    def __init__(self, size):
-        self.data = torch.rand(size, 10)
-        self.labels = (self.data.mean(dim=1) > 0.5).long()  # Label is 1 if mean > 0.5, otherwise 0
-
-    def __len__(self):
-        return len(self.data)
-
-    def __getitem__(self, idx):
-        return self.data[idx], self.labels[idx]
-
-
-# Define MultiGPUTrainer
-class MultiGPUTrainer(Trainer.add_on(MultiGPUAddon)):
-    def train_step(self, batch):
-        data, labels = batch
-        outputs = self.model(data)
-        loss = nn.CrossEntropyLoss()(outputs, labels)
-        return {"loss": loss}
-
-    def test_step(self, batch):
-        return self.train_step(batch)
+CPU = torch.device("cpu")
+HERE = Path(__file__).resolve().parent
+PATHS = os.pathsep.join([str(Path(zae_engine.__file__).parents[1]), str(HERE)])
 
 
-class TestMultiGPUAddon(unittest.TestCase):
-    def setUp(self):
-        self.device_list = (
-            [torch.device(f"cuda:{i}") for i in range(torch.cuda.device_count())] if torch.cuda.is_available() else []
+@pytest.fixture
+def tasks(monkeypatch):
+    # New processes copy sys.path, and have to find the module under the same name.
+    monkeypatch.syspath_prepend(str(HERE))
+    import distributed_tasks
+
+    return distributed_tasks
+
+
+def close(a, b):
+    assert a["weights"] == pytest.approx(b["weights"], abs=2e-6)
+    assert a["best"] == pytest.approx(b["best"], rel=1e-5)
+    assert (a["lr"], a["progress"]) == (b["lr"], b["progress"])
+    for x, y in zip(a["metrics"], b["metrics"]):
+        assert x == pytest.approx(y, abs=1e-5)
+
+
+# Data
+
+
+@pytest.mark.parametrize("size", [1, 2, 7, 24, 25, 31])
+@pytest.mark.parametrize("world", [2, 3])
+@pytest.mark.parametrize("shuffle", [False, True])
+def test_training_shards_are_even_and_complete(size, world, shuffle):
+    shards = [distributed.ShardSampler(size, 4, r, world, shuffle, False, even=True) for r in range(world)]
+    lists = [list(s) for s in shards]
+    assert {len(x) for x in lists} == {len(shards[0])}
+    joined = [i for row in zip(*lists) for i in row]
+    assert set(joined) == set(range(size)) and len(joined) - size < world
+    if not shuffle:
+        assert joined[:size] == list(range(size))
+    elif size > 6:
+        assert joined[:size] != list(range(size))
+        for s in shards:
+            s.seed = 1
+        assert [list(s) for s in shards] != lists
+
+
+@pytest.mark.parametrize("size", [1, 4, 7, 24, 25, 31])
+@pytest.mark.parametrize("world", [2, 3])
+@pytest.mark.parametrize("drop_last", [False, True])
+def test_evaluation_shards_keep_the_original_batches(size, world, drop_last):
+    expected = list(BatchSampler(SequentialSampler(range(size)), 4, drop_last))
+    ranks = []
+    for r in range(world):
+        sampler = distributed.ShardSampler(size, 4, r, world, False, drop_last, even=False)
+        assert len(list(sampler)) == len(sampler)
+        ranks.append(list(BatchSampler(sampler, 4, drop_last)))
+    assert [ranks[k % world][k // world] for k in range(len(expected))] == expected
+    assert sum(map(len, ranks)) == len(expected)
+
+
+def test_loader_options_are_kept(tasks):
+    source = tasks.loader(shuffle=True, num_workers=1, prefetch_factor=3, persistent_workers=True, timeout=5)
+    shard = distributed.shard_loader(source, 1, 2, even=True)
+    for name in ("batch_size", "num_workers", "prefetch_factor", "persistent_workers", "timeout", "collate_fn"):
+        assert getattr(shard, name) == getattr(source, name)
+    own = DataLoader(range(8), sampler=DistributedSampler(range(8), 2, 1))
+    assert distributed.shard_loader(own, 1, 2, even=True) is own
+
+
+class Stream(IterableDataset):
+    def __iter__(self):
+        return iter(range(4))
+
+
+@pytest.mark.parametrize(
+    "loader",
+    [
+        [1, 2],
+        DataLoader(Stream()),
+        DataLoader(range(4), batch_size=None),
+        DataLoader(range(4), batch_sampler=[[0, 1], [2, 3]]),
+        DataLoader(range(4), sampler=[0, 1]),
+        DataLoader(range(4), sampler=RandomSampler(range(4), replacement=True)),
+        DataLoader(range(4), sampler=RandomSampler(range(4), num_samples=2)),
+    ],
+)
+def test_loaders_that_cannot_be_divided_are_rejected(tasks, loader):
+    with pytest.raises(ValueError, match="cannot divide"):
+        tasks.make().run(1, loader)
+    with pytest.raises(ValueError, match="valid_loader"):
+        tasks.make().run(1, tasks.loader(), loader)
+
+
+# Construction and launching
+
+
+def test_devices_and_options_are_checked(tasks):
+    cuda = [torch.device("cuda:0"), torch.device("cuda:0")]
+    for devices in (cuda, [torch.device("cuda"), torch.device("cuda:1")]):
+        with pytest.raises(ValueError, match="own CUDA device"):
+            tasks.make(devices=devices)
+    with pytest.raises(ValueError, match="timeout"):
+        tasks.make(timeout=0)
+    trainer = tasks.make()
+    trainer.optimizer = torch.optim.SGD(torch.nn.Linear(1, 1).parameters())
+    with pytest.raises(ValueError, match="do not belong"):
+        trainer.run(1, tasks.loader())
+
+
+def test_classes_are_rebuilt_from_importable_parts(tasks):
+    made = tasks.Task.add_on(StateManagerAddon, MultiGPUAddon).add_on(tasks.Events)
+    recipe = distributed.class_recipe(made)
+    assert recipe == (tasks.Task, [StateManagerAddon, MultiGPUAddon, tasks.Events])
+    assert distributed.build_class(recipe).addon_specs() == made.addon_specs()
+
+    class Local(tasks.Task):
+        pass
+
+    with pytest.raises(TypeError, match="torchrun"):
+        distributed.class_recipe(Local.add_on(MultiGPUAddon))
+
+
+def test_objects_that_cannot_be_sent_fail_clearly(tasks):
+    with pytest.raises(TypeError, match="cannot be sent"):
+        tasks.make().run(1, tasks.loader(collate_fn=lambda x: x))
+
+
+def test_one_device_needs_no_processes(tasks, monkeypatch):
+    monkeypatch.setattr(distributed, "launch_workers", None)
+    model = torch.nn.Linear(3, 1)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    for device in (CPU, [CPU]):
+        trainer = tasks.Task.add_on(MultiGPUAddon)(model, device, "train", optimizer, log_bar=False)
+        trainer.run(1, tasks.loader(), tasks.loader())
+        assert trainer.progress_checker.completed_epochs == 1
+
+
+def test_device_under_torchrun(tasks, monkeypatch):
+    names = {"RANK": 5, "WORLD_SIZE": 8, "LOCAL_RANK": 1, "MASTER_ADDR": "localhost", "MASTER_PORT": 1}
+    for name, value in names.items():
+        monkeypatch.setenv(name, str(value))
+    cls = tasks.Task.add_on(MultiGPUAddon)
+    a, b = torch.device("cuda:3"), torch.device("cuda:4")
+    assert cls._local_device([torch.device("cuda")]) == torch.device("cuda:1")
+    assert cls._local_device([a, b]) == b
+    assert cls._local_device([a]) == a
+    monkeypatch.setenv("LOCAL_RANK", "2")
+    with pytest.raises(ValueError, match="local rank 2"):
+        cls._local_device([a, b])
+
+
+# Training
+
+
+def test_two_processes_equal_one_with_the_doubled_batch(tasks):
+    one, two = tasks.make(devices=(CPU,)), tasks.make()
+    model = two.model
+    # A second run continues optimizer states, and the validation batches cannot be divided evenly.
+    for _ in range(2):
+        one.run(2, tasks.loader(batch_size=8), tasks.loader(23, 5))
+        two.run(2, tasks.loader(batch_size=4), tasks.loader(23, 5))
+        close(tasks.outcome(two), tasks.outcome(one))
+    assert two.model is model and two.test_metrics["samples"] == 23
+    two.apply_weights()
+    one.apply_weights()
+    close(tasks.outcome(two), tasks.outcome(one))
+    assert len(torch.cat(two.inference(tasks.loader(23, 5)))) == 23
+
+
+def test_test_mode_and_batch_norm(tasks):
+    trainer = tasks.make(norm=True)
+    trainer.run(1, tasks.loader(shuffle=True), tasks.loader(23, 5))
+    after, metrics = tasks.outcome(trainer)["weights"], dict(trainer.test_metrics)
+    trainer.toggle("test")
+    trainer.run(1, tasks.loader(23, 5))
+    assert tasks.outcome(trainer)["weights"] == after
+    # Validation used the statistics of rank 0 on every rank, so evaluating the returned model gives the same.
+    assert trainer.test_metrics == pytest.approx(metrics, abs=1e-6)
+
+
+FAKE_WANDB = """
+import json, os
+run = None
+class Run:
+    def __init__(self, id=None, **kwargs):
+        self.id, self.summary = id or "first", {}
+    def write(self, *values):
+        with open(os.environ["FAKE_WANDB"], "a") as stream:
+            stream.write(json.dumps([os.getpid(), self.id, *values]) + "\\n")
+    def log(self, values):
+        if "epoch" in values:
+            self.write("epoch", values["epoch"])
+    def finish(self, exit_code=0):
+        global run
+        run = None
+        self.write("finish", exit_code)
+def init(**kwargs):
+    global run
+    run = Run(**kwargs)
+    return run
+"""
+
+
+def test_stop_on_one_rank_and_resume_with_all_addons(tasks, tmp_path, monkeypatch):
+    (tmp_path / "wandb.py").write_text(FAKE_WANDB)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "wandb", raising=False)
+    monkeypatch.setenv("FAKE_WANDB", str(tmp_path / "log"))
+
+    def make(name, seed=0):
+        return tasks.make(
+            StateManagerAddon,
+            PrecisionMixerAddon,
+            WandBLoggerAddon,
+            tasks.Events,
+            dropout=0.3,
+            seed=seed,
+            precision="bf16",
+            save_path=str(tmp_path / name),
+            checkpoint_every=1,
+            web_logger={"wandb": {}},
+            events=str(tmp_path / name),
         )
 
-        # Dataset and DataLoader
-        dataset = DummyDataset(1000)
-        train_loader = DataLoader(dataset, batch_size=32, shuffle=True)
+    train, valid = tasks.loader(shuffle=True), tasks.loader(23, 5)
+    full = make("full")
+    full.run(4, train, valid)
+    first = make("half")
+    first.fault = ("stop", 1, 14)  # in the third epoch, only on rank 1
+    first.run(4, train, valid)
+    assert first.stop_reason == "rank 1" and first.progress_checker.completed_epochs == 2
+    resumed = make("half", seed=9)
+    resumed.load_checkpoint()
+    resumed.run(2, train, valid)
+    assert tasks.outcome(resumed) == tasks.outcome(full)
 
-        self.model = nn.Linear(10, 2)
+    # The best model has no prefix of the DDP wrapper.
+    best = torch.load(tmp_path / "full" / "model.ckpt", weights_only=True)
+    assert best.keys() == full.model.state_dict().keys()
+    # Both ranks saw the same metrics, stop and cleanup.
+    events = [(tmp_path / f"half{r}").read_text().splitlines() for r in (0, 1)]
+    assert events[0] == events[1]
+    assert [json.loads(line)[0] for line in events[0]] == ["commit"] * 2 + ["stop", "cleanup"] + ["commit"] * 2 + [
+        "cleanup"
+    ]
+    # Only one process per run logged, and the resumed run continued the same W&B run.
+    log = [json.loads(line) for line in (tmp_path / "log").read_text().splitlines()]
+    assert len({line[0] for line in log}) == 3 and {line[1] for line in log} == {"first"}
+    assert [line[2:] for line in log[5:]] == [
+        ["epoch", 1],
+        ["epoch", 2],
+        ["finish", 0],
+        ["epoch", 3],
+        ["epoch", 4],
+        ["finish", 0],
+    ]
 
-        self.optimizer = optim.SGD(self.model.parameters(), lr=0.01)
-        self.scheduler = optim.lr_scheduler.StepLR(self.optimizer, step_size=1, gamma=0.1)
 
-    def test_multi_gpu_training(self):
-        if not torch.cuda.is_available() or len(self.device_list) < 2:
-            self.skipTest("Multi-GPU test requires at least 2 GPUs.")
+def test_checkpoint_with_another_number_of_processes(tasks, tmp_path):
+    options = {"save_path": str(tmp_path), "checkpoint_every": 1}
+    two = tasks.make(StateManagerAddon, dropout=0.3, **options)
+    two.run(1, tasks.loader(shuffle=True))
+    one = tasks.make(StateManagerAddon, devices=(CPU,), dropout=0.3, **options)
+    one.load_checkpoint()
+    one.run(1, tasks.loader(shuffle=True))
+    two.load_checkpoint()
+    two.run(1, tasks.loader(shuffle=True))
+    assert (one.progress_checker.completed_epochs, two.progress_checker.completed_epochs) == (2, 3)
 
-        os.environ["MASTER_ADDR"] = "localhost"
-        os.environ["MASTER_PORT"] = "12355"
 
-        trainer = MultiGPUTrainer(
-            model=self.model,
-            device=self.device_list,
-            optimizer=self.optimizer,
-            scheduler=self.scheduler,
-            init_method="tcp://localhost:12355",
+# Failures
+
+
+@pytest.mark.parametrize("kind, message", [("error", "broken on rank 1"), ("exit", "Rank 1 ended with exit code 7")])
+def test_failure_on_one_rank_ends_all(tasks, tmp_path, kind, message):
+    trainer = tasks.make(tasks.Events, events=str(tmp_path / "events"))
+    trainer.fault = (kind, 1, 4)
+    before = tasks.outcome(trainer)
+    start = time.monotonic()
+    with pytest.raises(Exception, match=message):
+        trainer.run(3, tasks.loader())
+    assert time.monotonic() - start < 60
+    assert tasks.outcome(trainer) == before
+    assert json.loads((tmp_path / "events0").read_text().splitlines()[-1]) == ["cleanup"]
+    trainer.fault = None
+    trainer.run(1, tasks.loader())
+    assert trainer.progress_checker.completed_epochs == 1
+
+
+def test_failed_write_on_rank_zero_ends_all(tasks, tmp_path):
+    addons = (StateManagerAddon, tasks.BrokenSave, tasks.Events)
+    trainer = tasks.make(*addons, save_path=str(tmp_path), events=str(tmp_path / "events"))
+    with pytest.raises(Exception, match="disk full"):
+        trainer.run(1, tasks.loader())
+    assert json.loads((tmp_path / "events1").read_text().splitlines()[0]) == ["error", "RuntimeError"]
+
+
+def test_empty_batch_on_one_rank_is_an_error_instead_of_a_deadlock(tasks):
+    with pytest.raises(Exception, match="differ between ranks"):
+        tasks.make().run(1, tasks.loader(collate_fn=tasks.drop_second))
+
+
+def test_checkpoints_of_other_distributed_runs_are_rejected(tasks, tmp_path, monkeypatch):
+    from zae_engine.trainer.addons import state_manager
+
+    monkeypatch.setattr(state_manager.dist, "is_initialized", lambda: True)
+    monkeypatch.setattr(state_manager.dist, "get_world_size", lambda: 2)
+    trainer = tasks.make(StateManagerAddon, devices=(CPU,), save_path=str(tmp_path))
+    with pytest.raises(CheckpointError, match="MultiGPUAddon"):
+        trainer.save_checkpoint()
+
+
+# Other ways to start and stop
+
+
+def run_script(arguments, on_line=lambda process, line: None, timeout=150):
+    isolated = {"creationflags": subprocess.CREATE_NEW_CONSOLE} if os.name == "nt" else {"start_new_session": True}
+    process = subprocess.Popen(
+        [sys.executable, *map(str, arguments)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env={**os.environ, "PYTHONPATH": PATHS, "OMP_NUM_THREADS": "1"},
+        **isolated,
+    )
+
+    def kill():
+        process.kill() if os.name == "nt" else os.killpg(process.pid, signal.SIGKILL)
+
+    killer = threading.Timer(timeout, kill)
+    killer.start()
+    output = ""
+    try:
+        for line in process.stdout:
+            output += line
+            on_line(process, line)
+        return process.wait(), output
+    finally:
+        killer.cancel()
+
+
+def test_script_without_main_guard_fails_with_the_explanation_of_python(tmp_path):
+    script = tmp_path / "script.py"
+    script.write_text("import distributed_tasks as t\nt.make().run(1, t.loader())\n")
+    code, output = run_script([script])
+    assert code == 1 and "freeze_support" in output and "can only join" not in output, output
+
+
+def test_torchrun(tmp_path):
+    launch = ["-m", "torch.distributed.run", "--standalone", "--nproc-per-node=2"]
+    code, output = run_script([*launch, HERE / "distributed_tasks.py", "launched", tmp_path])
+    assert code == 0, output
+    results = [json.loads((tmp_path / f"launched{r}").read_text()) for r in (0, 1)]
+    assert results[0] == results[1]
+    full, resumed = results[0]
+    assert full == resumed and full["progress"] == [4, 12]
+
+
+@pytest.mark.parametrize("name", ["SIGINT"] if os.name == "nt" else ["SIGINT", "SIGTERM"])
+def test_signal_stops_all_processes_together(tmp_path, name):
+    def send(process, line):
+        if line.startswith("READY") and os.name != "nt":
+            # A terminal sends Ctrl+C to every process, kill sends SIGTERM only to the first.
+            os.killpg(process.pid, signal.SIGINT) if name == "SIGINT" else process.send_signal(signal.SIGTERM)
+
+    code, output = run_script([HERE / "distributed_tasks.py", "interrupted", tmp_path], send)
+    assert code == 0, output
+    assert f"STOPPED received {name} 1" in output, output
+    assert "RESUMABLE 1" in output, output
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Checks processes with POSIX signals.")
+def test_workers_end_with_the_starting_process(tmp_path):
+    workers = []
+
+    def kill(process, line):
+        if line.startswith("READY"):
+            workers.append(int(line.split()[1]))
+            process.kill()
+
+    run_script([HERE / "distributed_tasks.py", "interrupted", tmp_path], kill, timeout=60)
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            os.kill(workers[0], 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.1)
+    pytest.fail("A worker outlived the process that started it.")
+
+
+# CUDA
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires CUDA.")
+@pytest.mark.parametrize("precision", ["fp32", "fp16", "bf16"])
+@pytest.mark.parametrize("devices", ["shared", "separate"])
+def test_cuda_training_and_resume(tasks, tmp_path, precision, devices):
+    if devices == "separate" and torch.cuda.device_count() < 2:
+        pytest.skip("Requires two CUDA devices.")
+    if precision == "bf16" and not torch.cuda.is_bf16_supported(including_emulation=False):
+        pytest.skip("Requires native bf16.")
+    # Two processes on one device need Gloo. This checks everything except NCCL and real parallelism.
+    options = {"backend": "gloo"} if devices == "shared" else {}
+    devices = [torch.device("cuda", i if devices == "separate" else 0) for i in range(2)]
+
+    def make(name, devices=devices, dropout=0.3, **options):
+        path = {"save_path": str(tmp_path / name), "checkpoint_every": 1}
+        return tasks.make(
+            StateManagerAddon,
+            PrecisionMixerAddon,
+            devices=devices,
+            dropout=dropout,
+            precision=precision,
+            **path,
+            **options,
         )
 
-        trainer.run(n_epoch=2, loader=self.train_loader)
-
-        print("Multi-GPU training test passed")
-
-
-if __name__ == "__main__":
-    unittest.main()
+    full = make("full", **options)
+    full.run(3, tasks.loader(shuffle=True), tasks.loader(23, 5))
+    first = make("half", **options)
+    first.run(1, tasks.loader(shuffle=True), tasks.loader(23, 5))
+    resumed = make("half", seed=9, **options)
+    resumed.load_checkpoint()
+    resumed.run(2, tasks.loader(shuffle=True), tasks.loader(23, 5))
+    assert tasks.outcome(resumed) == tasks.outcome(full)
+    if precision == "fp32":
+        one, two = make("one", devices[:1], 0.0), make("two", dropout=0.0, **options)
+        one.run(2, tasks.loader(batch_size=8), tasks.loader(23, 5))
+        two.run(2, tasks.loader(batch_size=4), tasks.loader(23, 5))
+        assert tasks.outcome(two)["weights"] == pytest.approx(tasks.outcome(one)["weights"], abs=1e-4)

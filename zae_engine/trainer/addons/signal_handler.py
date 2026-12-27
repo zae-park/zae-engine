@@ -2,7 +2,7 @@ import os
 import signal
 import threading
 import warnings
-from typing import Iterable, Union
+from typing import Callable, Iterable, Union
 
 from .._lifecycle import AddOnSpec
 from .core import LifecycleAddon
@@ -30,7 +30,7 @@ class SignalHandlerAddon(LifecycleAddon):
     - Signals that the process already ignores stay ignored.
     - Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.
     - SIGKILL and forced termination on Windows cannot be handled.
-    - Distributed runs are rejected, because processes could stop at different batches.
+    - With MultiGPUAddon, all processes stop at the same batch. Other distributed runs are rejected.
 
     Examples
     --------
@@ -47,7 +47,11 @@ class SignalHandlerAddon(LifecycleAddon):
         if isinstance(signals, str):
             raise TypeError("signals must be an iterable of signal names, not a single string.")
         self.signals = tuple(self._parse(value) for value in signals)
-        self._previous = {}
+        self._previous, self._handler = {}, None
+
+    def __getstate__(self):
+        # Installed handlers belong to one process and are not sent to workers.
+        return {**self.__dict__, "_previous": {}, "_handler": None}
 
     @staticmethod
     def _parse(value) -> signal.Signals:
@@ -57,8 +61,12 @@ class SignalHandlerAddon(LifecycleAddon):
             raise ValueError(f"Signal {value!r} does not exist on this platform.") from None
 
     def on_start(self, trainer, context):
-        if context.world_size > 1:
-            raise RuntimeError("SignalHandlerAddon does not support distributed training yet.")
+        if context.world_size > 1 and trainer._distributed is None:
+            raise RuntimeError("SignalHandlerAddon needs MultiGPUAddon in distributed training.")
+        self.install(trainer.request_stop)
+
+    def install(self, request_stop: Callable[[str], object]) -> None:
+        """Replace the handlers until cleanup, passing the reason of the first signal to request_stop."""
         if threading.current_thread() is not threading.main_thread():
             warnings.warn("SignalHandlerAddon needs the main thread. Signals are not handled in this run.")
             return
@@ -76,7 +84,7 @@ class SignalHandlerAddon(LifecycleAddon):
                 signal.raise_signal(signum)
             else:
                 received.append(signum)
-                trainer.request_stop(f"received {signal.Signals(signum).name}")
+                request_stop(f"received {signal.Signals(signum).name}")
 
         self._handler = handle
         try:
@@ -96,6 +104,7 @@ class SignalHandlerAddon(LifecycleAddon):
             # Keep a handler that someone else installed during the run.
             if signal.getsignal(signum) is self._handler:
                 signal.signal(signum, previous)
+        self._handler = None
 
     def cleanup(self, trainer, context):
         self._restore()

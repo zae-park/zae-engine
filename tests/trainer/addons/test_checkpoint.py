@@ -248,7 +248,7 @@ def test_unsafe_pickle_is_never_executed(tmp_path):
     "change, message",
     [
         ({"format": "other"}, "not a checkpoint"),
-        ({"version": 2}, "version 2"),
+        ({"version": 3}, "version 3"),
         ({"rng": None}, "lacks"),
     ],
 )

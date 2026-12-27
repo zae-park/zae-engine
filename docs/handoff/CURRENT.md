@@ -1,3 +1,26 @@
+# P1-05 distributed training, with its parts of P1-06 and P1-07 (2026-12-27)
+
+Branch: feat/p1-05-distributed, started from dev `97589a2d`. Not merged, no independent review yet.
+
+- MultiGPUAddon was rewritten. It starts one process per device, or uses those of torchrun. New module trainer/_distributed.py holds launching, sharding and coordination.
+- Training shards are even. Evaluation deals out the original batches without repetition. Rank 0 collects the logs of a pass, computes metric_on_epoch_end and shares the result.
+- Before every batch the ranks exchange their status over a separate Gloo group. Stops, missing batches and dead loader workers are therefore handled at the same batch everywhere.
+- The first failure is raised in the starting process. Other ranks get 15 seconds to clean up.
+- Checkpoint format 2 adds the random states of ranks 1 and up. Format 1 files still load. Only rank 0 writes files.
+- SignalHandlerAddon works with MultiGPUAddon. The starting process forwards a stop to its workers.
+- Workers leave with os._exit after running exit functions. With a normal interpreter shutdown, a worker sometimes aborted with SIGABRT after its work was done. The abort was seen repeatedly in one test before the change and not after it. Its origin inside torch was not traced.
+- torchrun keeps its process group until exit, because starting a second one on its store failed.
+
+Validation (Linux, Python 3.11, torch 2.13, two CPU processes with Gloo): updates equal one process with the doubled batch within 2e-6. Interrupted and resumed runs with shuffling, dropout, bf16, W&B stand-in and scheduler equal uninterrupted runs exactly. Also tested: torchrun, SIGINT, SIGTERM, a killed starting process, a failing and a vanishing rank, a failed write, empty batches. Removing the buffer sync, the per-rank random states or the log order each made a test fail.
+
+scripts/run_cpu.py now has a main guard. Without it every worker started the whole suite again and memory ran out. Installed wheel: 800 passed, 80 skipped, 82.51%, before the last small fix of the launcher and its test. Python 3.12 with torch 2.16: 74 passed, 6 skipped in test_mpu.py.
+
+Code in worker processes does not count towards the coverage figure.
+
+Not run: NCCL, two GPUs, several machines. test_cuda_training_and_resume has a "shared" variant that puts two processes on one GPU with Gloo, and a "separate" one that needs two GPUs. Known: zae_cli/example_mpu_script.py passes options that no version accepts, and was not changed.
+
+---
+
 # P1-08 single-process integration (2026-12-26)
 
 Branch: feat/p1-08-integration, started from dev `86a6ba8d`. Merged to dev on 2026-12-27 without independent review. One library bug was found and fixed, see below.

@@ -167,7 +167,6 @@ def main():
         mode='train',
         optimizer=optimizer,
         scheduler=scheduler,
-        init_method="tcp://localhost:12355"
     )
     
     trainer.run(n_epoch=10, loader=train_loader)
@@ -181,9 +180,6 @@ if __name__ == "__main__":
 ---
 
 ### FAQ 및 일반적인 문제
-
-- **Q: `init_method`에서 'Address already in use' 오류가 발생하면 어떻게 하나요?**
-  **A**: `init_method`에 지정된 포트(예: `12355`)가 이미 사용 중인지 확인하세요. 포트 번호를 변경하거나 `os.environ["MASTER_PORT"]`를 사용하여 동적으로 설정하세요.
 
 - **Q: 여러 GPU를 사용할 때 학습 속도가 느려지는 이유는 무엇인가요?**
   **A**: 배치 크기가 충분히 큰지 확인하세요. DDP는 작업이 GPU 간에 균등하게 분배될 때 가장 잘 작동합니다. 데이터 로딩이 최적화되었는지도 확인하세요.

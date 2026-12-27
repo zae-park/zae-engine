@@ -19,6 +19,10 @@
 | 지원하지 않는 정밀도도 받아들임 | ValueError 발생 | `auto`를 쓰거나 대안이 포함된 목록 전달 |
 | 같은 애드온을 두 번 설치할 수 있음 | AddOnError 발생 | 한 번만 설치 |
 | 테스트 모드의 `run`이 `valid_loader`도 처리 | `loader`만 처리 | 로더마다 `run` 호출 |
+| MultiGPUAddon의 검증 샘플이 중복되고 지표는 프로세스별로 계산됨 | 중복 없이 검증하고 전체 프로세스의 지표를 계산 | 없음 |
+| MultiGPUAddon이 학습 데이터를 항상 섞음 | 로더의 `shuffle` 설정을 따름 | `shuffle=True` 지정 |
+| MultiGPUAddon이 진행 상태, 로그, 지표를 돌려주지 않음 | 모델, optimizer와 함께 trainer로 다시 복사됨 | 없음 |
+| MultiGPUAddon이 포트 12355를 사용 | 포트가 필요 없음 | `init_method` 삭제 |
 | 데이터가 없는 에포크도 셈 | 세지 않음 | 없음 |
 
 직접 만들지 않은 파일에는 `allow_legacy_pickle=True`를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.

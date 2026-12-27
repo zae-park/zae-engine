@@ -12,8 +12,8 @@ import numpy as np
 import torch
 
 FORMAT = "zae-engine.checkpoint"
-VERSION = 1
-FIELDS = {"model", "optimizer", "scheduler", "scaler", "progress", "best_loss", "rng", "addons", "meta"}
+VERSION = 2
+FIELDS = {"model", "optimizer", "scheduler", "scaler", "progress", "best_loss", "rng", "rank_rng", "addons", "meta"}
 
 
 class CheckpointError(ValueError):
@@ -98,6 +98,8 @@ def read_checkpoint(filename) -> Dict[str, Any]:
             raise CheckpointError(f"{filename!s} is damaged or is not a checkpoint written by save_checkpoint.") from e
     if not isinstance(state, dict) or state.get("format") != FORMAT:
         raise CheckpointError(f"{filename!s} is not a checkpoint written by save_checkpoint.")
+    if state.get("version") == 1:
+        state = {**state, "version": VERSION, "rank_rng": []}  # written before distributed training was supported
     if state.get("version") != VERSION:
         raise CheckpointError(
             f"{filename!s} has checkpoint version {state.get('version')!r}, but this release reads {VERSION}."

@@ -1,58 +1,65 @@
+import atexit
 import os
-from typing import Type, Optional
+from datetime import timedelta
+from typing import Any, Dict, Optional, Type
 
-# from ._mpu_core import MultiGPUTrainer
 import torch
-import torch.utils.data as td
 import torch.distributed as dist
-import torch.multiprocessing as mp
+import torch.utils.data as td
 from torch.nn.parallel import DistributedDataParallel as DDP
 
-from .._lifecycle import AddOnSpec
+from .. import _distributed as distributed
+from .._checkpoint import rng_state, set_rng_state, snapshot
+from .._lifecycle import AddOnSpec, RunState
 from .core import AddOnBase
+from .signal_handler import SignalHandlerAddon
 from .._trainer import T
 
 
 class MultiGPUAddon(AddOnBase):
     """
-    Add-on for distributed multi-GPU training.
+    Add-on for training with one process per device, using Distributed Data Parallel (DDP).
 
-    This add-on enables distributed training across multiple GPUs using PyTorch's
-    Distributed Data Parallel (DDP). It handles process initialization, data distribution,
-    and model synchronization for efficient multi-GPU training.
+    There are two ways to start the processes.
+
+    - Pass several devices. run starts one process per device and copies the result back into this trainer.
+    - Start the script with torchrun. Every process then uses the device of its local rank.
 
     Parameters
     ----------
     init_method : str, optional
-        Initialization method for the distributed process group, typically a URL in the format
-        `tcp://hostname:port`. Default is 'tcp://localhost:12355'.
-
-    Methods
-    -------
-    run(n_epoch, loader, valid_loader=None, **aux_run_kwargs)
-        Run the distributed training or testing process across multiple GPUs.
-    train_process(rank, device_list, init_method, n_epoch, loader, valid_loader, aux_run_kwargs)
-        Train the model on a specific GPU in the distributed setup.
+        Address for the first contact between processes started by run, such as 'tcp://localhost:12355'.
+        The default uses a temporary file and needs no port. torchrun ignores it.
+    backend : str, optional
+        Backend for gradients. The default is 'nccl' for CUDA where available, otherwise 'gloo'.
+        An explicit 'gloo' lets several processes share one CUDA device, which is only useful for tests.
+    timeout : float, optional
+        Seconds that a process waits for the others before it fails. Default is 1800.
+    ddp_options : dict, optional
+        Further arguments of DistributedDataParallel, such as find_unused_parameters.
 
     Notes
     -----
-    This add-on requires multiple GPUs to be available and properly configured.
+    - The batch size counts per process. Two processes with batch size 16 make the same updates as one
+      process with batch size 32, if the loss is a mean and the model has no batch-dependent layers.
+    - Training data is divided evenly. A few samples are repeated if it cannot be divided. Validation and test
+      batches are dealt out without repetition.
+    - After each pass, rank 0 collects the logs of all ranks and calls metric_on_epoch_end. All ranks then
+      use its metrics and loss. Batch events of add-ons see the values of their own rank.
+    - Within a run, trainer.model is the DDP wrapper while training. Call self.model(x) in train_step, and
+      reach attributes of your model through self.model.module.
+    - Processes started by run need classes and functions defined at the top level of a module, and a script
+      with ``if __name__ == "__main__":``. Attributes that a step sets on the trainer are not copied back.
+    - If training fails in processes started by run, this trainer keeps its state from before the run.
+    - A single device runs in this process.
 
     Examples
     --------
-    Using MultiGPUAddon for distributed training:
-
-    >>> from zae_engine.trainer import Trainer
-    >>> from zae_engine.trainer.addons import MultiGPUAddon
-
-    >>> MyTrainer = Trainer.add_on(MultiGPUAddon)
-    >>> trainer = MyTrainer(
-    >>>     model=my_model,
-    >>>     device=[torch.device('cuda:0'), torch.device('cuda:1')],
-    >>>     optimizer=my_optimizer,
-    >>>     scheduler=my_scheduler
-    >>> )
-    >>> trainer.run(n_epoch=10, loader=train_loader)
+    >>> MyTrainer = Task.add_on(MultiGPUAddon)
+    >>> if __name__ == "__main__":
+    >>>     devices = [torch.device("cuda:0"), torch.device("cuda:1")]
+    >>>     trainer = MyTrainer(model, devices, "train", optimizer)
+    >>>     trainer.run(n_epoch=10, loader=train_loader)
     """
 
     addon_spec = AddOnSpec("zae.multi_gpu", exclusive={"execution_strategy"})
@@ -60,64 +67,305 @@ class MultiGPUAddon(AddOnBase):
     @classmethod
     def apply(cls, base_cls: Type[T]) -> Type[T]:
         class MultiGPUTrainer(base_cls):
-            def __init__(self, *args, init_method="tcp://localhost:12355", **kwargs):
-                self.init_method = init_method
-                super().__init__(*args, **kwargs)
+            _several_processes = True
 
-            def run(
-                self, n_epoch, loader: td.DataLoader, valid_loader: Optional[td.DataLoader] = None, **aux_run_kwargs
+            def __init__(
+                self,
+                model,
+                device,
+                *args,
+                init_method: Optional[str] = None,
+                backend: Optional[str] = None,
+                timeout: float = 1800.0,
+                ddp_options: Optional[Dict[str, Any]] = None,
+                **kwargs,
             ):
-                device_list = self.device if isinstance(self.device, list) else [self.device]
-                mp.spawn(
-                    self.train_process,
-                    args=(device_list, self.init_method, n_epoch, loader, valid_loader, aux_run_kwargs),
-                    nprocs=len(device_list),
-                    join=True,
-                )
+                self.init_method, self.backend = init_method, backend
+                self.timeout, self.ddp_options = timeout, dict(ddp_options or {})
+                if timeout <= 0:
+                    raise ValueError("timeout must be positive.")
+                self._launch_rank = int(os.environ.get("RANK", 0)) if self._launched() else 0
+                devices = list(device) if isinstance(device, (list, tuple)) else [device]
+                devices = [torch.device(d) for d in devices]
+                cuda = [d for d in devices if d.type == "cuda"]
+                repeated = len({d.index for d in cuda}) != len(cuda)
+                if len(devices) > 1 and (repeated and backend != "gloo" or None in [d.index for d in cuda]):
+                    raise ValueError(f"Every process needs its own CUDA device, got {[str(d) for d in devices]}.")
+                if self._launched():
+                    devices = [self._local_device(devices)]
+                super().__init__(model, devices if len(devices) > 1 else devices[0], *args, **kwargs)
 
-            def train_process(self, rank, device_list, init_method, n_epoch, loader, valid_loader, aux_run_kwargs):
-                # 프로세스 그룹 초기화
-                dist.init_process_group(backend="nccl", init_method=init_method, world_size=len(device_list), rank=rank)
-                torch.cuda.set_device(device_list[rank])
+            @staticmethod
+            def _launched() -> bool:
+                """Whether torchrun or the user already started one process per rank."""
+                if dist.is_available() and dist.is_initialized():
+                    return dist.get_world_size() > 1
+                names = ("RANK", "WORLD_SIZE", "LOCAL_RANK", "MASTER_ADDR", "MASTER_PORT")
+                return all(name in os.environ for name in names) and int(os.environ["WORLD_SIZE"]) > 1
 
-                # primary_device_index 설정
-                self.primary_device_index = rank
+            @staticmethod
+            def _local_device(devices) -> torch.device:
+                if len(devices) == 1 and (devices[0].type != "cuda" or devices[0].index is not None):
+                    return devices[0]
+                if "LOCAL_RANK" not in os.environ:
+                    raise ValueError("Pass the device of this process, or set LOCAL_RANK.")
+                local = int(os.environ["LOCAL_RANK"])
+                if len(devices) == 1:
+                    return torch.device("cuda", local)
+                if local >= len(devices):
+                    raise ValueError(f"There is no device for local rank {local} in {[str(d) for d in devices]}.")
+                return devices[local]
 
-                # 모델을 DDP로 래핑
-                self.model = DDP(self.model.to(device_list[rank]), device_ids=[device_list[rank]])
-
-                # 새로운 DataLoader를 생성하고 DistributedSampler를 설정
-                train_sampler = td.DistributedSampler(loader.dataset, num_replicas=len(device_list), rank=rank)
-                train_loader = td.DataLoader(
-                    loader.dataset,
-                    batch_size=loader.batch_size,
-                    shuffle=False,
-                    num_workers=loader.num_workers,
-                    pin_memory=loader.pin_memory,
-                    sampler=train_sampler,
-                    collate_fn=loader.collate_fn,
-                )
-
-                if valid_loader:
-                    valid_sampler = td.DistributedSampler(
-                        valid_loader.dataset, num_replicas=len(device_list), rank=rank
-                    )
-                    valid_loader = td.DataLoader(
-                        valid_loader.dataset,
-                        batch_size=valid_loader.batch_size,
-                        shuffle=False,
-                        num_workers=valid_loader.num_workers,
-                        pin_memory=valid_loader.pin_memory,
-                        sampler=valid_sampler,
-                        collate_fn=valid_loader.collate_fn,
-                    )
+            def run(self, n_epoch, loader: td.DataLoader, valid_loader: Optional[td.DataLoader] = None, **kwargs):
+                launched = self._launched()
+                if self._distributed is not None or not (launched or len(self.device) > 1):
+                    return super().run(n_epoch, loader, valid_loader, **kwargs)
+                distributed.check_loader(loader, "loader")
+                if valid_loader is not None:
+                    distributed.check_loader(valid_loader, "valid_loader")
+                self._check_optimizer()
+                if launched:
+                    self._run_launched(n_epoch, loader, valid_loader, **kwargs)
                 else:
-                    valid_loader = None
+                    self._run_spawned(n_epoch, loader, valid_loader, **kwargs)
 
-                # 기존 run 메소드 호출
-                super(MultiGPUTrainer, self).run(n_epoch, train_loader, valid_loader, **aux_run_kwargs)
+            def _check_optimizer(self) -> None:
+                if self.mode != "train":
+                    return
+                owned = {id(p) for p in self.model.parameters()}
+                used = [p for group in self.optimizer.param_groups for p in group["params"]]
+                if any(id(p) not in owned for p in used):
+                    raise ValueError("The optimizer has parameters that do not belong to the model.")
 
-                # 프로세스 그룹 해제
-                dist.destroy_process_group()
+            # Processes started by run
+
+            def _run_spawned(self, n_epoch, loader, valid_loader, **kwargs) -> None:
+                if self._run_state is not None:
+                    raise RuntimeError("Trainer.run cannot be nested with MultiGPUAddon.")
+                state = {k: v for k, v in self.__dict__.items() if k not in ("_run_state", "_stop_reason")}
+                payload = {
+                    "recipe": distributed.class_recipe(type(self)),
+                    "state": state,
+                    "args": (n_epoch, loader, valid_loader),
+                    "kwargs": kwargs,
+                }
+                state["_start_rng"] = rng_state(self._first_device())
+                self._run_state = RunState(self, ())
+                handlers = [a for _, a in self._lifecycle_addons if isinstance(a, SignalHandlerAddon)]
+                try:
+                    for handler in handlers:
+                        handler.install(self.request_stop)
+                    result = distributed.launch_workers(payload, len(self.device), self._run_state)
+                    if result is not None:
+                        self._take_result(result)
+                    self._stop_reason = self._run_state.stop_reason if result is None else result["stop_reason"]
+                finally:
+                    for handler in handlers:
+                        handler.cleanup(self, None)
+                    self._run_state = None
+
+            def _first_device(self) -> list:
+                return [torch.device(self.device[0])]
+
+            def _run_worker(self, rank, launch, n_epoch, loader, valid_loader, **kwargs) -> Optional[dict]:
+                """Entry point of a process started by run."""
+                device = torch.device(self.device[rank])
+                devices, self.device = self.device, [device]
+                if device.type == "cuda":
+                    torch.cuda.set_device(device)
+                self.model.to(device)
+                if self.optimizer is not None:
+                    self.optimizer.load_state_dict(self.optimizer.state_dict())  # moves its state to the device
+                if self.scheduler is not None:
+                    distributed.track_updates(self.optimizer)
+                start_rng = self.__dict__.pop("_start_rng")
+                if rank == 0:
+                    set_rng_state(start_rng, [device])
+                rendezvous = {"init_method": self.init_method}
+                if self.init_method is None:
+                    rendezvous = {"store": dist.FileStore(launch.path("store"), len(devices))}
+                self._init_process_group(rank=rank, world_size=len(devices), **rendezvous)
+                try:
+                    self._train_together(n_epoch, loader, valid_loader, launch=launch, **kwargs)
+                    return self._make_result() if rank == 0 else None
+                finally:
+                    dist.destroy_process_group()
+
+            _copied = (
+                "loss_buffer",
+                "weight_buffer",
+                "log_train",
+                "log_test",
+                "train_metrics",
+                "test_metrics",
+                "loss_history_train",
+                "loss_history_test",
+                "mode",
+                "_other_rng",
+            )
+
+            def _make_result(self) -> dict:
+                stateful = ("model", "optimizer", "scheduler", "scaler")
+                return {
+                    "stateful": {
+                        k: getattr(self, k).state_dict() for k in stateful if getattr(self, k, None) is not None
+                    },
+                    "progress": self.progress_checker.state_dict(),
+                    "addons": self.addon_state_dict(),
+                    "rng": rng_state(self._first_device()),
+                    "stop_reason": self._stop_reason,
+                    "training": self.model.training,
+                    "attributes": {name: getattr(self, name) for name in self._copied},
+                }
+
+            def _take_result(self, result: dict) -> None:
+                for name, value in result["stateful"].items():
+                    getattr(self, name).load_state_dict(value)
+                self.progress_checker.load_state_dict(result["progress"])
+                self.load_addon_state_dict(result["addons"])
+                self.__dict__.update(result["attributes"])
+                self.model.train(result["training"])
+                set_rng_state(result["rng"], self._first_device())
+
+            # Processes started by torchrun
+
+            def _run_launched(self, n_epoch, loader, valid_loader, **kwargs) -> None:
+                if not dist.is_initialized():
+                    # Kept until the process ends, because torchrun's store does not support a second start.
+                    self._init_process_group()
+                    atexit.register(lambda: dist.is_initialized() and dist.destroy_process_group())
+                self._train_together(n_epoch, loader, valid_loader, **kwargs)
+
+            # Every process
+
+            def _init_process_group(self, **options) -> None:
+                backend = self.backend
+                if backend is None:
+                    cuda = torch.device(self.device[0]).type == "cuda"
+                    backend = "nccl" if cuda and dist.is_nccl_available() else "gloo"
+                dist.init_process_group(backend, timeout=timedelta(seconds=self.timeout), **options)
+
+            def _train_together(self, n_epoch, loader, valid_loader, *, launch=None, **kwargs) -> None:
+                rank, world_size = dist.get_rank(), dist.get_world_size()
+                poll = {} if launch is None else {"poll": launch.poll}
+                coordinator = distributed.Coordinator(rank, world_size, timedelta(seconds=self.timeout), **poll)
+                self._choose_rng(coordinator, spawned=launch is not None)
+                loader = distributed.shard_loader(loader, rank, world_size, even=self.mode == "train")
+                if valid_loader is not None:
+                    valid_loader = distributed.shard_loader(valid_loader, rank, world_size, even=False)
+                device = torch.device(self.device[0])
+                module, silent = self.model, self._silent
+                if launch is not None and rank == 0:
+                    open(launch.path("started"), "w").close()
+                try:
+                    self._distributed, self._silent = coordinator, rank != 0
+                    self.log_bar, log_bar = self.log_bar and rank == 0, self.log_bar
+                    if self.mode == "train":
+                        ids = [device] if device.type == "cuda" else None
+                        self.model = DDP(module, device_ids=ids, **self.ddp_options)
+                    super().run(n_epoch, loader, valid_loader, **kwargs)
+                    self._sync_buffers()
+                    # The next run or a checkpoint continues the random numbers of every rank.
+                    rng = snapshot(rng_state([device]), "rng")
+                    self._other_rng, self._other_rng_loaded = coordinator.all_gather(rng)[1:], False
+                finally:
+                    self.model, self._distributed, self._silent, self.log_bar = module, None, silent, log_bar
+
+            def _choose_rng(self, coordinator, spawned: bool) -> None:
+                """Give every rank its own random numbers, continuing those of an earlier run if there was one."""
+                if not spawned and not self._other_rng_loaded:
+                    return  # the script that torchrun started is in charge
+                known = len(self._other_rng) == coordinator.world_size - 1
+                seed = None if known else coordinator.broadcast(distributed.draw_seed())
+                if coordinator.rank == 0:
+                    return
+                if known:
+                    set_rng_state(self._other_rng[coordinator.rank - 1], [torch.device(self.device[0])])
+                else:
+                    distributed.seed_everything((seed + coordinator.rank) % 2**63)
+
+            def _own_model(self):
+                return self.model.module if self._distributed is not None and type(self.model) is DDP else self.model
+
+            def _sync_buffers(self) -> None:
+                """Use the buffers of rank 0, such as BatchNorm statistics, on every rank."""
+                for buffer in self._own_model().buffers():
+                    dist.broadcast(buffer, 0)
+
+            def _execute_batch(self, batch, /, **kwargs):
+                if self._distributed is None or self.mode == "train" or type(self.model) is not DDP:
+                    return super()._execute_batch(batch, **kwargs)
+                # Ranks may have different numbers of evaluation batches, so DDP must not wait for the others.
+                wrapper, self.model = self.model, self.model.module
+                try:
+                    super()._execute_batch(batch, **kwargs)
+                finally:
+                    wrapper.training = self.model.training
+                    self.model = wrapper
+
+            def _batches(self, loader, state):
+                coordinator = self._distributed
+                if coordinator is None or state is None:
+                    yield from super()._batches(loader, state)
+                    return
+                distributed.renew_order(loader, coordinator, self.progress_checker.completed_epochs)
+                iterator, count, size = iter(loader), 0, len(loader)
+                while True:
+                    batch = None
+                    if count >= size:
+                        status = distributed.END
+                    elif state.stop_reason is not None:
+                        status = distributed.PENDING
+                    else:
+                        try:
+                            batch = next(iterator)
+                            status = distributed.EMPTY if self._empty_batch(batch) else distributed.BATCH
+                            count += 1
+                        except StopIteration:
+                            status, count = distributed.END, size
+                        except RuntimeError as e:
+                            if state.stop_reason is None or "DataLoader worker" not in str(e):
+                                raise
+                            status = distributed.PENDING  # Ctrl+C ended the loader workers
+                    # All ranks meet here before every batch, so that they stop or continue together.
+                    statuses, stopped = coordinator.exchange(status, state)
+                    if all(status == distributed.END for status in statuses):
+                        return
+                    if stopped:
+                        state.interrupted = True
+                        return
+                    if self.mode == "train" and len(set(statuses)) > 1:
+                        raise RuntimeError(
+                            "Training batches differ between ranks: some are empty or missing. Every rank needs the "
+                            "same number of nonempty batches."
+                        )
+                    if status == distributed.BATCH:
+                        yield count, batch
+
+            def _stop_agreed(self, state) -> bool:
+                if self._distributed is None:
+                    return super()._stop_agreed(state)
+                return self._distributed.exchange(distributed.PENDING, state)[1]
+
+            def _epoch_metrics(self, state):
+                coordinator = self._distributed
+                if coordinator is None or state is None:
+                    return super()._epoch_metrics(state)
+                if self.mode == "train":
+                    self._sync_buffers()
+                log = self._current_log()
+                shards = coordinator.gather(dict(log))
+                result = None
+                if coordinator.rank == 0:
+                    # Batch k of every rank, then batch k + 1. This is the original order of evaluation batches.
+                    for key in dict.fromkeys(key for shard in shards for key in shard):
+                        columns = [shard.get(key, []) for shard in shards]
+                        rows = range(max(map(len, columns)))
+                        log[key] = [column[i] for i in rows for column in columns if i < len(column)]
+                    result = super()._epoch_metrics(state), log.get("loss")
+                metrics, losses = coordinator.broadcast(result)
+                if losses is not None:
+                    log["loss"] = losses
+                return metrics
 
         return MultiGPUTrainer

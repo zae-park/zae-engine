@@ -130,18 +130,17 @@ class StateManagerAddon(AddOnBase):
                     raise ValueError("checkpoint_every must be a nonnegative integer.")
                 self._at_commit = False
                 super().__init__(*args, **kwargs)
-                if not os.path.exists(self.save_path):
-                    os.makedirs(self.save_path)
+                os.makedirs(self.save_path, exist_ok=True)
 
             def check_better(self, cur_epoch: int, cur_loss: float) -> bool:
                 is_better = super().check_better(cur_epoch, cur_loss)
                 if is_better:
-                    self.save_state()
+                    self._on_main(self.save_state)
                 return is_better
 
             def _run_epochs(self, *args, **kwargs):
                 if self.checkpoint_every:
-                    self._check_single_process()  # before training instead of after the first epoch
+                    self._check_processes()  # before training instead of after the first epoch
                 super()._run_epochs(*args, **kwargs)
 
             def _epoch_committed(self) -> None:
@@ -153,10 +152,17 @@ class StateManagerAddon(AddOnBase):
                     finally:
                         self._at_commit = False
 
-            @staticmethod
-            def _check_single_process() -> None:
-                if dist.is_available() and dist.is_initialized() and dist.get_world_size() > 1:
-                    raise CheckpointError("Resumable checkpoints do not support distributed training yet.")
+            def _on_main(self, action) -> None:
+                """Write files from one process only."""
+                if self._distributed is None:
+                    action()
+                else:
+                    self._distributed.on_main(action)
+
+            def _check_processes(self) -> None:
+                initialized = dist.is_available() and dist.is_initialized()
+                if not self._several_processes and initialized and dist.get_world_size() > 1:
+                    raise CheckpointError("Resumable checkpoints of distributed training need MultiGPUAddon.")
 
             def _unwrapped_model(self) -> torch.nn.Module:
                 wrappers = (torch.nn.DataParallel, torch.nn.parallel.DistributedDataParallel)
@@ -169,7 +175,8 @@ class StateManagerAddon(AddOnBase):
             def _checkpoint_state(self) -> dict:
                 """Copy of everything that load_checkpoint restores."""
                 scaler = self._amp_scaler()
-                devices = [torch.device(device) for device in self.device]
+                rng = snapshot(rng_state(self._rng_devices()), "rng")
+                others = self._other_rng if self._distributed is None else self._distributed.all_gather(rng)[1:]
                 return {
                     "model": snapshot(self._unwrapped_model().state_dict(), "model"),
                     "optimizer": None if self.optimizer is None else snapshot(self.optimizer.state_dict(), "optimizer"),
@@ -177,10 +184,16 @@ class StateManagerAddon(AddOnBase):
                     "scaler": None if scaler is None else snapshot(scaler.state_dict(), "scaler"),
                     "progress": self.progress_checker.state_dict(),
                     "best_loss": float(self.loss_buffer),
-                    "rng": snapshot(rng_state(devices), "rng"),
+                    "rng": rng,
+                    "rank_rng": list(others),
                     "addons": snapshot(self.addon_state_dict(), "addons"),
                     "meta": self._checkpoint_meta(),
                 }
+
+            def _rng_devices(self) -> list:
+                """Devices whose random states belong to this process."""
+                devices = [torch.device(device) for device in self.device]
+                return devices[:1] if self._several_processes else devices
 
             def _checkpoint_meta(self) -> dict:
                 return {
@@ -208,12 +221,19 @@ class StateManagerAddon(AddOnBase):
                 ----------
                 filename : str, optional
                     Target file. Default is resume.ckpt in save_path.
+
+                Notes
+                -----
+                In a script started with torchrun, only rank 0 writes the file.
                 """
-                self._check_single_process()
+                self._check_processes()
                 if self._run_state is not None and not self._at_commit:
                     raise CheckpointError("save_checkpoint cannot be called during a run. Use checkpoint_every.")
                 filename = os.path.join(self.save_path, "resume.ckpt") if filename is None else os.fspath(filename)
-                write_checkpoint(self._checkpoint_state(), filename)
+                if self._distributed is None and self._launch_rank:
+                    return filename
+                state = self._checkpoint_state()
+                self._on_main(lambda: write_checkpoint(state, filename))
                 return filename
 
             def load_checkpoint(self, filename: Optional[str] = None, strict: bool = True) -> None:
@@ -236,7 +256,7 @@ class StateManagerAddon(AddOnBase):
                 CheckpointError
                     If the file is damaged, has another version or does not fit this trainer.
                 """
-                self._check_single_process()
+                self._check_processes()
                 if self._run_state is not None:
                     raise CheckpointError("load_checkpoint cannot be called during a run.")
                 state = read_checkpoint(os.path.join(self.save_path, "resume.ckpt") if filename is None else filename)
@@ -291,17 +311,19 @@ class StateManagerAddon(AddOnBase):
                 self.loss_buffer = float(state["best_loss"])
                 self.load_addon_state_dict(state["addons"], strict)
                 # Last, because restoring other parts may draw random numbers.
-                set_rng_state(state["rng"], [torch.device(device) for device in self.device])
+                set_rng_state(state["rng"], self._rng_devices())
+                self._other_rng = state["rank_rng"]
+                self._other_rng_loaded = True
 
             def save_model(self, filename: str) -> None:
                 if self.save_format == "safetensor":
                     with atomic_path(filename) as temporary:
-                        safetensors.torch.save_file(self.model.state_dict(), temporary)
+                        safetensors.torch.save_file(self._own_model().state_dict(), temporary)
                 elif hasattr(filename, "write"):
-                    torch.save(self.model.state_dict(), filename)
+                    torch.save(self._own_model().state_dict(), filename)
                 else:
                     with atomic_path(filename) as temporary:
-                        torch.save(self.model.state_dict(), temporary)
+                        torch.save(self._own_model().state_dict(), temporary)
 
             def save_optimizer(self) -> None:
                 if self.optimizer is not None:
@@ -372,7 +394,7 @@ class StateManagerAddon(AddOnBase):
                     scheduler_state = read_auxiliary(scheduler_file)
 
                 if model_state is not None:
-                    self.model.load_state_dict(model_state)
+                    self._own_model().load_state_dict(model_state)
                 if optimizer_state is not None:
                     self.optimizer.load_state_dict(optimizer_state)
                 if scheduler_state is not None:

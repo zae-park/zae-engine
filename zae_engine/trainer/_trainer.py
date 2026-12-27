@@ -58,6 +58,13 @@ class Trainer(ABC):
     _lifecycle_addons: tuple = ()
     _run_state: Optional[RunState] = None
     _stop_reason: Optional[str] = None
+    # Set by MultiGPUAddon while this process trains together with others.
+    _distributed = None
+    _launch_rank: int = 0
+    _other_rng: Sequence[dict] = ()  # random states of ranks 1 and up
+    _other_rng_loaded = False
+    _several_processes = False
+    _silent = False
 
     def __init__(
         self,
@@ -132,6 +139,7 @@ class Trainer(ABC):
                     # Do not write this entry onto a class that belongs to someone else.
                     applied = type(applied)(applied.__name__, (applied,), {"__module__": applied.__module__})
                 applied._installed_addons = (*applied._installed_addons, entry)
+                applied._addon_origin = (base_cls, add_on)  # to build the same class in another process
                 if nested:
                     # apply installed further add-ons that the first check could not see.
                     remaining = AddOnMerger(applied).resolve(*remaining)
@@ -346,7 +354,11 @@ class Trainer(ABC):
             self._run_state = outer
 
     def _batches(self, loader, state: Optional[RunState]):
-        """Yield batches. After a stop, do not depend on loader workers, which Ctrl+C may have ended as well."""
+        """
+        Yield the position and content of nonempty batches until the data ends or the run is stopped.
+
+        After a stop, do not depend on loader workers, which Ctrl+C may have ended as well.
+        """
         workers = getattr(loader, "num_workers", 0)
         iterator, count = iter(loader), 0
         while True:
@@ -365,7 +377,24 @@ class Trainer(ABC):
                     return
                 raise
             count += 1
-            yield batch
+            if self._empty_batch(batch):
+                continue
+            if state is not None and state.stop_reason is not None:
+                state.interrupted = True
+                return
+            yield count, batch
+
+    def _stop_agreed(self, state: RunState) -> bool:
+        """Whether to end the run between two epochs."""
+        return state.stop_reason is not None
+
+    def _epoch_metrics(self, state: Optional[RunState]) -> Dict[str, float]:
+        """Metrics of a completed pass."""
+        return self.metric_on_epoch_end()
+
+    def _own_model(self) -> torch.nn.Module:
+        """The model as given by the user, without a wrapper added for distributed training."""
+        return self.model
 
     def _run_epochs(self, state: RunState, n_epoch, loader, valid_loader, /, **kwargs) -> None:
         self.loader, self.valid_loader = loader, valid_loader
@@ -384,11 +413,12 @@ class Trainer(ABC):
             ) as progress,
         ):
             for _ in progress:
-                if state.stop_reason is not None:
+                if self._stop_agreed(state):
                     break
                 epoch = self.progress_checker.completed_epochs
                 printer = progress.set_description if self.log_bar else print
-                printer(f"Epoch {epoch + 1}/{start + n_epoch}")
+                if not self._silent:
+                    printer(f"Epoch {epoch + 1}/{start + n_epoch}")
                 self._data_count(initial=True)
                 before = self.progress_checker.get_step()
                 state.interrupted = False
@@ -414,7 +444,8 @@ class Trainer(ABC):
                 train_summary = ", ".join(f"train_{k}: {v:.4f}" for k, v in self.train_metrics.items())
                 test_summary = ", ".join(f"test_{k}: {v:.4f}" for k, v in self.test_metrics.items())
                 summary = f"Epoch {epoch + 1}/{start + n_epoch} | {train_summary} | {test_summary}"
-                progress.write(summary, file=sys.stderr)
+                if not self._silent:
+                    progress.write(summary, file=sys.stderr)
                 loss = np.mean(losses).item() if losses else None
                 # Epoch policies follow completed passes even when all updates were skipped.
                 if not self.scheduler_step_on_batch:
@@ -489,13 +520,10 @@ class Trainer(ABC):
             ) as progress,
         ):
             self.log_reset()
-            for i, batch in enumerate(self._batches(loader, state), 1):
-                progress.update()
-                if self._empty_batch(batch):
-                    continue
-                if state is not None and state.stop_reason is not None:
-                    state.interrupted = True
-                    return
+            done = 0
+            for i, batch in self._batches(loader, state):
+                progress.update(i - done)
+                done = i
                 if state is not None:
                     logged = {k: len(v) for k, v in self._current_log().items()} if state.started else {}
                 self.run_batch(batch, **kwargs)
@@ -503,14 +531,14 @@ class Trainer(ABC):
                 desc = self.print_log(cur_batch=i, num_batch=len(loader))
                 if self.log_bar:
                     progress.set_postfix(desc)
-                else:
+                elif not self._silent:
                     print(desc)
                 if state is not None:
                     state.dispatch("on_batch_end", lambda: self._new_scalars(logged))
             if state is not None and state.interrupted:
                 return
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
-            target_metrics.update(self.metric_on_epoch_end())
+            target_metrics.update(self._epoch_metrics(state))
 
     def _current_log(self) -> dict:
         return self.log_train if self.mode == "train" else self.log_test
@@ -725,7 +753,7 @@ class Trainer(ABC):
         if cur_loss >= self.loss_buffer:
             return False
         self.weight_buffer["epoch"].append(cur_epoch)
-        weights = self.model.state_dict()
+        weights = self._own_model().state_dict()
         for key, value in weights.items():
             # state_dict refers to live parameters, which later updates would overwrite.
             weights[key] = value.detach().to("cpu", copy=True) if isinstance(value, torch.Tensor) else deepcopy(value)
@@ -800,7 +828,7 @@ class Trainer(ABC):
         filename : str
             The name of the file to save the model's state dictionary.
         """
-        torch.save(self.model.state_dict(), filename)
+        torch.save(self._own_model().state_dict(), filename)
 
     def apply_weights(self, filename: str = None, strict: bool = True) -> None:
         """
@@ -822,7 +850,7 @@ class Trainer(ABC):
                 weights = torch.load(filename, map_location=torch.device("cpu"), weights_only=True)
             else:
                 weights = self.weight_buffer["weight"][-1]
-            self.model.load_state_dict(weights, strict=strict)
+            self._own_model().load_state_dict(weights, strict=strict)
         except FileNotFoundError as e:
             print(f"Cannot find file {filename}", e)
         except IndexError as e:
