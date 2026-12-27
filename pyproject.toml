@@ -33,7 +33,7 @@ nibabel = "^5.1.0"
 
 # For Log
 tqdm = "^4.66.3"
-rich = "^13.5.2"
+rich = ">=13.5.2,<16.0.0"
 
 # For cli
 click = "^8.1.7"
