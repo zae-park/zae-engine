@@ -7,8 +7,8 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | Component | Role | Current limitation |
 | --- | --- | --- |
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resumes from the end of an epoch only |
-| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU, not with several GPUs |
-| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with two processes on the CPU and on one shared GPU. Not yet run on several GPUs |
+| [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU. On two GPUs, fp32 and fp16 are tested, bf16 is not |
+| [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with two processes on the CPU and on two GPUs of one Linux machine. More GPUs and several machines are not tested |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B logging | Needs the web_log extra. Tested offline, not against the service |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Several processes need MultiGPUAddon |
 

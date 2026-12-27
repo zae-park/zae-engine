@@ -1,11 +1,12 @@
 # Release 0.8.0 preparation (2026-12-27)
 
-Branch: fix/release-0.8.0-review, started from dev `f9fc1d16`. Not merged. The user asked for these steps and then 0.8.0: merge both branches to dev, run the CUDA tests on two GPUs of Kaggle once, review the security changes independently, and end Phase 1.
+Branch: fix/release-0.8.0-review, started from dev `f9fc1d16`. Merged to dev on 2026-12-27. The user asked for these steps and then 0.8.0: merge both branches to dev, run the CUDA tests on two GPUs of Kaggle once, review the security changes independently, and end Phase 1.
 
 - Two reviewers who had not written the code examined security (docs/design/security.md) and the changes since `ae6ef909`. Each found one problem that blocked the release: pretrained ResNets, and U-Nets with subclasses of UNetBlock. Both are fixed.
 - Pretrained ResNets also kept random biases, because the convolutions of torchvision have none. They are now zero, and outputs equal those of torchvision.
 - encoder.fc of AutoEncoder stays frozen. The migration guide says how to use the encoder as a classifier.
 - A run that fails in its first batch still counts as an unfinished epoch, although no weight changed. This is on the safe side.
+- Final check of the installed wheel on Python 3.11 with PyTorch 2.13: 926 passed, 81 skipped. The tests on two GPUs passed, see below.
 - The version is 0.8.0. A push to main publishes it to PyPI after the audit and CPU gates.
 - The temporary branch feat/kaggle-first-run only adds itself to the triggers of the Kaggle workflow. Do not merge it.
 
@@ -43,9 +44,14 @@ First attempt on 2026-12-27, from feat/kaggle-first-run: Kaggle accepted the tok
 
 Second attempt on 2026-12-27, commit `db196dc7` (run 52155523176): two T4 GPUs, PyTorch 2.16.0+cu132. zae doctor --distributed worked with NCCL, including MultiGPUAddon. The tests gave 224 passed, 19 skipped (no native bf16) and 1 failed. If a rank died without an exception, the error could name the rank that only lost its connection. This was a case with two CPU processes and Gloo.
 
-Third attempt on 2026-12-27, commit `fc6a47be` (run 52169839521): waiting 3 seconds for the rank that ended first was not enough. The same case failed, with 225 passed and 19 skipped. The cause of the delay on Kaggle is not known yet, and it did not reproduce elsewhere. The starting process now looks at the exit codes again after the grace period, and the message contains both failures. test_silent_exit_is_named_even_if_another_rank_reports_first covers it.
+Third attempt on 2026-12-27, commit `fc6a47be` (run 52169839521): waiting 3 seconds for the rank that ended first was not enough. The same case failed, with 225 passed and 19 skipped. The starting process now looks at the exit codes again after the grace period, and the message contains both failures. test_silent_exit_is_named_even_if_another_rank_reports_first covers it.
 
-Next: run it again with this fix. Phase 1 ends only after a run without failures.
+Fourth attempt on 2026-12-27, commit `18c3deda` (run 52178738432): release code `a98bf673` plus a measurement in the Kaggle script. 227 passed, 19 skipped, 0 failed. The two-GPU cases train and resume with fp32 and fp16 over NCCL. The bf16 cases need another GPU.
+
+- Cause of the failure: Kaggle showed the exit code of the dead process about 0.06 seconds after the other rank had reported the lost connection. The version that waited 3 seconds read each exit code twice and lost an exit between the two reads. The final version reads it once.
+- Not tested: bf16 on two GPUs, more than two GPUs, several machines.
+
+Next: the first push to main starts the workflow again, without the measurement.
 
 ---
 

@@ -31,14 +31,14 @@ Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
 - [x] P1-02 Typed Add-on contract and lifecycle. Merged to dev on 2026-12-26. Self-review found four defects, fixed on feat/p1-03-addon-merger.
 - [x] P1-03 AddOnMerger, deterministic composition and conflict validation. Merged to dev on 2026-12-26 at the user's request, without independent review.
 - [x] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow). Merged to dev on 2026-12-26 without independent review. CUDA tests passed on one RTX 3070.
-- [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics). Merged to dev on 2026-12-27 and tested with two processes on the CPU and on one shared GPU. An independent review found 24 problems, which were fixed and merged on 2026-12-27. A run on two GPUs with NCCL is pending. The workflow GPU (Kaggle) can provide it once its token exists.
-- [ ] P1-06 Versioned checkpoint and epoch-boundary resume. Merged to dev with per-rank state and independently reviewed on 2026-12-27. NCCL evidence pending.
-- [ ] P1-07 Safe SignalHandler and logger (WandB only, Neptune removed); offline mock tests. Merged to dev with coordinated stops and independently reviewed on 2026-12-27. NCCL evidence pending.
-- [ ] P1-08 Integration, compatibility, documentation and exit review. Single-process combinations and combinations with two processes are on dev. Two-GPU evidence and exit review pending.
-Gate: installed-wheel CPU CI, coverage >=75% with 80% target, combination/resume tests and actual GPU evidence; GPU unavailable means pending, not full PASS. P1-01 approval releases P1-02 only; Phase 1 exit remains pending.
+- [x] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics). Merged to dev on 2026-12-27 and tested with two processes on the CPU and on one shared GPU. An independent review found 24 problems, which were fixed and merged on 2026-12-27. Passed on two GPUs with NCCL on 2026-12-27.
+- [x] P1-06 Versioned checkpoint and epoch-boundary resume. Merged to dev with per-rank state and independently reviewed on 2026-12-27. Resume passed on two GPUs.
+- [x] P1-07 Safe SignalHandler and logger (WandB only, Neptune removed); offline mock tests. Merged to dev with coordinated stops and independently reviewed on 2026-12-27.
+- [x] P1-08 Integration, compatibility, documentation and exit review. Single-process combinations and combinations with two processes are on dev. Independent review and two-GPU evidence are complete.
+Gate: installed-wheel CPU CI, coverage >=75% with 80% target, combination/resume tests and actual GPU evidence; GPU unavailable means pending, not full PASS. The criteria were met on 2026-12-27, and the user asked to end the phase with 0.8.0. Not tested: bf16 on two GPUs, more than two GPUs, several machines and the W&B service.
 
 ## Phase 2 — Model architecture
-Started on 2026-12-27 at the user's request, before the Phase 1 exit. The missing two-GPU evidence and the main and PyPI hold are unchanged.
+Started on 2026-12-27 at the user's request, before the Phase 1 exit.
 - [ ] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility.
 - [x] Fix CNNBase dilation and custom block contracts. Merged to dev on 2026-12-27.
 - [x] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Merged to dev on 2026-12-27. HookManager is not needed, because encode returns the features.
