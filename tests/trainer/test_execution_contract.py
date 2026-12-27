@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -343,3 +344,17 @@ def test_apply_weights_restores_the_best_epoch():
     # Training on must not change the stored copy.
     t.run_batch(BATCH)
     assert torch.equal(t.weight_buffer["weight"][-1]["weight"], t.expected["weight"])
+
+
+@pytest.mark.parametrize("as_type", [str, torch.device])
+def test_cuda_device_with_and_without_index(monkeypatch, as_type):
+    # The real set_device rejects a device without an index, also on machines without CUDA.
+    with pytest.raises(ValueError, match="index"):
+        torch.cuda.set_device(torch.device("cuda"))
+    selected = []
+    monkeypatch.setattr(torch.cuda, "set_device", selected.append)
+    for name in ("cuda", "cuda:1", "cpu"):
+        holder = SimpleNamespace()
+        Trainer._set_device(holder, as_type(name))
+        assert holder.device == [torch.device(name)]
+    assert selected == [torch.device("cuda:1")]

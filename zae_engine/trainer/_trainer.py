@@ -28,8 +28,9 @@ class Trainer(ABC):
     ----------
     model : torch.nn.Module
         The model to be trained or tested.
-    device : Union[torch.device, Sequence[torch.device]]
-        The device(s) to run the model on (e.g., 'cuda' or ['cuda:0', 'cuda:1']).
+    device : Union[str, torch.device, Sequence[torch.device]]
+        The device(s) to run the model on (e.g., 'cuda' or [torch.device('cuda:0'), torch.device('cuda:1')]).
+        'cuda' without an index is the current CUDA device.
     mode : str
         The mode of the trainer, either 'train' or 'test'.
     optimizer : torch.optim.Optimizer
@@ -61,7 +62,7 @@ class Trainer(ABC):
     def __init__(
         self,
         model,
-        device: Union[torch.device, Sequence[torch.device]],
+        device: Union[str, torch.device, Sequence[torch.device]],
         mode: str,
         optimizer: optim.Optimizer,
         scheduler: Optional[Union[optim.lr_scheduler.LRScheduler, core.T]] = None,
@@ -243,14 +244,16 @@ class Trainer(ABC):
         else:
             return tuple([self._to_cpu(a) for a in args])
 
-    def _set_device(self, device: Union[torch.device, Sequence[torch.device]]):
+    def _set_device(self, device: Union[str, torch.device, Sequence[torch.device]]):
         if isinstance(device, (list, tuple)):
             # multi GPU
             self.device = device
         else:
             # single GPU
+            device = torch.device(device)
             self.device = [device]
-            if "cuda" in device.type:
+            # Without an index, "cuda" means the current device, and set_device would reject it.
+            if device.type == "cuda" and device.index is not None:
                 torch.cuda.set_device(device)
 
     def _to_device(
