@@ -30,7 +30,7 @@ jobs:
           - {scope: all, python: '3.12'}
           - {scope: docs, python: '3.13'}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ matrix.ref || github.sha }}
       - uses: actions/setup-python@v5

@@ -27,7 +27,7 @@ jobs:
           else
             echo "::warning::GPU tests did NOT run. The secret KAGGLE_API_TOKEN is missing."
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.token.outputs.found
       - uses: actions/setup-python@v5
         if: steps.token.outputs.found

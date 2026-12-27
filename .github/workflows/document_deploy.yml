@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -87,7 +87,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           name: documentation
@@ -104,7 +104,7 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then channel=stable; fi
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: docs
           path: pages-worktree
