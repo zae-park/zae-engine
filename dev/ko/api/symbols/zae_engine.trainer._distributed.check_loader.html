@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ae6ef90996aa">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a7dd80461744">
   0.7.6 / 개발
 </span></div>
     
@@ -635,8 +635,10 @@
 <p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.trainer._distributed</span> <span class="pre">import</span> <span class="pre">check_loader</span></code></p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.trainer._distributed.check_loader">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.trainer._distributed.</span></span><span class="sig-name descname"><span class="pre">check_loader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer._distributed.check_loader" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">zae_engine.trainer._distributed.</span></span><span class="sig-name descname"><span class="pre">check_loader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer._distributed.check_loader" title="Link to this definition">#</a></dt>
 <dd><p>Reject loaders that cannot be divided without changing what they return.</p>
+<p>position is (rank, number of processes) in a process that the user started. A DistributedSampler has to match it.
+Processes started by run correct the sampler themselves.</p>
 </dd></dl>
 
 </section>

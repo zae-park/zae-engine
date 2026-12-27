@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / ae6ef90996aa">
+      <div class="navbar-item"><span class="zae-version" title="dev / a7dd80461744">
   0.7.6 / dev
 </span></div>
     
@@ -468,7 +468,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="migrating-from-0-7-6">
 <span id="migrating-from-076"></span><h1>Migrating from 0.7.6<a class="headerlink" href="#migrating-from-0-7-6" title="Link to this heading">#</a></h1>
 <p>This page lists what changes for Trainer code written for release 0.7.6. The development version is not published on PyPI yet.</p>
-<p>Task subclasses with <code class="docutils literal notranslate"><span class="pre">train_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">Trainer.add_on(...)</span></code> and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for the same training script.</p>
+<p>Task subclasses with <code class="docutils literal notranslate"><span class="pre">train_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">Trainer.add_on(...)</span></code> and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.</p>
 <section id="what-you-may-have-to-change">
 <h2>What you may have to change<a class="headerlink" href="#what-you-may-have-to-change" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -538,6 +538,30 @@
 <tr class="row-even"><td><p>MultiGPUAddon uses port 12355</p></td>
 <td><p>It needs no port</p></td>
 <td><p>Remove <code class="docutils literal notranslate"><span class="pre">init_method</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>SchedulerChain runs one step ahead and exceeds the peak of the warm-up</p></td>
+<td><p>It follows the exact schedule, so learning rates differ. For example, three warm-up steps to 0.1 give 0.033, 0.067, 0.1 instead of 0.067, 0.1, 0.133</p></td>
+<td><p>Compare your results again</p></td>
+</tr>
+<tr class="row-even"><td><p>PrecisionMixerAddon ignores <code class="docutils literal notranslate"><span class="pre">gradient_clip</span></code></p></td>
+<td><p>It clips the unscaled gradients</p></td>
+<td><p>Check the value you pass</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bf16</span></code> and <code class="docutils literal notranslate"><span class="pre">auto</span></code> compute in float16</p></td>
+<td><p>They compute in bfloat16 where the GPU supports it</p></td>
+<td><p>Use <code class="docutils literal notranslate"><span class="pre">fp16</span></code> for the former type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">apply_weights()</span></code> without a file keeps the current weights</p></td>
+<td><p>It restores the best weights</p></td>
+<td><p>Remove the call if you want the last weights</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">weight_buffer[&quot;weight&quot;]</span></code> has an entry per improvement</p></td>
+<td><p>It only holds the best weights</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>A NaN loss can become the best loss</p></td>
+<td><p>It never does</p></td>
+<td><p>Nothing</p></td>
 </tr>
 <tr class="row-odd"><td><p>Epochs without data count</p></td>
 <td><p>They do not</p></td>

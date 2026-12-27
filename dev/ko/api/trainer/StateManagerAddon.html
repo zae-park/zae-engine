@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / ae6ef90996aa">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a7dd80461744">
   0.7.6 / 개발
 </span></div>
     
@@ -671,7 +671,8 @@ detected during training based on loss.</p>
 <p>Each file is replaced only after it was written completely. A failed write keeps the previous file.</p>
 <p>Resuming continues after the last saved epoch. Results match an uninterrupted run if the model, data and
 operations are deterministic. States of a DataLoader’s own generator, persistent workers and loss histories
-are not saved. In-memory best weights are not saved either, but the best model file remains.</p>
+are not saved. In-memory best weights are not saved either, but the best model file remains. If epochs are
+repeated after resuming, because checkpoint_every is above 1, they may replace a better model file.</p>
 <p class="rubric">예제</p>
 <p>Adding StateManagerAddon to a Trainer:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>

@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / ae6ef90996aa">
+      <div class="navbar-item"><span class="zae-version" title="dev / a7dd80461744">
   0.7.6 / dev
 </span></div>
     
@@ -701,7 +701,8 @@ restricted weights-only unpickler on a patched PyTorch release.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>filename</strong> (<em>str</em><em>, </em><em>optional</em>) – The name of the file to load the weights from, by default None.</p></li>
+<li><p><strong>filename</strong> (<em>str</em><em>, </em><em>optional</em>) – The name of the file to load the weights from, by default None. This is a file of model weights, or a
+checkpoint written by save_checkpoint, from which only the model is used.</p></li>
 <li><p><strong>strict</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to strictly enforce that the keys in <cite>state_dict</cite> match the keys returned by <cite>model.state_dict()</cite>, by default True.</p></li>
 </ul>
 </dd>
