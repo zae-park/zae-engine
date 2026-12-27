@@ -6,6 +6,7 @@
 :maxdepth: 1
 trainer
 addons
+migration
 models
 data
 objectives

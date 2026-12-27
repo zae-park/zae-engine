@@ -6,6 +6,7 @@ Choose the components needed for a research task. The training loop, data pipeli
 :maxdepth: 1
 trainer
 addons
+migration
 models
 data
 objectives

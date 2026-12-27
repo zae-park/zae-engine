@@ -1,0 +1,80 @@
+# Migrating from 0.7.6
+
+This page lists what changes for Trainer code written for release 0.7.6. The development version is not published on PyPI yet.
+
+Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for the same training script.
+
+## What you may have to change
+
+| 0.7.6 | Development version | What to do |
+| --- | --- | --- |
+| Python >=3.10 | Python 3.11.5 or later, or 3.12 | Upgrade Python |
+| Any PyTorch version | PyTorch 2.13 or later | Upgrade PyTorch |
+| optimizer.zae and scheduler.zae are pickle files | Safe tensor files | Load your own old files once with `trainer.load_state(allow_legacy_pickle=True)`, then call `trainer.save_state()` |
+| NeptuneLoggerAddon | Removed, the service shut down | Use WandBLoggerAddon or a LifecycleAddon |
+| The W&B run opens with the trainer | It opens in `run` and closes when `run` ends | Use `trainer.web_logger` only after `run` has started |
+| W&B gives training and validation the same names | Validation values start with `test_`, epoch results with `epoch/` | Update W&B charts |
+| Other keys in `web_logger` are ignored | They raise ValueError | Pass only `wandb` |
+| PrecisionMixerAddon fails on CPU | `auto` uses fp32, and `bf16` is available | Nothing |
+| An unsupported precision is accepted | It raises ValueError | Use `auto`, or a list with a fallback |
+| An add-on can be installed twice | It raises AddOnError | Install each add-on once |
+| `run` in test mode also processes `valid_loader` | It only processes `loader` | Call `run` once per loader |
+| Epochs without data count | They do not | Nothing |
+
+Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.
+
+## Overriding run_batch
+
+PrecisionMixerAddon no longer replaces `run_batch`. It works inside it. If your trainer overrides `run_batch` without calling `super().run_batch(...)`, it gets no mixed precision, and it has to count its steps itself.
+
+Move the custom part into `train_step` where possible.
+
+## Custom add-ons
+
+Existing add-ons work without changes. They are not checked for conflicts until they declare an [AddOnSpec](../api/trainer/AddOnSpec).
+
+```python
+class MyAddon(AddOnBase):
+    addon_spec = AddOnSpec("my_project.my_addon")
+```
+
+If an add-on only reacts to events, a [LifecycleAddon](../api/trainer/LifecycleAddon) is simpler, because it needs no wrapped class. It also cleans up after errors.
+
+Before:
+
+```python
+class PrintLoss(AddOnBase):
+    @classmethod
+    def apply(cls, base_cls):
+        class Printing(base_cls):
+            def logging(self, step_dict):
+                super().logging(step_dict)
+                print(step_dict["loss"].item())
+
+        return Printing
+```
+
+After:
+
+```python
+class PrintLoss(LifecycleAddon):
+    addon_spec = AddOnSpec("my_project.print_loss")
+
+    def on_batch_end(self, trainer, context):
+        print(context.metrics["loss"])
+```
+
+See the [add-on guide](addons.md) for all hooks.
+
+## New in this version
+
+- Resumable training with `checkpoint_every` and `load_checkpoint`
+- Safe stop on Ctrl+C and SIGTERM with SignalHandlerAddon
+- Checked and ordered add-on combinations
+- `scheduler` is optional
+
+The following example combines them.
+
+```{literalinclude} /examples/resumable_training.py
+:language: python
+```

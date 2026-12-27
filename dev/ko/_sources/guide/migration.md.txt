@@ -1,0 +1,80 @@
+# 0.7.6에서 이전하기
+
+릴리스 0.7.6에 맞춰 작성한 Trainer 코드에서 달라지는 점을 정리합니다. 개발 버전은 아직 PyPI에 공개되지 않았습니다.
+
+`train_step`과 `test_step`을 구현한 하위 클래스, `Trainer.add_on(...)`, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. CPU에서 같은 학습 스크립트를 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.
+
+## 바꿔야 할 수 있는 부분
+
+| 0.7.6 | 개발 버전 | 할 일 |
+| --- | --- | --- |
+| Python 3.10 이상 | Python 3.11.5 이상의 3.11 또는 3.12 | Python 업그레이드 |
+| PyTorch 버전 제한 없음 | PyTorch 2.13 이상 | PyTorch 업그레이드 |
+| optimizer.zae와 scheduler.zae가 pickle 파일 | 안전한 텐서 파일 | 직접 만든 이전 파일은 `trainer.load_state(allow_legacy_pickle=True)`로 한 번 읽은 뒤 `trainer.save_state()` 호출 |
+| NeptuneLoggerAddon | 서비스 종료로 제거 | WandBLoggerAddon이나 LifecycleAddon 사용 |
+| trainer를 만들 때 W&B run이 열림 | `run`이 시작될 때 열리고 끝날 때 닫힘 | `trainer.web_logger`는 `run`이 시작된 뒤에 사용 |
+| W&B에서 학습과 검증 값의 이름이 같음 | 검증 값에는 `test_`, 에포크 결과에는 `epoch/`가 앞에 붙음 | W&B 차트 수정 |
+| `web_logger`의 다른 키를 무시 | ValueError 발생 | `wandb`만 전달 |
+| PrecisionMixerAddon이 CPU에서 실패 | `auto`는 fp32를 쓰고 `bf16`도 사용 가능 | 없음 |
+| 지원하지 않는 정밀도도 받아들임 | ValueError 발생 | `auto`를 쓰거나 대안이 포함된 목록 전달 |
+| 같은 애드온을 두 번 설치할 수 있음 | AddOnError 발생 | 한 번만 설치 |
+| 테스트 모드의 `run`이 `valid_loader`도 처리 | `loader`만 처리 | 로더마다 `run` 호출 |
+| 데이터가 없는 에포크도 셈 | 세지 않음 | 없음 |
+
+직접 만들지 않은 파일에는 `allow_legacy_pickle=True`를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.
+
+## run_batch를 재정의한 경우
+
+PrecisionMixerAddon은 이제 `run_batch`를 대체하지 않고 그 안에서 동작합니다. `super().run_batch(...)`를 호출하지 않고 `run_batch`를 재정의하면 혼합 정밀도가 적용되지 않으며, 단계 수도 직접 세어야 합니다.
+
+가능하면 직접 작성한 부분을 `train_step`으로 옮기세요.
+
+## 직접 만든 애드온
+
+기존 애드온은 수정 없이 동작합니다. 다만 [AddOnSpec](../api/trainer/AddOnSpec)을 선언하기 전에는 충돌 검사를 받지 않습니다.
+
+```python
+class MyAddon(AddOnBase):
+    addon_spec = AddOnSpec("my_project.my_addon")
+```
+
+이벤트에 반응하기만 한다면 [LifecycleAddon](../api/trainer/LifecycleAddon)이 더 간단합니다. 클래스를 감쌀 필요가 없고, 오류가 나도 정리 작업이 실행됩니다.
+
+이전:
+
+```python
+class PrintLoss(AddOnBase):
+    @classmethod
+    def apply(cls, base_cls):
+        class Printing(base_cls):
+            def logging(self, step_dict):
+                super().logging(step_dict)
+                print(step_dict["loss"].item())
+
+        return Printing
+```
+
+이후:
+
+```python
+class PrintLoss(LifecycleAddon):
+    addon_spec = AddOnSpec("my_project.print_loss")
+
+    def on_batch_end(self, trainer, context):
+        print(context.metrics["loss"])
+```
+
+사용할 수 있는 이벤트는 [애드온 안내](addons.md)를 참고하세요.
+
+## 새 기능
+
+- `checkpoint_every`와 `load_checkpoint`로 이어서 학습
+- SignalHandlerAddon으로 Ctrl+C와 SIGTERM에서 안전하게 중단
+- 애드온 조합 검사와 순서 정렬
+- `scheduler` 생략 가능
+
+다음 예제는 이 기능을 함께 사용합니다.
+
+```{literalinclude} /examples/resumable_training.py
+:language: python
+```

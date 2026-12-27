@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 86a6ba8d4908">
+      <div class="navbar-item"><span class="zae-version" title="dev / 97589a2db5e3">
   0.7.6 / dev
 </span></div>
     
@@ -470,6 +470,37 @@ zae<span class="w"> </span>hello
 </pre></div>
 </div>
 <p>The security-updated development source requires Python &gt;=3.11.5 and &lt;3.13 (Python 3.11 or 3.12) and targets PyTorch 2.13.0 CPU. This approved development compatibility change does not describe older published wheels. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation’s source revision.</p>
+<section id="tested-versions">
+<h3>Tested versions<a class="headerlink" href="#tested-versions" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Python</p></th>
+<th class="head"><p>PyTorch</p></th>
+<th class="head"><p>System</p></th>
+<th class="head"><p>Evidence</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>3.11, 3.12</p></td>
+<td><p>2.13.0 CPU</p></td>
+<td><p>Linux, Windows</p></td>
+<td><p>Full test suite on every change</p></td>
+</tr>
+<tr class="row-odd"><td><p>3.12</p></td>
+<td><p>2.16.0</p></td>
+<td><p>Linux, run on CPU</p></td>
+<td><p>Full test suite once, on 2026-12-26</p></td>
+</tr>
+<tr class="row-even"><td><p>3.12</p></td>
+<td><p>2.13.0 with CUDA 13.0</p></td>
+<td><p>Windows, one RTX 3070</p></td>
+<td><p>Precision, checkpoint and add-on combination tests, last on 2026-12-27</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Other versions in the allowed range (Python &gt;=3.11.5,&lt;3.13 and PyTorch &gt;=2.13,&lt;3) can be installed but are not tested. Training on several GPUs and on macOS is not tested. See <a class="reference internal" href="../guide/migration.html"><span class="std std-doc">Migrating from 0.7.6</span></a> before you upgrade existing code.</p>
+</section>
 </section>
 <section id="source-checkout">
 <h2>Source checkout<a class="headerlink" href="#source-checkout" title="Link to this heading">#</a></h2>
@@ -549,7 +580,10 @@ zae<span class="w"> </span>hello
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-package">Published package</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-package">Published package</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tested-versions">Tested versions</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#source-checkout">Source checkout</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-integrations">Optional integrations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#security-boundaries">Security boundaries</a></li>

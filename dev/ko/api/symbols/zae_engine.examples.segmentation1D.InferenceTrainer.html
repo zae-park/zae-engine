@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 86a6ba8d4908">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 97589a2db5e3">
   0.7.6 / 개발
 </span></div>
     
@@ -644,7 +644,8 @@ More detail about those are in each method’s docstring.</p>
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>model</strong> (<em>torch.nn.Module</em>) – The model to be trained or tested.</p></li>
-<li><p><strong>device</strong> (<em>Union</em><em>[</em><em>torch.device</em><em>, </em><em>Sequence</em><em>[</em><em>torch.device</em><em>]</em><em>]</em>) – The device(s) to run the model on (e.g., ‘cuda’ or [‘cuda:0’, ‘cuda:1’]).</p></li>
+<li><p><strong>device</strong> (<em>Union</em><em>[</em><em>str</em><em>, </em><em>torch.device</em><em>, </em><em>Sequence</em><em>[</em><em>torch.device</em><em>]</em><em>]</em>) – The device(s) to run the model on (e.g., ‘cuda’ or [torch.device(‘cuda:0’), torch.device(‘cuda:1’)]).
+‘cuda’ without an index is the current CUDA device.</p></li>
 <li><p><strong>mode</strong> (<em>str</em>) – The mode of the trainer, either ‘train’ or ‘test’.</p></li>
 <li><p><strong>optimizer</strong> (<em>torch.optim.Optimizer</em>) – The optimizer for training the model.</p></li>
 <li><p><strong>scheduler</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>torch.optim.lr_scheduler._LRScheduler</em><em>, </em><em>core.SchedulerBase</em><em>]</em><em>]</em>) – The learning rate scheduler for the optimizer.</p></li>
