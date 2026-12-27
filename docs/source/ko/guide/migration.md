@@ -30,6 +30,9 @@
 | `weight_buffer["weight"]`에 개선될 때마다 항목이 추가됨 | 최고 성능 가중치만 보관 | 없음 |
 | NaN loss가 최저 loss로 기록될 수 있음 | 기록되지 않음 | 없음 |
 | CNNBase와 AutoEncoder가 `dilation`을 무시하고, BasicBlock과 Bottleneck은 이 값을 쓰면 실패 | 모든 블록에 적용. 가중치 모양은 같지만 출력이 달라짐 | 0.7.6에서 학습한 모델에는 1 전달 |
+| AutoEncoder는 단계가 정확히 4개여야 하고 skip 연결은 UNetBlock에서만 동작 | 단계 수에 제한이 없고 모든 [블록](models.md)에서 동작 | 없음 |
+| AutoEncoder의 bottleneck이 `groups`와 `norm_layer`를 무시 | 지정한 값을 사용 | 기본값이 아닌 설정으로 저장한 모델은 불러올 수 없으므로 다시 학습 |
+| AutoEncoder를 상속한 클래스가 `feature_vectors`로 특징을 수집 | 그대로 동작하지만 `encode`와 `decode`가 더 간단 | [모델 안내](models.md) 참고 |
 | 데이터가 없는 에포크도 셈 | 세지 않음 | 없음 |
 
 직접 만들지 않은 파일에는 `allow_legacy_pickle=True`를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.

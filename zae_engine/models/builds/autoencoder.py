@@ -1,4 +1,6 @@
-from typing import Callable, Tuple, Type, Union, Sequence, Optional
+import inspect
+from functools import partial
+from typing import Callable, List, Tuple, Type, Union, Sequence, Optional
 from collections import OrderedDict
 
 import torch
@@ -7,6 +9,13 @@ from torch import Tensor
 
 from . import cnn
 from ...nn_night import blocks as blk
+
+
+def _gives_feature(block) -> bool:
+    """Whether forward of a block can also return the tensor before downsampling, as in UNetBlock."""
+    while isinstance(block, partial):
+        block = block.func
+    return "return_feature" in inspect.signature(block.forward).parameters
 
 
 class AutoEncoder(nn.Module):
@@ -24,15 +33,16 @@ class AutoEncoder(nn.Module):
     width : int
         Base width for the encoder and decoder layers.
     layers : Sequence[int]
-        Number of blocks in each stage of the encoder and decoder.
+        Number of blocks in each stage of the encoder and decoder. The number of stages is free. Every stage halves
+        the resolution, so the input size should be divisible by 2 ** len(layers).
     groups : int, optional
-        Number of groups for group normalization in the block. Default is 1.
+        Number of groups for the convolutions of the blocks. Default is 1.
     dilation : int, optional
         Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is `nn.BatchNorm2d`.
     skip_connect : bool, optional
-        If True, adds skip connections for U-Net style. Default is False.
+        If True, adds skip connections for U-Net style. Default is False. See Notes.
 
     Attributes
     ----------
@@ -43,7 +53,7 @@ class AutoEncoder(nn.Module):
     decoder : nn.ModuleList
         The decoder module that reconstructs the input image.
     feature_vectors : list
-        Stores intermediate feature maps for skip connections when `skip_connect` is True.
+        Filled by hooks when a subclass calls `self.encoder(x)`. Kept for subclasses written for release 0.7.6.
     up_pools : nn.ModuleList
         List of transposed convolution layers for upsampling in the decoder.
     fc : nn.Conv2d
@@ -51,7 +61,15 @@ class AutoEncoder(nn.Module):
     sig : nn.Sigmoid
         Sigmoid activation function for the output.
     hook_handles : OrderedDict
-        List of hook handles for encoder and bottleneck hooks.
+        Handles of the hooks that fill `feature_vectors`. `encode` and `forward` do not need them.
+
+    Notes
+    -----
+    Blocks follow the contract in `CNNBase`. With `skip_connect`, each decoder stage also receives a feature of the
+    encoder with the same resolution. If forward of the block has the parameter `return_feature`, as in UNetBlock, this
+    is the output of the first block of a stage before downsampling. For other blocks it is the input of the stage.
+
+    To change what happens between encoder and decoder, override forward and use `encode` and `decode`.
     """
 
     def __init__(
@@ -79,34 +97,47 @@ class AutoEncoder(nn.Module):
             norm_layer=norm_layer,
         )
 
+        # Only the stages of the encoder are used. The classifier stays, so that files of saved weights remain valid, but
+        # distributed training would wait for its gradients.
+        self.encoder.fc.requires_grad_(False)
+
         self.skip_connect = skip_connect
         self.encoder.stem = nn.Identity()
         self.encoder.body[0] = self.encoder.make_body(blocks=[block] * layers[0], ch_in=ch_in, ch_out=width, stride=2)
 
         self.feature_vectors = []
         self.hook_handles = OrderedDict()
-        # [U-net] Register hook for every blocks in encoder when "skip_connect" is true.
-        if skip_connect:
+        self._block_gives_feature = _gives_feature(block)
+        self._decoder_takes_skips = skip_connect  # setting skip_connect later does not change the decoder
+        if skip_connect and self._block_gives_feature:
             for i, e in enumerate(self.encoder.body):
-                # TODO : check last layer in encoder using named_parameter or named_modules
                 handle = e[0].relu2.register_forward_hook(self.feature_hook)
                 self.hook_handles[f"Enc{i}"] = handle
         handle = self.encoder.body[-1].register_forward_hook(self.feature_output_hook)
         self.hook_handles[f"BottleNeck"] = handle
 
-        options = {} if dilation == 1 else {"dilation": dilation}
-        self.bottleneck = block(width * 8, width * 16, **options)
+        expansion = cnn.expansion_of(block)
+        widths = [width * 2**i for i in range(len(layers) + 1)]
+        options = {"groups": groups, "norm_layer": norm_layer}
+        if dilation != 1:
+            options["dilation"] = dilation
+        self.bottleneck = block(widths[-2] * expansion, widths[-1], **options)
 
         up_pools = []
         decoder = []
         for i, l in enumerate(layers):
-            c_i, c_o = width * 2 ** (i + 1), width * 2**i
-            up_pools.append(nn.ConvTranspose2d(in_channels=c_i, out_channels=c_o, kernel_size=2, stride=2))
-            decoder.append(self.encoder.make_body([block] * l, ch_in=c_i if skip_connect else c_i // 2, ch_out=c_o))
+            if not skip_connect:
+                ch_skip = 0
+            elif self._block_gives_feature:
+                ch_skip = widths[i] * expansion
+            else:
+                ch_skip = widths[i - 1] * expansion if i else ch_in
+            up_pools.append(nn.ConvTranspose2d(widths[i + 1] * expansion, widths[i], kernel_size=2, stride=2))
+            decoder.append(self.encoder.make_body([block] * l, ch_in=widths[i] + ch_skip, ch_out=widths[i]))
         self.up_pools = nn.ModuleList(reversed(up_pools))
         self.decoder = nn.ModuleList(reversed(decoder))
 
-        self.fc = nn.Conv2d(in_channels=width, out_channels=ch_out, kernel_size=1)
+        self.fc = nn.Conv2d(in_channels=width * expansion, out_channels=ch_out, kernel_size=1)
         self.sig = nn.Sigmoid()
 
     def feature_hook(self, module, input_tensor, output_tensor):
@@ -121,7 +152,6 @@ class AutoEncoder(nn.Module):
         """
         self.feature_vectors.append(output_tensor)
 
-    # TODO: add HookManager
     def remove_hooks(self):
         """
         Removes all hooks registered in the encoder and bottleneck.
@@ -135,6 +165,61 @@ class AutoEncoder(nn.Module):
         Returns the list of encoder and bottleneck hook handles.
         """
         return self.hook_handles
+
+    def encode(self, x: Tensor) -> Tuple[Tensor, List[Tensor]]:
+        """
+        Run the encoder.
+
+        Parameters
+        ----------
+        x : torch.Tensor
+            The input tensor. Shape: (batch_size, channels, height, width).
+
+        Returns
+        -------
+        Tuple[Tensor, List[Tensor]]
+            The input of the bottleneck, and the features for skip connections from high to low resolution. The list
+            is empty without skip connections.
+        """
+        skips = []
+        use_skips = self.skip_connect and self._decoder_takes_skips
+        for stage in self.encoder.body:
+            if not use_skips:
+                x = stage(x)
+            elif self._block_gives_feature:
+                x, feature = stage[0](x, return_feature=True)
+                skips.append(feature)
+                for block in stage[1:]:
+                    x = block(x)
+            else:
+                skips.append(x)
+                x = stage(x)
+        self.feature_vectors = []  # the hooks also ran
+        return x, skips
+
+    def decode(self, x: Tensor, skips: Sequence[Tensor] = ()) -> Tensor:
+        """
+        Run the decoder and the output layer.
+
+        Parameters
+        ----------
+        x : torch.Tensor
+            The output of the bottleneck.
+        skips : Sequence[Tensor], optional
+            The features returned by encode.
+
+        Returns
+        -------
+        torch.Tensor
+            The reconstructed output tensor. Shape: (batch_size, channels, height, width).
+        """
+        skips = list(skips)
+        for up_pool, stage in zip(self.up_pools, self.decoder):
+            x = up_pool(x)
+            if skips:
+                x = torch.cat((x, skips.pop()), dim=1)
+            x = stage(x)
+        return self.sig(self.fc(x))
 
     def forward(self, x):
         """
@@ -150,23 +235,8 @@ class AutoEncoder(nn.Module):
         torch.Tensor
             The reconstructed output tensor. Shape: (batch_size, channels, height, width).
         """
-        # Ensure feature_vectors is cleared at the start of each forward pass
-        self.feature_vectors = []
-
-        # Forwarding encoder & hook immediate outputs
-        feat = self.encoder(x)
-
-        # Bottleneck processing
-        feat = self.bottleneck(self.feature_vectors.pop())
-
-        # Decoder with skip connections if enabled
-        for up_pool, dec in zip(self.up_pools, self.decoder):
-            feat = up_pool(feat)
-            if self.skip_connect and len(self.feature_vectors) > 0:
-                feat = torch.cat((feat, self.feature_vectors.pop()), dim=1)
-            feat = dec(feat)
-
-        return self.sig(self.fc(feat))
+        feat, skips = self.encode(x)
+        return self.decode(self.bottleneck(feat), skips)
 
 
 class VAE(AutoEncoder):
@@ -184,19 +254,20 @@ class VAE(AutoEncoder):
     width : int
         Base width for the encoder and decoder layers.
     layers : Sequence[int]
-        Number of blocks in each stage of the encoder and decoder.
+        Number of blocks in each stage of the encoder and decoder. The number of stages is free. Every stage halves
+        the resolution, so the input size should be divisible by 2 ** len(layers).
     encoder_output_shape : Sequence[int]
         The shape of the encoder's output (excluding batch size), e.g., [channels, height, width].
     condition_dim : int, optional
         Dimension of the condition vector (e.g., number of classes for one-hot encoding). Default is None.
     groups : int, optional
-        Number of groups for group normalization in the block. Default is 1.
+        Number of groups for the convolutions of the blocks. Default is 1.
     dilation : int, optional
         Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is `nn.BatchNorm2d`.
     skip_connect : bool, optional
-        If True, adds skip connections for U-Net style. Default is False.
+        If True, adds skip connections for U-Net style. Default is False. See Notes of AutoEncoder.
     latent_dim : int, optional
         Dimension of the latent space. Default is 128.
 
@@ -209,7 +280,7 @@ class VAE(AutoEncoder):
     decoder : nn.ModuleList
         The decoder module that reconstructs the input image.
     feature_vectors : list
-        Stores intermediate feature maps for skip connections when `skip_connect` is True.
+        Filled by hooks when a subclass calls `self.encoder(x)`. Kept for subclasses written for release 0.7.6.
     up_pools : nn.ModuleList
         List of transposed convolution layers for upsampling in the decoder.
     fc : nn.Conv2d
@@ -312,9 +383,6 @@ class VAE(AutoEncoder):
         Tuple[Tensor, Tensor, Tensor]
             The reconstructed output tensor, along with mu and logvar.
         """
-        # Ensure feature_vectors is cleared at the start of each forward pass
-        self.feature_vectors = []
-
         if self.condition_dim is not None:
             if c is None:
                 raise ValueError("Condition tensor 'c' must be provided when 'condition_dim' is set.")
@@ -323,55 +391,14 @@ class VAE(AutoEncoder):
                     f"Condition tensor 'c' has incorrect dimension {c.size(1)}, expected {self.condition_dim}."
                 )
 
-        # Forward encoder
-        _ = self.encoder(x)
-        feat = self.feature_vectors.pop()  # Shape: (batch_size, channels, height, width)
-        feat_flat = feat.view(feat.size(0), -1)  # Shape: (batch_size, encoder_output_features)
-
+        feat, skips = self.encode(x)
+        flat = feat.flatten(1)  # Shape: (batch_size, encoder_output_features)
         if self.condition_dim is not None:
-            if c is None:
-                raise ValueError("Condition tensor 'c' must be provided when condition_dim is set.")
-            if c.size(1) != self.condition_dim:
-                raise ValueError(
-                    f"Condition tensor 'c' has incorrect dimension. Expected {self.condition_dim}, got {c.size(1)}."
-                )
-            # Concatenate condition with encoder features
-            encoder_input = torch.cat(
-                [feat_flat, c], dim=1
-            )  # Shape: (batch_size, encoder_output_features + condition_dim)
-        else:
-            encoder_input = feat_flat  # Shape: (batch_size, encoder_output_features)
+            flat = torch.cat([flat, c], dim=1)
+        mu, logvar = self.fc_mu(flat), self.fc_logvar(flat)
 
-        # Generate mu and logvar using Linear layers
-        mu = self.fc_mu(encoder_input)
-        logvar = self.fc_logvar(encoder_input)
-
-        # Reparameterize to obtain latent variable z
         z = self.reparameterize(mu, logvar)  # Shape: (batch_size, latent_dim)
-
         if self.condition_dim is not None:
-            # Concatenate condition with z
-            z_cond = torch.cat([z, c], dim=1)  # Shape: (batch_size, latent_dim + condition_dim)
-            # Map z_cond back to feature space using Linear layer
-            z_mapped = self.fc_z(z_cond)  # Shape: (batch_size, encoder_output_features)
-        else:
-            # Map z back to feature space using Linear layer
-            z_mapped = self.fc_z(z)  # Shape: (batch_size, encoder_output_features)
-
-        # Reshape z_mapped to match encoder_output_shape
-        z_shape = [z_mapped.size(0)] + self.encoder_output_shape
-        z_reshaped = z_mapped.view(*z_shape)  # Shape: (batch_size, channels, height, width)
-
-        # Bottleneck processing
-        feat = self.bottleneck(z_reshaped)  # Shape: adjusted by bottleneck
-
-        # Decoder with skip connections if enabled
-        for up_pool, dec in zip(self.up_pools, self.decoder):
-            feat = up_pool(feat)
-            if self.skip_connect and len(self.feature_vectors) > 0:
-                feat = torch.cat((feat, self.feature_vectors.pop()), dim=1)
-            feat = dec(feat)
-
-        # Final output
-        reconstructed = self.sig(self.fc(feat))  # Shape: (batch_size, ch_out, height, width)
-        return reconstructed, mu, logvar
+            z = torch.cat([z, c], dim=1)
+        feat = self.fc_z(z).view(-1, *self.encoder_output_shape)
+        return self.decode(self.bottleneck(feat), skips), mu, logvar

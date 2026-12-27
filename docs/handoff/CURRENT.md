@@ -1,3 +1,20 @@
+# P2-02 AutoEncoder without fixed channels (2026-12-27)
+
+Branch: feat/p2-02-autoencoder, on top of feat/kaggle-gpu-check. Not merged.
+
+- AutoEncoder and VAE worked with exactly four stages and blocks with expansion 1. Skip connections only worked with UNetBlock. Channels now follow from layers and the expansion of the block.
+- encode and decode replace hooks as the source of features. UNetBlock.forward returns the tensor before pooling with return_feature=True. For blocks without this parameter, the input of a stage is the skip feature, because it has the right resolution.
+- The hooks, feature_vectors, get_hooks and remove_hooks stay, so subclasses written for 0.7.6 keep working. A separate HookManager is not needed.
+- The bottleneck now uses groups and norm_layer. Models saved with other values than the defaults do not load.
+- encoder.fc was never part of the result. It stays in the state dict but no longer requires gradients, because DDP waits for the gradients of all parameters that do.
+- The classifier of the encoder is no longer computed in forward.
+
+With four stages and default options, state dict keys, initial weights, outputs, updated BatchNorm statistics and all gradients are bit-identical to `ab66391a` for AutoEncoder with UNetBlock (with and without skip connections) and BasicBlock, for conditional VAE, and for unet_brain.
+
+Next: review and merge, then the DimConverter policies.
+
+---
+
 # CUDA tests on two GPUs of Kaggle (2026-12-27)
 
 Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Not merged, and never run on Kaggle yet.

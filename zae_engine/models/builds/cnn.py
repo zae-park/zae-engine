@@ -8,7 +8,7 @@ from torch import Tensor
 from ...nn_night import blocks as blk
 
 
-def _expansion(block) -> int:
+def expansion_of(block) -> int:
     """Ratio between the real output channels of a block and its ch_out."""
     while isinstance(block, partial):
         block = block.func
@@ -75,12 +75,12 @@ class CNNBase(nn.Module):
         body = []
         for i, l in enumerate(layers):
             ch_o = width * (2**i)
-            ch_i = ch_o if i == 0 else ch_o * _expansion(block) // 2
+            ch_i = ch_o if i == 0 else ch_o * expansion_of(block) // 2
             body.append(self.make_body(blocks=[block] * l, ch_in=ch_i, ch_out=ch_o, stride=2 if i else 1))
         self.body = nn.Sequential(*body)
 
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(width * 2 ** (len(self.layers) - 1) * _expansion(block), ch_out)
+        self.fc = nn.Linear(width * 2 ** (len(self.layers) - 1) * expansion_of(block), ch_out)
 
         self.initializer()
         # Zero-initialize the last BN in each residual branch,
@@ -147,7 +147,7 @@ class CNNBase(nn.Module):
         layers = []
         for i, block in enumerate(blocks):
             layers.append(block(ch_in, ch_out, stride=1 if i else stride, **options))
-            ch_in = ch_out * _expansion(block)
+            ch_in = ch_out * expansion_of(block)
 
         return nn.Sequential(*layers)
 

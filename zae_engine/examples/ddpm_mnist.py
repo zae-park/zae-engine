@@ -352,13 +352,8 @@ class DDPM(AutoEncoder):
         if t.dim() > 1:
             t = t.view(-1)
 
-        self.feature_vectors = []
-
-        # Forward through the encoder and collect feature vectors via hooks
-        _ = self.encoder(x)
-        if not self.feature_vectors:
-            raise ValueError("No feature vectors collected from encoder.")
-        feat = self.bottleneck(self.feature_vectors.pop())
+        feat, skips = self.encode(x)
+        feat = self.bottleneck(feat)
 
         # Timestep embedding
         t_emb = self.timestep_embedding(t)  # Shape: (batch_size, embed_dim)
@@ -366,15 +361,7 @@ class DDPM(AutoEncoder):
         t_emb = t_emb[:, :, None, None]  # Shape: (batch_size, width * 16, 1, 1)
         feat = feat + t_emb  # Broadcasting addition
 
-        # Decoder with skip connections if enabled
-        for up_pool, dec in zip(self.up_pools, self.decoder):
-            feat = up_pool(feat)
-            if self.skip_connect and len(self.feature_vectors) > 0:
-                feat = torch.cat((feat, self.feature_vectors.pop()), dim=1)
-            feat = dec(feat)
-
-        output = self.sig(self.fc(feat))
-        return output
+        return self.decode(feat, skips)
 
 
 class DDPMTrainer(Trainer):

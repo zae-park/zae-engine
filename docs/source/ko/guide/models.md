@@ -16,6 +16,21 @@ CNNBase는 `block(ch_in, ch_out, stride=..., groups=..., norm_layer=...)`로 호
 
 `dilation`은 출력 모양과 파라미터 수를 바꾸지 않고 모든 블록의 수용 영역을 넓힙니다. 값이 1이 아닐 때만 블록에 전달되며, 이 인자를 받지 않는 블록에서는 TypeError가 발생합니다.
 
+## AutoEncoder와 U-Net
+
+AutoEncoder도 같은 블록을 사용합니다. `layers`로 단계 수와 단계별 블록 수를 정합니다. 단계마다 해상도가 절반으로 줄어들므로 입력 크기는 `2 ** len(layers)`로 나누어떨어져야 합니다.
+
+`skip_connect=True`이면 디코더의 각 단계가 해상도가 같은 인코더 특징을 함께 받습니다. UNetBlock에서는 U-Net처럼 각 단계 첫 블록의 풀링 전 출력을 사용하고, 다른 블록에서는 그 단계의 입력을 사용합니다. 직접 만든 블록에서 첫 번째 방식을 쓰려면 forward 메서드에 `return_feature` 인자를 추가하고, 이 값이 참일 때 출력과 특징을 함께 반환하세요.
+
+인코더와 디코더 사이의 동작을 바꾸려면 `encode`와 `decode`를 사용합니다.
+
+```python
+class Shifted(AutoEncoder):
+    def forward(self, x, shift):
+        feature, skips = self.encode(x)
+        return self.decode(self.bottleneck(feature) + shift, skips)
+```
+
 [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다. [DimConverter](../api/models/DimConverter)는 구조 변환 도구이며, 다른 차원으로 변환한 가중치 및 출력이 의미적으로 동등하다고 가정하지 않습니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
