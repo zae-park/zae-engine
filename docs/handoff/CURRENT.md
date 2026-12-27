@@ -3,13 +3,15 @@
 Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Not merged, and never run on Kaggle yet.
 
 - scripts/run_kaggle.py sends one commit to a private Kaggle notebook with two T4 GPUs, waits and prints its log. It only succeeds if the log ends the tests of exactly this commit. On Kaggle it installs the repository into a new environment, requires two GPUs, and runs zae doctor --distributed and the CUDA, MultiGPUAddon and integration tests.
-- The workflow GPU (Kaggle) runs it after pushes to dev that change the trainer, its tests or the dependencies. Runs do not overlap. Without the repository secret KAGGLE_API_TOKEN it only shows a warning that the tests did not run.
+- The workflow GPU (Kaggle) runs it after pushes to main only, as the user decided. Runs do not overlap. Without the repository secret KAGGLE_API_TOKEN it only shows a warning that the tests did not run.
 - T4 has no native bf16, so those cases are skipped there. They passed on one RTX 3070 before.
 - A manual start needs the workflow file on main.
 
 Checked here: the script that runs on Kaggle was executed on a CPU machine, without the choice of the PyTorch build for the driver and with zero instead of two expected GPUs. The Kaggle API was replaced by a stand-in in the tests.
 
-Next: the maintainer creates a Kaggle account with a verified phone number and stores the token as a repository secret. The first run after a merge then gives the missing NCCL evidence for Phase 1.
+The user reported on 2026-12-27 that the token is stored as a repository secret. This was not checked.
+
+Next: the first run. Without another trigger it only happens after the next push to main, so the NCCL evidence would come after the release to main and not before it.
 
 ---
 
