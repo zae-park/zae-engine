@@ -1,16 +1,9 @@
-# CUDA tests on two GPUs of Kaggle, after merges to dev. A failure does not block anything.
+# CUDA tests on two GPUs of Kaggle, after pushes to main. A failure does not block anything.
 # Needs the repository secret KAGGLE_API_TOKEN. Manual runs only work once this file is on main.
 name: GPU (Kaggle)
 on:
   push:
-    branches: [dev]
-    paths:
-      - "zae_engine/trainer/**"
-      - "zae_cli/modules/distributed_*.py"
-      - "tests/trainer/**"
-      - "pyproject.toml"
-      - "scripts/run_kaggle.py"
-      - ".github/workflows/gpu_kaggle.yml"
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
