@@ -186,7 +186,9 @@ def test_real_client_offline(tmp_path):
     assert list(tmp_path.glob("wandb/offline-run-*"))
 
 
-@pytest.mark.parametrize("extra", [{}, {"fork_from": "old?_step=1"}, {"resume_from": "mine?_step=1"}])
+@pytest.mark.parametrize(
+    "extra", [{}, {"resume": "never"}, {"fork_from": "old?_step=1"}, {"resume_from": "mine?_step=1"}]
+)
 def test_later_runs_with_an_id_of_the_user_continue(client, extra):
     trainer = make(web_logger={"wandb": {"id": "mine", **extra}})
     trainer.run(1, [BATCH])

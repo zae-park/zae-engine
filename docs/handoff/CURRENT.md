@@ -1,23 +1,36 @@
+# Release 0.8.0 preparation (2026-12-27)
+
+Branch: fix/release-0.8.0-review, started from dev `f9fc1d16`. Not merged. The user asked for these steps and then 0.8.0: merge both branches to dev, run the CUDA tests on two GPUs of Kaggle once, review the security changes independently, and end Phase 1.
+
+- Two reviewers who had not written the code examined security (docs/design/security.md) and the changes since `ae6ef909`. Each found one problem that blocked the release: pretrained ResNets, and U-Nets with subclasses of UNetBlock. Both are fixed.
+- Pretrained ResNets also kept random biases, because the convolutions of torchvision have none. They are now zero, and outputs equal those of torchvision.
+- encoder.fc of AutoEncoder stays frozen. The migration guide says how to use the encoder as a classifier.
+- A run that fails in its first batch still counts as an unfinished epoch, although no weight changed. This is on the safe side.
+- The version is 0.8.0. A push to main publishes it to PyPI after the audit and CPU gates.
+- The temporary branch feat/kaggle-first-run only adds itself to the triggers of the Kaggle workflow. Do not merge it.
+
+---
+
 # P2-02 AutoEncoder without fixed channels (2026-12-27)
 
-Branch: feat/p2-02-autoencoder, on top of feat/kaggle-gpu-check. Not merged.
+Branch: feat/p2-02-autoencoder. Merged to dev as `f9fc1d16` on 2026-12-27, revised on fix/release-0.8.0-review after a review.
 
 - AutoEncoder and VAE worked with exactly four stages and blocks with expansion 1. Skip connections only worked with UNetBlock. Channels now follow from layers and the expansion of the block.
-- encode and decode replace hooks as the source of features. UNetBlock.forward returns the tensor before pooling with return_feature=True. For blocks without this parameter, the input of a stage is the skip feature, because it has the right resolution.
+- encode and decode give subclasses the features explicitly. Hooks still collect them, as in 0.7.6. The merged version walked the stages itself, which ignored hooks and changes of the encoder, and gave subclasses of UNetBlock another architecture. UNetBlock is unchanged again.
+- The skip feature comes from the layer relu2 for UNetBlock, its subclasses and custom blocks with this layer. For all others it is the input of the stage.
 - The hooks, feature_vectors, get_hooks and remove_hooks stay, so subclasses written for 0.7.6 keep working. A separate HookManager is not needed.
 - The bottleneck now uses groups and norm_layer. Models saved with other values than the defaults do not load.
 - encoder.fc was never part of the result. It stays in the state dict but no longer requires gradients, because DDP waits for the gradients of all parameters that do.
-- The classifier of the encoder is no longer computed in forward.
 
 With four stages and default options, state dict keys, initial weights, outputs, updated BatchNorm statistics and all gradients are bit-identical to `ab66391a` for AutoEncoder with UNetBlock (with and without skip connections) and BasicBlock, for conditional VAE, and for unet_brain.
 
-Next: review and merge, then the DimConverter policies.
+Next: the DimConverter policies, after release 0.8.0.
 
 ---
 
 # CUDA tests on two GPUs of Kaggle (2026-12-27)
 
-Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Not merged, and never run on Kaggle yet.
+Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Merged to dev as `f9fc1d16`.
 
 - scripts/run_kaggle.py sends one commit to a private Kaggle notebook with two T4 GPUs, waits and prints its log. It only succeeds if the log ends the tests of exactly this commit. On Kaggle it installs the repository into a new environment, requires two GPUs, and runs zae doctor --distributed and the CUDA, MultiGPUAddon and integration tests.
 - The workflow GPU (Kaggle) runs it after pushes to main only, as the user decided. Runs do not overlap. Without the repository secret KAGGLE_API_TOKEN it only shows a warning that the tests did not run.
@@ -26,9 +39,9 @@ Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Not merged, and neve
 
 Checked here: the script that runs on Kaggle was executed on a CPU machine, without the choice of the PyTorch build for the driver and with zero instead of two expected GPUs. The Kaggle API was replaced by a stand-in in the tests.
 
-The user reported on 2026-12-27 that the token is stored as a repository secret. This was not checked.
+First attempt on 2026-12-27, from feat/kaggle-first-run: Kaggle accepted the token and the notebook, but it stayed QUEUED for 80 minutes until the workflow gave up. No test ran, so NCCL is still not validated. The cause is unknown: a long queue, or the phone verification, quota or open sessions of the account. The script now waits up to 5 hours and says when no GPU was assigned.
 
-Next: the first run. Without another trigger it only happens after the next push to main, so the NCCL evidence would come after the release to main and not before it.
+Next: check the account, then run it again with the release commit.
 
 ---
 

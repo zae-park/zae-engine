@@ -16,7 +16,7 @@ from pathlib import Path
 NAME = "zae-engine-gpu-check"
 REPOSITORY = "https://github.com/zae-park/zae-engine.git"
 RUN_LIMIT = 45 * 60  # seconds of GPU time
-WAIT_LIMIT = 80 * 60  # seconds including the queue
+WAIT_LIMIT = 5 * 60 * 60  # seconds including the queue, which took more than 80 minutes before
 POLL = 30
 
 # Runs on Kaggle. A separate environment keeps the packages that Kaggle installed out of the test.
@@ -93,7 +93,19 @@ def wait(api, kernel: str, limit: float = WAIT_LIMIT, poll: float = POLL) -> str
             if status in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"):
                 return status
         time.sleep(poll)
-    return "TIMEOUT"
+    return "NEVER_STARTED" if last == "QUEUED" else "TIMEOUT"
+
+
+def fetch_log(api, kernel: str, attempts: int = 5) -> str:
+    """Return the log. A failed request must not waste a finished run."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return read_log(api.kernels_logs(kernel))
+        except Exception as e:
+            if attempt == attempts:
+                raise
+            print(f"No log: {type(e).__name__}", flush=True)
+            time.sleep(30)
 
 
 def main(api, commit: str) -> int:
@@ -110,8 +122,10 @@ def main(api, commit: str) -> int:
     # Without the version, Kaggle could still report the run before this one.
     kernel = f"{user}/{NAME}/{pushed.version_number}"
     status = wait(api, kernel)
-    log = "" if status == "TIMEOUT" else read_log(api.kernels_logs(kernel))
+    log = "" if status in ("TIMEOUT", "NEVER_STARTED") else fetch_log(api, kernel)
     print(log)
+    if status == "NEVER_STARTED":
+        print("Kaggle assigned no GPU, so no test ran. Check the phone verification, quota and open GPU sessions.")
     passed = status == "COMPLETE" and f"PASSED {commit}" in log.splitlines()
     print(f"Kaggle: {status}, tests {'passed' if passed else 'did not pass'}")
     return 0 if passed else 1

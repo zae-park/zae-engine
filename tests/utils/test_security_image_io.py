@@ -125,3 +125,13 @@ def test_int32_min_pixels_rejected(tmp_path, save):
 def test_package_does_not_use_imagemath():
     root = Path(zae_engine.__file__).parent
     assert not [p for p in root.rglob("*.py") if "ImageMath." in p.read_text(encoding="utf-8")]
+
+
+def test_failed_write_keeps_the_previous_file(tmp_path):
+    dst = tmp_path / "output.png"
+    dst.write_bytes(b"previous")
+    with fake_response() as build, patch("os.replace", side_effect=OSError("disk full")):
+        build.return_value.open.return_value = Response(image_bytes())
+        with pytest.raises(OSError, match="disk full"):
+            image_from_url("https://example.invalid/image", dst)
+    assert dst.read_bytes() == b"previous" and list(tmp_path.iterdir()) == [dst]

@@ -103,7 +103,7 @@ CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패�
 - W&B run은 `run`이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.
 - 학습 값은 이름을 그대로 쓰고, 검증 값에는 `test_`, 완료된 에포크의 결과에는 `epoch/`가 앞에 붙습니다.
 - 이후의 `run` 호출과 체크포인트에서 재개한 학습은 같은 W&B run에 이어서 기록합니다.
-- `trainer.web_logger`는 `run`이 시작된 뒤부터 사용할 수 있습니다. 개발 버전 이전에는 trainer를 만들 때 함께 생성됐습니다.
+- `trainer.web_logger`는 `run`이 시작된 뒤부터 사용할 수 있습니다. 0.8.0 이전에는 trainer를 만들 때 함께 생성됐습니다.
 
 ## 혼합 정밀도
 
@@ -121,7 +121,7 @@ PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
 
 ## 생명주기 Add-on
 
-학습 이벤트에 반응하기만 하면 되는 Add-on에는 [LifecycleAddon](../api/trainer/LifecycleAddon)을 사용합니다. Trainer 메서드를 재정의해야 한다면 AddOnBase를 사용합니다. 두 방식은 한 번의 `add_on` 호출에서 함께 쓸 수 있습니다. 이 기능은 개발 버전에 포함되며 공개된 0.7.6에는 없습니다.
+학습 이벤트에 반응하기만 하면 되는 Add-on에는 [LifecycleAddon](../api/trainer/LifecycleAddon)을 사용합니다. Trainer 메서드를 재정의해야 한다면 AddOnBase를 사용합니다. 두 방식은 한 번의 `add_on` 호출에서 함께 쓸 수 있습니다. 0.8.0부터 사용할 수 있습니다.
 
 | 훅 | 실행 시점 |
 | --- | --- |
@@ -169,4 +169,4 @@ PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
 
 AddOnSpec이 없는 Add-on이나 `super()`를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다.
 
-Neptune 서비스가 2026년 3월에 종료되어 개발 버전에서 NeptuneLoggerAddon을 제거했습니다. 공개된 0.7.6에는 남아 있습니다. WandBLoggerAddon이나 직접 만든 LifecycleAddon을 사용하세요.
+Neptune 서비스가 2026년 3월에 종료되어 0.8.0에서 NeptuneLoggerAddon을 제거했습니다. 0.7.6에는 남아 있습니다. WandBLoggerAddon이나 직접 만든 LifecycleAddon을 사용하세요.

@@ -14,12 +14,13 @@ concurrency:
 jobs:
   two-gpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    timeout-minutes: 330
     steps:
+      # Only the steps that need the token can see it.
       - name: Look for the token
         id: token
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -n "$KAGGLE_API_TOKEN" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
@@ -35,4 +36,8 @@ jobs:
       - if: steps.token.outputs.found
         run: python -m pip install kaggle==2.2.6
       - if: steps.token.outputs.found
-        run: python scripts/run_kaggle.py "$GITHUB_SHA"
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          kaggle quota || true  # explains a run that never starts
+          python scripts/run_kaggle.py "$GITHUB_SHA"

@@ -250,6 +250,9 @@ def test_unsafe_pickle_is_never_executed(tmp_path):
         ({"format": "other"}, "not a checkpoint"),
         ({"version": 3}, "version 3"),
         ({"rng": None}, "lacks"),
+        ({"model": [1]}, "invalid contents in .*model"),
+        ({"rank_rng": 5}, "invalid contents in .*rank_rng"),
+        ({"rank_rng": [5]}, "invalid contents in .*rank_rng"),
     ],
 )
 def test_schema_is_checked(tmp_path, change, message):
@@ -450,6 +453,8 @@ def test_partial_epoch_is_not_saved_as_a_checkpoint(tmp_path, fail):
         trainer.run(2, train)
     assert trainer.progress_checker.optimizer_updates == 8
     content = (tmp_path / "resume.ckpt").read_bytes()
+    if fail:
+        trainer.run(1, [])  # an epoch without data does not finish the earlier one
     with pytest.raises(CheckpointError, match="between two epochs"):
         trainer.save_checkpoint()
     assert (tmp_path / "resume.ckpt").read_bytes() == content

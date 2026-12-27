@@ -1,5 +1,5 @@
 from functools import partial
-from typing import Any, Callable, List, Optional, Tuple, Type, Union
+from typing import Any, Callable, List, Optional, Type, Union
 
 import torch
 import torch.nn as nn
@@ -61,7 +61,7 @@ class UNetBlock(resblock.BasicBlock):
         super().__init__(ch_in=ch_in, ch_out=ch_out, stride=1, groups=groups, dilation=dilation, norm_layer=norm_layer)
         self.downsample = None if stride == 1 else nn.MaxPool2d(kernel_size=stride, stride=stride)
 
-    def forward(self, x: Tensor, return_feature: bool = False) -> Union[Tensor, Tuple[Tensor, Tensor]]:
+    def forward(self, x: Tensor) -> Tensor:
         """
         Forward pass for the UNetBlock.
 
@@ -69,13 +69,11 @@ class UNetBlock(resblock.BasicBlock):
         ----------
         x : Tensor
             Input tensor.
-        return_feature : bool, optional
-            Also return the tensor before downsampling, which a U-Net passes to its decoder. Default is False.
 
         Returns
         -------
-        Tensor or Tuple[Tensor, Tensor]
-            Output tensor after applying the block operations, and the tensor before downsampling if requested.
+        Tensor
+            Output tensor after applying the block operations.
         """
         out = self.conv1(x)
         out = self.norm1(out)
@@ -83,9 +81,8 @@ class UNetBlock(resblock.BasicBlock):
         out = self.conv2(out)
         out = self.norm2(out)
         out = self.relu2(out)
-        feature = out
         out = out if self.downsample is None else self.downsample(out)
-        return (out, feature) if return_feature else out
+        return out
 
 
 class RSUBlock(nn.Module):

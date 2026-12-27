@@ -1,5 +1,3 @@
-import inspect
-from functools import partial
 from typing import Callable, List, Tuple, Type, Union, Sequence, Optional
 from collections import OrderedDict
 
@@ -11,11 +9,11 @@ from . import cnn
 from ...nn_night import blocks as blk
 
 
-def _gives_feature(block) -> bool:
-    """Whether forward of a block can also return the tensor before downsampling, as in UNetBlock."""
-    while isinstance(block, partial):
-        block = block.func
-    return "return_feature" in inspect.signature(block.forward).parameters
+def _skip_from_relu2(block: nn.Module) -> bool:
+    """Whether the input of layer relu2 has the resolution before downsampling, as in UNetBlock."""
+    if isinstance(block, (blk.BasicBlock, blk.Bottleneck)) and not isinstance(block, blk.UNetBlock):
+        return False
+    return hasattr(block, "relu2")
 
 
 class AutoEncoder(nn.Module):
@@ -53,7 +51,7 @@ class AutoEncoder(nn.Module):
     decoder : nn.ModuleList
         The decoder module that reconstructs the input image.
     feature_vectors : list
-        Filled by hooks when a subclass calls `self.encoder(x)`. Kept for subclasses written for release 0.7.6.
+        Filled by hooks while the encoder runs. `encode` returns its contents and empties it.
     up_pools : nn.ModuleList
         List of transposed convolution layers for upsampling in the decoder.
     fc : nn.Conv2d
@@ -61,13 +59,16 @@ class AutoEncoder(nn.Module):
     sig : nn.Sigmoid
         Sigmoid activation function for the output.
     hook_handles : OrderedDict
-        Handles of the hooks that fill `feature_vectors`. `encode` and `forward` do not need them.
+        Handles of the hooks that fill `feature_vectors`. Without them, `encode` and `forward` raise RuntimeError.
 
     Notes
     -----
     Blocks follow the contract in `CNNBase`. With `skip_connect`, each decoder stage also receives a feature of the
-    encoder with the same resolution. If forward of the block has the parameter `return_feature`, as in UNetBlock, this
-    is the output of the first block of a stage before downsampling. For other blocks it is the input of the stage.
+    encoder with the same resolution. For UNetBlock, its subclasses and other blocks with a layer `relu2`, it is taken
+    from this layer in the first block of a stage, which has to come before downsampling. For BasicBlock, Bottleneck and
+    blocks without `relu2` it is the input of the stage.
+
+    The classifier `encoder.fc` does not affect the output, so its parameters do not require gradients.
 
     To change what happens between encoder and decoder, override forward and use `encode` and `decode`.
     """
@@ -107,11 +108,12 @@ class AutoEncoder(nn.Module):
 
         self.feature_vectors = []
         self.hook_handles = OrderedDict()
-        self._block_gives_feature = _gives_feature(block)
-        self._decoder_takes_skips = skip_connect  # setting skip_connect later does not change the decoder
-        if skip_connect and self._block_gives_feature:
+        from_relu2 = _skip_from_relu2(self.encoder.body[0][0])
+        if skip_connect:
             for i, e in enumerate(self.encoder.body):
-                handle = e[0].relu2.register_forward_hook(self.feature_hook)
+                # feature_hook keeps the input of this module.
+                source = e[0].relu2 if from_relu2 else e[0]
+                handle = source.register_forward_hook(self.feature_hook)
                 self.hook_handles[f"Enc{i}"] = handle
         handle = self.encoder.body[-1].register_forward_hook(self.feature_output_hook)
         self.hook_handles[f"BottleNeck"] = handle
@@ -128,7 +130,7 @@ class AutoEncoder(nn.Module):
         for i, l in enumerate(layers):
             if not skip_connect:
                 ch_skip = 0
-            elif self._block_gives_feature:
+            elif from_relu2:
                 ch_skip = widths[i] * expansion
             else:
                 ch_skip = widths[i - 1] * expansion if i else ch_in
@@ -181,21 +183,13 @@ class AutoEncoder(nn.Module):
             The input of the bottleneck, and the features for skip connections from high to low resolution. The list
             is empty without skip connections.
         """
-        skips = []
-        use_skips = self.skip_connect and self._decoder_takes_skips
-        for stage in self.encoder.body:
-            if not use_skips:
-                x = stage(x)
-            elif self._block_gives_feature:
-                x, feature = stage[0](x, return_feature=True)
-                skips.append(feature)
-                for block in stage[1:]:
-                    x = block(x)
-            else:
-                skips.append(x)
-                x = stage(x)
-        self.feature_vectors = []  # the hooks also ran
-        return x, skips
+        self.feature_vectors = []
+        self.encoder(x)
+        if not self.feature_vectors:
+            raise RuntimeError("The encoder gave no features. Were the hooks removed with remove_hooks?")
+        *skips, feature = self.feature_vectors
+        self.feature_vectors = []
+        return feature, skips if self.skip_connect else []
 
     def decode(self, x: Tensor, skips: Sequence[Tensor] = ()) -> Tensor:
         """
@@ -280,7 +274,7 @@ class VAE(AutoEncoder):
     decoder : nn.ModuleList
         The decoder module that reconstructs the input image.
     feature_vectors : list
-        Filled by hooks when a subclass calls `self.encoder(x)`. Kept for subclasses written for release 0.7.6.
+        Filled by hooks while the encoder runs. `encode` returns its contents and empties it.
     up_pools : nn.ModuleList
         List of transposed convolution layers for upsampling in the decoder.
     fc : nn.Conv2d

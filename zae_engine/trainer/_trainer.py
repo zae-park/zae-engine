@@ -439,7 +439,8 @@ class Trainer(ABC):
                 self._data_count(initial=True)
                 before = self.progress_checker.get_step()
                 state.interrupted = False
-                self._partial_epoch = self._partial_epoch or self.mode == "train"
+                partial = self._partial_epoch
+                self._partial_epoch = partial or self.mode == "train"
                 state.dispatch("on_epoch_start")
                 self.run_epoch(loader, **kwargs)
                 if state.interrupted:
@@ -450,7 +451,7 @@ class Trainer(ABC):
                 # Legacy run_batch overrides may only update the one-based checker or log loss.
                 losses = self.log_train.get("loss", [])
                 if self.progress_checker.get_step() == before and not losses:
-                    self._partial_epoch = False
+                    self._partial_epoch = partial  # nothing changed, but an earlier epoch may be unfinished
                     continue
                 if valid_loader is not None:
                     with self._preserve_mode():
