@@ -86,7 +86,6 @@ class MultiGPUAddon(AddOnBase):
                 self.timeout, self.ddp_options = timeout, dict(ddp_options or {})
                 if timeout <= 0:
                     raise ValueError("timeout must be positive.")
-                self._launch_rank = int(os.environ.get("RANK", 0)) if self._launched() else 0
                 devices = list(device) if isinstance(device, (list, tuple)) else [device]
                 devices = [torch.device(d) for d in devices]
                 cuda = [d for d in devices if d.type == "cuda"]
@@ -105,6 +104,11 @@ class MultiGPUAddon(AddOnBase):
                 names = ("RANK", "WORLD_SIZE", "LOCAL_RANK", "MASTER_ADDR", "MASTER_PORT")
                 return all(name in os.environ for name in names) and int(os.environ["WORLD_SIZE"]) > 1
 
+            def _writes_files(self) -> bool:
+                if not self._launched():
+                    return True
+                return (dist.get_rank() if dist.is_initialized() else int(os.environ["RANK"])) == 0
+
             @staticmethod
             def _local_device(devices) -> torch.device:
                 if len(devices) == 1 and (devices[0].type != "cuda" or devices[0].index is not None):
@@ -122,12 +126,16 @@ class MultiGPUAddon(AddOnBase):
                 launched = self._launched()
                 if self._distributed is not None or not (launched or len(self.device) > 1):
                     return super().run(n_epoch, loader, valid_loader, **kwargs)
-                distributed.check_loader(loader, "loader")
+                position = None
+                if launched:
+                    self._join_processes()
+                    position = dist.get_rank(), dist.get_world_size()
+                distributed.check_loader(loader, "loader", position)
                 if valid_loader is not None:
-                    distributed.check_loader(valid_loader, "valid_loader")
+                    distributed.check_loader(valid_loader, "valid_loader", position)
                 self._check_optimizer()
                 if launched:
-                    self._run_launched(n_epoch, loader, valid_loader, **kwargs)
+                    self._train_together(n_epoch, loader, valid_loader, **kwargs)
                 else:
                     self._run_spawned(n_epoch, loader, valid_loader, **kwargs)
 
@@ -144,23 +152,31 @@ class MultiGPUAddon(AddOnBase):
             def _run_spawned(self, n_epoch, loader, valid_loader, **kwargs) -> None:
                 if self._run_state is not None:
                     raise RuntimeError("Trainer.run cannot be nested with MultiGPUAddon.")
-                state = {k: v for k, v in self.__dict__.items() if k not in ("_run_state", "_stop_reason")}
+                kept = ("_run_state", "_stop_reason", "loader", "valid_loader")
+                state = {k: v for k, v in self.__dict__.items() if k not in kept}
                 payload = {
                     "recipe": distributed.class_recipe(type(self)),
                     "state": state,
-                    "args": (n_epoch, loader, valid_loader),
+                    "args": (n_epoch, distributed.without_workers(loader), distributed.without_workers(valid_loader)),
                     "kwargs": kwargs,
                 }
+                state["_optimizer_extras"] = distributed.optimizer_extras(self.optimizer)
                 state["_start_rng"] = rng_state(self._first_device())
                 self._run_state = RunState(self, ())
                 handlers = [a for _, a in self._lifecycle_addons if isinstance(a, SignalHandlerAddon)]
                 try:
                     for handler in handlers:
                         handler.install(self.request_stop)
-                    result = distributed.launch_workers(payload, len(self.device), self._run_state)
+                    result = distributed.launch_workers(payload, self.device, self._run_state)
+                    self.loader, self.valid_loader = loader, valid_loader
+                    self._stop_reason = None
                     if result is not None:
                         self._take_result(result)
-                    self._stop_reason = self._run_state.stop_reason if result is None else result["stop_reason"]
+                        for generator, value in zip(distributed.generators(loader, valid_loader), result["generators"]):
+                            generator.set_state(value)
+                        self._stop_reason = result["stop_reason"]
+                    # A signal may have arrived after the processes finished training.
+                    self._stop_reason = self._stop_reason or self._run_state.stop_reason
                 finally:
                     for handler in handlers:
                         handler.cleanup(self, None)
@@ -173,10 +189,9 @@ class MultiGPUAddon(AddOnBase):
                 """Entry point of a process started by run."""
                 device = torch.device(self.device[rank])
                 devices, self.device = self.device, [device]
-                if device.type == "cuda":
-                    torch.cuda.set_device(device)
                 self.model.to(device)
                 if self.optimizer is not None:
+                    vars(self.optimizer).update(self.__dict__.pop("_optimizer_extras"))
                     self.optimizer.load_state_dict(self.optimizer.state_dict())  # moves its state to the device
                 if self.scheduler is not None:
                     distributed.track_updates(self.optimizer)
@@ -187,11 +202,13 @@ class MultiGPUAddon(AddOnBase):
                 if self.init_method is None:
                     rendezvous = {"store": dist.FileStore(launch.path("store"), len(devices))}
                 self._init_process_group(rank=rank, world_size=len(devices), **rendezvous)
-                try:
-                    self._train_together(n_epoch, loader, valid_loader, launch=launch, **kwargs)
-                    return self._make_result() if rank == 0 else None
-                finally:
-                    dist.destroy_process_group()
+                self._train_together(n_epoch, loader, valid_loader, launch=launch, **kwargs)
+                result = self._make_result() if rank == 0 else None
+                if result is not None:
+                    result["generators"] = [g.get_state() for g in distributed.generators(loader, valid_loader)]
+                # Not after an error, which has to be reported first. Closing the group could wait for other ranks.
+                dist.destroy_process_group()
+                return result
 
             _copied = (
                 "loss_buffer",
@@ -204,6 +221,7 @@ class MultiGPUAddon(AddOnBase):
                 "loss_history_test",
                 "mode",
                 "_other_rng",
+                "_partial_epoch",
             )
 
             def _make_result(self) -> dict:
@@ -231,12 +249,11 @@ class MultiGPUAddon(AddOnBase):
 
             # Processes started by torchrun
 
-            def _run_launched(self, n_epoch, loader, valid_loader, **kwargs) -> None:
+            def _join_processes(self) -> None:
                 if not dist.is_initialized():
                     # Kept until the process ends, because torchrun's store does not support a second start.
                     self._init_process_group()
                     atexit.register(lambda: dist.is_initialized() and dist.destroy_process_group())
-                self._train_together(n_epoch, loader, valid_loader, **kwargs)
 
             # Every process
 
@@ -251,6 +268,7 @@ class MultiGPUAddon(AddOnBase):
                 rank, world_size = dist.get_rank(), dist.get_world_size()
                 poll = {} if launch is None else {"poll": launch.poll}
                 coordinator = distributed.Coordinator(rank, world_size, timedelta(seconds=self.timeout), **poll)
+                self._check_agreement(coordinator, n_epoch)
                 self._choose_rng(coordinator, spawned=launch is not None)
                 loader = distributed.shard_loader(loader, rank, world_size, even=self.mode == "train")
                 if valid_loader is not None:
@@ -278,6 +296,28 @@ class MultiGPUAddon(AddOnBase):
                 finally:
                     self.model, self._distributed, self._silent, self.log_bar = module, None, silent, log_bar
 
+            def _check_agreement(self, coordinator, n_epoch) -> None:
+                """DDP copies only the model from rank 0. Everything else has to be the same already."""
+                progress = self.progress_checker
+                own = {
+                    "epochs to run": n_epoch,
+                    "mode": self.mode,
+                    "completed epochs": progress.completed_epochs,
+                    "optimizer updates": progress.optimizer_updates,
+                    "best loss": float(self.loss_buffer),
+                    "loaded checkpoint": self._other_rng_loaded,
+                    "learning rates": [float(g["lr"]) for g in self.optimizer.param_groups] if self.optimizer else [],
+                }
+                ranks = coordinator.all_gather(own)
+                different = [
+                    f"{name}: {[r[name] for r in ranks]}" for name in own if len({str(r[name]) for r in ranks}) > 1
+                ]
+                if different:
+                    raise ValueError(
+                        "The processes start from different states. If they resume, every process has to load the same "
+                        "checkpoint, which is written by rank 0 only.\n- " + "\n- ".join(different)
+                    )
+
             def _choose_rng(self, coordinator, spawned: bool) -> None:
                 """Give every rank its own random numbers, continuing those of an earlier run if there was one."""
                 if not spawned and not self._other_rng_loaded:
@@ -297,7 +337,10 @@ class MultiGPUAddon(AddOnBase):
             def _sync_buffers(self) -> None:
                 """Use the buffers of rank 0, such as BatchNorm statistics, on every rank."""
                 for buffer in self._own_model().buffers():
-                    dist.broadcast(buffer, 0)
+                    value = buffer.contiguous()  # required by NCCL
+                    dist.broadcast(value, 0)
+                    if value is not buffer:
+                        buffer.copy_(value)
 
             def _execute_batch(self, batch, /, **kwargs):
                 if self._distributed is None or self.mode == "train" or type(self.model) is not DDP:
@@ -309,6 +352,18 @@ class MultiGPUAddon(AddOnBase):
                 finally:
                     wrapper.training = self.model.training
                     self.model = wrapper
+
+            def _step_scheduler(self, loss, /, **kwargs):
+                plateau = isinstance(self.scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau)
+                if (
+                    self._distributed is not None
+                    and plateau
+                    and self.scheduler_step_on_batch
+                    and "metrics" not in kwargs
+                ):
+                    # Every rank has another loss, but all need the same learning rate.
+                    loss = self._distributed.mean(float(loss.detach()))
+                super()._step_scheduler(loss, **kwargs)
 
             def _batches(self, loader, state):
                 coordinator = self._distributed

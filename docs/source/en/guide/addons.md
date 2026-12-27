@@ -34,10 +34,12 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - The checkpoint holds the model, optimizer, scheduler, fp16 scaler, progress, best loss, random states and lifecycle add-on states.
 - Training always continues from the end of a saved epoch. Work done after it is repeated.
 - Results match an uninterrupted run only if your model, data and operations are deterministic. The state of a DataLoader's own generator and of persistent workers is not saved.
-- A file that is damaged, unsafe or made for a different setup raises [CheckpointError](../api/trainer/CheckpointError), and the trainer stays unchanged. There is no partial restore. Use `apply_weights` to load only a model.
+- A file that is damaged, unsafe or made for a different setup raises [CheckpointError](../api/trainer/CheckpointError), and the trainer stays unchanged. There is no partial restore. Use `apply_weights(filename)` to load only the model, from this file or from model.ckpt.
+- `save_checkpoint()` writes a checkpoint between two runs. It raises CheckpointError if the last run was stopped or failed inside an epoch, so that a good file is not replaced by an unfinished epoch.
+- With `checkpoint_every` above 1, epochs are repeated after resuming. If their results differ, they may replace a better model.ckpt that was written before the interruption.
 - An interrupted write keeps the previous file. It may leave a `.tmp` file, which you can delete.
 - Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.
-- With MultiGPUAddon, rank 0 writes one file that contains the random states of all processes. You can resume with another number of processes, but the results then differ.
+- With MultiGPUAddon, rank 0 writes one file that contains the random states of all processes. You can resume with another number of processes, but the results then differ. The states of lifecycle add-ons come from rank 0 only.
 
 ## Stopping safely
 
@@ -72,6 +74,8 @@ if __name__ == "__main__":
 
 You can also start the script with `torchrun --nproc-per-node=2 train.py`. Pass `torch.device("cuda")`, and every process uses its own GPU. This also works for classes defined in functions, and on several machines, which is not tested. torchrun of PyTorch 2.13 does not start on Windows, because that build lacks libuv. Use `run` as above there.
 
+Every process that torchrun started must begin with the same progress, best loss and learning rate. To resume, all of them load the same resume.ckpt. On several computers, copy the file or use a shared directory, because only rank 0 writes it. Different states raise ValueError.
+
 - The batch size counts per process. Two processes with batch size 16 train like one with 32.
 - Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.
 - `metric_on_epoch_end` runs on rank 0 with the logs of all processes. Do not return large outputs from a step if you do not need them, because they are collected.
@@ -79,7 +83,10 @@ You can also start the script with `torchrun --nproc-per-node=2 train.py`. Pass 
 - All processes stop together after a signal or a stop request. If one fails, all end, and `run` raises its error.
 - Files and W&B logs are written by rank 0 only.
 - On Windows, gradients are averaged in CPU memory, because PyTorch 2.13 crashes when it sums CUDA tensors there. This is slower. `find_unused_parameters`, `static_graph` and SyncBatchNorm are rejected on Windows with CUDA. Use Linux for them.
-- Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Use a DistributedSampler for them.
+- Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Start the script with torchrun and use a DistributedSampler for them.
+- A DistributedSampler works in both ways. `run` corrects its rank and number of processes, unless it is a subclass, which needs torchrun.
+- Loss histories and the `consumed_batches` counter cover rank 0 only. The logs and metrics of an epoch cover all processes.
+- Optimizer hooks must be defined at the top level of a module, because they are sent to the processes.
 
 Check your computer first:
 

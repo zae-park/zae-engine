@@ -1,6 +1,41 @@
+# Fixes after the independent review of Phase 1 (2026-12-27)
+
+Branch: fix/phase-1-review, started from dev `ae6ef909`. Not merged.
+
+Two reviewers who had not written the code found 10 major and 14 minor problems. All are fixed or, where stated, documented.
+
+Several processes:
+- A DistributedSampler gave every process started by `run` the same samples. Now corrected per rank, and checked under torchrun.
+- ReduceLROnPlateau per batch used the loss of each rank, so learning rates diverged. It now uses the mean.
+- The generator of a loader did not advance between two calls of `run`.
+- A stop requested at the very end was lost or known to one rank only.
+- Under torchrun, ranks with different progress, best loss, learning rate or loaded checkpoint now raise ValueError.
+- CUDA tensors held by the trainer were loaded on CPU in the processes. They now move to the GPU of the rank.
+- Optimizer hooks and attributes, loaders with running persistent workers and buffers that are not contiguous now work.
+- save_model, save_state and save_checkpoint write on rank 0 only, also between runs.
+- An error is reported before the process group closes, and the starting process reacts to the report.
+- Documented: loss histories, consumed_batches and lifecycle add-on states cover rank 0 only.
+
+One process:
+- PrecisionMixerAddon bypassed an overridden _optimizer_step with fp16. The new hook Trainer._apply_update replaces it.
+- save_checkpoint after a stopped or failed epoch replaced a good file. It now raises CheckpointError until an epoch completes or a checkpoint is loaded.
+- A NaN loss became the best loss.
+- A second W&B run with an ID chosen by the user did not continue the first.
+- A signal during the restoration of handlers left the handler installed.
+- apply_weights reads resume.ckpt. Links are written through. zae doctor --distributed ends all processes after a timeout.
+- Documented: a repeated epoch may replace a better model file with checkpoint_every above 1. The migration guide lacked changes that alter results, such as SchedulerChain learning rates.
+
+Every new regression test was run against `ae6ef909` and failed there (the torchrun test did not end), except the zae doctor test, the CUDA test and the unit tests of new helpers.
+
+Not run: NCCL, two GPUs, several computers, the W&B service.
+
+Next: run `python -m pytest tests/trainer/addons/test_mpu.py -k cuda` on a computer with a GPU, merge to dev on approval, then a run on two GPUs with NCCL before Phase 1 ends.
+
+---
+
 # P1-05 distributed training, with its parts of P1-06 and P1-07 (2026-12-27)
 
-Branch: feat/p1-05-distributed, started from dev `97589a2d`. Not merged, no independent review yet.
+Branch: feat/p1-05-distributed, started from dev `97589a2d`. Merged to dev as `ae6ef909` on 2026-12-27. Reviewed afterwards, see above.
 
 - MultiGPUAddon was rewritten. It starts one process per device, or uses those of torchrun. New module trainer/_distributed.py holds launching, sharding and coordination.
 - Training shards are even. Evaluation deals out the original batches without repetition. Rank 0 collects the logs of a pass, computes metric_on_epoch_end and shares the result.
@@ -14,8 +49,6 @@ Branch: feat/p1-05-distributed, started from dev `97589a2d`. Not merged, no inde
 Validation (Linux, Python 3.11, torch 2.13, two CPU processes with Gloo): updates equal one process with the doubled batch within 2e-6. Interrupted and resumed runs with shuffling, dropout, bf16, W&B stand-in and scheduler equal uninterrupted runs exactly. Also tested: torchrun, SIGINT, SIGTERM, a killed starting process, a failing and a vanishing rank, a failed write, empty batches. Removing the buffer sync, the per-rank random states or the log order each made a test fail.
 
 scripts/run_cpu.py now has a main guard. Without it every worker started the whole suite again and memory ran out. At `d7c9d151`: installed wheel 807 passed, 80 skipped, 82.28%, and hosted CI 7/7 on Linux and Windows with Python 3.11 and 3.12. Python 3.12 with torch 2.16 passed test_mpu.py (74 passed, 6 skipped) at an earlier state of the branch.
-
-Next: review, merge to dev on approval, then a run on two GPUs with NCCL.
 
 On Ubuntu CI, one SIGINT run failed with FileNotFoundError from the socket of a loader worker. Such errors after a stop now end the run normally, also with one process. The exact order of events was not reproduced locally.
 

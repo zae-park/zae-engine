@@ -1,6 +1,7 @@
 """Process launch, data sharding and coordination used by MultiGPUAddon."""
 
 import atexit
+import copy
 import functools
 import multiprocessing
 import os
@@ -56,6 +57,11 @@ class Coordinator:
         values = [None] * self.world_size if self.rank == 0 else None
         dist.gather_object(value, values, dst=0, group=self.group)
         return values
+
+    def mean(self, value: float) -> float:
+        total = torch.tensor(value, dtype=torch.float64)
+        dist.all_reduce(total, group=self.group)
+        return float(total) / self.world_size
 
     def broadcast(self, value: Any = None) -> Any:
         """Return the value of rank 0 on every rank."""
@@ -135,9 +141,25 @@ class ShardSampler(td.Sampler):
         return full * self.batch_size + min(max(rest - self.rank * self.batch_size, 0), self.batch_size)
 
 
-def check_loader(loader, name: str) -> None:
-    """Reject loaders that cannot be divided without changing what they return."""
+def check_loader(loader, name: str, position: Optional[Tuple[int, int]] = None) -> None:
+    """
+    Reject loaders that cannot be divided without changing what they return.
+
+    position is (rank, number of processes) in a process that the user started. A DistributedSampler has to match it.
+    Processes started by run correct the sampler themselves.
+    """
     if isinstance(loader, td.DataLoader) and isinstance(loader.sampler, td.DistributedSampler):
+        sampler = loader.sampler
+        if position is None and type(sampler) is not td.DistributedSampler:
+            raise ValueError(
+                f"MultiGPUAddon cannot give every process its part of the {type(sampler).__qualname__} of {name}. "
+                "Start the script with torchrun."
+            )
+        if position is not None and (sampler.rank, sampler.num_replicas) != position:
+            raise ValueError(
+                f"The DistributedSampler of {name} is for rank {sampler.rank} of {sampler.num_replicas}, "
+                f"but this process has rank {position[0]} of {position[1]}."
+            )
         return
     advice = "Use a DataLoader with a torch.utils.data.DistributedSampler to divide the data yourself."
     if type(loader) is not td.DataLoader:
@@ -155,6 +177,10 @@ def check_loader(loader, name: str) -> None:
 def shard_loader(loader: td.DataLoader, rank: int, world_size: int, even: bool) -> td.DataLoader:
     """Return a loader with the batches of one rank and otherwise the same options."""
     if isinstance(loader.sampler, td.DistributedSampler):
+        given = loader.sampler
+        if (given.rank, given.num_replicas) != (rank, world_size):
+            # It was made in the starting process. The batch sampler refers to the same object, so change it in place.
+            given.__init__(given.dataset, world_size, rank, given.shuffle, given.seed, given.drop_last)
         return loader
     shuffle = isinstance(loader.sampler, td.RandomSampler)
     sampler = ShardSampler(len(loader.dataset), loader.batch_size, rank, world_size, shuffle, loader.drop_last, even)
@@ -179,6 +205,21 @@ def shard_loader(loader: td.DataLoader, rank: int, world_size: int, even: bool) 
         sampler=sampler,
         **{name: getattr(loader, name) for name in options if hasattr(loader, name)},
     )
+
+
+def without_workers(loader):
+    """Copy a loader without its running persistent workers, which cannot be sent to another process."""
+    if getattr(loader, "_iterator", None) is None:
+        return loader
+    loader = copy.copy(loader)
+    loader._iterator = None
+    return loader
+
+
+def generators(*loaders) -> list:
+    """The random generators that the user gave to loaders or their samplers."""
+    found = [getattr(owner, "generator", None) for loader in loaders for owner in (loader, loader and loader.sampler)]
+    return [generator for generator in found if generator is not None]
 
 
 def renew_order(loader, coordinator: Coordinator, epoch: int) -> None:
@@ -227,6 +268,14 @@ def reduce_on_cpu(world_size: int, bucket) -> torch.futures.Future[torch.Tensor]
     future = torch.futures.Future()
     future.set_result(gradient)
     return future
+
+
+def optimizer_extras(optimizer) -> dict:
+    """Hooks and attributes of an optimizer that pickling drops."""
+    if optimizer is None or type(optimizer).__getstate__ is not torch.optim.Optimizer.__getstate__:
+        return {}
+    known = ("defaults", "state", "param_groups", "step", "_opt_called")
+    return {name: value for name, value in vars(optimizer).items() if name not in known}
 
 
 def track_updates(optimizer) -> None:
@@ -278,11 +327,26 @@ def build_class(recipe) -> type:
 class Launch:
     """Files and flags shared by the starting process and its workers."""
 
-    def __init__(self, directory: str, world_size: int, stop, failed):
-        self.directory, self.world_size, self.stop, self.failed = directory, world_size, stop, failed
+    def __init__(self, directory: str, devices: Sequence[torch.device], stop, failed):
+        self.directory, self.devices, self.stop, self.failed = directory, devices, stop, failed
 
     def path(self, name: str) -> str:
         return os.path.join(self.directory, name)
+
+    def failure(self, rank: int) -> Optional[Tuple[float, int, str]]:
+        """Time, rank and traceback of an error on this rank."""
+        if not os.path.exists(self.path(f"error{rank}")):
+            return None
+        with open(self.path(f"error{rank}"), encoding="utf-8") as stream:
+            failed_at, _, text = stream.read().partition("\n")
+        return float(failed_at), rank, text
+
+    def report_failure(self, rank: int) -> None:
+        """Write the current exception."""
+        text = f"{time.time()!r}\n{traceback.format_exc()}"
+        with open(self.path(f"unfinished{rank}"), "w", encoding="utf-8") as stream:
+            stream.write(text)
+        os.replace(self.path(f"unfinished{rank}"), self.path(f"error{rank}"))
 
     def request_stop(self, reason: str) -> None:
         with open(self.path("reason"), "w", encoding="utf-8") as stream:
@@ -313,11 +377,21 @@ def _watch(launch: Launch, trainer) -> None:
     os._exit(1)
 
 
+def restore_to(device: torch.device) -> Callable:
+    """Location for torch.load that moves everything from CUDA to the given device, and keeps the rest on CPU."""
+    return lambda storage, location: torch.serialization.default_restore_location(
+        storage, str(device) if location.startswith("cuda") else "cpu"
+    )
+
+
 def _worker(rank: int, launch: Launch) -> None:
     code = 1
     try:
-        # Written by the starting process into a private directory, and loaded on CPU for every rank separately.
-        payload = torch.load(launch.path("payload"), map_location="cpu", weights_only=False)
+        device = launch.devices[rank]
+        if device.type == "cuda":
+            torch.cuda.set_device(device)
+        # Written by the starting process into a private directory.
+        payload = torch.load(launch.path("payload"), map_location=restore_to(device), weights_only=False)
         cls = build_class(payload["recipe"])
         trainer = cls.__new__(cls)
         trainer.__dict__.update(payload["state"])
@@ -327,9 +401,7 @@ def _worker(rank: int, launch: Launch) -> None:
             torch.save(result, launch.path("result"))
         code = 0
     except BaseException:
-        failed_at = time.time()
-        with open(launch.path(f"error{rank}"), "w", encoding="utf-8") as stream:
-            stream.write(f"{failed_at!r}\n{traceback.format_exc()}")
+        launch.report_failure(rank)
     finally:
         # Threads of the communication library can abort the interpreter while it shuts down, after the work is
         # done. Run the exit functions and leave without that phase.
@@ -339,7 +411,7 @@ def _worker(rank: int, launch: Launch) -> None:
         os._exit(code)
 
 
-def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
+def launch_workers(payload: dict, devices: Sequence[torch.device], state) -> Optional[dict]:
     """
     Run one process per rank and return the result of rank 0.
 
@@ -348,7 +420,7 @@ def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
     """
     context = mp.get_context("spawn")
     with tempfile.TemporaryDirectory(prefix="zae-", ignore_cleanup_errors=True) as directory:
-        launch = Launch(directory, world_size, context.RawValue("i", 0), context.RawValue("i", 0))
+        launch = Launch(directory, devices, context.RawValue("i", 0), context.RawValue("i", 0))
         try:
             torch.save(payload, launch.path("payload"))
         except Exception as e:
@@ -358,7 +430,7 @@ def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
             ) from e
         processes = []
         try:
-            for rank in range(world_size):
+            for rank in range(len(devices)):
                 process = context.Process(target=_worker, args=(rank, launch))
                 process.start()
                 processes.append(process)
@@ -367,9 +439,7 @@ def launch_workers(payload: dict, world_size: int, state) -> Optional[dict]:
             launch.failed.value = 1
             _finish(processes, GRACE)
             raise
-        silent = [
-            rank for rank, p in enumerate(processes) if p.exitcode and not os.path.exists(launch.path(f"error{rank}"))
-        ]
+        silent = [rank for rank, p in enumerate(processes) if p.exitcode and launch.failure(rank) is None]
         if all(process.exitcode == 0 for process in processes):
             return torch.load(launch.path("result"), map_location="cpu", weights_only=False)
         launch.failed.value = 1
@@ -385,6 +455,8 @@ def _wait(processes: Sequence, launch: Launch, state) -> None:
         alive = [process.sentinel for process in processes if process.exitcode is None]
         if not alive or any(process.exitcode for process in processes):
             return
+        if any(launch.failure(rank) for rank in range(len(processes))):
+            return  # a failed process may need long to end
         try:
             connection.wait(alive, timeout=0.2)
         except InterruptedError:
@@ -411,11 +483,5 @@ def _first_error(processes: Sequence, launch: Launch, silent: List[int]) -> Exce
     if silent:  # ended without an exception, for example killed by the system
         rank, code = silent[0], processes[silent[0]].exitcode
         return mp.ProcessExitedException(f"Rank {rank} ended with exit code {code}", rank, processes[rank].pid, code)
-    errors = []
-    for rank, process in enumerate(processes):
-        if os.path.exists(launch.path(f"error{rank}")):
-            with open(launch.path(f"error{rank}"), encoding="utf-8") as stream:
-                failed_at, _, text = stream.read().partition("\n")
-            errors.append((float(failed_at), rank, text))
-    _, rank, text = min(errors)
+    _, rank, text = min(filter(None, map(launch.failure, range(len(processes)))))
     return mp.ProcessRaisedException(f"Rank {rank} failed:\n{text}", rank, processes[rank].pid)

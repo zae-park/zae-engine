@@ -14,6 +14,7 @@ from zae_engine.trainer import Trainer
 from zae_engine.trainer import _distributed as distributed
 from zae_engine.trainer.addons import (
     AddOnSpec,
+    HookResult,
     LifecycleAddon,
     MultiGPUAddon,
     PrecisionMixerAddon,
@@ -41,7 +42,10 @@ class Task(Trainer):
             time.sleep(600)  # like a rank whose communication does not notice the failed one
         x, y = batch
         prediction = self.model(x)
-        return {"loss": (prediction - y).square().mean(), "output": prediction}
+        result = {"loss": (prediction - y).square().mean() * getattr(self, "weight", 1), "output": prediction}
+        if getattr(self, "show_samples", False):
+            result["first"] = x[:, 0]
+        return result
 
     def test_step(self, batch):
         return self.train_step(batch)
@@ -88,6 +92,48 @@ class Events(LifecycleAddon):
 
     def cleanup(self, trainer, context):
         self.write("cleanup")
+
+
+class Report(LifecycleAddon):
+    """Shows what every rank trained on and with, and stops or signals at the end of the last epoch."""
+
+    addon_spec = AddOnSpec("test.report")
+
+    def __init__(self, *, report, late=None):
+        self.report, self.late = report, late
+
+    def on_epoch_commit(self, trainer, context):
+        model = trainer._own_model()
+        with open(f"{self.report}{context.rank}", "a") as stream:
+            lr = trainer.optimizer.param_groups[0]["lr"]
+            stream.write(json.dumps([lr, [p.sum().item() for p in model.parameters()]]) + "\n")
+        if self.late == "signal" and context.rank == 0:
+            os.kill(os.getppid(), signal.SIGTERM)
+            time.sleep(0.5)
+        elif self.late == "stop" and context.rank == 1:
+            return HookResult(stop="late")
+
+    def on_stop(self, trainer, context):
+        with open(f"{self.report}{context.rank}", "a") as stream:
+            stream.write(json.dumps(context.stop_reason) + "\n")
+
+
+class Tracked(torch.optim.SGD):
+    """Has an attribute and a hook, which torch does not pickle."""
+
+    def __init__(self, parameters, lr):
+        super().__init__(parameters, lr=lr)
+        self.factor = 1.0
+        self.register_step_post_hook(track)
+
+    def step(self, closure=None):
+        self.tracked = self.factor
+        return super().step(closure)
+
+
+def track(optimizer, args, kwargs):
+    group = optimizer.param_groups[0]
+    group["hooks"] = group.get("hooks", 0) + optimizer.tracked
 
 
 class BrokenSave(LifecycleAddon):
@@ -173,9 +219,21 @@ def launched(path):
     full.run(4, loader(shuffle=True), loader(18, 5))
     half = build("half", 3)
     half.run(2, loader(shuffle=True), loader(18, 5))
+    half.save_checkpoint(os.path.join(path, "half", "epoch2.ckpt"))
     resumed = build("half", 50)
     resumed.load_checkpoint()
     resumed.run(2, loader(shuffle=True), loader(18, 5))
+    resumed.save_model(os.path.join(path, f"manual{os.environ['RANK']}"))
+    # Only rank 0 loads, as with separate disks.
+    alone = build("half", 3)
+    alone.save_path = os.path.join(path, "alone")
+    if os.environ["RANK"] == "0":
+        alone.load_checkpoint(os.path.join(path, "half", "epoch2.ckpt"))
+    try:
+        alone.run(1, loader())
+    except ValueError as e:
+        with open(os.path.join(path, f"disagree{os.environ['RANK']}"), "w") as stream:
+            stream.write(str(e))
     with open(os.path.join(path, f"launched{os.environ['RANK']}"), "w") as stream:
         json.dump([outcome(full), outcome(resumed)], stream)
 

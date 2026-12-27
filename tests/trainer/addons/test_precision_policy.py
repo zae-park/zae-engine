@@ -239,6 +239,37 @@ def test_optimizer_can_still_skip_explicitly(fp16):
     assert trainer.scaler.get_scale() == 1024
 
 
+@pytest.mark.parametrize("precision", ["fp32", "fp16"])
+@pytest.mark.parametrize("inside", [True, False])
+def test_overridden_update_policy_is_respected(fp16, precision, inside):
+    def policy(base):
+        class Policy(base):
+            allowed = False
+
+            def _optimizer_step(self):
+                return self.allowed and super()._optimizer_step()
+
+        return Policy
+
+    if inside:
+        trainer = make(precision, base=policy(TinyTrainer))
+    else:
+        cls, model = policy(TinyTrainer.add_on(PrecisionMixerAddon)), torch.nn.Linear(2, 1)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        trainer = cls(model, torch.device("cpu"), "train", optimizer, precision=precision)
+    if precision == "fp16":
+        set_scale(trainer, 1024.0)
+    before = weights(trainer)
+    for _ in range(2):
+        trainer.run_batch(BATCH)
+    assert trainer.progress_checker.optimizer_updates == 0
+    assert all(torch.equal(a, b) for a, b in zip(before, weights(trainer)))
+    trainer.allowed = True
+    trainer.run_batch(BATCH)
+    assert trainer.progress_checker.optimizer_updates == 1
+    assert not all(torch.equal(a, b) for a, b in zip(before, weights(trainer)))
+
+
 # Real hardware
 
 

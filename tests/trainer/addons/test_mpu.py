@@ -28,6 +28,7 @@ from zae_engine.trainer.addons import (
     CheckpointError,
     MultiGPUAddon,
     PrecisionMixerAddon,
+    SignalHandlerAddon,
     StateManagerAddon,
     WandBLoggerAddon,
 )
@@ -317,6 +318,92 @@ def test_what_crashes_pytorch_on_windows_is_known_or_rejected(monkeypatch):
         distributed.check_reducible(torch.nn.Sequential(torch.nn.SyncBatchNorm(1)), {})
 
 
+def samples(trainer):
+    return sorted(x for output in trainer.log_train["first"] for x in output.tolist())
+
+
+@pytest.mark.parametrize("shuffle", [False, True])
+def test_distributed_sampler_made_for_one_rank_is_divided(tasks, shuffle):
+    trainer, data = tasks.make(), tasks.data(16)
+    sampler = DistributedSampler(data, num_replicas=2, rank=0, shuffle=shuffle)
+    trainer.show_samples = True
+    trainer.run(1, DataLoader(data, batch_size=4, sampler=sampler))
+    assert samples(trainer) == list(range(16))
+    # Also as validation data, whose log replaces the one of training.
+    trainer.run(1, tasks.loader(), DataLoader(data, 4, sampler=sampler))
+    assert sorted(x for output in trainer.log_test["first"] for x in output.tolist()) == list(range(16))
+    assert sampler.rank == 0
+
+
+def test_distributed_sampler_of_a_started_process_has_to_match(tasks):
+    data = tasks.data(8)
+
+    class Own(DistributedSampler):
+        pass
+
+    for cls in (DistributedSampler, Own):
+        loader = DataLoader(data, 4, sampler=cls(data, 2, 1))
+        distributed.check_loader(loader, "loader", (1, 2))
+        for position in ((0, 2), (1, 4)):
+            with pytest.raises(ValueError, match="this process has rank"):
+                distributed.check_loader(loader, "loader", position)
+    with pytest.raises(ValueError, match="torchrun"):
+        distributed.check_loader(loader, "loader")
+
+
+def test_batchwise_plateau_generators_workers_and_optimizer_extras(tasks, tmp_path):
+    trainer = tasks.make(tasks.Report, report=str(tmp_path / "report"), scheduler_step_on_batch=True)
+    model = trainer.model
+    model.register_buffer("table", torch.arange(6.0).reshape(2, 3).t())  # not contiguous
+    trainer.optimizer = tasks.Tracked(model.parameters(), lr=0.1)
+    trainer.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(trainer.optimizer, factor=0.5, patience=0)
+    trainer.show_samples = True
+    generator = torch.Generator().manual_seed(5)
+    loader = tasks.loader(shuffle=True, generator=generator, num_workers=1, persistent_workers=True)
+    list(loader)  # its worker keeps running
+    orders = []
+    for _ in range(2):
+        trainer.run(1, loader)
+        orders.append(torch.cat(list(trainer.log_train["first"])).tolist())
+    # The order advances with the generator of the user, as with one process.
+    assert sorted(orders[0]) == sorted(orders[1]) == list(range(24)) and orders[0] != orders[1]
+    # All ranks used the same mean loss for the learning rate, and still have the same weights.
+    reports = [(tmp_path / f"report{r}").read_text() for r in (0, 1)]
+    assert reports[0] == reports[1]
+    assert trainer.optimizer.param_groups[0]["lr"] < 0.1
+    assert trainer.optimizer.param_groups[0]["hooks"] == 6
+    assert model.table.tolist() == [[0, 3], [1, 4], [2, 5]]
+    assert trainer.loader is loader
+
+
+@pytest.mark.parametrize("late", ["stop", "signal"])
+def test_stop_at_the_very_end_is_not_lost(tasks, tmp_path, late):
+    if late == "signal" and os.name == "nt":
+        pytest.skip("Windows cannot send SIGTERM to a handler of another process.")
+    trainer = tasks.make(SignalHandlerAddon, tasks.Report, report=str(tmp_path / "report"), late=late)
+    trainer.run(1, tasks.loader())
+    reason = "late" if late == "stop" else "received SIGTERM"
+    assert trainer.stop_reason == reason and trainer.progress_checker.completed_epochs == 1
+    if late == "stop":
+        for r in (0, 1):
+            assert json.loads((tmp_path / f"report{r}").read_text().splitlines()[-1]) == reason
+
+
+def test_cuda_storages_follow_the_rank():
+    location = distributed.restore_to(torch.device("meta"))
+    storage = torch.ones(2).untyped_storage()
+    assert location(storage, "cuda:0").device.type == "meta"
+    assert location(storage, "cpu").device.type == "cpu"
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires CUDA.")
+def test_cuda_tensors_of_the_trainer_follow_the_rank(tasks):
+    trainer = tasks.make(devices=[torch.device("cuda:0")] * 2, backend="gloo")
+    trainer.weight = torch.ones(1, device="cuda:0")
+    trainer.run(1, tasks.loader())
+    assert trainer.progress_checker.completed_epochs == 1
+
+
 # Failures
 
 
@@ -345,6 +432,24 @@ def test_failed_write_on_rank_zero_ends_all(tasks, tmp_path):
     with pytest.raises(Exception, match="disk full"):
         trainer.run(1, tasks.loader())
     assert json.loads((tmp_path / "events1").read_text().splitlines()[0]) == ["error", "RuntimeError"]
+
+
+class StuckProcess:
+    """A process that failed but does not end, such as one waiting in NCCL."""
+
+    exitcode, sentinel = None, 0
+
+
+def test_reported_error_ends_the_wait(tmp_path):
+    launch = distributed.Launch(str(tmp_path), [CPU, CPU], None, None)
+    assert launch.failure(1) is None
+    try:
+        raise ArithmeticError("first")
+    except ArithmeticError:
+        launch.report_failure(1)
+    processes = [StuckProcess(), StuckProcess()]
+    distributed._wait(processes, launch, None)
+    assert "ArithmeticError: first" in launch.failure(1)[2]
 
 
 def test_empty_batch_on_one_rank_is_an_error_instead_of_a_deadlock(tasks):
@@ -417,6 +522,10 @@ def test_processes_started_outside(tmp_path, launcher):
     assert results[0] == results[1]
     full, resumed = results[0]
     assert full == resumed and full["progress"] == [4, 12]
+    # Files are written by rank 0 only, also between runs.
+    assert [p.name for p in tmp_path.glob("manual*")] == ["manual0"]
+    messages = [(tmp_path / f"disagree{r}").read_text() for r in (0, 1)]
+    assert messages[0] == messages[1] and "completed epochs: [2, 0]" in messages[0]
 
 
 @pytest.mark.parametrize("name", ["SIGINT"] if os.name == "nt" else ["SIGINT", "SIGTERM"])

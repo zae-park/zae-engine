@@ -83,7 +83,8 @@ class StateManagerAddon(AddOnBase):
 
     Resuming continues after the last saved epoch. Results match an uninterrupted run if the model, data and
     operations are deterministic. States of a DataLoader's own generator, persistent workers and loss histories
-    are not saved. In-memory best weights are not saved either, but the best model file remains.
+    are not saved. In-memory best weights are not saved either, but the best model file remains. If epochs are
+    repeated after resuming, because checkpoint_every is above 1, they may replace a better model file.
 
     Examples
     --------
@@ -216,6 +217,8 @@ class StateManagerAddon(AddOnBase):
 
                 It covers the model, optimizer, scheduler, gradient scaler, progress counters, best loss, random
                 states and lifecycle add-on states. Call it between runs. During a run, use checkpoint_every.
+                It raises CheckpointError after a run that ended inside an epoch, because training always
+                continues from the end of an epoch.
 
                 Parameters
                 ----------
@@ -224,13 +227,18 @@ class StateManagerAddon(AddOnBase):
 
                 Notes
                 -----
-                In a script started with torchrun, only rank 0 writes the file.
+                In a script started with torchrun, only rank 0 writes the file. Other ranks do not wait for it.
                 """
                 self._check_processes()
                 if self._run_state is not None and not self._at_commit:
                     raise CheckpointError("save_checkpoint cannot be called during a run. Use checkpoint_every.")
                 filename = os.path.join(self.save_path, "resume.ckpt") if filename is None else os.fspath(filename)
-                if self._distributed is None and self._launch_rank:
+                if self._partial_epoch:
+                    raise CheckpointError(
+                        "The last epoch was stopped or failed, so the trainer is between two epochs. Resume from the "
+                        "last checkpoint of checkpoint_every, or keep only the weights with save_model."
+                    )
+                if self._distributed is None and not self._writes_files():
                     return filename
                 state = self._checkpoint_state()
                 self._on_main(lambda: write_checkpoint(state, filename))
@@ -241,7 +249,7 @@ class StateManagerAddon(AddOnBase):
                 Restore a checkpoint written by save_checkpoint, using weights-only loading.
 
                 The file is checked before anything changes, and the previous state is put back if
-                restoring fails. There is no partial restore. Use apply_weights to load only a model.
+                restoring fails. There is no partial restore. apply_weights(filename) loads only the model.
 
                 Parameters
                 ----------
@@ -269,6 +277,7 @@ class StateManagerAddon(AddOnBase):
                     if not isinstance(e, Exception):
                         raise
                     raise CheckpointError(f"The checkpoint could not be restored: {e}") from e
+                self._partial_epoch = False
                 # In-memory best weights of earlier training do not belong to the restored best loss.
                 self.weight_buffer.clear()
 
@@ -308,7 +317,8 @@ class StateManagerAddon(AddOnBase):
                 if self._amp_scaler() is not None:
                     self._amp_scaler().load_state_dict(state["scaler"])
                 self.progress_checker.load_state_dict(state["progress"])
-                self.loss_buffer = float(state["best_loss"])
+                best_loss = float(state["best_loss"])
+                self.loss_buffer = best_loss if best_loss == best_loss else torch.inf  # NaN in files of older versions
                 self.load_addon_state_dict(state["addons"], strict)
                 # Last, because restoring other parts may draw random numbers.
                 set_rng_state(state["rng"], self._rng_devices())
@@ -316,6 +326,8 @@ class StateManagerAddon(AddOnBase):
                 self._other_rng_loaded = True
 
             def save_model(self, filename: str) -> None:
+                if not hasattr(filename, "write") and not self._writes_files():
+                    return
                 if self.save_format == "safetensor":
                     with atomic_path(filename) as temporary:
                         safetensors.torch.save_file(self._own_model().state_dict(), temporary)
@@ -326,12 +338,12 @@ class StateManagerAddon(AddOnBase):
                         torch.save(self._own_model().state_dict(), temporary)
 
             def save_optimizer(self) -> None:
-                if self.optimizer is not None:
+                if self.optimizer is not None and self._writes_files():
                     with atomic_path(os.path.join(self.save_path, "optimizer.zae")) as temporary:
                         torch.save(self.optimizer.state_dict(), temporary)
 
             def save_scheduler(self) -> None:
-                if self.scheduler is not None:
+                if self.scheduler is not None and self._writes_files():
                     with atomic_path(os.path.join(self.save_path, "scheduler.zae")) as temporary:
                         torch.save(self.scheduler.state_dict(), temporary)
 

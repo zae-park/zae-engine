@@ -31,7 +31,7 @@ Specification: [Phase 1 design](docs/design/phase-1.md), related #181.
 - [x] P1-02 Typed Add-on contract and lifecycle. Merged to dev on 2026-12-26. Self-review found four defects, fixed on feat/p1-03-addon-merger.
 - [x] P1-03 AddOnMerger, deterministic composition and conflict validation. Merged to dev on 2026-12-26 at the user's request, without independent review.
 - [x] P1-04 Precision policy (FP32/FP16/BF16, clipping, overflow). Merged to dev on 2026-12-26 without independent review. CUDA tests passed on one RTX 3070.
-- [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics). Implemented on feat/p1-05-distributed and tested with two CPU processes. Review and a run on two GPUs with NCCL are pending.
+- [ ] P1-05 Execution strategy (CPU Gloo, CUDA DDP, rank-aware metrics). Merged to dev on 2026-12-27 and tested with two processes on the CPU and on one shared GPU. An independent review found 24 problems, which are fixed on fix/phase-1-review. A run on two GPUs with NCCL is pending.
 - [ ] P1-06 Versioned checkpoint and epoch-boundary resume. Single process on dev, per-rank state on feat/p1-05-distributed. Independent review pending.
 - [ ] P1-07 Safe SignalHandler and logger (WandB only, Neptune removed); offline mock tests. Single process on dev, coordinated stops on feat/p1-05-distributed. Independent review pending.
 - [ ] P1-08 Integration, compatibility, documentation and exit review. Single-process combinations on dev, combinations with CPU DDP on feat/p1-05-distributed. Two-GPU evidence and exit review pending.

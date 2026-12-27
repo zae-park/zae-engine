@@ -433,3 +433,54 @@ def test_cuda_resume(tmp_path):
     resumed = create(1)
     resumed.load_checkpoint()
     assert equal(source._checkpoint_state(), resumed._checkpoint_state())
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_partial_epoch_is_not_saved_as_a_checkpoint(tmp_path, fail):
+    train, _ = loaders()
+    trainer = build(tmp_path, checkpoint_every=1, stop_after_batches=None if fail else 8)
+    if fail:
+        steps = iter(range(8))
+        with patch.object(
+            trainer, "train_step", lambda batch: (next(steps), type(trainer).train_step(trainer, batch))[1]
+        ):
+            with pytest.raises((StopIteration, RuntimeError)):
+                trainer.run(2, train)
+    else:
+        trainer.run(2, train)
+    assert trainer.progress_checker.optimizer_updates == 8
+    content = (tmp_path / "resume.ckpt").read_bytes()
+    with pytest.raises(CheckpointError, match="between two epochs"):
+        trainer.save_checkpoint()
+    assert (tmp_path / "resume.ckpt").read_bytes() == content
+    trainer.load_checkpoint()
+    trainer.save_checkpoint()
+    assert trainer.progress_checker.optimizer_updates == 6
+
+
+def test_nan_is_never_the_best_loss(tmp_path):
+    trainer = build(tmp_path)
+    results = [trainer.check_better(0, loss) for loss in (float("nan"), 0.5, float("nan"), 9.0, 0.4)]
+    assert results == [False, True, False, False, True] and trainer.loss_buffer == 0.4
+    trainer.loss_buffer = float("nan")  # as saved by older versions
+    trainer.load_checkpoint(trainer.save_checkpoint())
+    assert trainer.loss_buffer == torch.inf
+
+
+def test_model_can_be_loaded_from_a_checkpoint(tmp_path):
+    source, target = build(tmp_path), build(tmp_path, seed_value=5)
+    target.apply_weights(source.save_checkpoint())
+    for a, b in zip(source.model.state_dict().values(), target.model.state_dict().values()):
+        assert torch.equal(a, b)
+
+
+def test_linked_file_is_written_through(tmp_path):
+    trainer = build(tmp_path)
+    (tmp_path / "disk").mkdir()
+    link = tmp_path / "resume.ckpt"
+    try:
+        link.symlink_to(tmp_path / "disk" / "real.ckpt")
+    except OSError:
+        pytest.skip("Links need special permissions on Windows.")
+    trainer.save_checkpoint()
+    assert link.is_symlink() and [p.name for p in (tmp_path / "disk").iterdir()] == ["real.ckpt"]

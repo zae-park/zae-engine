@@ -13,6 +13,7 @@ from torch import optim
 from torch.utils import data as td
 
 from ..schedulers import core
+from ._checkpoint import FORMAT as CHECKPOINT_FORMAT
 from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
 from ._merger import AddOnMerger
 
@@ -61,10 +62,10 @@ class Trainer(ABC):
     _stop_reason: Optional[str] = None
     # Set by MultiGPUAddon while this process trains together with others.
     _distributed = None
-    _launch_rank: int = 0
     _other_rng: Sequence[dict] = ()  # random states of ranks 1 and up
     _other_rng_loaded = False
     _several_processes = False
+    _partial_epoch = False  # the last training epoch was stopped or failed
     _silent = False
 
     def __init__(
@@ -404,6 +405,10 @@ class Trainer(ABC):
         """Metrics of a completed pass."""
         return self.metric_on_epoch_end()
 
+    def _writes_files(self) -> bool:
+        """Whether this process writes files. Only one of several processes does."""
+        return True
+
     def _own_model(self) -> torch.nn.Module:
         """The model as given by the user, without a wrapper added for distributed training."""
         return self.model
@@ -434,6 +439,7 @@ class Trainer(ABC):
                 self._data_count(initial=True)
                 before = self.progress_checker.get_step()
                 state.interrupted = False
+                self._partial_epoch = self._partial_epoch or self.mode == "train"
                 state.dispatch("on_epoch_start")
                 self.run_epoch(loader, **kwargs)
                 if state.interrupted:
@@ -444,6 +450,7 @@ class Trainer(ABC):
                 # Legacy run_batch overrides may only update the one-based checker or log loss.
                 losses = self.log_train.get("loss", [])
                 if self.progress_checker.get_step() == before and not losses:
+                    self._partial_epoch = False
                     continue
                 if valid_loader is not None:
                     with self._preserve_mode():
@@ -463,6 +470,7 @@ class Trainer(ABC):
                 if not self.scheduler_step_on_batch:
                     self._step_scheduler(loss, **kwargs)
                 self.progress_checker.update_epoch()
+                self._partial_epoch = False
                 if loss is not None:
                     self.check_better(cur_epoch=self.progress_checker.completed_epochs - 1, cur_loss=loss)
                 state.dispatch(
@@ -474,6 +482,8 @@ class Trainer(ABC):
                     },
                 )
                 self._epoch_committed()
+        # The last hooks may have requested a stop, which has to reach on_stop on every process.
+        self._stop_agreed(state)
 
     def _epoch_committed(self) -> None:
         """Called after every on_epoch_commit hook, when the state of all add-ons belongs to this epoch."""
@@ -578,7 +588,11 @@ class Trainer(ABC):
 
     def _optimizer_step(self) -> bool:
         """Return False explicitly when a policy skips the update."""
-        return self.optimizer.step() is not False
+        return self._apply_update() is not False
+
+    def _apply_update(self):
+        """Call optimizer.step. Precision policies replace this, and leave _optimizer_step to users."""
+        return self.optimizer.step()
 
     def _step_scheduler(self, loss, /, **kwargs):
         """Preserve custom step kwargs. Plateau defaults to the current loss."""
@@ -762,7 +776,7 @@ class Trainer(ABC):
         cur_loss : float
             The current loss value.
         """
-        if cur_loss >= self.loss_buffer:
+        if not cur_loss < self.loss_buffer:  # NaN is never better
             return False
         self.weight_buffer["epoch"].append(cur_epoch)
         weights = self._own_model().state_dict()
@@ -840,7 +854,8 @@ class Trainer(ABC):
         filename : str
             The name of the file to save the model's state dictionary.
         """
-        torch.save(self._own_model().state_dict(), filename)
+        if hasattr(filename, "write") or self._writes_files():
+            torch.save(self._own_model().state_dict(), filename)
 
     def apply_weights(self, filename: str = None, strict: bool = True) -> None:
         """
@@ -853,13 +868,16 @@ class Trainer(ABC):
         Parameters
         ----------
         filename : str, optional
-            The name of the file to load the weights from, by default None.
+            The name of the file to load the weights from, by default None. This is a file of model weights, or a
+            checkpoint written by save_checkpoint, from which only the model is used.
         strict : bool, optional
             Whether to strictly enforce that the keys in `state_dict` match the keys returned by `model.state_dict()`, by default True.
         """
         try:
             if filename:
                 weights = torch.load(filename, map_location=torch.device("cpu"), weights_only=True)
+                if isinstance(weights, dict) and weights.get("format") == CHECKPOINT_FORMAT:
+                    weights = weights["model"]
             else:
                 weights = self.weight_buffer["weight"][-1]
             self._own_model().load_state_dict(weights, strict=strict)

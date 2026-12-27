@@ -2,7 +2,7 @@
 
 This page lists what changes for Trainer code written for release 0.7.6. The development version is not published on PyPI yet.
 
-Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for the same training script.
+Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.
 
 ## What you may have to change
 
@@ -23,6 +23,12 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | MultiGPUAddon always shuffles training data | It follows the `shuffle` setting of your loader | Set `shuffle=True` |
 | MultiGPUAddon does not return progress, logs and metrics | They are copied back into your trainer, with the model and optimizer | Nothing |
 | MultiGPUAddon uses port 12355 | It needs no port | Remove `init_method` |
+| SchedulerChain runs one step ahead and exceeds the peak of the warm-up | It follows the exact schedule, so learning rates differ. For example, three warm-up steps to 0.1 give 0.033, 0.067, 0.1 instead of 0.067, 0.1, 0.133 | Compare your results again |
+| PrecisionMixerAddon ignores `gradient_clip` | It clips the unscaled gradients | Check the value you pass |
+| `bf16` and `auto` compute in float16 | They compute in bfloat16 where the GPU supports it | Use `fp16` for the former type |
+| `apply_weights()` without a file keeps the current weights | It restores the best weights | Remove the call if you want the last weights |
+| `weight_buffer["weight"]` has an entry per improvement | It only holds the best weights | Nothing |
+| A NaN loss can become the best loss | It never does | Nothing |
 | Epochs without data count | They do not | Nothing |
 
 Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.

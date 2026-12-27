@@ -92,18 +92,19 @@ class SignalHandlerAddon(LifecycleAddon):
                 previous = signal.getsignal(signum)
                 # None means a handler that was not installed by Python and could not be restored.
                 if previous is not None and previous is not signal.SIG_IGN:
-                    signal.signal(signum, handle)
                     self._previous[signum] = previous
+                    signal.signal(signum, handle)
         except BaseException:
             self._restore()
             raise
 
     def _restore(self):
-        while self._previous:
-            signum, previous = self._previous.popitem()
+        # Entries stay until all handlers are back, because another signal may interrupt this and restore them first.
+        for signum, previous in list(self._previous.items()):
             # Keep a handler that someone else installed during the run.
             if signal.getsignal(signum) is self._handler:
                 signal.signal(signum, previous)
+        self._previous = {}
         self._handler = None
 
     def cleanup(self, trainer, context):

@@ -2,7 +2,7 @@
 
 릴리스 0.7.6에 맞춰 작성한 Trainer 코드에서 달라지는 점을 정리합니다. 개발 버전은 아직 PyPI에 공개되지 않았습니다.
 
-`train_step`과 `test_step`을 구현한 하위 클래스, `Trainer.add_on(...)`, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. CPU에서 같은 학습 스크립트를 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.
+`train_step`과 `test_step`을 구현한 하위 클래스, `Trainer.add_on(...)`, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. 아래 표의 기능을 쓰지 않는 학습 스크립트를 CPU에서 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.
 
 ## 바꿔야 할 수 있는 부분
 
@@ -23,6 +23,12 @@
 | MultiGPUAddon이 학습 데이터를 항상 섞음 | 로더의 `shuffle` 설정을 따름 | `shuffle=True` 지정 |
 | MultiGPUAddon이 진행 상태, 로그, 지표를 돌려주지 않음 | 모델, optimizer와 함께 trainer로 다시 복사됨 | 없음 |
 | MultiGPUAddon이 포트 12355를 사용 | 포트가 필요 없음 | `init_method` 삭제 |
+| SchedulerChain이 한 단계 앞서 나가고 warm-up의 최댓값을 넘음 | 정해진 일정을 정확히 따르므로 학습률이 달라짐. 예를 들어 0.1까지 3단계 warm-up은 0.067, 0.1, 0.133 대신 0.033, 0.067, 0.1 | 결과를 다시 비교 |
+| PrecisionMixerAddon이 `gradient_clip`을 무시 | 스케일을 되돌린 기울기에 적용 | 전달한 값 확인 |
+| `bf16`과 `auto`가 float16으로 계산 | GPU가 지원하면 bfloat16으로 계산 | 이전 자료형이 필요하면 `fp16` 사용 |
+| 파일 없이 호출한 `apply_weights()`가 현재 가중치를 그대로 둠 | 최고 성능 가중치로 되돌림 | 마지막 가중치가 필요하면 호출 삭제 |
+| `weight_buffer["weight"]`에 개선될 때마다 항목이 추가됨 | 최고 성능 가중치만 보관 | 없음 |
+| NaN loss가 최저 loss로 기록될 수 있음 | 기록되지 않음 | 없음 |
 | 데이터가 없는 에포크도 셈 | 세지 않음 | 없음 |
 
 직접 만들지 않은 파일에는 `allow_legacy_pickle=True`를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.

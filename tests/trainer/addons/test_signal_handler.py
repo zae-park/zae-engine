@@ -289,3 +289,26 @@ def test_real_signal_with_loader_workers(tmp_path, context, signum):
             process.wait()
     assert f"STOPPED received {signum} 1" in output, output
     assert "RESUMABLE 1" in output, output
+
+
+@pytest.mark.parametrize("position", [0, 1])
+def test_signal_while_handlers_are_restored(monkeypatch, position):
+    addon = SignalHandlerAddon()
+    before = [signal.getsignal(s) for s in SIGNALS]
+    addon.install(lambda reason: None)
+    signal.raise_signal(signal.SIGINT)
+    original, calls = signal.signal, []
+
+    def interrupted(signum, handler):
+        calls.append(signum)
+        if len(calls) == position + 1:
+            signal.raise_signal(signal.SIGINT)
+        return original(signum, handler)
+
+    monkeypatch.setattr(signal, "signal", interrupted)
+    # SIGINT is restored first. Afterwards the original handler raises directly.
+    with pytest.raises(KeyboardInterrupt):
+        addon._restore()
+    monkeypatch.undo()
+    addon._restore()
+    assert [signal.getsignal(s) for s in SIGNALS] == before

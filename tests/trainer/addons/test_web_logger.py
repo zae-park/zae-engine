@@ -184,3 +184,11 @@ def test_real_client_offline(tmp_path):
     assert seen[1]["epoch"] == 3 and "test_loss" not in seen[1]
     assert trainer.web_logger is not run and trainer.web_logger.id == run.id
     assert list(tmp_path.glob("wandb/offline-run-*"))
+
+
+@pytest.mark.parametrize("extra", [{}, {"fork_from": "old?_step=1"}, {"resume_from": "mine?_step=1"}])
+def test_later_runs_with_an_id_of_the_user_continue(client, extra):
+    trainer = make(web_logger={"wandb": {"id": "mine", **extra}})
+    trainer.run(1, [BATCH])
+    trainer.run(1, [BATCH])
+    assert [run.params for run in client.runs] == [{"id": "mine", **extra}, {"id": "mine", "resume": "allow"}]

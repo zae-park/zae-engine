@@ -67,9 +67,12 @@ class WandBLoggerAddon(LifecycleAddon):
             return
         wandb = self._client()
         params = dict(self.params)
-        if self.run_id is not None and "id" not in params:
+        if self.run_id is not None and params.get("id", self.run_id) == self.run_id:
+            # Without resume, W&B overwrites the earlier data of the same run.
             params["id"] = self.run_id
             params.setdefault("resume", "allow")
+            for origin in ("fork_from", "resume_from"):  # only for the first run, and not allowed with resume
+                params.pop(origin, None)
         self._failed = False
         self._owned = wandb.run is None
         self._run = wandb.init(**params) if self._owned else wandb.run

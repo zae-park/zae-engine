@@ -141,13 +141,12 @@ class PrecisionMixerAddon(AddOnBase):
                 if self.scaler is None or self.mode != "train":
                     return super()._execute_batch(batch, **kwargs)
                 if self._scaler_in_use:
-                    # The last batch may have failed between unscaling and update. Keep only the scale.
+                    # The last batch failed or skipped its update after unscaling. Keep only the scale.
                     state = self.scaler.state_dict()
                     self.scaler = self._new_scaler()
                     self.scaler.load_state_dict(state)
                 self._scaler_in_use = True
                 super()._execute_batch(batch, **kwargs)
-                self._scaler_in_use = False
 
             def _forward_loss(self, batch):
                 dtype = _DTYPES[self.active_precision]
@@ -168,12 +167,13 @@ class PrecisionMixerAddon(AddOnBase):
                     self.scaler.unscale_(self.optimizer)
                 super()._clip_gradients()
 
-            def _optimizer_step(self) -> bool:
+            def _apply_update(self):
                 if self.scaler is None:
-                    return super()._optimizer_step()
+                    return super()._apply_update()
                 before = self.scaler.get_scale()
                 result = self.scaler.step(self.optimizer)
                 self.scaler.update()
+                self._scaler_in_use = False
                 after = self.scaler.get_scale()
                 # The scale only shrinks after an overflow, until it reaches zero.
                 return result is not False and after >= before and after > 0

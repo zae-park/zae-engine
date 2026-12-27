@@ -1,6 +1,7 @@
 """Report whether training with several processes works on this computer."""
 
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -31,10 +32,24 @@ def find_setups() -> List[Tuple[str, str, List[str]]]:
     return setups
 
 
+def run_command(command: List[str], timeout: float, **options) -> int:
+    """Return the exit code. After the timeout, end the command with every process that it started."""
+    process = subprocess.Popen(command, start_new_session=os.name != "nt", **options)
+    try:
+        return process.wait(timeout)
+    except BaseException:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        raise
+
+
 def run_check(name: str, backend: str, devices: List[str]) -> Optional[str]:
     """Run one check in a new Python process. Return None, or the last line of its error."""
     command = [sys.executable, "-m", "zae_cli.modules.distributed_checks", name, backend, *devices]
-    # A file instead of a pipe, which processes left behind after a timeout would keep open.
+    # A file instead of a pipe, which a remaining process would keep open.
     with tempfile.TemporaryFile() as output:
         try:
             options = {
@@ -42,7 +57,7 @@ def run_check(name: str, backend: str, devices: List[str]) -> Optional[str]:
                 "stderr": subprocess.STDOUT,
                 "env": {**os.environ, "PYTHONIOENCODING": "utf-8"},
             }
-            code = subprocess.run(command, timeout=TIMEOUT, **options).returncode
+            code = run_command(command, TIMEOUT, **options)
         except subprocess.TimeoutExpired:
             return f"No result after {TIMEOUT} seconds"
         if code == 0:

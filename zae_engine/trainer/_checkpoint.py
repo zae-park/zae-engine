@@ -23,7 +23,7 @@ class CheckpointError(ValueError):
 @contextmanager
 def atomic_path(filename):
     """Yield a temporary path in the same directory that replaces filename only after a complete write."""
-    filename = os.fspath(filename)
+    filename = os.path.realpath(filename)  # replaces the target of a link, not the link
     temporary = f"{filename}.{uuid.uuid4().hex}.tmp"
     try:
         yield temporary

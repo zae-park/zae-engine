@@ -1,4 +1,6 @@
 import subprocess
+import sys
+import time
 
 import pytest
 import torch
@@ -19,8 +21,19 @@ def test_failed_and_stuck_checks_are_described(monkeypatch):
     def stuck(command, timeout, **kwargs):
         raise subprocess.TimeoutExpired(command, timeout)
 
-    monkeypatch.setattr(subprocess, "run", stuck)
+    monkeypatch.setattr(doctor, "run_command", stuck)
     assert "No result" in doctor.run_check("ddp", "gloo", ["cpu", "cpu"])
+
+
+def test_stuck_command_ends_with_its_children(tmp_path):
+    beat = tmp_path / "beat"
+    child = f"import time\nwhile True:\n    open({str(beat)!r}, 'a').write('x')\n    time.sleep(0.05)"
+    parent = f"import subprocess, sys\nsubprocess.run([sys.executable, '-c', {child!r}])"
+    with pytest.raises(subprocess.TimeoutExpired):
+        doctor.run_command([sys.executable, "-c", parent], 5)
+    size = beat.stat().st_size
+    time.sleep(1)
+    assert beat.stat().st_size == size > 0
 
 
 @pytest.mark.parametrize(
