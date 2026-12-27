@@ -69,7 +69,7 @@ This supersedes the earlier statements that no exception was authorized, for thi
 
 A reviewer who had not written the code examined `f9fc1d16`: 54 attempts to load malicious or damaged files, the temporary files of distributed training, image downloads, the workflows, fresh dependency resolutions on Python 3.11 and 3.12, the commits and the built packages. No code ran through a default load path, and the only advisory was the approved one for Pillow.
 
-One finding blocked the release and is fixed on fix/release-0.8.0-review: pretrained ResNets called torchvision with wrong arguments. The call failed, and the obvious correction would have loaded pickle files without `weights_only=True`. Also fixed: malformed fields in checkpoints, non-atomic image files, the Kaggle token visible to a whole job, unpinned third-party actions in jobs with secrets, and too low version floors of scikit-learn and tqdm.
+One finding blocked the release and is fixed on fix/release-0.8.0-review: pretrained ResNets called torchvision with wrong arguments. The call failed, and the obvious correction would have loaded pickle files without `weights_only=True`. Also fixed: malformed fields in checkpoints, non-atomic image files, the Kaggle token visible to a whole job, unpinned third-party actions in jobs with secrets, and too low version floors of scikit-learn and tqdm. The unused workflow code_review_gpt.yml was removed with the approval of the maintainer. It could have passed secrets to a third-party action on a comment by anyone.
 
 Known and accepted for 0.8.0:
 
@@ -77,5 +77,4 @@ Known and accepted for 0.8.0:
 - `load_state` can apply the model before an optimizer file with a wrong structure fails. `load_checkpoint` rolls back.
 - `timeout` of image_from_url applies to each socket operation, not to the whole download.
 - Old fsspec versions with an advisory satisfy the declared range. New installations get a fixed one.
-- code_review_gpt.yml would pass secrets to a third-party action on a comment by anyone if its trigger, which never fires at present, were repaired. The maintainer decides whether to remove it.
 - main has no required status checks. PyPI uses a long-lived token instead of Trusted Publishing.
