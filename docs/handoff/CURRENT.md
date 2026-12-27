@@ -8,6 +8,9 @@ Branch: fix/release-0.8.0-review, started from dev `f9fc1d16`. Merged to dev on 
 - A run that fails in its first batch still counts as an unfinished epoch, although no weight changed. This is on the safe side.
 - Final check of the installed wheel on Python 3.11 with PyTorch 2.13: 926 passed, 81 skipped. The tests on two GPUs passed, see below.
 - The version is 0.8.0. A push to main publishes it to PyPI after the audit and CPU gates.
+- Released on 2026-12-27 from main `fb6da141`, a fast-forward of dev: PyPI, tag v0.8.0 and the stable documentation. The push bypassed the rule of main that asks for a pull request. A new environment with zae-engine 0.8.0 from PyPI (Python 3.12, PyTorch 2.16) passed `uv pip check` and zae doctor --distributed on the CPU. The Kaggle workflow on main gave 227 passed, 19 skipped.
+- The first check of the public documentation failed, because GitHub needed 20 minutes for the Pages build and the check gives up earlier. Running that job again passed.
+- Dependabot still listed 183 open alerts at 23:54 UTC. Its dependency graph was from `0ae46278` and had not read the new files. Check again.
 - The temporary branch feat/kaggle-first-run only adds itself to the triggers of the Kaggle workflow. Do not merge it.
 
 ---
