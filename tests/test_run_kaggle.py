@@ -70,6 +70,13 @@ def test_log_download_is_repeated():
     assert script.main(api, "abc") == 0
 
 
+@pytest.mark.parametrize("statuses, result", [(["QUEUED"], "NEVER_STARTED"), (["QUEUED", "RUNNING"], "TIMEOUT")])
+def test_timeout_tells_whether_the_run_started(monkeypatch, statuses, result):
+    clock = iter(range(100))
+    monkeypatch.setattr(script.time, "monotonic", lambda: next(clock))
+    assert script.wait(FakeKaggle(statuses, []), "kernel", limit=len(statuses) + 1) == result
+
+
 def test_refused_and_unreachable_runs_fail(monkeypatch):
     assert script.main(FakeKaggle([], [], error="quota"), "abc") == 1
     with pytest.raises(OSError):

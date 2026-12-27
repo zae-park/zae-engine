@@ -39,9 +39,9 @@ Branch: feat/kaggle-gpu-check, started from dev `ab66391a`. Merged to dev as `f9
 
 Checked here: the script that runs on Kaggle was executed on a CPU machine, without the choice of the PyTorch build for the driver and with zero instead of two expected GPUs. The Kaggle API was replaced by a stand-in in the tests.
 
-The user reported on 2026-12-27 that the token is stored as a repository secret. This was not checked.
+First attempt on 2026-12-27, from feat/kaggle-first-run: Kaggle accepted the token and the notebook, but it stayed QUEUED for 80 minutes until the workflow gave up. No test ran, so NCCL is still not validated. The cause is unknown: a long queue, or the phone verification, quota or open sessions of the account. The script now waits up to 5 hours and says when no GPU was assigned.
 
-Next: the first run. Without another trigger it only happens after the next push to main, so the NCCL evidence would come after the release to main and not before it.
+Next: check the account, then run it again with the release commit.
 
 ---
 
