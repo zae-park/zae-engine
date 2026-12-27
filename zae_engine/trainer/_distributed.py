@@ -23,6 +23,7 @@ from torch.utils import data as td
 
 # What a process has at a batch boundary.
 END, PENDING, EMPTY, BATCH = range(4)
+SETTLE = 3.0  # seconds that a rank gets to end after another one reported an error, to find out which was first
 GRACE = 15.0  # seconds that other processes get to clean up after one failed
 STUCK = 5.0  # seconds after which a process still waiting for the failed one is cleaned up by its watcher
 
@@ -439,7 +440,7 @@ def launch_workers(payload: dict, devices: Sequence[torch.device], state) -> Opt
             launch.failed.value = 1
             _finish(processes, GRACE)
             raise
-        silent = [rank for rank, p in enumerate(processes) if p.exitcode and launch.failure(rank) is None]
+        silent = _silent(processes, launch)
         if all(process.exitcode == 0 for process in processes):
             return torch.load(launch.path("result"), map_location="cpu", weights_only=False)
         launch.failed.value = 1
@@ -465,6 +466,22 @@ def _wait(processes: Sequence, launch: Launch, state) -> None:
             launch.request_stop(state.stop_reason)
 
 
+def _silent(processes: Sequence, launch: Launch) -> List[int]:
+    """
+    Ranks that ended without an exception.
+
+    The others often report the lost connection before the system has removed the process that caused it.
+    """
+    deadline = time.monotonic() + SETTLE
+    while True:
+        silent = [rank for rank, p in enumerate(processes) if p.exitcode and launch.failure(rank) is None]
+        waiting = [p.sentinel for rank, p in enumerate(processes) if p.exitcode is None and not launch.failure(rank)]
+        remaining = deadline - time.monotonic()
+        if silent or not waiting or remaining <= 0:
+            return silent
+        connection.wait(waiting, timeout=min(0.2, remaining))
+
+
 def _finish(processes: Sequence, grace: float) -> None:
     """Give workers time to end on their own, then end them."""
     deadline = time.monotonic() + grace
@@ -480,8 +497,12 @@ def _finish(processes: Sequence, grace: float) -> None:
 
 def _first_error(processes: Sequence, launch: Launch, silent: List[int]) -> Exception:
     """The earliest failure. Later ones usually only report the lost connection."""
+    reported = min(filter(None, map(launch.failure, range(len(processes)))), default=None)
     if silent:  # ended without an exception, for example killed by the system
         rank, code = silent[0], processes[silent[0]].exitcode
-        return mp.ProcessExitedException(f"Rank {rank} ended with exit code {code}", rank, processes[rank].pid, code)
-    _, rank, text = min(filter(None, map(launch.failure, range(len(processes)))))
+        message = f"Rank {rank} ended with exit code {code}"
+        if reported:
+            message += f"\nRank {reported[1]} failed:\n{reported[2]}"
+        return mp.ProcessExitedException(message, rank, processes[rank].pid, code)
+    _, rank, text = reported
     return mp.ProcessRaisedException(f"Rank {rank} failed:\n{text}", rank, processes[rank].pid)

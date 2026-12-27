@@ -41,7 +41,9 @@ Checked here: the script that runs on Kaggle was executed on a CPU machine, with
 
 First attempt on 2026-12-27, from feat/kaggle-first-run: Kaggle accepted the token and the notebook, but it stayed QUEUED for 80 minutes until the workflow gave up. No test ran, so NCCL is still not validated. The cause is unknown: a long queue, or the phone verification, quota or open sessions of the account. The script now waits up to 5 hours and says when no GPU was assigned.
 
-Next: check the account, then run it again with the release commit.
+Second attempt on 2026-12-27, commit `db196dc7` (run 52155523176): two T4 GPUs, PyTorch 2.16.0+cu132. zae doctor --distributed worked with NCCL, including MultiGPUAddon. The tests gave 224 passed, 19 skipped (no native bf16) and 1 failed. If a rank died without an exception, the error could name the rank that only lost its connection. The starting process now waits up to 3 seconds for the rank that ended first, and the message contains both. test_silent_exit_is_named_even_if_another_rank_reports_first covers it. test_mpu.py then gave 88 passed and 7 skipped on the CPU.
+
+Next: run it again with this fix. Phase 1 ends only after a run without failures.
 
 ---
 
