@@ -29,7 +29,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.token.outputs.found
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.token.outputs.found
         with:
           python-version: "3.12"

@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install documentation toolchain
@@ -42,7 +42,7 @@ jobs:
           .docs-venv/bin/python -m pip install playwright==1.62.0
           .docs-venv/bin/python -m playwright install --with-deps chromium --only-shell
           .docs-venv/bin/python docs/verify_browser.py
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Install isolated CPU wheel
