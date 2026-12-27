@@ -3,7 +3,7 @@
 name: GPU (Kaggle)
 on:
   push:
-    branches: [main]
+    branches: [main, feat/kaggle-first-run]
   workflow_dispatch:
 permissions:
   contents: read
