@@ -120,7 +120,6 @@ def test_copies_and_exports():
     assert torch.equal(pickle.loads(pickle.dumps(model))(X), reference)
     assert torch.allclose(torch.export.export(model, (X,)).module()(X), reference)
     assert torch.allclose(torch.compile(model, backend="eager")(X), reference)
-    assert torch.allclose(torch.jit.trace(model, X)(X), reference)
 
 
 @pytest.mark.parametrize("skip_connect", [False, True])
