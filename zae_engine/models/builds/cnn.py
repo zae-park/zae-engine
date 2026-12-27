@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Callable, List, Type, Union, Tuple, Sequence
 
 import torch
@@ -7,7 +8,44 @@ from torch import Tensor
 from ...nn_night import blocks as blk
 
 
+def _expansion(block) -> int:
+    """Ratio between the real output channels of a block and its ch_out."""
+    while isinstance(block, partial):
+        block = block.func
+    return getattr(block, "expansion", 1)
+
+
 class CNNBase(nn.Module):
+    """
+    Convolutional network of a stem, stages of repeated blocks, and a classifier, as in ResNet.
+
+    Parameters
+    ----------
+    block : Type[nn.Module]
+        Class of the blocks, such as BasicBlock or Bottleneck, or a functools.partial of one. See Notes for your own.
+    ch_in : int
+        Number of input channels.
+    ch_out : int
+        Number of outputs of the classifier.
+    width : int
+        Channels of the first stage. Each further stage doubles them and halves the resolution.
+    layers : Sequence[int]
+        Number of blocks in each stage.
+    groups : int, optional
+        Number of groups, passed to every block. Default is 1.
+    dilation : int, optional
+        Dilation, passed to every block. It widens the receptive field and keeps the strides, the output shape and
+        the number of parameters. The stem is not dilated. Default is 1.
+    norm_layer : Callable[..., nn.Module], optional
+        Normalization layer, called with the number of channels. Default is nn.BatchNorm2d.
+
+    Notes
+    -----
+    A block of your own is called as ``block(ch_in, ch_out, stride=..., groups=..., norm_layer=...)``. It returns
+    ``ch_out * expansion`` channels and divides the resolution by stride. Set the class attribute ``expansion`` if it
+    is not 1. ``dilation=...`` is only passed if it is not 1, so a block without this parameter then raises TypeError.
+    """
+
     def __init__(
         self,
         block: Type[Union[blk.BasicBlock, blk.Bottleneck, nn.Module]],
@@ -17,8 +55,6 @@ class CNNBase(nn.Module):
         layers: Sequence[int],
         groups: int = 1,
         dilation: int = 1,
-        # zero_init_residual: bool = False,
-        # replace_stride_with_dilation: Optional[list[bool]] = None,
         norm_layer: Callable[..., nn.Module] = nn.BatchNorm2d,
     ) -> None:
         super().__init__()
@@ -30,8 +66,7 @@ class CNNBase(nn.Module):
         self.norm_layer = norm_layer
 
         self.groups = groups
-        self.dilation = dilation  # TODO: apply atrous convolution
-        # self.base_width = width_per_group
+        self.dilation = dilation
 
         # make 'Stem' layer to receive input image and extract features with large kernel size as 7
         self.stem = self._make_stem(ch_in=ch_in, ch_out=width, kernel_size=7)
@@ -40,12 +75,12 @@ class CNNBase(nn.Module):
         body = []
         for i, l in enumerate(layers):
             ch_o = width * (2**i)
-            ch_i = ch_o if i == 0 else ch_o * self.block.expansion // 2
+            ch_i = ch_o if i == 0 else ch_o * _expansion(block) // 2
             body.append(self.make_body(blocks=[block] * l, ch_in=ch_i, ch_out=ch_o, stride=2 if i else 1))
         self.body = nn.Sequential(*body)
 
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(width * 2 ** (len(self.layers) - 1) * block.expansion, ch_out)
+        self.fc = nn.Linear(width * 2 ** (len(self.layers) - 1) * _expansion(block), ch_out)
 
         self.initializer()
         # Zero-initialize the last BN in each residual branch,
@@ -59,8 +94,10 @@ class CNNBase(nn.Module):
             if isinstance(m, nn.Conv2d):
                 nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
             elif isinstance(m, (nn.BatchNorm2d, nn.GroupNorm)):
-                nn.init.constant_(m.weight, 1)
-                nn.init.constant_(m.bias, 0)
+                if m.weight is not None:
+                    nn.init.constant_(m.weight, 1)
+                if m.bias is not None:
+                    nn.init.constant_(m.bias, 0)
 
     def zero_initializer(self):
         for m in self.modules():
@@ -102,32 +139,15 @@ class CNNBase(nn.Module):
         ch_out: int,
         stride: int = 1,
     ) -> nn.Sequential:
-
-        norm_layer = self.norm_layer
+        """Stack blocks. Only the first one uses stride. Each takes the channels that the previous one returns."""
+        options = {"groups": self.groups, "norm_layer": self.norm_layer}
+        if self.dilation != 1:
+            options["dilation"] = self.dilation
 
         layers = []
-        # for 1st block
-        block = blocks[0]
-        layers.append(
-            block(
-                ch_in,
-                ch_out,
-                stride=stride,
-                groups=self.groups,
-                norm_layer=norm_layer,
-            )
-        )
-
-        # from 2nd block to last
-        for block in blocks[1:]:
-            layers.append(
-                block(
-                    ch_out * self.block.expansion,
-                    ch_out,
-                    groups=self.groups,
-                    norm_layer=norm_layer,
-                )
-            )
+        for i, block in enumerate(blocks):
+            layers.append(block(ch_in, ch_out, stride=1 if i else stride, **options))
+            ch_in = ch_out * _expansion(block)
 
         return nn.Sequential(*layers)
 

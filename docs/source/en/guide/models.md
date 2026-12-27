@@ -10,6 +10,12 @@ A model can be selected at different levels of abstraction:
 
 A foundation provides a starting configuration. A builder lets researchers replace architectural elements without copying the whole model. Blocks and layers can be used in ordinary torch.nn.Module code.
 
+## Your own block
+
+CNNBase accepts any block that is called as `block(ch_in, ch_out, stride=..., groups=..., norm_layer=...)`, returns `ch_out * expansion` channels and divides the resolution by `stride`. Set the class attribute `expansion` if it is not 1.
+
+`dilation` widens the receptive field of every block without changing output shapes or the number of parameters. It is only passed to blocks if it is not 1. A block without this parameter then raises TypeError.
+
 Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Study their constructor and output contracts before replacing blocks. The [DimConverter](../api/models/DimConverter) is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.
 
 Use the [independent component tutorial](../tutorials/components) for a CPU CNN example with no Trainer.

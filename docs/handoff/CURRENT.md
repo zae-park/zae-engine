@@ -1,6 +1,21 @@
+# P2-01 CNNBase dilation and custom blocks (2026-12-27)
+
+Branch: feat/p2-01-cnnbase, started from dev `a7dd8046`. Not merged.
+
+- CNNBase and AutoEncoder accepted dilation and ignored it. UNetBlock swallowed it, BasicBlock refused it, and Bottleneck failed in the residual sum because its padding did not follow. All blocks now apply it. Strides, output shapes and weight shapes do not change.
+- Decision: dilation keeps the strides of the stages. Replacing strides with dilation, as in DeepLab, is not offered.
+- Blocks without expansion, functools.partial of a block, normalization without weights, and blocks of different expansion in one make_body call now work. dilation is only passed if it is not 1, so blocks without this parameter keep working and fail clearly otherwise.
+- With default options, initial weights and outputs of CNNBase with three blocks and of a U-Net are bit-identical to `a7dd8046`.
+
+Known and unchanged: groups only affects the second convolution of BasicBlock, and the bottleneck of AutoEncoder ignores groups and norm_layer. Both change weight shapes. The second belongs to the AutoEncoder work.
+
+Next: review and merge, then the fixed channels of AutoEncoder.
+
+---
+
 # Fixes after the independent review of Phase 1 (2026-12-27)
 
-Branch: fix/phase-1-review, started from dev `ae6ef909`. Not merged.
+Branch: fix/phase-1-review, started from dev `ae6ef909`. Merged to dev as `a7dd8046` on 2026-12-27, where hosted CI passed 25/25.
 
 Two reviewers who had not written the code found 10 major and 14 minor problems. All are fixed or, where stated, documented.
 
@@ -33,7 +48,7 @@ GPU run by the user on this branch (Windows, RTX 3070): `test_mpu.py -k cuda` 5 
 
 Not run: NCCL, two GPUs, several computers, the W&B service.
 
-Next: merge to dev on approval, then a run on two GPUs with NCCL before Phase 1 ends.
+Next: a run on two GPUs with NCCL before Phase 1 ends. The user does not want to rent a server that needs a payment account.
 
 ---
 

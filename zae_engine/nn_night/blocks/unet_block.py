@@ -27,6 +27,8 @@ class UNetBlock(resblock.BasicBlock):
         The number of groups for the convolution. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         The normalization layer to use. Default is `nn.BatchNorm2d`.
+    dilation : int, optional
+        The dilation of both convolutions, by keyword only. It does not change the output shape. Default is 1.
 
     Attributes
     ----------
@@ -53,9 +55,10 @@ class UNetBlock(resblock.BasicBlock):
         groups: int = 1,
         norm_layer: Callable[..., nn.Module] = nn.BatchNorm2d,
         *args,
+        dilation: int = 1,
         **kwargs,
     ) -> None:
-        super().__init__(ch_in=ch_in, ch_out=ch_out, stride=1, groups=groups, dilation=1, norm_layer=norm_layer)
+        super().__init__(ch_in=ch_in, ch_out=ch_out, stride=1, groups=groups, dilation=dilation, norm_layer=norm_layer)
         self.downsample = None if stride == 1 else nn.MaxPool2d(kernel_size=stride, stride=stride)
 
     def forward(self, x: Tensor) -> Tensor:

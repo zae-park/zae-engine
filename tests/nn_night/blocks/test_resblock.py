@@ -33,9 +33,11 @@ class TestBasicBlock(unittest.TestCase):
             model = BasicBlock(self.ch_in, self.ch_out, stride=self.stride, groups=group, dilation=self.dilation)
 
     def test_dilation(self):
-        dilation = randint(2, 5)
-        with self.assertRaises(NotImplementedError):
-            model = BasicBlock(self.ch_in, self.ch_out, stride=self.stride, groups=self.group, dilation=dilation)
+        for dilation in (2, 5):
+            for stride in (1, 2):
+                model = BasicBlock(self.ch_in, self.ch_out, stride=stride, groups=self.group, dilation=dilation)
+                size = 11 // stride + 11 % stride
+                self.assertEqual(model(torch.rand(2, self.ch_in, 11, 11)).shape, (2, self.ch_out, size, size))
 
     @torch.no_grad()
     def test_forward(self):
@@ -77,11 +79,11 @@ class TestBottleneckBlock(unittest.TestCase):
             model = Bottleneck(random_ch, random_ch, stride=self.stride, groups=group, dilation=self.dilation)
 
     def test_dilation(self):
-        dilation = randint(2, 5)
-
-        # with self.assertRaises(AssertionError):
-        model = Bottleneck(self.ch_in, self.ch_out, stride=2, groups=self.group, dilation=dilation)
-        model = Bottleneck(self.ch_in, self.ch_out, stride=1, groups=self.group, dilation=dilation)
+        for dilation in (2, 5):
+            for stride in (1, 2):
+                model = Bottleneck(self.ch_in, self.ch_out, stride=stride, groups=self.group, dilation=dilation)
+                size = 11 // stride + 11 % stride
+                self.assertEqual(model(torch.rand(2, self.ch_in, 11, 11)).shape, (2, self.ch_out * 4, size, size))
 
     @torch.no_grad()
     def test_forward(self):

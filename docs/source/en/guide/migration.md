@@ -29,6 +29,7 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | `apply_weights()` without a file keeps the current weights | It restores the best weights | Remove the call if you want the last weights |
 | `weight_buffer["weight"]` has an entry per improvement | It only holds the best weights | Nothing |
 | A NaN loss can become the best loss | It never does | Nothing |
+| `dilation` of CNNBase and AutoEncoder is ignored, and BasicBlock and Bottleneck fail with it | It is applied in every block. Weight shapes stay the same, but outputs change | Pass 1 for models trained with 0.7.6 |
 | Epochs without data count | They do not | Nothing |
 
 Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.

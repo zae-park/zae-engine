@@ -19,7 +19,7 @@ class BasicBlock(nn.Module):
     groups : int, optional
         Number of groups for the convolution. Default is 1.
     dilation : int, optional
-        Dilation for the convolution. Default is 1.
+        Dilation of the 3x3 convolutions. It does not change the output shape. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is nn.BatchNorm2d.
 
@@ -42,17 +42,17 @@ class BasicBlock(nn.Module):
         norm_layer: Callable[..., nn.Module] = nn.BatchNorm2d,
     ) -> None:
         super().__init__()
-        if dilation > 1:
-            raise NotImplementedError("Dilation > 1 not supported in BasicBlock")
         assert (ch_in % groups) == (ch_out % groups) == 0, "Group must be common divisor of ch_in and ch_out."
         self.ch_in = ch_in
         self.ch_out = ch_out
 
         # Both self.conv1 and self.downsample layers downsample the input when stride != 1
-        self.conv1 = nn.Conv2d(ch_in, ch_out, kernel_size=3, stride=stride, padding=1)
+        self.conv1 = nn.Conv2d(ch_in, ch_out, kernel_size=3, stride=stride, padding=dilation, dilation=dilation)
         self.norm1 = norm_layer(ch_out)
         self.relu1 = nn.ReLU(inplace=True)
-        self.conv2 = nn.Conv2d(ch_out, ch_out, kernel_size=3, stride=1, padding="same", groups=groups)
+        self.conv2 = nn.Conv2d(
+            ch_out, ch_out, kernel_size=3, stride=1, padding="same", groups=groups, dilation=dilation
+        )
         self.norm2 = norm_layer(ch_out)
         self.relu2 = nn.ReLU(inplace=True)
         self.stride = stride
@@ -97,7 +97,7 @@ class Bottleneck(nn.Module):
     groups : int, optional
         Number of groups for the convolution. Default is 1.
     dilation : int, optional
-        Dilation for the convolution. Default is 1.
+        Dilation of the 3x3 convolutions. It does not change the output shape. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is nn.BatchNorm2d.
 
@@ -135,7 +135,9 @@ class Bottleneck(nn.Module):
         self.conv1 = nn.Conv2d(ch_in, ch_out, kernel_size=1, stride=1)
         self.norm1 = norm_layer(ch_out)
         self.relu1 = nn.ReLU(inplace=True)
-        self.conv2 = nn.Conv2d(ch_out, width, kernel_size=3, stride=stride, padding=1, groups=groups, dilation=dilation)
+        self.conv2 = nn.Conv2d(
+            ch_out, width, kernel_size=3, stride=stride, padding=dilation, groups=groups, dilation=dilation
+        )
         self.norm2 = norm_layer(width)
         self.relu2 = nn.ReLU(inplace=True)
         self.conv3 = nn.Conv2d(width, ch_out * self.expansion, kernel_size=1, stride=1)

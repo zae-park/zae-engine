@@ -28,7 +28,7 @@ class AutoEncoder(nn.Module):
     groups : int, optional
         Number of groups for group normalization in the block. Default is 1.
     dilation : int, optional
-        Dilation rate for convolutional layers. Default is 1.
+        Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is `nn.BatchNorm2d`.
     skip_connect : bool, optional
@@ -94,7 +94,8 @@ class AutoEncoder(nn.Module):
         handle = self.encoder.body[-1].register_forward_hook(self.feature_output_hook)
         self.hook_handles[f"BottleNeck"] = handle
 
-        self.bottleneck = block(width * 8, width * 16)
+        options = {} if dilation == 1 else {"dilation": dilation}
+        self.bottleneck = block(width * 8, width * 16, **options)
 
         up_pools = []
         decoder = []
@@ -191,7 +192,7 @@ class VAE(AutoEncoder):
     groups : int, optional
         Number of groups for group normalization in the block. Default is 1.
     dilation : int, optional
-        Dilation rate for convolutional layers. Default is 1.
+        Dilation of the blocks in the encoder, bottleneck and decoder. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is `nn.BatchNorm2d`.
     skip_connect : bool, optional
