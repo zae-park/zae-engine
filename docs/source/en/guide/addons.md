@@ -103,7 +103,7 @@ Pass the arguments of `wandb.init` as `web_logger={"wandb": {...}}`.
 - The W&B run opens when `run` starts and closes when it ends. After an error it is marked as failed.
 - Training scalars keep their names. Validation scalars start with `test_`, results of completed epochs with `epoch/`.
 - Later `run` calls and training resumed from a checkpoint continue the same W&B run.
-- `trainer.web_logger` is available once `run` has started. Before the development version, it was created together with the trainer.
+- `trainer.web_logger` is available once `run` has started. Before 0.8.0, it was created together with the trainer.
 
 ## Mixed precision
 
@@ -121,7 +121,7 @@ An unsupported mode raises ValueError instead of running at another precision. `
 
 ## Lifecycle add-ons
 
-Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one `add_on` call. This is part of the development version, not of published release 0.7.6.
+Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one `add_on` call. It is available since 0.8.0.
 
 | Hook | When it runs |
 | --- | --- |
@@ -169,4 +169,4 @@ The order means two different things:
 
 Add-ons without an AddOnSpec, and overrides that skip `super()`, can still interfere without an error.
 
-NeptuneLoggerAddon was removed from the development version because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.
+NeptuneLoggerAddon was removed in 0.8.0 because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.

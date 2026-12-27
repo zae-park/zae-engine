@@ -9,7 +9,7 @@ python -m pip install zae-engine
 zae hello
 ```
 
-The security-updated development source requires Python >=3.11.5 and <3.13 (Python 3.11 or 3.12) and targets PyTorch 2.13.0 CPU. This approved development compatibility change does not describe older published wheels. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation's source revision.
+Release 0.8.0 requires Python >=3.11.5 and <3.13 (Python 3.11 or 3.12) and is tested with PyTorch 2.13.0 on CPU. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation's source revision.
 
 ### Tested versions
 

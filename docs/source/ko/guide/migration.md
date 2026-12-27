@@ -1,12 +1,12 @@
 # 0.7.6에서 이전하기
 
-릴리스 0.7.6에 맞춰 작성한 Trainer 코드에서 달라지는 점을 정리합니다. 개발 버전은 아직 PyPI에 공개되지 않았습니다.
+릴리스 0.7.6에 맞춰 작성한 코드를 0.8.0으로 업그레이드할 때 달라지는 점을 정리합니다.
 
 `train_step`과 `test_step`을 구현한 하위 클래스, `Trainer.add_on(...)`, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. 아래 표의 기능을 쓰지 않는 학습 스크립트를 CPU에서 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.
 
 ## 바꿔야 할 수 있는 부분
 
-| 0.7.6 | 개발 버전 | 할 일 |
+| 0.7.6 | 0.8.0 | 할 일 |
 | --- | --- | --- |
 | Python 3.10 이상 | Python 3.11.5 이상의 3.11 또는 3.12 | Python 업그레이드 |
 | PyTorch 버전 제한 없음 | PyTorch 2.13 이상 | PyTorch 업그레이드 |
@@ -22,7 +22,7 @@
 | MultiGPUAddon의 검증 샘플이 중복되고 지표는 프로세스별로 계산됨 | 중복 없이 검증하고 전체 프로세스의 지표를 계산 | 없음 |
 | MultiGPUAddon이 학습 데이터를 항상 섞음 | 로더의 `shuffle` 설정을 따름 | `shuffle=True` 지정 |
 | MultiGPUAddon이 진행 상태, 로그, 지표를 돌려주지 않음 | 모델, optimizer와 함께 trainer로 다시 복사됨 | 없음 |
-| MultiGPUAddon이 포트 12355를 사용 | 포트가 필요 없음 | `init_method` 삭제 |
+| MultiGPUAddon이 포트 12355를 사용 | 포트 대신 임시 파일을 사용 | `init_method` 삭제 |
 | SchedulerChain이 한 단계 앞서 나가고 warm-up의 최댓값을 넘음 | 정해진 일정을 정확히 따르므로 학습률이 달라짐. 예를 들어 0.1까지 3단계 warm-up은 0.067, 0.1, 0.133 대신 0.033, 0.067, 0.1 | 결과를 다시 비교 |
 | PrecisionMixerAddon이 `gradient_clip`을 무시 | 스케일을 되돌린 기울기에 적용 | 전달한 값 확인 |
 | `bf16`과 `auto`가 float16으로 계산 | GPU가 지원하면 bfloat16으로 계산 | 이전 자료형이 필요하면 `fp16` 사용 |
@@ -33,6 +33,7 @@
 | AutoEncoder는 단계가 정확히 4개여야 하고 skip 연결은 UNetBlock에서만 동작 | 단계 수에 제한이 없고 모든 [블록](models.md)에서 동작 | 없음 |
 | AutoEncoder의 bottleneck이 `groups`와 `norm_layer`를 무시 | 지정한 값을 사용 | 기본값이 아닌 설정으로 저장한 모델은 불러올 수 없으므로 다시 학습 |
 | AutoEncoder를 상속한 클래스가 `feature_vectors`로 특징을 수집 | 그대로 동작하지만 `encode`와 `decode`가 더 간단 | [모델 안내](models.md) 참고 |
+| `resnet50(pretrained=True)`을 비롯한 ResNet이 최신 torchvision에서 실패하거나, bias가 무작위로 남아 torchvision과 결과가 다름 | 정상적으로 불러오고 torchvision과 결과가 같음 | 없음 |
 | 데이터가 없는 에포크도 셈 | 세지 않음 | 없음 |
 
 직접 만들지 않은 파일에는 `allow_legacy_pickle=True`를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.

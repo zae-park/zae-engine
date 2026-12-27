@@ -250,6 +250,9 @@ def test_unsafe_pickle_is_never_executed(tmp_path):
         ({"format": "other"}, "not a checkpoint"),
         ({"version": 3}, "version 3"),
         ({"rng": None}, "lacks"),
+        ({"model": [1]}, "invalid contents in .*model"),
+        ({"rank_rng": 5}, "invalid contents in .*rank_rng"),
+        ({"rank_rng": [5]}, "invalid contents in .*rank_rng"),
     ],
 )
 def test_schema_is_checked(tmp_path, change, message):

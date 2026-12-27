@@ -107,4 +107,8 @@ def read_checkpoint(filename) -> Dict[str, Any]:
     missing = FIELDS - state.keys()
     if missing:
         raise CheckpointError(f"{filename!s} lacks {sorted(missing)}.")
+    types = {"model": dict, "meta": dict, "addons": dict, "rng": dict, "progress": dict, "rank_rng": list}
+    wrong = sorted(name for name, kind in types.items() if not isinstance(state[name], kind))
+    if wrong or not all(isinstance(rng, dict) for rng in state["rank_rng"]):
+        raise CheckpointError(f"{filename!s} has invalid contents in {wrong or ['rank_rng']}.")
     return {name: state[name] for name in FIELDS}

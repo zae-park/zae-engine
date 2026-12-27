@@ -1,12 +1,12 @@
 # Migrating from 0.7.6
 
-This page lists what changes for Trainer code written for release 0.7.6. The development version is not published on PyPI yet.
+This page lists what changes for Trainer code written for release 0.7.6 when you upgrade to 0.8.0.
 
 Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.
 
 ## What you may have to change
 
-| 0.7.6 | Development version | What to do |
+| 0.7.6 | 0.8.0 | What to do |
 | --- | --- | --- |
 | Python >=3.10 | Python 3.11.5 or later, or 3.12 | Upgrade Python |
 | Any PyTorch version | PyTorch 2.13 or later | Upgrade PyTorch |
@@ -22,7 +22,7 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | MultiGPUAddon validates on repeated samples and per-process metrics | Validation is exact, metrics cover all processes | Nothing |
 | MultiGPUAddon always shuffles training data | It follows the `shuffle` setting of your loader | Set `shuffle=True` |
 | MultiGPUAddon does not return progress, logs and metrics | They are copied back into your trainer, with the model and optimizer | Nothing |
-| MultiGPUAddon uses port 12355 | It needs no port | Remove `init_method` |
+| MultiGPUAddon uses port 12355 | It uses a temporary file instead | Remove `init_method` |
 | SchedulerChain runs one step ahead and exceeds the peak of the warm-up | It follows the exact schedule, so learning rates differ. For example, three warm-up steps to 0.1 give 0.033, 0.067, 0.1 instead of 0.067, 0.1, 0.133 | Compare your results again |
 | PrecisionMixerAddon ignores `gradient_clip` | It clips the unscaled gradients | Check the value you pass |
 | `bf16` and `auto` compute in float16 | They compute in bfloat16 where the GPU supports it | Use `fp16` for the former type |
@@ -33,6 +33,7 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 | AutoEncoder needs exactly four stages, and skip connections need UNetBlock | Any number of stages and any [block](models.md) work | Nothing |
 | The bottleneck of AutoEncoder ignores `groups` and `norm_layer` | It uses them | Models saved with other values than the defaults do not load. Train them again |
 | Subclasses of AutoEncoder collect features in `feature_vectors` | That still works. `encode` and `decode` are simpler | See [models](models.md) |
+| `resnet50(pretrained=True)` and the other ResNets fail with recent torchvision, or keep random biases and give other results than torchvision | They load and give the results of torchvision | Nothing |
 | Epochs without data count | They do not | Nothing |
 
 Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.

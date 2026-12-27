@@ -29,7 +29,8 @@ class MultiGPUAddon(AddOnBase):
     ----------
     init_method : str, optional
         Address for the first contact between processes started by run, such as 'tcp://localhost:12355'.
-        The default uses a temporary file and needs no port. torchrun ignores it.
+        PyTorch then listens on this port on all network interfaces, even with localhost, so only use it in a
+        trusted network. The default uses a temporary file instead. torchrun ignores init_method.
     backend : str, optional
         Backend for gradients. The default is 'nccl' for CUDA where available, otherwise 'gloo'.
         An explicit 'gloo' lets several processes share one CUDA device, which is only useful for tests.

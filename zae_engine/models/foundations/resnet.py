@@ -1,6 +1,7 @@
 from importlib import import_module
 from typing import OrderedDict
 
+import torch
 import torch.nn as nn
 
 from ..builds import cnn
@@ -75,8 +76,19 @@ def __weight_mapper(src_weight: [OrderedDict | dict], dst_weight: [OrderedDict |
             k = k.replace("conv1", "0").replace("bn1", "1")
 
         dst_weight[k] = v
+        # The convolutions of torchvision have no bias, but those of the blocks do.
+        bias = k.removesuffix("weight") + "bias"
+        if bias in dst_weight and bias not in src_weight and k != "fc.weight":
+            dst_weight[bias] = torch.zeros_like(dst_weight[bias])
 
     return dst_weight
+
+
+def _load_imagenet(model: cnn.CNNBase, n: int) -> None:
+    """Load the ImageNet weights of torchvision, without executing code from the file."""
+    weights = getattr(import_module("torchvision.models"), f"ResNet{n}_Weights").IMAGENET1K_V1
+    src_weight = weights.get_state_dict(progress=True, check_hash=True, map_location="cpu", weights_only=True)
+    model.load_state_dict(__weight_mapper(src_weight, model.state_dict()), strict=True)
 
 
 def resnet18(pretrained=False) -> cnn.CNNBase:
@@ -101,9 +113,7 @@ def resnet18(pretrained=False) -> cnn.CNNBase:
     """
     model = cnn.CNNBase(ch_in=3, ch_out=1000, width=64, groups=1, dilation=1, **res_map[18])
     if pretrained:
-        src_weight = import_module("torchvision.models").ResNet18_Weights.IMAGENET1K_V1.get_state_dict(True)
-        dst_weight = __weight_mapper(src_weight, model.state_dict())
-        model.load_state_dict(dst_weight, strict=True)
+        _load_imagenet(model, 18)
     return model
 
 
@@ -129,9 +139,7 @@ def resnet34(pretrained=False) -> cnn.CNNBase:
     """
     model = cnn.CNNBase(ch_in=3, ch_out=1000, width=64, groups=1, dilation=1, **res_map[34])
     if pretrained:
-        src_weight = import_module("torchvision.models").ResNet34_Weights.IMAGENET1K_V1.get_state_dict(True)
-        dst_weight = __weight_mapper(src_weight, model.state_dict())
-        model.load_state_dict(dst_weight, strict=True)
+        _load_imagenet(model, 34)
     return model
 
 
@@ -158,9 +166,7 @@ def resnet50(pretrained=False) -> cnn.CNNBase:
 
     model = cnn.CNNBase(ch_in=3, ch_out=1000, width=64, groups=1, dilation=1, **res_map[50])
     if pretrained:
-        src_weight = import_module("torchvision.models").ResNet50_Weights.IMAGENET1K_V1.get_state_dict(True)
-        dst_weight = __weight_mapper(src_weight, model.state_dict())
-        model.load_state_dict(dst_weight, strict=True)
+        _load_imagenet(model, 50)
     return model
 
 
@@ -187,9 +193,7 @@ def resnet101(pretrained=False) -> cnn.CNNBase:
 
     model = cnn.CNNBase(ch_in=3, ch_out=1000, width=64, groups=1, dilation=1, **res_map[101])
     if pretrained:
-        src_weight = import_module("torchvision.models").ResNet101_Weights.IMAGENET1K_V1.get_state_dict(True)
-        dst_weight = __weight_mapper(src_weight, model.state_dict())
-        model.load_state_dict(dst_weight, strict=True)
+        _load_imagenet(model, 101)
     return model
 
 
@@ -216,9 +220,7 @@ def resnet152(pretrained=False) -> cnn.CNNBase:
 
     model = cnn.CNNBase(ch_in=3, ch_out=1000, width=64, groups=1, dilation=1, **res_map[152])
     if pretrained:
-        src_weight = import_module("torchvision.models").ResNet152_Weights.IMAGENET1K_V1.get_state_dict(True)
-        dst_weight = __weight_mapper(src_weight, model.state_dict())
-        model.load_state_dict(dst_weight, strict=True)
+        _load_imagenet(model, 152)
     return model
 
 

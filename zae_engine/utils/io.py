@@ -113,7 +113,10 @@ def image_from_url(
     if save_dst is None:
         return image
     try:
-        with open(save_dst, "wb") as stream:
+        # Imported here, because the trainer is only needed for this helper.
+        from ..trainer._checkpoint import atomic_path
+
+        with atomic_path(save_dst) as temporary, open(temporary, "wb") as stream:
             stream.write(img_data)
     finally:
         image.close()
