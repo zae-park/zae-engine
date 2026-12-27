@@ -1,0 +1,7 @@
+expansion_of
+========================
+
+소스 import 경로: ``from zae_engine.models.builds.cnn import expansion_of``
+
+.. autoapifunction:: zae_engine.models.builds.cnn.expansion_of
+

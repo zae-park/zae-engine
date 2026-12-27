@@ -1,0 +1,39 @@
+zae_engine.trainer._checkpoint
+============================================================
+
+.. py:module:: zae_engine.trainer._checkpoint
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer._checkpoint.atomic_path"><a href="../../../../symbols/zae_engine.trainer._checkpoint.atomic_path.html#zae_engine.trainer._checkpoint.atomic_path"><code>atomic_path</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer._checkpoint.CheckpointError"><a href="../../../../trainer/CheckpointError.html#zae_engine.trainer.addons.CheckpointError"><code>CheckpointError</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.trainer._checkpoint.read_checkpoint"><a href="../../../../symbols/zae_engine.trainer._checkpoint.read_checkpoint.html#zae_engine.trainer._checkpoint.read_checkpoint"><code>read_checkpoint</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer._checkpoint.rng_state"><a href="../../../../symbols/zae_engine.trainer._checkpoint.rng_state.html#zae_engine.trainer._checkpoint.rng_state"><code>rng_state</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer._checkpoint.set_rng_state"><a href="../../../../symbols/zae_engine.trainer._checkpoint.set_rng_state.html#zae_engine.trainer._checkpoint.set_rng_state"><code>set_rng_state</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer._checkpoint.snapshot"><a href="../../../../symbols/zae_engine.trainer._checkpoint.snapshot.html#zae_engine.trainer._checkpoint.snapshot"><code>snapshot</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer._checkpoint.write_checkpoint"><a href="../../../../symbols/zae_engine.trainer._checkpoint.write_checkpoint.html#zae_engine.trainer._checkpoint.write_checkpoint"><code>write_checkpoint</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.trainer._checkpoint.atomic_path
+   /api/symbols/zae_engine.trainer._checkpoint.snapshot
+   /api/symbols/zae_engine.trainer._checkpoint.rng_state
+   /api/symbols/zae_engine.trainer._checkpoint.set_rng_state
+   /api/symbols/zae_engine.trainer._checkpoint.write_checkpoint
+   /api/symbols/zae_engine.trainer._checkpoint.read_checkpoint

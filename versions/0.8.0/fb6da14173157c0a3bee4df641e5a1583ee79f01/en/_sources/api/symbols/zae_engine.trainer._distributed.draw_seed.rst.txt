@@ -1,0 +1,9 @@
+draw_seed
+==================
+
+Source import path: ``from zae_engine.trainer._distributed import draw_seed``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapifunction:: zae_engine.trainer._distributed.draw_seed
+

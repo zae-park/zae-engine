@@ -1,0 +1,7 @@
+initializer
+======================
+
+소스 import 경로: ``from zae_engine.models.utility import initializer``
+
+.. autoapifunction:: zae_engine.models.utility.initializer
+

@@ -1,0 +1,9 @@
+example_ecg
+======================
+
+Public import: ``from zae_engine.utils import example_ecg``
+
+Defined in ``zae_engine.utils.io``.
+
+.. autoapifunction:: zae_engine.utils.example_ecg
+

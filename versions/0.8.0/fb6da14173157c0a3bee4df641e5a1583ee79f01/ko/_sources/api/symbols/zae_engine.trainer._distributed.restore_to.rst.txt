@@ -1,0 +1,7 @@
+restore_to
+====================
+
+소스 import 경로: ``from zae_engine.trainer._distributed import restore_to``
+
+.. autoapifunction:: zae_engine.trainer._distributed.restore_to
+

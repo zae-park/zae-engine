@@ -1,0 +1,18 @@
+Losses and metrics
+====================================
+
+.. toctree::
+   :maxdepth: 1
+
+   IoU
+   loss-miou
+   GIoU
+   ArcFaceLoss
+   cross_entropy
+   accuracy
+   f_beta
+   confusion_matrix
+   rms
+   mse
+   signal_to_noise
+   miou

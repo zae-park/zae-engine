@@ -1,0 +1,12 @@
+CosineAnnealingScheduler
+================================================
+
+Public import: ``from zae_engine.schedulers import CosineAnnealingScheduler``
+
+Defined in ``zae_engine.schedulers.scheduler``.
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapiclass:: zae_engine.schedulers.CosineAnnealingScheduler
+   :members: get_lr
+

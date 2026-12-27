@@ -1,0 +1,10 @@
+SignalHandlerAddon
+====================================
+
+공개 import: ``from zae_engine.trainer.addons import SignalHandlerAddon``
+
+구현 모듈: ``zae_engine.trainer.addons.signal_handler``.
+
+.. autoapiclass:: zae_engine.trainer.addons.SignalHandlerAddon
+   :members: on_start, install, cleanup
+

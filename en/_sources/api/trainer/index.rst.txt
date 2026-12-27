@@ -7,8 +7,15 @@ Training and add-ons
    Trainer
    ProgressChecker
    AddOnBase
+   LifecycleAddon
+   AddOnSpec
+   TrainingContext
+   HookResult
+   AddOnMerger
+   AddOnError
+   CheckpointError
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon
    WandBLoggerAddon
-   NeptuneLoggerAddon
+   SignalHandlerAddon

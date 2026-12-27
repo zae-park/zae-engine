@@ -1,0 +1,7 @@
+ShardSampler
+========================
+
+소스 import 경로: ``from zae_engine.trainer._distributed import ShardSampler``
+
+.. autoapiclass:: zae_engine.trainer._distributed.ShardSampler
+

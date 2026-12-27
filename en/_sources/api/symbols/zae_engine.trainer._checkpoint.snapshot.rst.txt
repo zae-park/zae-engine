@@ -1,0 +1,7 @@
+snapshot
+================
+
+Source import path: ``from zae_engine.trainer._checkpoint import snapshot``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.snapshot
+

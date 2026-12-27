@@ -1,0 +1,16 @@
+API reference
+==========================
+
+Find curated APIs by task, or browse the complete source module index with signatures, parameters, return values and methods where specified in the source.
+
+.. toctree::
+   :maxdepth: 1
+
+   modules/index
+   trainer/index
+   data/index
+   models/index
+   objectives/index
+   components/index
+   schedulers/index
+   operations/index

@@ -1,0 +1,10 @@
+DDPMTrainer
+======================
+
+Source import path: ``from zae_engine.examples.ddpm_mnist import DDPMTrainer``
+
+Legacy research example; not part of the six validated tutorials. External data or optional dependencies may be required.
+
+.. autoapiclass:: zae_engine.examples.ddpm_mnist.DDPMTrainer
+   :members: train_step, test_step, noise_scheduling, generate, visualize_samples
+

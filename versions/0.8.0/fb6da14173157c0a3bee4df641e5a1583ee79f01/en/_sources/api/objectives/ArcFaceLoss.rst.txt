@@ -1,0 +1,10 @@
+ArcFaceLoss
+======================
+
+Public import: ``from zae_engine.loss import ArcFaceLoss``
+
+Defined in ``zae_engine.loss.angular``.
+
+.. autoapiclass:: zae_engine.loss.ArcFaceLoss
+   :members: forward
+

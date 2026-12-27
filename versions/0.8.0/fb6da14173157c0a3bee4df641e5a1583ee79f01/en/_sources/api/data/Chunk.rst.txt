@@ -1,0 +1,10 @@
+Chunk
+==========
+
+Public import: ``from zae_engine.data import Chunk``
+
+Defined in ``zae_engine.data.collate.modules``.
+
+.. autoapiclass:: zae_engine.data.Chunk
+   :members: __call__
+

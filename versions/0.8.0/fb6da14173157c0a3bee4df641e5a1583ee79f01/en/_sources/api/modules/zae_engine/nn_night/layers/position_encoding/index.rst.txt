@@ -1,0 +1,39 @@
+zae_engine.nn_night.layers.position_encoding
+========================================================================================
+
+.. py:module:: zae_engine.nn_night.layers.position_encoding
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding"><code>AdaptivePositionalEncoding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding.forward"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding"><code>LearnablePositionalEncoding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding.forward"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding"><code>RelativePositionalEncoding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding.forward"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding"><code>RotaryPositionalEncoding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding.forward"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding"><code>SinusoidalPositionalEncoding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding.forward"><a href="../../../../../symbols/zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.nn_night.layers.position_encoding.SinusoidalPositionalEncoding
+   /api/symbols/zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding
+   /api/symbols/zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding
+   /api/symbols/zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding
+   /api/symbols/zae_engine.nn_night.layers.position_encoding.AdaptivePositionalEncoding

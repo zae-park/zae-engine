@@ -1,0 +1,9 @@
+AddOnError
+====================
+
+Public import: ``from zae_engine.trainer.addons import AddOnError``
+
+Defined in ``zae_engine.trainer._merger``.
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnError
+
