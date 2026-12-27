@@ -10,6 +10,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -455,25 +456,36 @@ def test_reported_error_ends_the_wait(tmp_path):
 class LateExit:
     """A process that the system removes only after another rank noticed the lost connection."""
 
-    pid, sentinel, polls = 1, 0, 0
+    def __init__(self, rank, launch, code):
+        self.pid, self.sentinel, self.exitcode, self.code = rank + 1, 0, None, code
+        self.launch, self.rank = launch, rank
 
-    @property
-    def exitcode(self):
-        self.polls += 1
-        return 7 if self.polls > 4 else None
+    def start(self):
+        if self.code is None:
+            try:
+                raise RuntimeError("connection closed")
+            except RuntimeError:
+                self.launch.report_failure(self.rank)
+
+    def join(self, timeout=None):
+        self.exitcode = 1 if self.code is None else self.code
+
+    def is_alive(self):
+        return self.exitcode is None
 
 
-def test_silent_exit_is_named_even_if_another_rank_reports_first(tmp_path, monkeypatch):
-    monkeypatch.setattr(distributed.connection, "wait", lambda sentinels, timeout: [])
-    launch = distributed.Launch(str(tmp_path), [CPU, CPU], None, None)
-    try:
-        raise RuntimeError("connection closed")
-    except RuntimeError:
-        launch.report_failure(0)
-    processes = [StuckProcess(), LateExit()]
-    distributed._wait(processes, launch, None)
-    error = distributed._first_error(processes, launch, distributed._silent(processes, launch))
-    assert str(error).startswith("Rank 1 ended with exit code 7") and "connection closed" in str(error)
+@pytest.mark.parametrize(
+    "code, message", [(7, "Rank 1 ended with exit code 7\nRank 0 failed:"), (distributed.ABANDONED, "Rank 0 failed:")]
+)
+def test_silent_exit_is_named_even_if_another_rank_reports_first(monkeypatch, code, message):
+    class Context:
+        RawValue = staticmethod(lambda kind, value: SimpleNamespace(value=value))
+        Process = staticmethod(lambda target, args: LateExit(*args, code if args[0] else None))
+
+    monkeypatch.setattr(distributed.mp, "get_context", lambda method: Context)
+    with pytest.raises(Exception, match="connection closed") as error:
+        distributed.launch_workers({}, [CPU, CPU], SimpleNamespace(stop_reason=None))
+    assert str(error.value).startswith(message)
 
 
 def test_empty_batch_on_one_rank_is_an_error_instead_of_a_deadlock(tasks):
