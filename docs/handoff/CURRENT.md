@@ -29,9 +29,11 @@ Every new regression test was run against `ae6ef909` and failed there (the torch
 
 Validation at `b717c9f0`: installed wheel 845 passed, 81 skipped, 82% coverage (Linux, Python 3.11, torch 2.13). Hosted CI 7/7 on Linux and Windows with Python 3.11 and 3.12. Python 3.12 with torch 2.16: test_mpu.py 87 passed, 7 skipped. The documentation builds and the API import check passes.
 
-Not run: CUDA after these changes, NCCL, two GPUs, several computers, the W&B service.
+GPU run by the user on this branch (Windows, RTX 3070): `test_mpu.py -k cuda` 5 passed, 3 skipped for lack of a second GPU. This includes the new test for CUDA tensors held by the trainer. `test_integration.py` and `test_precision_policy.py` 172 passed, none skipped.
 
-Next: run `python -m pytest tests/trainer/addons/test_mpu.py -k cuda` on a computer with a GPU, merge to dev on approval, then a run on two GPUs with NCCL before Phase 1 ends.
+Not run: NCCL, two GPUs, several computers, the W&B service.
+
+Next: merge to dev on approval, then a run on two GPUs with NCCL before Phase 1 ends.
 
 ---
 
