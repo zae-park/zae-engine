@@ -452,6 +452,30 @@ def test_reported_error_ends_the_wait(tmp_path):
     assert "ArithmeticError: first" in launch.failure(1)[2]
 
 
+class LateExit:
+    """A process that the system removes only after another rank noticed the lost connection."""
+
+    pid, sentinel, polls = 1, 0, 0
+
+    @property
+    def exitcode(self):
+        self.polls += 1
+        return 7 if self.polls > 4 else None
+
+
+def test_silent_exit_is_named_even_if_another_rank_reports_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(distributed.connection, "wait", lambda sentinels, timeout: [])
+    launch = distributed.Launch(str(tmp_path), [CPU, CPU], None, None)
+    try:
+        raise RuntimeError("connection closed")
+    except RuntimeError:
+        launch.report_failure(0)
+    processes = [StuckProcess(), LateExit()]
+    distributed._wait(processes, launch, None)
+    error = distributed._first_error(processes, launch, distributed._silent(processes, launch))
+    assert str(error).startswith("Rank 1 ended with exit code 7") and "connection closed" in str(error)
+
+
 def test_empty_batch_on_one_rank_is_an_error_instead_of_a_deadlock(tasks):
     with pytest.raises(Exception, match="differ between ranks"):
         tasks.make().run(1, tasks.loader(collate_fn=tasks.drop_second))
