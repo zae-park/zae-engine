@@ -3,7 +3,7 @@ from typing import Any, Callable, List, Optional, Type, Union
 
 import torch
 import torch.nn as nn
-import torch.functional as F
+import torch.nn.functional as F
 from torch import Tensor
 
 from . import resblock, conv_block
@@ -85,6 +85,11 @@ class UNetBlock(resblock.BasicBlock):
         return out
 
 
+def resize_like(x: Tensor, target: Tensor) -> Tensor:
+    """Resize x bilinearly to the resolution of target."""
+    return F.interpolate(x, size=target.shape[2:], mode="bilinear", align_corners=False)
+
+
 class RSUBlock(nn.Module):
     """
     Recurrent Residual U-block (RSU) implementation.
@@ -100,9 +105,14 @@ class RSUBlock(nn.Module):
     height : int
         Number of layers in the RSU block (e.g., RSU4 has height=4, RSU7 has height=7).
     dilation_height : int
-        Dilation rate for convolutions within the block.
+        First layer that uses dilation instead of pooling. `height` means that all layers pool, as in RSU7 to RSU4
+        of the paper. 1 means that no layer pools, as in RSU4F.
     pool_size : int, optional
         Pooling kernel size. Default is 2.
+    original : bool, optional
+        If True, computes the block as the authors of the paper do: normalization and ReLU after the first convolution,
+        pooling right after the first layer, dilation rates that double in each layer, and bilinear upsampling to the
+        size of the encoder feature, so that any input size works. Default is False.
 
     References
     ----------
@@ -113,7 +123,14 @@ class RSUBlock(nn.Module):
     """
 
     def __init__(
-        self, ch_in: int, ch_mid: int, ch_out: int, height: int = 7, dilation_height: int = 7, pool_size: int = 2
+        self,
+        ch_in: int,
+        ch_mid: int,
+        ch_out: int,
+        height: int = 7,
+        dilation_height: int = 7,
+        pool_size: int = 2,
+        original: bool = False,
     ):
         super(RSUBlock, self).__init__()
         assert height >= dilation_height, "dilation_height must be less or equal than height."
@@ -121,6 +138,10 @@ class RSUBlock(nn.Module):
         self.height, self.dilation_height = height, dilation_height
         self.minimum_resolution = 2 ** (height - 2)
         self.pool_size = pool_size
+        self.original = original
+        if original:
+            self._build_original(ch_in, ch_mid, ch_out)
+            return
         self.stem = nn.Conv2d(in_channels=ch_in, out_channels=ch_out, kernel_size=3, padding=1)
 
         # Encoder path
@@ -158,6 +179,25 @@ class RSUBlock(nn.Module):
                 self.ups.append(self.up_layer(at_last=is_last))
                 self.decoder_blocks.append(conv_block.ConvBlock(ch_in=ch_mid * 2, ch_out=ch_))
 
+    def _build_original(self, ch_in: int, ch_mid: int, ch_out: int):
+        self.minimum_resolution = 1
+        self.stem = conv_block.ConvBlock(ch_in, ch_out)
+        # The rate doubles after the last layer that comes from pooling, or after the first one.
+        plain = max(1, self.dilation_height - 1)
+        rates = [2 ** max(0, i - plain) for i in range(1, self.height + 1)]
+
+        self.encoder_blocks, self.pools = nn.ModuleList(), nn.ModuleList()
+        for i, rate in enumerate(rates[:-1], start=1):
+            self.encoder_blocks.append(conv_block.ConvBlock(ch_out if i == 1 else ch_mid, ch_mid, dilate=rate))
+            self.pools.append(
+                nn.MaxPool2d(self.pool_size, self.pool_size, ceil_mode=True) if i < plain else nn.Identity()
+            )
+        self.bottleneck = conv_block.ConvBlock(ch_mid, ch_mid, dilate=rates[-1])
+        self.decoder_blocks = nn.ModuleList(
+            conv_block.ConvBlock(ch_mid * 2, ch_mid if i else ch_out, dilate=rates[i])
+            for i in reversed(range(self.height - 1))
+        )
+
     def down_layer(self, at_first: bool = False):
         """Returns a downsampling layer or identity based on the position."""
         return nn.Identity() if at_first else nn.MaxPool2d(kernel_size=self.pool_size, stride=self.pool_size)
@@ -191,6 +231,14 @@ class RSUBlock(nn.Module):
 
         # Bottleneck processing
         feat = self.bottleneck(feat)
+
+        if self.original:
+            for dec in self.decoder_blocks:
+                skip = features.pop()
+                if feat.shape[2:] != skip.shape[2:]:
+                    feat = resize_like(feat, skip)
+                feat = dec(torch.cat([feat, skip], dim=1))
+            return feat + features.pop()
 
         # Decoder path
         for dec, up in zip(self.decoder_blocks, self.ups):

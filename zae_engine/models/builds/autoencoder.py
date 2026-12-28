@@ -41,6 +41,9 @@ class AutoEncoder(nn.Module):
         Normalization layer to use. Default is `nn.BatchNorm2d`.
     skip_connect : bool, optional
         If True, adds skip connections for U-Net style. Default is False. See Notes.
+    act_layer : Callable[[], nn.Module], optional
+        Activation of the output, called without arguments. Use nn.Identity for outputs without limits, such as logits
+        or noise, and ``partial(nn.Softmax, dim=1)`` for class probabilities. Default is nn.Sigmoid.
 
     Attributes
     ----------
@@ -56,8 +59,8 @@ class AutoEncoder(nn.Module):
         List of transposed convolution layers for upsampling in the decoder.
     fc : nn.Conv2d
         The final output convolutional layer.
-    sig : nn.Sigmoid
-        Sigmoid activation function for the output.
+    sig : nn.Module
+        Activation function for the output.
     hook_handles : OrderedDict
         Handles of the hooks that fill `feature_vectors`. Without them, `encode` and `forward` raise RuntimeError.
 
@@ -84,6 +87,7 @@ class AutoEncoder(nn.Module):
         dilation: int = 1,
         norm_layer: Callable[..., nn.Module] = nn.BatchNorm2d,
         skip_connect: bool = False,
+        act_layer: Callable[[], nn.Module] = nn.Sigmoid,
     ):
         super(AutoEncoder, self).__init__()
 
@@ -140,7 +144,7 @@ class AutoEncoder(nn.Module):
         self.decoder = nn.ModuleList(reversed(decoder))
 
         self.fc = nn.Conv2d(in_channels=width * expansion, out_channels=ch_out, kernel_size=1)
-        self.sig = nn.Sigmoid()
+        self.sig = act_layer()
 
     def feature_hook(self, module, input_tensor, output_tensor):
         """
@@ -264,6 +268,8 @@ class VAE(AutoEncoder):
         If True, adds skip connections for U-Net style. Default is False. See Notes of AutoEncoder.
     latent_dim : int, optional
         Dimension of the latent space. Default is 128.
+    act_layer : Callable[[], nn.Module], optional
+        Activation of the output, as in AutoEncoder. Default is nn.Sigmoid.
 
     Attributes
     ----------
@@ -279,8 +285,8 @@ class VAE(AutoEncoder):
         List of transposed convolution layers for upsampling in the decoder.
     fc : nn.Conv2d
         The final output convolutional layer.
-    sig : nn.Sigmoid
-        Sigmoid activation function for the output.
+    sig : nn.Module
+        Activation function for the output.
     fc_mu : nn.Linear
         Fully connected layer to generate mean of latent distribution.
     fc_logvar : nn.Linear
@@ -309,6 +315,7 @@ class VAE(AutoEncoder):
         norm_layer: Callable[..., nn.Module] = nn.BatchNorm2d,
         skip_connect: bool = False,
         latent_dim: int = 128,
+        act_layer: Callable[[], nn.Module] = nn.Sigmoid,
     ):
         super(VAE, self).__init__(
             block=block,
@@ -320,6 +327,7 @@ class VAE(AutoEncoder):
             dilation=dilation,
             norm_layer=norm_layer,
             skip_connect=skip_connect,
+            act_layer=act_layer,
         )
         self.latent_dim = latent_dim
         self.encoder_output_shape = encoder_output_shape

@@ -1,10 +1,9 @@
-from typing import OrderedDict, Union, Sequence, List
+from typing import Optional, Sequence, Union
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
-from ...nn_night.blocks.unet_block import RSUBlock
+from ...nn_night.blocks.unet_block import RSUBlock, resize_like
 
 __all__ = ["NestedUNet"]
 # https://arxiv.org/pdf/2005.09007
@@ -21,13 +20,29 @@ class NestedUNet(nn.Module):
     out_ch : int, optional
         Number of output channels. Default is 1.
     width : Union[int, Sequence], optional
-        Initial number of middle channels. Default is 32.
+        Output channels of each decoder layer, from the first to the deepest one. The encoder layers have twice as many.
+        An integer is doubled in each layer. Default is 32.
     heights : Sequence[int], optional
         List of RSU block heights for each encoder layer. Default is (7, 6, 5, 4, 4).
     dilation_heights : Sequence[int], optional
-        List of dilation heights for each encoder layer. Default is (2, 2, 2, 2, 4).
+        List of dilation heights for each encoder layer. See RSUBlock. Default is (2, 2, 2, 2, 4).
     middle_width : Union[int, Sequence], optional
         List of middle channels for each RSU block. Default is (32, 32, 64, 128, 256).
+    encoder_width : Sequence[int], optional
+        Output channels of each encoder layer. The bottleneck has those of the last one. Default is twice `width`.
+    decoder_middle_width : Sequence[int], optional
+        Middle channels of the RSU blocks in the decoder, from the first to the deepest layer. Default is
+        `middle_width`.
+    original : bool, optional
+        If True, computes as the authors of the paper do: RSU blocks with `original=True`, bilinear upsampling, a side
+        output of the bottleneck, side outputs in the resolution of the input, and an output that fuses them. Any input
+        size works. Default is False. For their channels as well, use `zae_engine.models.foundations.u2net`.
+
+    Notes
+    -----
+    The model returns the output and its side outputs as a flat tuple, without a sigmoid. Side outputs start at the
+    deepest decoder layer, and have its resolution. With `original` they start at the first layer, as in the paper, and
+    end with the bottleneck. For deep supervision, add up the losses of all of them.
 
     References
     ----------
@@ -44,12 +59,16 @@ class NestedUNet(nn.Module):
         heights: Sequence[int] = (7, 6, 5, 4, 4),
         dilation_heights: Sequence[int] = (2, 2, 2, 2, 4),
         middle_width: Union[int, Sequence] = (32, 32, 64, 128, 256),
+        encoder_width: Optional[Sequence[int]] = None,
+        decoder_middle_width: Optional[Sequence[int]] = None,
+        original: bool = False,
     ):
         super(NestedUNet, self).__init__()
 
         assert len(heights) == len(dilation_heights), "heights and dilation_heights must have the same length."
 
-        self.minimum_resolution = max([2 ** (h - 1 + i) for i, h in enumerate(heights)])
+        self.original = original
+        self.minimum_resolution = 1 if original else max([2 ** (h - 1 + i) for i, h in enumerate(heights)])
         self.num_layers = len(heights)
 
         # Encoder configuration
@@ -57,69 +76,48 @@ class NestedUNet(nn.Module):
         self.pool_layers = nn.ModuleList()
         self.encoder_channels = []
 
-        # Verify input width
-        if isinstance(width, int):
-            width_list = [width * 2**i for i in range(len(heights))]
-        else:
-            assert len(width) == len(heights)
-            width_list = width
+        # Channels of all layers, from the first to the deepest one
+        n = len(heights)
+        width = [width * 2**i for i in range(n)] if isinstance(width, int) else list(width)
+        middle_width = [middle_width] * n if isinstance(middle_width, int) else list(middle_width)
+        encoder_width = [2 * w for w in width] if encoder_width is None else list(encoder_width)
+        # A longer list than heights has always been read from its end in the decoder.
+        decoder_middle_width = middle_width[-n:] if decoder_middle_width is None else list(decoder_middle_width)
+        assert (
+            len(width) == len(encoder_width) == len(decoder_middle_width) == n <= len(middle_width)
+        ), "The lists of channels must have the length of heights."
 
-        for i, (h, dh, w, mw) in enumerate(zip(heights, dilation_heights, width_list, middle_width)):
+        def rsu(ch_in, ch_mid, ch_out, layer):
+            height, dilation_height = heights[layer], dilation_heights[layer]
+            return RSUBlock(ch_in, ch_mid, ch_out, height, dilation_height, original=original)
 
-            enc_ch_in = w if i else in_ch
-            enc_ch_out = 2 * w  # Double the channels
-            self.encoder.append(RSUBlock(ch_in=enc_ch_in, ch_mid=mw, ch_out=enc_ch_out, height=h, dilation_height=dh))
-            self.pool_layers.append(nn.MaxPool2d(kernel_size=2, stride=2))
+        ch = in_ch
+        for i in range(n):
+            self.encoder.append(rsu(ch, middle_width[i], encoder_width[i], i))
+            self.pool_layers.append(nn.MaxPool2d(kernel_size=2, stride=2, ceil_mode=original))
+            ch = encoder_width[i]
 
-            # print(f"\tEnc_{i}\tch_in: {enc_ch_in}\tch_mid: {mw}\tch_out: {enc_ch_out}\th: {h}\tdh: {dh}")
-
-        # Bottleneck
-        bottleneck_height = heights[-1]  # Use the same height as the last encoder layer
-        bottleneck_dil = dilation_heights[-1]
-        self.bottleneck = RSUBlock(
-            ch_in=enc_ch_out,
-            ch_mid=mw,
-            ch_out=enc_ch_out,
-            height=bottleneck_height,
-            dilation_height=bottleneck_dil,
-        )
-        # print(
-        #     f"\tBottle\tch_in: {enc_ch_out}\tch_mid: {mw}\tch_out: {enc_ch_out}\th: {bottleneck_height}\tdh: {bottleneck_dil}"
-        # )
+        # Bottleneck, with the same height as the last encoder layer
+        self.bottleneck = rsu(ch, middle_width[n - 1], ch, -1)
 
         # Decoder configuration
         self.up_layers = nn.ModuleList()
         self.decoder = nn.ModuleList()
         self.decoder_channels = []
+        for i in reversed(range(n)):
+            channels = (ch + encoder_width[i], decoder_middle_width[i], width[i])  # with the skip connection
+            if not original:
+                self.up_layers.append(nn.Upsample(scale_factor=2))
+            self.decoder.append(rsu(*channels, i))
+            self.decoder_channels.append(channels)
+            ch = width[i]
 
-        dec_ch_ = enc_ch_out * 2
-        for i, (h, dh, w, mw) in enumerate(
-            zip(heights[::-1], dilation_heights[::-1], width_list[::-1], middle_width[::-1])
-        ):
-            dec_ch_out = w  # Set output channels
-            self.up_layers.append(nn.Upsample(scale_factor=2))
-
-            self.decoder.append(
-                RSUBlock(
-                    ch_in=dec_ch_,  # Concatenated channels from skip connection
-                    ch_mid=mw,
-                    ch_out=dec_ch_out,
-                    height=h,
-                    dilation_height=dh,
-                )
-            )
-            # print(f"\tDec_{i}\tch_in: {dec_ch_}\tch_mid: {mw}\tch_out: {dec_ch_out}\th: {h}\tdh: {dh}")
-            self.decoder_channels.append((dec_ch_, mw, dec_ch_out))
-            dec_ch_ = 2 * dec_ch_out
-
-        # Output layer
-        self.out_conv = nn.Conv2d(dec_ch_out, out_ch, kernel_size=1)
+        # Output layer. The original one fuses the side outputs of all decoder layers and the bottleneck.
+        self.out_conv = nn.Conv2d((n + 1) * out_ch if original else ch, out_ch, kernel_size=1)
 
         # Side outputs for deep supervision
-        self.side_layers = nn.ModuleList()
-        for i in range(self.num_layers):
-            # Create side outputs for each decoder stage
-            self.side_layers.append(nn.Conv2d(self.decoder_channels[i][2], out_ch, kernel_size=3, padding=1))
+        side_width = [encoder_width[-1], *width[::-1]] if original else width[::-1]
+        self.side_layers = nn.ModuleList(nn.Conv2d(ch, out_ch, kernel_size=3, padding=1) for ch in side_width)
 
     def forward(self, x):
         encoder_features = []
@@ -132,6 +130,8 @@ class NestedUNet(nn.Module):
 
         # Bottleneck
         x = self.bottleneck(x)
+        if self.original:
+            return self._decode_original(x, encoder_features)
 
         side_outputs = []
 
@@ -139,10 +139,6 @@ class NestedUNet(nn.Module):
         for i in range(self.num_layers):
             x = self.up_layers[i](x)
             enc_feat = encoder_features[self.num_layers - i - 1]
-
-            # Resize if necessary
-            # if x.shape[2:] != enc_feat.shape[2:]:
-            #     x = F.interpolate(x, size=enc_feat.shape[2:], mode="bilinear", align_corners=True)
 
             x = torch.cat([x, enc_feat], dim=1)
             x = self.decoder[i](x)
@@ -155,3 +151,12 @@ class NestedUNet(nn.Module):
         out = self.out_conv(x)
 
         return out, *side_outputs
+
+    def _decode_original(self, x, encoder_features):
+        features = [x]
+        for skip, stage in zip(reversed(encoder_features), self.decoder):
+            features.append(stage(torch.cat([resize_like(features[-1], skip), skip], dim=1)))
+
+        sides = [layer(feature) for layer, feature in zip(self.side_layers, features)][::-1]
+        sides = [sides[0], *(resize_like(side, sides[0]) for side in sides[1:])]
+        return self.out_conv(torch.cat(sides, dim=1)), *sides

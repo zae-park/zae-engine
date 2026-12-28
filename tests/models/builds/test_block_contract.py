@@ -6,7 +6,7 @@ import pytest
 import torch
 import torch.nn as nn
 
-from zae_engine.models import AutoEncoder
+from zae_engine.models import VAE, AutoEncoder
 from zae_engine.models.builds import CNNBase
 from zae_engine.models.converter import DimConverter
 from zae_engine.nn_night.blocks import BasicBlock, Bottleneck, UNetBlock
@@ -109,3 +109,16 @@ def test_output_shape_does_not_change_the_model():
     assert model.get_output_shape((2, 3, 32, 32)) == (2, 4)
     assert all(torch.equal(before[k], v) for k, v in model.state_dict().items())
     assert model.training and not model.body[0].training and model.body[1].training
+
+
+@pytest.mark.parametrize("cls, options", [(AutoEncoder, {}), (VAE, {"encoder_output_shape": (16, 4, 4)})])
+def test_activation_of_the_output(cls, options):
+    def run(**act):
+        torch.manual_seed(0)
+        model = cls(UNetBlock, 3, 2, 8, [1, 1], **options, **act).eval()
+        result = model(torch.rand(2, 3, 16, 16, generator=torch.Generator().manual_seed(0)))
+        return result if isinstance(result, torch.Tensor) else result[0]
+
+    raw = run(act_layer=nn.Identity)
+    torch.testing.assert_close(run(), raw.sigmoid())
+    torch.testing.assert_close(run(act_layer=partial(nn.Softmax, dim=1)), raw.softmax(1))

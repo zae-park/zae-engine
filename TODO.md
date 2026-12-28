@@ -43,6 +43,7 @@ Started on 2026-12-27 at the user's request, before the Phase 1 exit.
 - [x] Fix CNNBase dilation and custom block contracts. Merged to dev on 2026-12-27.
 - [x] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Merged to dev on 2026-12-27. HookManager is not needed, because encode returns the features.
 - [x] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests. Merged to dev on 2026-12-28. Independent review pending.
+- [x] Options that follow papers: last activation of AutoEncoder, placement and reduction of SE and CBAM, u2net. Merged to dev on 2026-12-28. Independent review pending.
 Gate: representative model construction, forward and customization tests; no implied semantic equivalence across dimensions.
 
 ## Phase 3 — Deployment bridge

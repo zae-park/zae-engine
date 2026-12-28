@@ -2,7 +2,7 @@ from typing import OrderedDict, Union
 
 import torch
 
-from ..builds import autoencoder
+from ..builds import NestedUNet, autoencoder
 from ...nn_night import blocks
 
 checkpoint_map = {
@@ -124,3 +124,40 @@ def unet_brain(pretrained: bool = False) -> autoencoder.AutoEncoder:
         dst_weight = _brain_weight_mapper(src_weight, model.state_dict())
         model.load_state_dict(dst_weight, strict=True)
     return model
+
+
+def u2net(ch_in: int = 3, ch_out: int = 1) -> NestedUNet:
+    """
+    Create a U²-Net with the channels and computation of the paper. There are no pretrained weights.
+
+    Parameters
+    ----------
+    ch_in : int, optional
+        Number of input channels. Default is 3.
+    ch_out : int, optional
+        Number of output channels. Default is 1.
+
+    Returns
+    -------
+    NestedUNet
+        A model that returns the fused output and six side outputs, from the first decoder layer to the bottleneck. All
+        have the resolution of the input. They are logits: apply a sigmoid for the probabilities of the paper. Train it
+        with the sum of ``binary_cross_entropy_with_logits`` over all seven outputs.
+
+    References
+    ----------
+    .. [1] Qin, X., Zhang, Z., Huang, C., Dehghan, M., Zaiane, O. R., & Jagersand, M. (2020).
+            U2-Net: Going deeper with nested U-structure for salient object detection. Pattern recognition, 106, 107404.
+            (https://arxiv.org/pdf/2005.09007)
+    """
+    return NestedUNet(
+        in_ch=ch_in,
+        out_ch=ch_out,
+        width=(64, 64, 128, 256, 512),
+        heights=(7, 6, 5, 4, 4),
+        dilation_heights=(7, 6, 5, 4, 1),
+        middle_width=(32, 32, 64, 128, 256),
+        encoder_width=(64, 128, 256, 512, 512),
+        decoder_middle_width=(16, 32, 64, 128, 256),
+        original=True,
+    )

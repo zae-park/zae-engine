@@ -1,3 +1,18 @@
+# Options that follow papers (2026-12-28)
+
+Branch: feat/p2-05-model-options, started from dev `a817804a`. The user asked to merge it to dev after the checks.
+
+- AutoEncoder and VAE: `act_layer` selects the last activation. DDPM uses it.
+- SE and CBAM: `reduction` and `placement` in both injections and all ten factories. BasicBlock and Bottleneck have a slot `attention`, which is None and adds no keys to checkpoints.
+- u2net: channels and computation of the paper, 44,009,869 parameters. RSUBlock and NestedUNet have the option `original`, and NestedUNet takes channels per layer.
+- Defaults are unchanged. The code of default paths was kept, and tests check keys and sizes. Outputs before and after were not compared numerically, and neither was the published source of U2-Net. The reference in the tests was written from it.
+- SE-ResNet matches torchvision with SqueezeExcitation. CBAM still differs from its paper in pooling and normalization.
+- No GPU run.
+
+Next: DynOPool if wanted, then an independent review before 0.9.0.
+
+---
+
 # Metrics, losses, data and DDPM (2026-12-28)
 
 Branch: fix/metrics-loss-data, started from dev `62364ffd`. Merged to dev on 2026-12-28. Follows a review of the modules that no phase had covered. The [migration guide](../source/en/guide/migration.md) lists all changes for users.

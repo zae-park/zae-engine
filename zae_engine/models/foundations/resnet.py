@@ -224,7 +224,25 @@ def resnet152(pretrained=False) -> cnn.CNNBase:
     return model
 
 
-def se_injection(model: cnn.CNNBase) -> cnn.CNNBase:
+def _inject(model: cnn.CNNBase, module, reduction: int, placement: str) -> cnn.CNNBase:
+    if placement not in ("block", "residual"):
+        raise ValueError(f'placement must be "block" or "residual", but received {placement!r}.')
+    for stage in model.body:
+        for i, blk in enumerate(stage):
+            if not isinstance(blk, (blocks.BasicBlock, blocks.Bottleneck)):
+                continue
+            if placement == "residual" and isinstance(blk, blocks.UNetBlock):
+                raise ValueError('UNetBlock has no shortcut. Use placement="block".')
+            attention = module(ch_in=blk.ch_out * blk.expansion, reduction=reduction, bias=True)
+            attention = dim_converter.DimConverter(attention).convert("1d -> 2d")
+            if placement == "residual":
+                blk.attention = attention
+            else:
+                stage[i] = nn.Sequential(blk, attention)
+    return model
+
+
+def se_injection(model: cnn.CNNBase, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Inject SE modules into the given ResNet model.
 
@@ -232,22 +250,21 @@ def se_injection(model: cnn.CNNBase) -> cnn.CNNBase:
     ----------
     model : cnn.CNNBase
         The ResNet model to inject SE modules into.
+    reduction : int, optional
+        Ratio between the channels of a block and those inside of its SE module. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" puts the module after the whole block. "residual" applies it before the shortcut is added, as in the
+        paper. Default is "block". Weights of one placement do not load into the other.
 
     Returns
     -------
     cnn.CNNBase
-        The ResNet model with SE modules injected.
+        The same model, with SE modules injected.
     """
-    for i, b in enumerate(model.body):
-        for ii, blk in enumerate(b):
-            if isinstance(blk, (blocks.BasicBlock, blocks.Bottleneck)):
-                cvtr = dim_converter.DimConverter(blocks.SE1d(ch_in=blk.ch_out * blk.expansion, bias=True))
-                se_module = cvtr.convert("1d -> 2d")
-                model.body[i][ii] = nn.Sequential(blk, se_module)
-    return model
+    return _inject(model, blocks.SE1d, reduction, placement)
 
 
-def cbam_injection(model: cnn.CNNBase) -> cnn.CNNBase:
+def cbam_injection(model: cnn.CNNBase, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Inject CBAM modules into the given ResNet model.
 
@@ -255,22 +272,22 @@ def cbam_injection(model: cnn.CNNBase) -> cnn.CNNBase:
     ----------
     model : cnn.CNNBase
         The ResNet model to inject CBAM modules into.
+    reduction : int, optional
+        Ratio between the channels of a block and those inside of its channel attention. Default is 8. The paper
+        uses 16.
+    placement : str, optional
+        "block" puts the module after the whole block. "residual" applies it before the shortcut is added, as in the
+        paper. Default is "block". Weights of one placement do not load into the other.
 
     Returns
     -------
     cnn.CNNBase
-        The ResNet model with SE modules injected.
+        The same model, with CBAM modules injected.
     """
-    for i, b in enumerate(model.body):
-        for ii, blk in enumerate(b):
-            if isinstance(blk, (blocks.BasicBlock, blocks.Bottleneck)):
-                cvtr = dim_converter.DimConverter(blocks.CBAM1d(ch_in=blk.ch_out * blk.expansion, bias=True))
-                cbam_module = cvtr.convert("1d -> 2d")
-                model.body[i][ii] = nn.Sequential(blk, cbam_module)
-    return model
+    return _inject(model, blocks.CBAM1d, reduction, placement)
 
 
-def seresnet18(pretrained=False) -> cnn.CNNBase:
+def seresnet18(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create an SE-ResNet-18 model with the option to load pre-trained weights.
 
@@ -278,6 +295,10 @@ def seresnet18(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for SE modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the SE modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `se_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -293,11 +314,11 @@ def seresnet18(pretrained=False) -> cnn.CNNBase:
     model = resnet18(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for SE module.")
-    model = se_injection(model)
+    model = se_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def seresnet34(pretrained=False) -> cnn.CNNBase:
+def seresnet34(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create an SE-ResNet-34 model with the option to load pre-trained weights.
 
@@ -305,6 +326,10 @@ def seresnet34(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for SE modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the SE modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `se_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -320,11 +345,11 @@ def seresnet34(pretrained=False) -> cnn.CNNBase:
     model = resnet34(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for SE module.")
-    model = se_injection(model)
+    model = se_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def seresnet50(pretrained=False) -> cnn.CNNBase:
+def seresnet50(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create an SE-ResNet-50 model with the option to load pre-trained weights.
 
@@ -332,6 +357,10 @@ def seresnet50(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for SE modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the SE modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `se_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -348,11 +377,11 @@ def seresnet50(pretrained=False) -> cnn.CNNBase:
     model = resnet50(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for SE module.")
-    model = se_injection(model)
+    model = se_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def seresnet101(pretrained=False) -> cnn.CNNBase:
+def seresnet101(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create an SE-ResNet-101 model with the option to load pre-trained weights.
 
@@ -360,6 +389,10 @@ def seresnet101(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for SE modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the SE modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `se_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -376,11 +409,11 @@ def seresnet101(pretrained=False) -> cnn.CNNBase:
     model = resnet101(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for SE module.")
-    model = se_injection(model)
+    model = se_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def seresnet152(pretrained=False) -> cnn.CNNBase:
+def seresnet152(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create an SE-ResNet-152 model with the option to load pre-trained weights.
 
@@ -388,6 +421,10 @@ def seresnet152(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for SE modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the SE modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `se_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -403,11 +440,11 @@ def seresnet152(pretrained=False) -> cnn.CNNBase:
     model = resnet152(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for SE module.")
-    model = se_injection(model)
+    model = se_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def cbamresnet18(pretrained=False) -> cnn.CNNBase:
+def cbamresnet18(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-18 model with the option to load pre-trained weights.
 
@@ -415,6 +452,10 @@ def cbamresnet18(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -431,11 +472,11 @@ def cbamresnet18(pretrained=False) -> cnn.CNNBase:
     model = resnet18(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model)
+    model = cbam_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def cbamresnet34(pretrained=False) -> cnn.CNNBase:
+def cbamresnet34(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-34 model with the option to load pre-trained weights.
 
@@ -443,6 +484,10 @@ def cbamresnet34(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -459,11 +504,11 @@ def cbamresnet34(pretrained=False) -> cnn.CNNBase:
     model = resnet34(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model)
+    model = cbam_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def cbamresnet50(pretrained=False) -> cnn.CNNBase:
+def cbamresnet50(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-50 model with the option to load pre-trained weights.
 
@@ -471,6 +516,10 @@ def cbamresnet50(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -487,11 +536,11 @@ def cbamresnet50(pretrained=False) -> cnn.CNNBase:
     model = resnet50(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model)
+    model = cbam_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def cbamresnet101(pretrained=False) -> cnn.CNNBase:
+def cbamresnet101(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-101 model with the option to load pre-trained weights.
 
@@ -499,6 +548,10 @@ def cbamresnet101(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -515,11 +568,11 @@ def cbamresnet101(pretrained=False) -> cnn.CNNBase:
     model = resnet101(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model)
+    model = cbam_injection(model, reduction=reduction, placement=placement)
     return model
 
 
-def cbamresnet152(pretrained=False) -> cnn.CNNBase:
+def cbamresnet152(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-152 model with the option to load pre-trained weights.
 
@@ -527,6 +580,10 @@ def cbamresnet152(pretrained=False) -> cnn.CNNBase:
     ----------
     pretrained : bool, optional
         If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.
+    reduction : int, optional
+        Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
+    placement : str, optional
+        "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
 
     Returns
     -------
@@ -543,5 +600,5 @@ def cbamresnet152(pretrained=False) -> cnn.CNNBase:
     model = resnet152(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model)
+    model = cbam_injection(model, reduction=reduction, placement=placement)
     return model

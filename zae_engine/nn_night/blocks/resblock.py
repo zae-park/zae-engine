@@ -23,6 +23,12 @@ class BasicBlock(nn.Module):
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is nn.BatchNorm2d.
 
+    Attributes
+    ----------
+    attention : nn.Module or None
+        Module that is applied to the residual before the shortcut is added, such as squeeze-and-excitation. Assign it
+        after the construction. Default is None.
+
     References
     ----------
     He, K., Zhang, X., Ren, S., & Sun, J. (2016).
@@ -56,6 +62,7 @@ class BasicBlock(nn.Module):
         self.norm2 = norm_layer(ch_out)
         self.relu2 = nn.ReLU(inplace=True)
         self.stride = stride
+        self.attention = None
 
         if stride != 1 or ch_in != ch_out * self.expansion:
             self.downsample = nn.Sequential(
@@ -73,6 +80,8 @@ class BasicBlock(nn.Module):
 
         out = self.conv2(out)
         out = self.norm2(out)
+        if self.attention is not None:
+            out = self.attention(out)
 
         identity = x if self.downsample is None else self.downsample(x)
 
@@ -100,6 +109,12 @@ class Bottleneck(nn.Module):
         Dilation of the 3x3 convolutions. It does not change the output shape. Default is 1.
     norm_layer : Callable[..., nn.Module], optional
         Normalization layer to use. Default is nn.BatchNorm2d.
+
+    Attributes
+    ----------
+    attention : nn.Module or None
+        Module that is applied to the residual before the shortcut is added, such as squeeze-and-excitation. Assign it
+        after the construction. Default is None.
 
     References
     ----------
@@ -145,6 +160,7 @@ class Bottleneck(nn.Module):
         self.relu3 = nn.ReLU(inplace=True)
 
         self.stride = stride
+        self.attention = None
 
         if stride != 1 or ch_in != ch_out * self.expansion:
             self.downsample = nn.Sequential(
@@ -166,6 +182,8 @@ class Bottleneck(nn.Module):
 
         out = self.conv3(out)
         out = self.norm3(out)
+        if self.attention is not None:
+            out = self.attention(out)
 
         identity = x if self.downsample is None else self.downsample(x)
 

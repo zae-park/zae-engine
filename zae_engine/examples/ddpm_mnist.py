@@ -324,10 +324,11 @@ class DDPM(AutoEncoder):
         skip_connect: bool = False,
         timestep_embed_dim: int = 256,  # Dimension of the timestep embedding
     ):
-        super(DDPM, self).__init__(block, ch_in, ch_out, width, layers, groups, dilation, norm_layer, skip_connect)
-
         # The model predicts noise, which is not limited to the range of a sigmoid.
-        self.sig = nn.Identity()
+        super(DDPM, self).__init__(
+            block, ch_in, ch_out, width, layers, groups, dilation, norm_layer, skip_connect, act_layer=nn.Identity
+        )
+
         # Timestep embedding module
         self.timestep_embedding = TimestepEmbedding(timestep_embed_dim)
         # Additional layer to project timestep embeddings to match bottleneck dimensions
