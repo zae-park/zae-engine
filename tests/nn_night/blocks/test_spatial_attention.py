@@ -63,5 +63,14 @@ class TestCBAMBlock(unittest.TestCase):
                     self.assertEqual(sample.shape, model(sample).shape)
 
 
+def test_cbam_keeps_the_sign_and_scale_of_its_input():
+    model = CBAM1d(ch_in=8, reduction=2, bias=True)
+    with torch.no_grad():
+        for parameter in model.parameters():
+            parameter.zero_()  # both attention maps are 0.5
+        x = torch.randn(2, 8, 16)
+        torch.testing.assert_close(model(x), x / 4)
+
+
 if __name__ == "__main__":
     unittest.main()

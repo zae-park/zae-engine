@@ -106,6 +106,7 @@ class PrintLoss(LifecycleAddon):
 | ConvBlock이 `kernel_size`를 무시 | 지정한 값을 사용 | 이전 크기가 필요하면 3 지정 |
 | SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패 | 정상 동작 | 없음 |
 | CBAM1d가 입력 텐서를 변경 | 변경하지 않음 | 없음 |
+| CBAM1d와 `cbamresnet18`~`cbamresnet152`가 attention을 적용하기 전에 특징을 제곱해 부호가 사라짐 | attention만 곱함 | 다시 학습. 저장된 가중치는 불러올 수 있지만 이전 계산에 맞춰 학습된 값임 |
 | DimConverter가 `bias=False`와 `1d -> 3d` 같은 단계를 무시 | 그대로 따름 | 변환된 모델의 이전 체크포인트는 [모델](models.md) 참고 |
 | `giou`, `IoU`, `GIoU`가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용 | 정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함 | 기록한 점수를 다시 계산 |
 | `miou`와 `mIoU`가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환 | 나타난 모든 클래스를 평균 | 기록한 점수를 다시 계산 |

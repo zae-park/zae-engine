@@ -108,5 +108,5 @@ class CBAM1d(nn.Module):
         return self.sigmoid(attn_map)
 
     def forward(self, x):
-        x = x * self.se_module(x)
+        x = self.se_module(x)
         return x * self.spatial_wise(x)
