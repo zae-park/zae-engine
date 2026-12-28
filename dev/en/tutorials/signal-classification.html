@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
   0.8.0 / dev
 </span></div>
     
@@ -485,7 +485,7 @@
 </tbody>
 </table>
 </div>
-<p>Build a <a class="reference internal" href="../api/models/CNNBase.html"><span class="doc std std-doc">CNNBase</span></a> with a <a class="reference internal" href="../api/components/BasicBlock.html"><span class="doc std std-doc">BasicBlock</span></a>, then use <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> to convert its supported 2D layers to 1D. The converter creates fresh replacement layers; do not interpret this as pretrained weight transfer, parity with a 2D model, or support for every layer. Set the optimizer <strong>after</strong> conversion so that it owns the new parameters.</p>
+<p>Build a <a class="reference internal" href="../api/models/CNNBase.html"><span class="doc std std-doc">CNNBase</span></a> with a <a class="reference internal" href="../api/components/BasicBlock.html"><span class="doc std std-doc">BasicBlock</span></a>, then use <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> to convert its supported 2D layers to 1D. By default, the converter creates fresh replacement layers. The <a class="reference internal" href="../guide/models.html"><span class="std std-doc">models guide</span></a> describes how to derive weights instead. Do not interpret this as pretrained weight transfer, parity with a 2D model, or support for every layer. Set the optimizer <strong>after</strong> conversion so that it owns the new parameters.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Adapt a 2D CNN to a length-based signal classification experiment."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>

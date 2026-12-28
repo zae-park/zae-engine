@@ -8,7 +8,7 @@
 | 정답 | (B,) | 정수 클래스 인덱스 |
 | Logits | (B, 2) | 클래스 두 개의 점수 |
 
-[BasicBlock](../api/components/BasicBlock)으로 [CNNBase](../api/models/CNNBase)를 구성하고, [DimConverter](../api/models/DimConverter)로 지원하는 2D 레이어를 1D로 변환합니다. 변환되는 레이어는 새로 초기화됩니다. 사전학습 가중치 이전, 2D 모델과의 출력 동등성, 임의 레이어 변환을 보장하지 않습니다. 옵티마이저는 새 파라미터를 사용하도록 **변환 후**에 생성합니다.
+[BasicBlock](../api/components/BasicBlock)으로 [CNNBase](../api/models/CNNBase)를 구성하고, [DimConverter](../api/models/DimConverter)로 지원하는 2D 레이어를 1D로 변환합니다. 변환되는 레이어는 기본적으로 새로 초기화됩니다. 원본에서 가중치를 만드는 방법은 [모델 안내](../guide/models.md)에 있습니다. 사전학습 가중치 이전, 2D 모델과의 출력 동등성, 임의 레이어 변환을 보장하지 않습니다. 옵티마이저는 새 파라미터를 사용하도록 **변환 후**에 생성합니다.
 
 ```{literalinclude} /examples/signal_classification.py
 :language: python

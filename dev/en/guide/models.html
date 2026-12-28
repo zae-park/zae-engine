@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
   0.8.0 / dev
 </span></div>
     
@@ -508,8 +508,61 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Study their constructor and output contracts before replacing blocks. The <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.</p>
+<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Study their constructor and output contracts before replacing blocks.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
+</section>
+<section id="converting-between-1d-2d-and-3d">
+<h2>Converting between 1D, 2D and 3D<a class="headerlink" href="#converting-between-1d-2d-and-3d" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> returns a copy of a model whose layers have another number of spatial dimensions. A converted model is not equivalent to the original one, whatever its weights are. Validate or train it for its new task.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DimConverter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+
+<span class="n">converter</span> <span class="o">=</span> <span class="n">DimConverter</span><span class="p">(</span><span class="n">resnet18</span><span class="p">())</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">)</span>                    <span class="c1"># structure only</span>
+<span class="n">derived</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># weights from the 2D kernels</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>weights</p></th>
+<th class="head"><p>Direction</p></th>
+<th class="head"><p>Kernels of converted layers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>None (default)</p></td>
+<td><p>Both</p></td>
+<td><p>New random weights</p></td>
+</tr>
+<tr class="row-odd"><td><p>“sum”</p></td>
+<td><p>Fewer dimensions</p></td>
+<td><p>Sum over the removed axis</p></td>
+</tr>
+<tr class="row-even"><td><p>“inflate”</p></td>
+<td><p>More dimensions</p></td>
+<td><p>Repeated along the new axis, divided by its size</p></td>
+</tr>
+<tr class="row-odd"><td><p>“center”</p></td>
+<td><p>Both</p></td>
+<td><p>Middle of the removed axis, or zeros except in the middle of the new one</p></td>
+</tr>
+<tr class="row-even"><td><p>Function</p></td>
+<td><p>Both</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code> returns a tensor of the new shape</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>The policies also copy biases and normalization values. Layers that need no conversion, such as Linear, always keep their weights.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code> selects the spatial axis that is removed or added. The default is the last one. Use <code class="docutils literal notranslate"><span class="pre">axis=0</span></code> to add time before height and width.</p></li>
+<li><p>Layers that depend on the number of dimensions but cannot be converted stay unchanged. A warning names them, and <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code> holds the reasons. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises an error instead.</p></li>
+<li><p>Operations inside of <code class="docutils literal notranslate"><span class="pre">forward</span></code>, such as <code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>, cannot be detected. Run the converted model once.</p></li>
+<li><p>Create the optimizer after the conversion.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.9.0: </span>Weight policies, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">strict</span></code> and the warning are new. Convolutions without bias stay without bias, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> and <code class="docutils literal notranslate"><span class="pre">3d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code> convert both steps, and only layers of the first dimension in the pattern change. Before, a converted CNNBase had an additional <code class="docutils literal notranslate"><span class="pre">stem.0.bias</span></code>. To load such a checkpoint, first set <code class="docutils literal notranslate"><span class="pre">model.stem[0].bias</span> <span class="pre">=</span> <span class="pre">torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))</span></code>.</p>
+</div>
 </section>
 <section id="verified-research-recipes">
 <h2>Verified research recipes<a class="headerlink" href="#verified-research-recipes" title="Link to this heading">#</a></h2>
@@ -571,6 +624,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-and-u-net">AutoEncoder and U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-between-1d-2d-and-3d">Converting between 1D, 2D and 3D</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
 </ul>
   </nav></div>

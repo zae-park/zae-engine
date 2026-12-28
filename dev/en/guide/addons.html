@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
   0.8.0 / dev
 </span></div>
     
@@ -629,7 +629,7 @@
 </tbody>
 </table>
 </div>
-<p>An unsupported mode raises ValueError instead of running at another precision. <code class="docutils literal notranslate"><span class="pre">trainer.active_precision</span></code> shows the mode in use. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or <code class="docutils literal notranslate"><span class="pre">optimizer_updates</span></code>. The first few fp16 updates are often skipped while the scale settles.</p>
+<p>An unsupported mode raises ValueError instead of running at another precision. <code class="docutils literal notranslate"><span class="pre">trainer.active_precision</span></code> shows the mode in use. If <code class="docutils literal notranslate"><span class="pre">auto</span></code> or a list falls back, for example to fp16 on a GPU without native bf16, a warning is logged. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or <code class="docutils literal notranslate"><span class="pre">optimizer_updates</span></code>. The first few fp16 updates are often skipped while the scale settles.</p>
 </section>
 <section id="lifecycle-add-ons">
 <h2>Lifecycle add-ons<a class="headerlink" href="#lifecycle-add-ons" title="Link to this heading">#</a></h2>

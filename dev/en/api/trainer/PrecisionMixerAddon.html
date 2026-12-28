@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
   0.8.0 / dev
 </span></div>
     
@@ -652,6 +652,7 @@ steps follow the same path as in Trainer.</p>
 </dl>
 <p class="rubric">Notes</p>
 <ul class="simple">
+<li><p>A warning is logged if a preferred mode is not supported and another one is used, also for “auto”.</p></li>
 <li><p>With fp16, gradients are unscaled before clipping. An update with non-finite gradients is skipped. It does
 not count as an optimizer update and does not advance a batch scheduler.</p></li>
 <li><p>Reduced precision tensors returned by train_step and test_step are converted to float32 for the

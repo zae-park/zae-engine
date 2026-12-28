@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / fb6da1417315">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
   0.8.0 / 개발
 </span></div>
     
@@ -509,8 +509,61 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다. <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a>는 구조 변환 도구이며, 다른 차원으로 변환한 가중치 및 출력이 의미적으로 동등하다고 가정하지 않습니다.</p>
+<p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다.</p>
 <p><a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">독립 컴포넌트 튜토리얼</span></a>에서는 Trainer 없이 CPU CNN을 생성합니다.</p>
+</section>
+<section id="d-2d-3d">
+<span id="1d-2d-3d-사이의-변환"></span><h2>1D, 2D, 3D 사이의 변환<a class="headerlink" href="#d-2d-3d" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a>는 레이어의 공간 차원 수를 바꾼 모델 사본을 반환합니다. 어떤 가중치를 쓰더라도 변환된 모델은 원본과 동등하지 않습니다. 새 문제에 맞게 검증하거나 학습하세요.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DimConverter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+
+<span class="n">converter</span> <span class="o">=</span> <span class="n">DimConverter</span><span class="p">(</span><span class="n">resnet18</span><span class="p">())</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">)</span>                    <span class="c1"># 구조만 변환</span>
+<span class="n">derived</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># 2D 커널에서 만든 가중치</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>weights</p></th>
+<th class="head"><p>방향</p></th>
+<th class="head"><p>변환된 레이어의 커널</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>None (기본값)</p></td>
+<td><p>양쪽</p></td>
+<td><p>새로운 무작위 가중치</p></td>
+</tr>
+<tr class="row-odd"><td><p>“sum”</p></td>
+<td><p>차원 축소</p></td>
+<td><p>제거되는 축을 따라 합산</p></td>
+</tr>
+<tr class="row-even"><td><p>“inflate”</p></td>
+<td><p>차원 확장</p></td>
+<td><p>새 축을 따라 반복하고 그 크기로 나눔</p></td>
+</tr>
+<tr class="row-odd"><td><p>“center”</p></td>
+<td><p>양쪽</p></td>
+<td><p>제거되는 축의 가운데 값, 또는 새 축의 가운데만 채우고 나머지는 0</p></td>
+</tr>
+<tr class="row-even"><td><p>함수</p></td>
+<td><p>양쪽</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code>가 새 형태의 텐서를 반환</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>가중치 정책을 쓰면 bias와 정규화 값도 복사합니다. Linear처럼 변환이 필요 없는 레이어는 항상 가중치를 유지합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>는 제거하거나 추가할 공간 축입니다. 기본값은 마지막 축입니다. 높이와 너비 앞에 시간 축을 추가하려면 <code class="docutils literal notranslate"><span class="pre">axis=0</span></code>을 사용합니다.</p></li>
+<li><p>차원 수에 의존하지만 변환할 수 없는 레이어는 그대로 둡니다. 경고로 이름을 알리고 이유는 <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code>에 남깁니다. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>를 쓰면 오류가 발생합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>처럼 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 안에 있는 연산은 감지할 수 없습니다. 변환한 모델을 한 번 실행해 보세요.</p></li>
+<li><p>옵티마이저는 변환 후에 생성합니다.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 0.9.0에서 변경: </span>가중치 정책, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">strict</span></code>, 경고를 추가했습니다. bias가 없는 합성곱은 변환 후에도 bias가 없고, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code>와 <code class="docutils literal notranslate"><span class="pre">3d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>는 두 단계를 모두 변환하며, 패턴의 첫 번째 차원에 속한 레이어만 바뀝니다. 이전에는 변환된 CNNBase에 <code class="docutils literal notranslate"><span class="pre">stem.0.bias</span></code>가 추가됐습니다. 그런 체크포인트를 불러오려면 먼저 <code class="docutils literal notranslate"><span class="pre">model.stem[0].bias</span> <span class="pre">=</span> <span class="pre">torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))</span></code>를 실행하세요.</p>
+</div>
 </section>
 <section id="id3">
 <span id="검증된-연구-예제"></span><h2>검증된 연구 예제<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
@@ -572,6 +625,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">직접 만든 블록 사용하기</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-u-net">AutoEncoder와 U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#d-2d-3d">1D, 2D, 3D 사이의 변환</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">검증된 연구 예제</a></li>
 </ul>
   </nav></div>

@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / fb6da1417315">
+      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
   0.8.0 / dev
 </span></div>
     
@@ -627,43 +627,44 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.models.converter.DimConverter">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.models.converter.</span></span><span class="sig-name descname"><span class="pre">DimConverter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.converter.DimConverter" title="Link to this definition">#</a></dt>
-<dd><p>A class to convert the dimensionality of layers in a given PyTorch model from 1D to 2D, 2D to 3D, or vice versa.</p>
-<p>This class identifies layers in a model that can be converted to different dimensions, such as Conv1d to Conv2d,
-and adapts their weights and parameters accordingly.</p>
+<dd><p>Convert the layers of a model between one, two and three spatial dimensions.</p>
+<p>By default only the structure is converted: replaced layers have new random weights. A weight policy derives
+them from the original weights instead. Either way, a converted model is not equivalent to the original one.
+Validate or train it for its new task.</p>
+<p>Only layers are converted. Operations inside of <code class="docutils literal notranslate"><span class="pre">forward</span></code> that expect a number of dimensions, such as
+<code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code> or <code class="docutils literal notranslate"><span class="pre">F.interpolate(mode=&quot;bilinear&quot;)</span></code>, cannot be detected. Run the converted model once.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Variables<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> (<em>nn.Module</em>) – The original PyTorch model to be converted.</p></li>
-<li><p><strong>module_dict</strong> (<em>dict</em>) – A dictionary storing the original layers of the model.</p></li>
-<li><p><strong>new_module_dict</strong> (<em>dict</em>) – A dictionary storing the converted layers of the model.</p></li>
-<li><p><strong>layer_dict</strong> (<em>dict</em>) – A dictionary mapping layer names to their respective modules.</p></li>
-<li><p><strong>param_dict</strong> (<em>dict</em>) – A dictionary mapping parameter names to their respective tensors.</p></li>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model</strong> (<em>nn.Module</em>) – The model to convert. It is not changed.</p>
+</dd>
+<dt class="field-even">Variables<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>correction_map</strong> (<em>dict</em>) – Layer types of n dimensions and their counterparts with n + 1 dimensions. Extend it in a subclass to
+support other layers, whose attributes must have the names of their constructor arguments.</p></li>
+<li><p><strong>unsupported</strong> (<em>dict</em>) – After <code class="docutils literal notranslate"><span class="pre">convert</span></code>, names of layers that were left unchanged although they depend on the number of
+dimensions, with the reasons.</p></li>
+<li><p><strong>new_module_dict</strong> (<em>module_dict</em><em>,</em>) – Convertible layers of the model, and their replacements in the last conversion.</p></li>
+<li><p><strong>param_dict</strong> (<em>layer_dict</em><em>,</em>) – Convertible layers with parameters, and all parameters of the model.</p></li>
 </ul>
 </dd>
 </dl>
-<p class="rubric">Methods</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">find_convertable(model:</span> <span class="pre">nn.Module)</span> <span class="pre">-&gt;</span> <span class="pre">tuple[dict,</span> <span class="pre">dict]:</span></code></dt><dd><p>Finds and returns layers and parameters in the model that can be converted.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">dim_correction(reduce:</span> <span class="pre">bool):</span></code></dt><dd><p>Corrects the dimensionality of the layers identified for conversion.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">const_getter(conv_module:</span> <span class="pre">nn.Module,</span> <span class="pre">reduce:</span> <span class="pre">bool)</span> <span class="pre">-&gt;</span> <span class="pre">dict:</span></code></dt><dd><p>Retrieves and adjusts the constants of a given convolutional module.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">apply_new_dict(base_module:</span> <span class="pre">nn.Module,</span> <span class="pre">name:</span> <span class="pre">str,</span> <span class="pre">module:</span> <span class="pre">nn.Module):</span></code></dt><dd><p>Applies the converted layers to a new model structure.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">convert(pattern:</span> <span class="pre">str,</span> <span class="pre">*args,</span> <span class="pre">**kwargs)</span> <span class="pre">-&gt;</span> <span class="pre">nn.Module:</span></code></dt><dd><p>Converts the dimensionality of the model based on the specified pattern.</p>
-</dd>
-</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">converter</span> <span class="o">=</span> <span class="n">DimConverter</span><span class="p">(</span><span class="n">resnet18</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">new</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">)</span>                    <span class="c1"># new random weights</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">summed</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># derived from the original weights</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.converter.DimConverter.apply_new_dict">
 <span class="sig-name descname"><span class="pre">apply_new_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_module</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.converter.DimConverter.apply_new_dict" title="Link to this definition">#</a></dt>
-<dd><p>Apply the converted layers to a new model structure.</p>
+<dd><p>Replace a layer of a model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>base_module</strong> (<em>nn.Module</em>) – The base module to which the converted layers will be applied.</p></li>
-<li><p><strong>name</strong> (<em>str</em>) – The name of the layer to be applied.</p></li>
-<li><p><strong>module</strong> (<em>nn.Module</em>) – The converted module to be applied.</p></li>
+<li><p><strong>base_module</strong> (<em>nn.Module</em>) – The model that contains the layer.</p></li>
+<li><p><strong>name</strong> (<em>str</em>) – The name of the layer, such as “body.0.conv1”.</p></li>
+<li><p><strong>module</strong> (<em>nn.Module</em>) – The new layer.</p></li>
 </ul>
 </dd>
 </dl>
@@ -671,14 +672,13 @@ and adapts their weights and parameters accordingly.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.converter.DimConverter.const_getter">
-<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">const_getter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conv_module</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduce</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#zae_engine.models.converter.DimConverter.const_getter" title="Link to this definition">#</a></dt>
-<dd><p>Retrieve and adjust the constants of a given convolutional module.</p>
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">const_getter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conv_module</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduce</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#zae_engine.models.converter.DimConverter.const_getter" title="Link to this definition">#</a></dt>
+<dd><p>Return the constants of a layer, with one spatial value less or more.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>conv_module</strong> (<em>nn.Module</em>) – The convolutional module to be adjusted.</p></li>
-<li><p><strong>reduce</strong> (<em>bool</em><em> (</em><em>default: None</em><em>)</em>) – Whether to reduce the dimensionality (e.g., 2D to 1D) or expand it (e.g., 1D to 2D).
-If None(default), the dimensionality is preserved.</p></li>
+<li><p><strong>conv_module</strong> (<em>nn.Module</em>) – The layer to read.</p></li>
+<li><p><strong>reduce</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to remove the last spatial value or to repeat it. If None (default), nothing changes.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -692,17 +692,37 @@ If None(default), the dimensionality is preserved.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.converter.DimConverter.convert">
-<span class="sig-name descname"><span class="pre">convert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pattern</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.nn.Module</span></span></span><a class="headerlink" href="#zae_engine.models.converter.DimConverter.convert" title="Link to this definition">#</a></dt>
-<dd><p>Convert the dimensionality of the model based on the specified pattern.</p>
+<span class="sig-name descname"><span class="pre">convert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pattern</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">WeightPolicy</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.nn.Module</span></span></span><a class="headerlink" href="#zae_engine.models.converter.DimConverter.convert" title="Link to this definition">#</a></dt>
+<dd><p>Return a converted copy of the model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pattern</strong> (<em>str</em>) – The conversion pattern (e.g., “1d -&gt; 2d”, “2d -&gt; 3d”).</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pattern</strong> (<em>str</em>) – The dimensions, such as “2d -&gt; 1d” or “1d -&gt; 3d”. Layers of other dimensions stay as they are.</p></li>
+<li><p><strong>weights</strong> (<em>None</em><em>, </em><em>str</em><em> or </em><em>callable</em><em>, </em><em>optional</em>) – <p>How replaced layers get their weights. Parts that need no conversion always keep theirs.</p>
+<ul>
+<li><p>None (default): New random weights.</p></li>
+<li><p>”inflate”: For more dimensions. Repeats a kernel along the new axis and divides it by its size there.</p></li>
+<li><p>”sum”: For fewer dimensions. Sums a kernel over the removed axis. The reverse of “inflate”.</p></li>
+<li><p>”center”: For both. Puts a kernel in the middle of the new axis, or takes the middle of the removed one.</p></li>
+<li><p>callable: <code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code> returns the new weight of the given shape for each kernel.</p></li>
+</ul>
+<p>With “inflate” and “sum”, an input that is constant along that axis gives the same output as before,
+except near borders that are padded. Transposed convolutions with a stride are an exception: with “sum” they
+give the average over that axis, and with “inflate” the stride has to divide the kernel size. Biases and the values of normalization layers are copied by every policy.</p>
+</p></li>
+<li><p><strong>axis</strong> (<em>int</em><em>, </em><em>optional</em>) – The spatial axis that is removed or added, counted without batch and channels. Default is -1, the last.
+Sizes of a new axis are copied from its neighbor. Use 0 for a time axis before height and width.</p></li>
+<li><p><strong>strict</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to raise an error instead of a warning if layers are not supported. Default is False.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The converted PyTorch model.</p>
+<dd class="field-even"><p>The converted copy, on the same devices and with the same types, modes and frozen parameters.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>nn.Module</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If an argument is invalid, or <code class="docutils literal notranslate"><span class="pre">strict</span></code> is set and layers are not supported.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -710,7 +730,8 @@ If None(default), the dimensionality is preserved.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.converter.DimConverter.dim_correction">
 <span class="sig-name descname"><span class="pre">dim_correction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reduce</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.converter.DimConverter.dim_correction" title="Link to this definition">#</a></dt>
-<dd><p>Correct the dimensionality of the layers identified for conversion.</p>
+<dd><p>Create replacements for all convertible layers in new_module_dict, one dimension lower or higher.</p>
+<p><code class="docutils literal notranslate"><span class="pre">convert</span></code> does not need this method. It converts layers of the given dimension only.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>reduce</strong> (<em>bool</em>) – Whether to reduce the dimensionality (e.g., 2D to 1D) or expand it (e.g., 1D to 2D).</p>
@@ -727,9 +748,7 @@ If None(default), the dimensionality is preserved.</p></li>
 <dd class="field-odd"><p><strong>model</strong> (<em>nn.Module</em>) – The PyTorch model to be analyzed.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A tuple containing two dictionaries: layer_dict and param_dict.
-layer_dict maps layer names to modules.
-param_dict maps parameter names to tensors.</p>
+<dd class="field-even"><p>Convertible layers with a weight or bias by name, and all parameters by name.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>tuple[dict, dict]</p>
