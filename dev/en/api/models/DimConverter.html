@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
   0.8.0 / dev
 </span></div>
     
@@ -711,8 +711,10 @@ dimensions, with the reasons.</p></li>
 <li><p>callable: <code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code> returns the new weight of the given shape for each kernel.</p></li>
 </ul>
 <p>With “inflate” and “sum”, an input that is constant along that axis gives the same output as before,
-except near borders that are padded. Transposed convolutions with a stride are an exception: with “sum” they
-give the average over that axis, and with “inflate” the stride has to divide the kernel size. Biases and the values of normalization layers are copied by every policy.</p>
+except near borders that are padded. There are two exceptions. LPPool adds up values, so its output depends
+on the size of the kernel. Transposed convolutions with a stride give the average over that axis with “sum”.
+With “inflate” their stride has to divide the kernel size, and must not share a factor with the dilation.
+Biases and the values of normalization layers are copied by every policy.</p>
 </p></li>
 <li><p><strong>axis</strong> (<em>int</em><em>, </em><em>optional</em>) – The spatial axis that is removed or added, counted without batch and channels. Default is -1, the last.
 Sizes of a new axis are copied from its neighbor. Use 0 for a time axis before height and width.</p></li>

@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
   0.8.0 / dev
 </span></div>
     
@@ -575,6 +575,8 @@
 </div>
 <ul class="simple">
 <li><p>The policies also copy biases and normalization values. Layers that need no conversion, such as Linear, always keep their weights.</p></li>
+<li><p>The type of a layer decides, not its input. A BatchNorm1d after a Linear layer stays as it is with <code class="docutils literal notranslate"><span class="pre">2d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>, but <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">2d</span></code> replaces it with BatchNorm2d, which then fails. Restore such layers after the conversion.</p></li>
+<li><p>Operations in <code class="docutils literal notranslate"><span class="pre">forward</span></code> stay as they are. <code class="docutils literal notranslate"><span class="pre">u2net</span></code> and NestedUNet with <code class="docutils literal notranslate"><span class="pre">original=True</span></code> resize feature maps with bilinear interpolation, so they cannot run in 1d.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code> selects the spatial axis that is removed or added. The default is the last one. Use <code class="docutils literal notranslate"><span class="pre">axis=0</span></code> to add time before height and width.</p></li>
 <li><p>Layers that depend on the number of dimensions but cannot be converted stay unchanged. A warning names them, and <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code> holds the reasons. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises an error instead.</p></li>
 <li><p>Operations inside of <code class="docutils literal notranslate"><span class="pre">forward</span></code>, such as <code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>, cannot be detected. Run the converted model once.</p></li>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -599,7 +599,7 @@
 <td><p>기본값은 잔차 블록 전체 뒤에 attention을 적용하고 축소 비율이 8. <code class="docutils literal notranslate"><span class="pre">seresnet50(reduction=16,</span> <span class="pre">placement=&quot;residual&quot;)</span></code>은 SE-ResNet 논문과 같음</p></td>
 </tr>
 <tr class="row-odd"><td><p>CBAM1d, CBAM-ResNet</p></td>
-<td><p>기본값은 채널 attention에 평균만 사용. 논문은 최댓값도 사용: <code class="docutils literal notranslate"><span class="pre">max_pool=True</span></code>. 저자의 코드는 공간 attention도 정규화: <code class="docutils literal notranslate"><span class="pre">spatial_norm=True</span></code>. <code class="docutils literal notranslate"><span class="pre">cbamresnet50(reduction=16,</span> <span class="pre">placement=&quot;residual&quot;,</span> <span class="pre">max_pool=True,</span> <span class="pre">spatial_norm=True)</span></code>은 이 코드와 같은 구조</p></td>
+<td><p>기본값은 채널 attention에 평균만 사용. 논문은 최댓값도 사용: <code class="docutils literal notranslate"><span class="pre">max_pool=True</span></code>. 저자의 코드는 공간 attention도 정규화: <code class="docutils literal notranslate"><span class="pre">spatial_norm=True</span></code>. <code class="docutils literal notranslate"><span class="pre">cbamresnet50(reduction=16,</span> <span class="pre">placement=&quot;residual&quot;,</span> <span class="pre">max_pool=True,</span> <span class="pre">spatial_norm=True)</span></code>은 이 코드와 계산이 같음. 초기 가중치는 비교하지 않아 다를 수 있음</p></td>
 </tr>
 <tr class="row-even"><td><p>기본값의 NestedUNet</p></td>
 <td><p>파라미터가 4400만 개가 아닌 6530만 개이고 채널, dilation, 풀링, 업샘플링, 보조 출력도 다름. 논문의 모델은 <a class="reference internal" href="../api/models/u2net.html"><span class="doc std std-doc">u2net</span></a> 사용</p></td>

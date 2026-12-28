@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -632,7 +632,8 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.data.SignalScaler">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.data.</span></span><span class="sig-name descname"><span class="pre">SignalScaler</span></span><a class="headerlink" href="#zae_engine.data.SignalScaler" title="Link to this definition">#</a></dt>
-<dd><p>Class for scaling signals within a batch using MinMaxScaler.</p>
+<dd><p>Class for scaling each signal within a batch to values from 0 to 1.</p>
+<p>Constant signals become 0.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -640,7 +641,7 @@
 <li><p><strong>Shapes</strong> (<em>Expected Input</em>)</p></li>
 <li><p><strong>---------------------</strong></p></li>
 <li><p><strong>batch</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – <ul>
-<li><p>‘x’: torch.Tensor of shape (features,) or (batch_size, features)</p></li>
+<li><p>‘x’: torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length). It keeps its shape.</p></li>
 </ul>
 </p></li>
 </ul>

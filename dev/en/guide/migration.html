@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
   0.8.0 / dev
 </span></div>
     
@@ -763,19 +763,63 @@
 <td><p>It keeps it</p></td>
 <td><p>Remove your own workaround</p></td>
 </tr>
-<tr class="row-even"><td><p>UnifiedChunker returns a wrong number of <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">fn</span></code></p></td>
-<td><p>It returns one for each chunk</p></td>
+<tr class="row-even"><td><p>UnifiedChunker returns a wrong number of <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">fn</span></code>, cuts the label of a single signal into pieces, and drops signals that are not longer than the overlap</p></td>
+<td><p>It returns one of each for every chunk, and at least one padded chunk</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>SignalScaler scales each time step across the batch. A single signal of shape (1, length) becomes 0</p></td>
+<td><p>It scales each signal to 0..1</p></td>
+<td><p>Train again</p></td>
+</tr>
+<tr class="row-even"><td><p>SignalFilter returns a batch with an additional axis, and filters it differently from single signals</p></td>
+<td><p>The shape stays the same, and each signal is filtered on its own</p></td>
+<td><p>Remove your own <code class="docutils literal notranslate"><span class="pre">squeeze(0)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>HotEncoder and <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code> count the label -1 as the last class. <code class="docutils literal notranslate"><span class="pre">f_beta</span></code> uses <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code></p></td>
+<td><p>They raise an error</p></td>
+<td><p>Remove ignored labels before the call</p></td>
+</tr>
+<tr class="row-even"><td><p>BijectiveMetrix merges neighboring runs of different classes, and pairs the runs with the nearest start</p></td>
+<td><p>It only merges runs of the same class, and pairs the runs with an IoU above 0.5</p></td>
+<td><p>Calculate recorded scores again</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code> and <code class="docutils literal notranslate"><span class="pre">giou</span></code> overflow with small integer types such as uint8</p></td>
+<td><p>They do not</p></td>
+<td><p>Calculate recorded scores again if your inputs had such types</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metrics.accuracy</span></code> returns one value per column for 2-D labels</p></td>
+<td><p>It returns one value</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code> and <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code> can return nan or infinite gradients in half precision</p></td>
+<td><p>They compute in float32</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>RotaryPositionalEncoding mixes up long positions after <code class="docutils literal notranslate"><span class="pre">model.half()</span></code></p></td>
+<td><p>It computes positions in float32. It has no buffer <code class="docutils literal notranslate"><span class="pre">inv_freq</span></code> anymore</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>SE1d and CBAM1d ignore unknown arguments</p></td>
+<td><p>They raise TypeError</p></td>
+<td><p>Correct the name of the argument</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CNNBase.zero_initializer</span></code> sets the output of UNetBlock to 0, which then hardly trains</p></td>
+<td><p>It leaves out blocks without a shortcut</p></td>
 <td><p>Nothing</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code> also contains outputs and all other values of a step</p></td>
 <td><p>It contains the losses only</p></td>
 <td><p>Read other values from <code class="docutils literal notranslate"><span class="pre">log_train</span></code> and <code class="docutils literal notranslate"><span class="pre">log_test</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Rarely, a run with SignalHandlerAddon hangs after Ctrl+C if its loader starts workers with <code class="docutils literal notranslate"><span class="pre">spawn</span></code> or <code class="docutils literal notranslate"><span class="pre">forkserver</span></code></p></td>
+<tr class="row-even"><td><p>Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs after Ctrl+C if its loader starts workers with <code class="docutils literal notranslate"><span class="pre">spawn</span></code> or <code class="docutils literal notranslate"><span class="pre">forkserver</span></code></p></td>
 <td><p>Workers ignore Ctrl+C, and the main process ends them</p></td>
 <td><p>Nothing</p></td>
 </tr>
-<tr class="row-odd"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
+<tr class="row-odd"><td><p>Rarely, a process that torchrun started for CPUs aborts after a complete run with MultiGPUAddon</p></td>
+<td><p>It ends normally</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
 <td><p>It trains and samples</p></td>
 <td><p>Train again</p></td>
 </tr>

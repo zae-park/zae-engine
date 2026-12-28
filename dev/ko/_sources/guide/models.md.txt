@@ -78,6 +78,8 @@ derived = converter.convert("2d -> 1d", weights="sum")  # 2D 커널에서 만든
 | 함수 | 양쪽 | `policy(weight, shape)`가 새 형태의 텐서를 반환 |
 
 - 가중치 정책을 쓰면 bias와 정규화 값도 복사합니다. Linear처럼 변환이 필요 없는 레이어는 항상 가중치를 유지합니다.
+- 변환 여부는 입력이 아니라 레이어의 종류로 정합니다. 그래서 Linear 뒤의 BatchNorm1d는 `2d -> 1d`에서는 그대로지만, `1d -> 2d`에서는 BatchNorm2d로 바뀌어 실행할 때 실패합니다. 이런 레이어는 변환한 뒤에 되돌리세요.
+- `forward` 안의 연산은 바뀌지 않습니다. `u2net`과 `original=True`인 NestedUNet은 특징 맵을 bilinear 보간으로 키우므로 1d에서는 실행할 수 없습니다.
 - `axis`는 제거하거나 추가할 공간 축입니다. 기본값은 마지막 축입니다. 높이와 너비 앞에 시간 축을 추가하려면 `axis=0`을 사용합니다.
 - 차원 수에 의존하지만 변환할 수 없는 레이어는 그대로 둡니다. 경고로 이름을 알리고 이유는 `converter.unsupported`에 남깁니다. `strict=True`를 쓰면 오류가 발생합니다.
 - `x.mean((2, 3))`처럼 `forward` 안에 있는 연산은 감지할 수 없습니다. 변환한 모델을 한 번 실행해 보세요.

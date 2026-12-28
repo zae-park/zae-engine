@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -633,6 +633,7 @@
 <dt class="sig sig-object py" id="zae_engine.loss.ArcFaceLoss">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.loss.</span></span><span class="sig-name descname"><span class="pre">ArcFaceLoss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.loss.ArcFaceLoss" title="Link to this definition">#</a></dt>
 <dd><p>ArcFace loss for classification with angular margin.</p>
+<p>The result are logits. Pass them to <cite>torch.nn.functional.cross_entropy</cite> with the same labels to get the loss.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -645,7 +646,7 @@
 </dl>
 <p class="rubric">Methods</p>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">forward(features,</span> <span class="pre">labels):</span></code></dt><dd><p>Forward pass to compute the ArcFace loss.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">forward(features,</span> <span class="pre">labels):</span></code></dt><dd><p>Forward pass to compute the logits.</p>
 </dd>
 </dl>
 <p class="rubric">참조</p>
@@ -660,7 +661,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.loss.ArcFaceLoss.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.loss.ArcFaceLoss.forward" title="Link to this definition">#</a></dt>
-<dd><p>Forward pass to compute the ArcFace loss.</p>
+<dd><p>Forward pass to compute the logits of the ArcFace loss.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -669,7 +670,7 @@
 </ul>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
-<dd class="field-even"><p>Computed ArcFace logits of shape (batch_size, out_features).</p>
+<dd class="field-even"><p>Computed ArcFace logits of shape (batch_size, out_features), in float32 at least.</p>
 </dd>
 <dt class="field-odd">반환 형식<span class="colon">:</span></dt>
 <dd class="field-odd"><p>torch.Tensor</p>

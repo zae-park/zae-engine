@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -639,11 +639,12 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>y_hat</strong> (<em>Union</em><em>[</em><em>np.ndarray</em><em>, </em><em>torch.Tensor</em><em>]</em>) – The predicted labels, either as a numpy array or a torch tensor.</p></li>
 <li><p><strong>y_true</strong> (<em>Union</em><em>[</em><em>np.ndarray</em><em>, </em><em>torch.Tensor</em><em>]</em>) – The true labels, either as a numpy array or a torch tensor.</p></li>
-<li><p><strong>num_classes</strong> (<em>int</em>) – The number of classes in the classification task.</p></li>
+<li><p><strong>num_classes</strong> (<em>int</em>) – The number of classes in the classification task. Labels have to be between 0 and num_classes - 1. Remove
+ignored positions, such as -1 or 255, before the call.</p></li>
 </ul>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
-<dd class="field-even"><p>The confusion matrix as a 2-D tensor of shape (num_classes, num_classes).</p>
+<dd class="field-even"><p>The confusion matrix as a 2-D tensor of shape (num_classes, num_classes). Rows are true labels.</p>
 </dd>
 <dt class="field-odd">반환 형식<span class="colon">:</span></dt>
 <dd class="field-odd"><p>torch.Tensor</p>
@@ -654,14 +655,14 @@
 <span class="gp">&gt;&gt;&gt; </span><span class="n">y_hat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_hat</span><span class="p">,</span> <span class="n">y_true</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">tensor([[1., 0., 0.],</span>
-<span class="go">        [1., 0., 0.],</span>
-<span class="go">        [0., 1., 2.]])</span>
+<span class="go">        [1., 0., 1.],</span>
+<span class="go">        [0., 0., 2.]])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">y_true</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">y_hat</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_hat</span><span class="p">,</span> <span class="n">y_true</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">tensor([[1., 0., 0.],</span>
-<span class="go">        [1., 0., 0.],</span>
-<span class="go">        [0., 1., 2.]])</span>
+<span class="go">        [1., 0., 1.],</span>
+<span class="go">        [0., 0., 2.]])</span>
 </pre></div>
 </div>
 </dd></dl>

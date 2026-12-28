@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -576,6 +576,8 @@
 </div>
 <ul class="simple">
 <li><p>가중치 정책을 쓰면 bias와 정규화 값도 복사합니다. Linear처럼 변환이 필요 없는 레이어는 항상 가중치를 유지합니다.</p></li>
+<li><p>변환 여부는 입력이 아니라 레이어의 종류로 정합니다. 그래서 Linear 뒤의 BatchNorm1d는 <code class="docutils literal notranslate"><span class="pre">2d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>에서는 그대로지만, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">2d</span></code>에서는 BatchNorm2d로 바뀌어 실행할 때 실패합니다. 이런 레이어는 변환한 뒤에 되돌리세요.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">forward</span></code> 안의 연산은 바뀌지 않습니다. <code class="docutils literal notranslate"><span class="pre">u2net</span></code>과 <code class="docutils literal notranslate"><span class="pre">original=True</span></code>인 NestedUNet은 특징 맵을 bilinear 보간으로 키우므로 1d에서는 실행할 수 없습니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>는 제거하거나 추가할 공간 축입니다. 기본값은 마지막 축입니다. 높이와 너비 앞에 시간 축을 추가하려면 <code class="docutils literal notranslate"><span class="pre">axis=0</span></code>을 사용합니다.</p></li>
 <li><p>차원 수에 의존하지만 변환할 수 없는 레이어는 그대로 둡니다. 경고로 이름을 알리고 이유는 <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code>에 남깁니다. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>를 쓰면 오류가 발생합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>처럼 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 안에 있는 연산은 감지할 수 없습니다. 변환한 모델을 한 번 실행해 보세요.</p></li>

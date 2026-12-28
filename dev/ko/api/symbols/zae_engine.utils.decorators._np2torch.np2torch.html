@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -644,6 +644,8 @@
 <dt class="sig sig-object py" id="zae_engine.utils.decorators._np2torch.np2torch">
 <span class="sig-prename descclassname"><span class="pre">zae_engine.utils.decorators._np2torch.</span></span><span class="sig-name descname"><span class="pre">np2torch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.dtype</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">keys</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span></span></span><a class="headerlink" href="#zae_engine.utils.decorators._np2torch.np2torch" title="Link to this definition">#</a></dt>
 <dd><p>Convert numpy arrays to torch tensors with a specified dtype.
+All positional and keyword arguments are converted, unless <cite>keys</cite> or <cite>n</cite> are given.
+If n is specified, only the first n positional arguments are converted.
 If keys are specified, only the values corresponding to the keys in the dictionary are converted.
 If a key is missing, a KeyError is raised.</p>
 </dd></dl>

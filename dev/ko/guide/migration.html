@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -764,19 +764,63 @@
 <td><p>배치 축을 유지</p></td>
 <td><p>직접 넣은 우회 코드를 제거</p></td>
 </tr>
-<tr class="row-even"><td><p>UnifiedChunker가 반환하는 <code class="docutils literal notranslate"><span class="pre">y</span></code>와 <code class="docutils literal notranslate"><span class="pre">fn</span></code>의 개수가 틀림</p></td>
-<td><p>청크마다 하나씩 반환</p></td>
+<tr class="row-even"><td><p>UnifiedChunker가 반환하는 <code class="docutils literal notranslate"><span class="pre">y</span></code>와 <code class="docutils literal notranslate"><span class="pre">fn</span></code>의 개수가 틀리고, 신호 하나의 라벨을 잘라 나누며, overlap보다 길지 않은 신호를 버림</p></td>
+<td><p>청크마다 하나씩 반환하고, 짧은 신호도 채워서 청크를 하나 이상 만듦</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>SignalScaler가 배치 전체에서 시점별로 값을 조정하고, (1, 길이) 모양의 신호는 모두 0이 됨</p></td>
+<td><p>신호마다 0~1로 조정</p></td>
+<td><p>다시 학습</p></td>
+</tr>
+<tr class="row-even"><td><p>SignalFilter가 배치에 축을 하나 더 붙여 반환하고, 신호 하나일 때와 다르게 필터링</p></td>
+<td><p>모양을 유지하고 신호마다 따로 필터링</p></td>
+<td><p>직접 넣은 <code class="docutils literal notranslate"><span class="pre">squeeze(0)</span></code> 제거</p></td>
+</tr>
+<tr class="row-odd"><td><p>HotEncoder와 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>가 라벨 -1을 마지막 클래스로 계산. <code class="docutils literal notranslate"><span class="pre">f_beta</span></code>도 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>를 사용</p></td>
+<td><p>오류 발생</p></td>
+<td><p>무시할 라벨은 호출 전에 제거</p></td>
+</tr>
+<tr class="row-even"><td><p>BijectiveMetrix가 이웃한 서로 다른 클래스의 구간을 합치고, 시작점이 가장 가까운 구간끼리 짝지음</p></td>
+<td><p>같은 클래스의 구간만 합치고, IoU가 0.5보다 큰 구간끼리 짝지음</p></td>
+<td><p>기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code>, <code class="docutils literal notranslate"><span class="pre">giou</span></code>가 uint8 같은 작은 정수형에서 범위를 넘어 틀린 값을 반환</p></td>
+<td><p>올바르게 계산</p></td>
+<td><p>이런 자료형을 썼다면 기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metrics.accuracy</span></code>가 2차원 라벨에서 열마다 값을 반환</p></td>
+<td><p>값 하나를 반환</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code>와 <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code>가 반정밀도에서 nan이나 무한대 기울기를 낼 수 있음</p></td>
+<td><p>float32로 계산</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model.half()</span></code> 뒤에 RotaryPositionalEncoding이 먼 위치를 구분하지 못함</p></td>
+<td><p>위치를 float32로 계산. <code class="docutils literal notranslate"><span class="pre">inv_freq</span></code> 버퍼는 없어짐</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>SE1d와 CBAM1d가 모르는 인자를 무시</p></td>
+<td><p>TypeError 발생</p></td>
+<td><p>인자 이름 수정</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CNNBase.zero_initializer</span></code>가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음</p></td>
+<td><p>지름길 연결이 없는 블록은 제외</p></td>
 <td><p>없음</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code>에 출력 등 단계의 모든 값이 포함</p></td>
 <td><p>손실만 포함</p></td>
 <td><p>다른 값은 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>과 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 읽기</p></td>
 </tr>
-<tr class="row-even"><td><p>로더가 <code class="docutils literal notranslate"><span class="pre">spawn</span></code>이나 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code>로 워커를 시작하면, SignalHandlerAddon을 쓴 학습이 Ctrl+C 뒤에 드물게 멈춤</p></td>
+<tr class="row-even"><td><p>로더가 <code class="docutils literal notranslate"><span class="pre">spawn</span></code>이나 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code>로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈춤</p></td>
 <td><p>워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료</p></td>
 <td><p>없음</p></td>
 </tr>
-<tr class="row-odd"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
+<tr class="row-odd"><td><p>torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료</p></td>
+<td><p>정상 종료</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
 <td><p>학습과 샘플링이 동작</p></td>
 <td><p>다시 학습</p></td>
 </tr>

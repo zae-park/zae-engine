@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
   0.8.0 / dev
 </span></div>
     
@@ -635,13 +635,16 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>n_cls</strong> (<em>int</em>) – Number of classes for one-hot encoding.</p></li>
+<li><p><strong>n_cls</strong> (<em>int</em>) – Number of classes for one-hot encoding. Labels have to be between 0 and n_cls - 1.</p></li>
 <li><p><strong>Shapes</strong> (<em>Expected Input</em>)</p></li>
 <li><p><strong>---------------------</strong></p></li>
 <li><p><strong>batch</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – <ul>
 <li><p>‘y’: torch.Tensor of shape (batch_size,) or (batch_size, …)</p></li>
 </ul>
 </p></li>
+<li><p><strong>CollateBase</strong> (<em>The result is added as 'y_hot'. Inside of</em>)</p></li>
+<li><p><strong>y_key</strong> (<em>add 'y_hot' to</em>)</p></li>
+<li><p><strong>tensors.</strong> (<em>or it stays a list of</em>)</p></li>
 </ul>
 </dd>
 </dl>

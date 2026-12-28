@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -649,8 +649,9 @@
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>batch</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – <ul class="simple">
 <li><p>‘x’: torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length)</p></li>
-<li><p>’y’: Optional[torch.Tensor]. Labels of the shape of x are split like x. Labels of shape (batch_size, …)
-are repeated for each chunk of their sample.</p></li>
+<li><p>’y’: Optional[torch.Tensor]. Labels of the shape of x are split like x. Other labels are repeated for each
+chunk of their sample. For a batch, their shape is (batch_size, …). For a single signal, they may have
+a batch axis of size 1.</p></li>
 <li><p>’fn’: Optional[Any]. Repeated for each chunk. A list has one item per sample.</p></li>
 </ul>
 </p>

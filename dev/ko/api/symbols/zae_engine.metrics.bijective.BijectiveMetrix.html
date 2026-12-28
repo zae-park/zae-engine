@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -643,6 +643,7 @@
 <dd><p>Compute bijective confusion matrix of given sequences.</p>
 <p>The surjective operation projects every run in prediction onto label and checks IoU.
 The injective projection is the opposite.</p>
+<p>Runs of the same class with a gap of up to 5 samples count as one. Runs shorter than <cite>th_run_length</cite> are ignored.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -706,7 +707,9 @@ The injective projection is the opposite.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.metrics.bijective.BijectiveMetrix.run_pairing">
 <span class="sig-name descname"><span class="pre">run_pairing</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.metrics.bijective.BijectiveMetrix.run_pairing" title="Link to this definition">#</a></dt>
-<dd><p>Pair runs between prediction and label sequences.</p>
+<dd><p>Pair runs between prediction and label sequences whose IoU is above 0.5.</p>
+<p>Runs of one sequence do not overlap, so each run has at most one such partner. The three results are therefore
+equal.</p>
 <dl class="field-list simple">
 <dt class="field-odd">반환<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A tuple containing bijective, injective, and surjective run pairs.</p>

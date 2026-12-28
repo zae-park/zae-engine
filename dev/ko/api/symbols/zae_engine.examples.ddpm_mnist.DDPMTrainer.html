@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
   0.8.0 / 개발
 </span></div>
     
@@ -655,7 +655,8 @@ Additionally, it includes methods for generating and visualizing samples using t
 <li><p><strong>channels</strong> (<em>int</em>) – Number of channels in the generated images.</p></li>
 <li><p><strong>height</strong> (<em>int</em>) – Height of the generated images.</p></li>
 <li><p><strong>width</strong> (<em>int</em>) – Width of the generated images.</p></li>
-<li><p><strong>intermediate</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of intermediate samples to save during generation, by default 0.</p></li>
+<li><p><strong>intermediate</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of evenly spaced intermediate samples to save during generation, at most the number of timesteps.
+By default 0.</p></li>
 <li><p><strong>ddim</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use DDIM sampling. If True, uses DDIM; otherwise, uses DDPM.</p></li>
 </ul>
 </dd>

@@ -113,7 +113,18 @@ class PrintLoss(LifecycleAddon):
 | `loss.mse`가 float을 반환하고, `loss.GIoU`는 정수만 허용 | 기울기가 있는 텐서를 반환 | float이 필요하면 `.item()` 호출 |
 | `Acc`에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산 | 가장 높은 점수와 비교. `Acc(k=5)`는 top-5 | 기록한 점수를 다시 계산 |
 | CollateBase가 샘플이 하나인 배치에서 `y`의 배치 축을 제거 | 배치 축을 유지 | 직접 넣은 우회 코드를 제거 |
-| UnifiedChunker가 반환하는 `y`와 `fn`의 개수가 틀림 | 청크마다 하나씩 반환 | 없음 |
+| UnifiedChunker가 반환하는 `y`와 `fn`의 개수가 틀리고, 신호 하나의 라벨을 잘라 나누며, overlap보다 길지 않은 신호를 버림 | 청크마다 하나씩 반환하고, 짧은 신호도 채워서 청크를 하나 이상 만듦 | 없음 |
+| SignalScaler가 배치 전체에서 시점별로 값을 조정하고, (1, 길이) 모양의 신호는 모두 0이 됨 | 신호마다 0~1로 조정 | 다시 학습 |
+| SignalFilter가 배치에 축을 하나 더 붙여 반환하고, 신호 하나일 때와 다르게 필터링 | 모양을 유지하고 신호마다 따로 필터링 | 직접 넣은 `squeeze(0)` 제거 |
+| HotEncoder와 `confusion_matrix`가 라벨 -1을 마지막 클래스로 계산. `f_beta`도 `confusion_matrix`를 사용 | 오류 발생 | 무시할 라벨은 호출 전에 제거 |
+| BijectiveMetrix가 이웃한 서로 다른 클래스의 구간을 합치고, 시작점이 가장 가까운 구간끼리 짝지음 | 같은 클래스의 구간만 합치고, IoU가 0.5보다 큰 구간끼리 짝지음 | 기록한 점수를 다시 계산 |
+| `loss.mse`, `metrics.mse`, `rms`, `giou`가 uint8 같은 작은 정수형에서 범위를 넘어 틀린 값을 반환 | 올바르게 계산 | 이런 자료형을 썼다면 기록한 점수를 다시 계산 |
+| `metrics.accuracy`가 2차원 라벨에서 열마다 값을 반환 | 값 하나를 반환 | 없음 |
+| `ArcFaceLoss`와 `soft_miou`가 반정밀도에서 nan이나 무한대 기울기를 낼 수 있음 | float32로 계산 | 없음 |
+| `model.half()` 뒤에 RotaryPositionalEncoding이 먼 위치를 구분하지 못함 | 위치를 float32로 계산. `inv_freq` 버퍼는 없어짐 | 없음 |
+| SE1d와 CBAM1d가 모르는 인자를 무시 | TypeError 발생 | 인자 이름 수정 |
+| `CNNBase.zero_initializer`가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음 | 지름길 연결이 없는 블록은 제외 | 없음 |
 | `Trainer.get_loss_history`에 출력 등 단계의 모든 값이 포함 | 손실만 포함 | 다른 값은 `log_train`과 `log_test`에서 읽기 |
-| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습이 Ctrl+C 뒤에 드물게 멈춤 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
+| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈춤 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
+| torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료 | 정상 종료 | 없음 |
 | DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링 | 학습과 샘플링이 동작 | 다시 학습 |

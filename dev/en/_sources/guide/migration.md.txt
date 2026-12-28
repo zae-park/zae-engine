@@ -113,7 +113,18 @@ The following example combines them.
 | `loss.mse` returns a float, and `loss.GIoU` only takes integers | They return a tensor with a gradient | Call `.item()` for a float |
 | `Acc` always counts scores as correct, for each label that is a valid class | It compares the highest score. `Acc(k=5)` gives top-5 | Calculate recorded scores again |
 | CollateBase removes the batch axis of `y` for a batch of one sample | It keeps it | Remove your own workaround |
-| UnifiedChunker returns a wrong number of `y` and `fn` | It returns one for each chunk | Nothing |
+| UnifiedChunker returns a wrong number of `y` and `fn`, cuts the label of a single signal into pieces, and drops signals that are not longer than the overlap | It returns one of each for every chunk, and at least one padded chunk | Nothing |
+| SignalScaler scales each time step across the batch. A single signal of shape (1, length) becomes 0 | It scales each signal to 0..1 | Train again |
+| SignalFilter returns a batch with an additional axis, and filters it differently from single signals | The shape stays the same, and each signal is filtered on its own | Remove your own `squeeze(0)` |
+| HotEncoder and `confusion_matrix` count the label -1 as the last class. `f_beta` uses `confusion_matrix` | They raise an error | Remove ignored labels before the call |
+| BijectiveMetrix merges neighboring runs of different classes, and pairs the runs with the nearest start | It only merges runs of the same class, and pairs the runs with an IoU above 0.5 | Calculate recorded scores again |
+| `loss.mse`, `metrics.mse`, `rms` and `giou` overflow with small integer types such as uint8 | They do not | Calculate recorded scores again if your inputs had such types |
+| `metrics.accuracy` returns one value per column for 2-D labels | It returns one value | Nothing |
+| `ArcFaceLoss` and `soft_miou` can return nan or infinite gradients in half precision | They compute in float32 | Nothing |
+| RotaryPositionalEncoding mixes up long positions after `model.half()` | It computes positions in float32. It has no buffer `inv_freq` anymore | Nothing |
+| SE1d and CBAM1d ignore unknown arguments | They raise TypeError | Correct the name of the argument |
+| `CNNBase.zero_initializer` sets the output of UNetBlock to 0, which then hardly trains | It leaves out blocks without a shortcut | Nothing |
 | `Trainer.get_loss_history` also contains outputs and all other values of a step | It contains the losses only | Read other values from `log_train` and `log_test` |
-| Rarely, a run with SignalHandlerAddon hangs after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
+| Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
+| Rarely, a process that torchrun started for CPUs aborts after a complete run with MultiGPUAddon | It ends normally | Nothing |
 | The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only | It trains and samples | Train again |
