@@ -1,6 +1,6 @@
 # CBAM (2026-12-28)
 
-Branch: feat/p2-05-cbam-options, started from dev `6c201977`. Not merged.
+Branch: feat/p2-05-cbam-options, started from dev `6c201977`. Merged to dev on 2026-12-28. Checks of `d09abe9d`: installed wheel 1084 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: 202 related tests passed. Docs build and CI passed.
 
 - Fix: CBAM1d multiplied its input twice, so that it calculated x * x * attention and removed the sign. 0.8.0 did so too. Weights still load, but outputs of CBAM models change.
 - New options `max_pool` and `spatial_norm` in CBAM1d, `cbam_injection` and the CBAM-ResNets, and `max_pool` in SE1d. They are off by default and add no keys then.
