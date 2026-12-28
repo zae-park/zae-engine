@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a817804a2996">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
   0.8.0 / 개발
 </span></div>
     
@@ -510,6 +510,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet101.html">resnet101</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet152.html">resnet152</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/u2net.html">u2net</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/seresnet50.html">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/cbamresnet50.html">cbamresnet50</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
@@ -639,11 +642,15 @@
 <p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations.resnet</span> <span class="pre">import</span> <span class="pre">cbamresnet152</span></code></p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.models.foundations.resnet.cbamresnet152">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">cbamresnet152</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.cbamresnet152" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">cbamresnet152</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'block'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.cbamresnet152" title="Link to this definition">#</a></dt>
 <dd><p>Create a CBAM-ResNet-152 model with the option to load pre-trained weights.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for CBAM modules. Default is False.</p></li>
+<li><p><strong>reduction</strong> (<em>int</em><em>, </em><em>optional</em>) – Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.</p></li>
+<li><p><strong>placement</strong> (<em>str</em><em>, </em><em>optional</em>) – “block” or “residual”, as in <cite>cbam_injection</cite>. The paper uses “residual”. Default is “block”.</p></li>
+</ul>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
 <dd class="field-even"><p>An instance of the CBAM-ResNet-152 model.</p>

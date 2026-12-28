@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a817804a2996">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
   0.8.0 / 개발
 </span></div>
     
@@ -503,6 +503,7 @@
 <span id="autoencoder와-u-net"></span><h2>AutoEncoder와 U-Net<a class="headerlink" href="#autoencoder-u-net" title="Link to this heading">#</a></h2>
 <p>AutoEncoder도 같은 블록을 사용합니다. <code class="docutils literal notranslate"><span class="pre">layers</span></code>로 단계 수와 단계별 블록 수를 정합니다. 단계마다 해상도가 절반으로 줄어들므로 입력 크기는 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>로 나누어떨어져야 합니다.</p>
 <p><code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>이면 디코더의 각 단계가 해상도가 같은 인코더 특징을 함께 받습니다. UNetBlock에서는 U-Net처럼 각 단계 첫 블록의 풀링 전 출력을 사용하고, 다른 블록에서는 그 단계의 입력을 사용합니다. 직접 만든 블록에 <code class="docutils literal notranslate"><span class="pre">relu2</span></code>라는 층이 있으면 첫 번째 방식을 쓰며, 이 층은 다운샘플링보다 앞에 있어야 합니다. 없으면 두 번째 방식을 씁니다.</p>
+<p>출력에는 sigmoid가 적용됩니다. 다른 활성화 함수는 <code class="docutils literal notranslate"><span class="pre">act_layer</span></code>로 지정합니다. logits, 노이즈, 범위 제한이 없는 신호에는 <code class="docutils literal notranslate"><span class="pre">nn.Identity</span></code>를, 클래스 확률에는 <code class="docutils literal notranslate"><span class="pre">functools.partial(nn.Softmax,</span> <span class="pre">dim=1)</span></code>을 사용합니다. VAE에도 같은 옵션이 있습니다.</p>
 <p>인코더와 디코더 사이의 동작을 바꾸려면 <code class="docutils literal notranslate"><span class="pre">encode</span></code>와 <code class="docutils literal notranslate"><span class="pre">decode</span></code>를 사용합니다.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
@@ -512,6 +513,24 @@
 </div>
 <p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 <a class="reference internal" href="architectures.html"><span class="std std-doc">구성 요소의 계약과 논문 구조</span></a>에 있습니다.</p>
 <p><a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">독립 컴포넌트 튜토리얼</span></a>에서는 Trainer 없이 CPU CNN을 생성합니다.</p>
+</section>
+<section id="id3">
+<span id="논문을-따르는-옵션"></span><h2>논문을 따르는 옵션<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>저장된 가중치를 계속 쓸 수 있도록 기존 모델의 기본값은 바꾸지 않았습니다. 논문 구조는 명시적으로 선택합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">seresnet50</span><span class="p">,</span> <span class="n">u2net</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">seresnet50</span><span class="p">(</span><span class="n">reduction</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="s2">"residual"</span><span class="p">)</span>  <span class="c1"># shortcut을 더하기 전에 attention 적용</span>
+<span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="n">sides</span> <span class="o">=</span> <span class="n">u2net</span><span class="p">()(</span><span class="n">images</span><span class="p">)</span>  <span class="c1"># 합쳐진 출력과 보조 출력 6개의 logits</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>부터 <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code>, <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code>에도 같은 옵션이 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.</p></li>
+<li><p>직접 만든 모델에서는 BasicBlock이나 Bottleneck의 <code class="docutils literal notranslate"><span class="pre">block.attention</span></code>에 원하는 모듈을 대입합니다. shortcut을 더하기 전에 적용됩니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code>은 출력 7개 모두에 대한 <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code>의 합으로 학습합니다. 사전학습 가중치는 없습니다.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+</div>
 </section>
 <section id="d-2d-3d">
 <span id="1d-2d-3d-사이의-변환"></span><h2>1D, 2D, 3D 사이의 변환<a class="headerlink" href="#d-2d-3d" title="Link to this heading">#</a></h2>
@@ -566,8 +585,8 @@
 <p><span class="versionmodified changed">버전 0.9.0에서 변경: </span>가중치 정책, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">strict</span></code>, 경고를 추가했습니다. bias가 없는 합성곱은 변환 후에도 bias가 없고, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code>와 <code class="docutils literal notranslate"><span class="pre">3d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>는 두 단계를 모두 변환하며, 패턴의 첫 번째 차원에 속한 레이어만 바뀝니다. 이전에는 변환된 CNNBase에 <code class="docutils literal notranslate"><span class="pre">stem.0.bias</span></code>가 추가됐습니다. 그런 체크포인트를 불러오려면 먼저 <code class="docutils literal notranslate"><span class="pre">model.stem[0].bias</span> <span class="pre">=</span> <span class="pre">torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))</span></code>를 실행하세요.</p>
 </div>
 </section>
-<section id="id3">
-<span id="검증된-연구-예제"></span><h2>검증된 연구 예제<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<span id="검증된-연구-예제"></span><h2>검증된 연구 예제<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="../tutorials/signal-classification.html"><span class="doc std std-doc">1D CNN 분류</span></a>: 구조적 차원 변환 및 학습.</p></li>
 <li><p><a class="reference internal" href="../tutorials/segmentation.html"><span class="doc std std-doc">U-Net 분할</span></a>: 픽셀 단위 확률을 반환하는 Foundation.</p></li>
@@ -626,8 +645,9 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">직접 만든 블록 사용하기</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-u-net">AutoEncoder와 U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">논문을 따르는 옵션</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#d-2d-3d">1D, 2D, 3D 사이의 변환</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">검증된 연구 예제</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">검증된 연구 예제</a></li>
 </ul>
   </nav></div>
 

@@ -16,8 +16,9 @@ Input shapes:
 | Component | Input | Output |
 | --- | --- | --- |
 | CNNBase, ResNet | (batch, `ch_in`, height, width) | (batch, `ch_out`), without softmax |
-| AutoEncoder, `unet_brain` | (batch, `ch_in`, height, width), sizes divisible by `2 ** len(layers)` | (batch, `ch_out`, height, width) after a sigmoid |
+| AutoEncoder, `unet_brain` | (batch, `ch_in`, height, width), sizes divisible by `2 ** len(layers)` | (batch, `ch_out`, height, width) after a sigmoid, or after `act_layer` |
 | NestedUNet | (batch, `in_ch`, height, width), sizes divisible by `minimum_resolution` | The result and one side output per decoder stage, all without a sigmoid |
+| `u2net` | (batch, `ch_in`, height, width) of any size | The fused result and six side outputs in the resolution of the input, all without a sigmoid |
 | EncoderBase | (batch, length, `d_model`) | The same shape |
 | DecoderBase | Target and memory, both (batch, length, `d_model`) | The shape of the target |
 | SE1d, CBAM1d, Inv1d, SKConv1D | (batch, channels, length) | (batch, channels, length), shorter with a `stride` |
@@ -35,6 +36,8 @@ With the same weights, these models give the same output as the reference. The t
 | `resnet18` to `resnet152` | torchvision |
 | `unet_brain` | mateuszbuda/brain-segmentation-pytorch. Also checked with its published weights |
 | `bert_base` | BertModel of Hugging Face transformers |
+| `seresnet18` and `seresnet50` with the values of the paper | torchvision with SqueezeExcitation |
+| `u2net` | An implementation of the layer tables in the tests |
 
 ## Differences from the papers
 
@@ -44,9 +47,9 @@ With the same weights, these models give the same output as the reference. The t
 | BasicBlock with `groups` | Only the second convolution is grouped |
 | Bottleneck with `groups` | The 3x3 convolution has `ch_out * groups` channels. This is not the width of ResNeXt |
 | U-Net from AutoEncoder | Convolutions are padded and normalized, so the output has the size of the input |
-| SE-ResNet, CBAM-ResNet | Attention follows the whole residual block. The papers apply it before the shortcut is added. The reduction is 8 instead of 16 |
-| CBAM1d | Channel attention uses average pooling only, not average and maximum |
-| NestedUNet (U²-Net) | 65.3 million parameters instead of 44.0 million. With the default `dilation_heights`, the first four stages use dilation and the last one uses pooling, the reverse of the paper. The deepest stage has 1024 channels instead of 512. Upsampling is nearest instead of bilinear. Side outputs keep their resolution and are not fused |
+| SE-ResNet, CBAM-ResNet | By default, attention follows the whole residual block, and the reduction is 8. `seresnet50(reduction=16, placement="residual")` follows the paper of SE-ResNet |
+| CBAM1d | Channel attention uses average pooling only, not average and maximum. Spatial attention has no normalization. This also applies to CBAM-ResNet with `placement="residual"` |
+| NestedUNet with its defaults | 65.3 million parameters instead of 44.0 million, and other channels, dilation, pooling, upsampling and side outputs. For the model of the paper, use [u2net](../api/models/u2net) |
 | TransformerBase | Embeddings are not scaled by the square root of `d_model` |
 | Inv1d | Uses maximum instead of average pooling for strides, and normalizes after the ReLU |
 | RotaryPositionalEncoding | Rotates its input once instead of queries and keys in every layer |

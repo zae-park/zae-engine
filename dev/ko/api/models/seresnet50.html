@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 
-<html lang="en" data-content_root="../../" >
+<html lang="ko" data-content_root="../../" >
 
   <head>
     <meta charset="utf-8" />
@@ -39,20 +39,21 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../../_static/documentation_options.js?v=9ad2157f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'api/symbols/zae_engine.models.foundations.resnet.seresnet50';</script>
+    <script src="../../_static/translations.js?v=afa94a99"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/models/seresnet50';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../_static/zaevicon.ico"/>
-    <link rel="index" title="Index" href="../../genindex.html" />
-    <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="seresnet101" href="zae_engine.models.foundations.resnet.seresnet101.html" />
-    <link rel="prev" title="seresnet34" href="zae_engine.models.foundations.resnet.seresnet34.html" />
+    <link rel="index" title="색인" href="../../genindex.html" />
+    <link rel="search" title="검색" href="../../search.html" />
+    <link rel="next" title="cbamresnet50" href="cbamresnet50.html" />
+    <link rel="prev" title="u2net" href="u2net.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
-  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:language" content="ko"/>
   <meta name="docsearch:version" content="0.8.0" />
   
     
@@ -138,15 +139,15 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
-  0.8.0 / dev
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
+  0.8.0 / 개발
 </span></div>
     
       <div class="navbar-item">
-<a class="nav-link zae-language" lang="ko"
-   href="../../../ko/api/symbols/zae_engine.models.foundations.resnet.seresnet50.html"
-   aria-label="한국어 문서">
-  KO
+<a class="nav-link zae-language" lang="en"
+   href="../../../en/api/models/seresnet50.html"
+   aria-label="English documentation">
+  EN
 </a></div>
     
   </div>
@@ -161,35 +162,35 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting-started/index.html">
-    Getting started
+    시작하기
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../guide/index.html">
-    User guide
+    사용자 가이드
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tutorials/index.html">
-    Tutorials
+    튜토리얼
   </a>
 </li>
 
 
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
-    API reference
+    API 레퍼런스
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../development/index.html">
-    Development
+    개발 및 기여
   </a>
 </li>
 
@@ -204,7 +205,7 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="검색" aria-label="검색" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
         </div>
@@ -258,7 +259,7 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="검색" aria-label="검색" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
     </div>
@@ -297,35 +298,35 @@
     
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../getting-started/index.html">
-    Getting started
+    시작하기
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../guide/index.html">
-    User guide
+    사용자 가이드
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tutorials/index.html">
-    Tutorials
+    튜토리얼
   </a>
 </li>
 
 
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
-    API reference
+    API 레퍼런스
   </a>
 </li>
 
 
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../development/index.html">
-    Development
+    개발 및 기여
   </a>
 </li>
 
@@ -398,8 +399,8 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="../modules/index.html">Module index</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="../modules/zae_engine/index.html">zae_engine</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../modules/index.html">전체 모듈 인덱스</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../modules/zae_engine/index.html">zae_engine</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/data/index.html">data</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/data/collate/index.html">collate</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/data/dataset/index.html">dataset</a></li>
@@ -426,10 +427,10 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/metrics/signals/index.html">signals</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="reference internal" href="../modules/zae_engine/models/index.html">models</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/models/index.html">models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/builds/index.html">builds</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/converter/index.html">converter</a></li>
-<li class="toctree-l4 current active"><a class="reference internal" href="../modules/zae_engine/models/foundations/index.html">foundations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/foundations/index.html">foundations</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/utility/index.html">utility</a></li>
 </ul>
 </details></li>
@@ -466,7 +467,7 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../trainer/index.html">Training and add-ons</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../trainer/index.html">학습 및 Add-on</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/Trainer.html">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/ProgressChecker.html">ProgressChecker</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/AddOnBase.html">AddOnBase</a></li>
@@ -484,7 +485,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../trainer/SignalHandlerAddon.html">SignalHandlerAddon</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../data/index.html">Data and preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../data/index.html">데이터 및 전처리</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../data/CollateBase.html">CollateBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../data/ParquetDataset.html">ParquetDataset</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../data/UnifiedChunker.html">UnifiedChunker</a></li>
@@ -495,24 +496,27 @@
 <li class="toctree-l2"><a class="reference internal" href="../data/SignalScaler.html">SignalScaler</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../models/index.html">Models and builders</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../models/CNNBase.html">CNNBase</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/AutoEncoder.html">AutoEncoder</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/VAE.html">VAE</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/NestedUNet.html">NestedUNet</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/TransformerBase.html">TransformerBase</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/BertBase.html">BertBase</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/DimConverter.html">DimConverter</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/resnet18.html">resnet18</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/resnet34.html">resnet34</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/resnet50.html">resnet50</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/resnet101.html">resnet101</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/resnet152.html">resnet152</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/unet_brain.html">unet_brain</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../models/bert_base.html">bert_base</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">모델 및 빌더</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="CNNBase.html">CNNBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="AutoEncoder.html">AutoEncoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="VAE.html">VAE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="NestedUNet.html">NestedUNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TransformerBase.html">TransformerBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="BertBase.html">BertBase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DimConverter.html">DimConverter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="resnet18.html">resnet18</a></li>
+<li class="toctree-l2"><a class="reference internal" href="resnet34.html">resnet34</a></li>
+<li class="toctree-l2"><a class="reference internal" href="resnet50.html">resnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="resnet101.html">resnet101</a></li>
+<li class="toctree-l2"><a class="reference internal" href="resnet152.html">resnet152</a></li>
+<li class="toctree-l2"><a class="reference internal" href="unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="u2net.html">u2net</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cbamresnet50.html">cbamresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../objectives/index.html">Losses and metrics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../objectives/index.html">손실 함수 및 평가 지표</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/GIoU.html">GIoU</a></li>
@@ -528,7 +532,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/miou.html">miou</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../components/index.html">Neural network components</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../components/index.html">신경망 구성 요소</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../components/BasicBlock.html">BasicBlock</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Bottleneck.html">Bottleneck</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SE1d.html">SE1d</a></li>
@@ -541,14 +545,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/GumbelSoftMax.html">GumbelSoftMax</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../schedulers/index.html">Schedulers</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../schedulers/index.html">스케줄러</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../schedulers/SchedulerBase.html">SchedulerBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../schedulers/SchedulerChain.html">SchedulerChain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../schedulers/WarmUpScheduler.html">WarmUpScheduler</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../schedulers/CosineAnnealingScheduler.html">CosineAnnealingScheduler</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../operations/index.html">Operations and utilities</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../operations/index.html">연산 및 유틸리티</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../operations/RunLengthCodec.html">RunLengthCodec</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/Run.html">Run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/RunList.html">RunList</a></li>
@@ -599,22 +603,10 @@
       </a>
     </li>
     
-    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API reference</a></li>
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API 레퍼런스</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../modules/index.html" class="nav-link">Module index</a></li>
-    
-    
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/index.html" class="nav-link">zae_engine</a></li>
-    
-    
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/models/index.html" class="nav-link">zae_engine.models</a></li>
-    
-    
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/models/foundations/index.html" class="nav-link">zae_engine.models.foundations</a></li>
-    
-    
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/models/foundations/resnet/index.html" class="nav-link">zae_engine.models.foundations.resnet</a></li>
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">모델 및 빌더</a></li>
     
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">seresnet50</span></li>
   </ul>
@@ -635,23 +627,28 @@
                   
   <section id="seresnet50">
 <h1>seresnet50<a class="headerlink" href="#seresnet50" title="Link to this heading">#</a></h1>
-<p>Source import path: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations.resnet</span> <span class="pre">import</span> <span class="pre">seresnet50</span></code></p>
+<p>공개 import: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations</span> <span class="pre">import</span> <span class="pre">seresnet50</span></code></p>
+<p>구현 모듈: <code class="docutils literal notranslate"><span class="pre">zae_engine.models.foundations.resnet</span></code>.</p>
 <dl class="py function">
-<dt class="sig sig-object py" id="zae_engine.models.foundations.resnet.seresnet50">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">seresnet50</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.seresnet50" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="zae_engine.models.foundations.seresnet50">
+<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.</span></span><span class="sig-name descname"><span class="pre">seresnet50</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'block'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.seresnet50" title="Link to this definition">#</a></dt>
 <dd><p>Create an SE-ResNet-50 model with the option to load pre-trained weights.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for SE modules. Default is False.</p>
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for SE modules. Default is False.</p></li>
+<li><p><strong>reduction</strong> (<em>int</em><em>, </em><em>optional</em>) – Reduction ratio of the SE modules. Default is 8. The paper uses 16.</p></li>
+<li><p><strong>placement</strong> (<em>str</em><em>, </em><em>optional</em>) – “block” or “residual”, as in <cite>se_injection</cite>. The paper uses “residual”. Default is “block”.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dt class="field-even">반환<span class="colon">:</span></dt>
 <dd class="field-even"><p>An instance of the SE-ResNet-50 model.</p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dt class="field-odd">반환 형식<span class="colon">:</span></dt>
 <dd class="field-odd"><p>cnn.CNNBase</p>
 </dd>
 </dl>
-<p class="rubric">References</p>
+<p class="rubric">참조</p>
 <p>Hu, J., Shen, L., &amp; Sun, G. (2018).
 Squeeze-and-excitation networks.
 In Proceedings of the IEEE conference on computer vision and pattern recognition (pp. 7132-7141).</p>
@@ -670,20 +667,20 @@ In Proceedings of the IEEE conference on computer vision and pattern recognition
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="zae_engine.models.foundations.resnet.seresnet34.html"
+       href="u2net.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
-        <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">seresnet34</p>
+        <p class="prev-next-subtitle">이전</p>
+        <p class="prev-next-title">u2net</p>
       </div>
     </a>
     <a class="right-next"
-       href="zae_engine.models.foundations.resnet.seresnet101.html"
+       href="cbamresnet50.html"
        title="next page">
       <div class="prev-next-info">
-        <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">seresnet101</p>
+        <p class="prev-next-subtitle">다음</p>
+        <p class="prev-next-title">cbamresnet50</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -706,7 +703,7 @@ In Proceedings of the IEEE conference on computer vision and pattern recognition
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.foundations.resnet.seresnet50"><code class="docutils literal notranslate"><span class="pre">seresnet50()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.foundations.seresnet50"><code class="docutils literal notranslate"><span class="pre">seresnet50()</span></code></a></li>
 </ul>
   </nav></div>
 
@@ -744,7 +741,7 @@ In Proceedings of the IEEE conference on computer vision and pattern recognition
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0 버전으로 생성되었습니다.
   </p>
 </div>
       

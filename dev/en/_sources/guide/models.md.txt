@@ -22,6 +22,8 @@ AutoEncoder uses the same blocks. `layers` sets the number of stages and the blo
 
 With `skip_connect=True`, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block uses the first variant if it has a layer named `relu2`, which must come before downsampling. Otherwise the second is used.
 
+The output passes a sigmoid. Choose another activation with `act_layer`: `nn.Identity` for logits, noise or signals without limits, and `functools.partial(nn.Softmax, dim=1)` for class probabilities. VAE has the same option.
+
 To change what happens between encoder and decoder, use `encode` and `decode`:
 
 ```python
@@ -34,6 +36,25 @@ class Shifted(AutoEncoder):
 Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Their input and output shapes, and differences from the papers, are listed in [contracts and published architectures](architectures.md).
 
 Use the [independent component tutorial](../tutorials/components) for a CPU CNN example with no Trainer.
+
+## Options that follow a paper
+
+The defaults of older models stay the same, so that saved weights remain valid. Ask for the published variant explicitly:
+
+```python
+from zae_engine.models.foundations import seresnet50, u2net
+
+model = seresnet50(reduction=16, placement="residual")  # attention before the shortcut
+result, *sides = u2net()(images)  # logits of the fused output and six side outputs
+```
+
+- `cbamresnet18` to `cbamresnet152`, `se_injection` and `cbam_injection` have the same options. Weights of one placement do not load into the other.
+- In your own model, assign any module to `block.attention` of BasicBlock or Bottleneck. It is applied before the shortcut is added.
+- Train `u2net` with the sum of `binary_cross_entropy_with_logits` over all seven outputs. There are no pretrained weights.
+
+```{versionadded} 0.9.0
+`act_layer`, `reduction`, `placement` and `u2net`.
+```
 
 ## Converting between 1D, 2D and 3D
 

@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
+      <div class="navbar-item"><span class="zae-version" title="dev / 6c201977078e">
   0.8.0 / dev
 </span></div>
     
@@ -513,21 +513,25 @@
 </tr>
 <tr class="row-odd"><td><p>AutoEncoder, <code class="docutils literal notranslate"><span class="pre">unet_brain</span></code></p></td>
 <td><p>(batch, <code class="docutils literal notranslate"><span class="pre">ch_in</span></code>, height, width), sizes divisible by <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code></p></td>
-<td><p>(batch, <code class="docutils literal notranslate"><span class="pre">ch_out</span></code>, height, width) after a sigmoid</p></td>
+<td><p>(batch, <code class="docutils literal notranslate"><span class="pre">ch_out</span></code>, height, width) after a sigmoid, or after <code class="docutils literal notranslate"><span class="pre">act_layer</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>NestedUNet</p></td>
 <td><p>(batch, <code class="docutils literal notranslate"><span class="pre">in_ch</span></code>, height, width), sizes divisible by <code class="docutils literal notranslate"><span class="pre">minimum_resolution</span></code></p></td>
 <td><p>The result and one side output per decoder stage, all without a sigmoid</p></td>
 </tr>
-<tr class="row-odd"><td><p>EncoderBase</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code></p></td>
+<td><p>(batch, <code class="docutils literal notranslate"><span class="pre">ch_in</span></code>, height, width) of any size</p></td>
+<td><p>The fused result and six side outputs in the resolution of the input, all without a sigmoid</p></td>
+</tr>
+<tr class="row-even"><td><p>EncoderBase</p></td>
 <td><p>(batch, length, <code class="docutils literal notranslate"><span class="pre">d_model</span></code>)</p></td>
 <td><p>The same shape</p></td>
 </tr>
-<tr class="row-even"><td><p>DecoderBase</p></td>
+<tr class="row-odd"><td><p>DecoderBase</p></td>
 <td><p>Target and memory, both (batch, length, <code class="docutils literal notranslate"><span class="pre">d_model</span></code>)</p></td>
 <td><p>The shape of the target</p></td>
 </tr>
-<tr class="row-odd"><td><p>SE1d, CBAM1d, Inv1d, SKConv1D</p></td>
+<tr class="row-even"><td><p>SE1d, CBAM1d, Inv1d, SKConv1D</p></td>
 <td><p>(batch, channels, length)</p></td>
 <td><p>(batch, channels, length), shorter with a <code class="docutils literal notranslate"><span class="pre">stride</span></code></p></td>
 </tr>
@@ -559,6 +563,12 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bert_base</span></code></p></td>
 <td><p>BertModel of Hugging Face transformers</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">seresnet18</span></code> and <code class="docutils literal notranslate"><span class="pre">seresnet50</span></code> with the values of the paper</p></td>
+<td><p>torchvision with SqueezeExcitation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code></p></td>
+<td><p>An implementation of the layer tables in the tests</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -585,13 +595,13 @@
 <td><p>Convolutions are padded and normalized, so the output has the size of the input</p></td>
 </tr>
 <tr class="row-even"><td><p>SE-ResNet, CBAM-ResNet</p></td>
-<td><p>Attention follows the whole residual block. The papers apply it before the shortcut is added. The reduction is 8 instead of 16</p></td>
+<td><p>By default, attention follows the whole residual block, and the reduction is 8. <code class="docutils literal notranslate"><span class="pre">seresnet50(reduction=16,</span> <span class="pre">placement=&quot;residual&quot;)</span></code> follows the paper of SE-ResNet</p></td>
 </tr>
 <tr class="row-odd"><td><p>CBAM1d</p></td>
-<td><p>Channel attention uses average pooling only, not average and maximum</p></td>
+<td><p>Channel attention uses average pooling only, not average and maximum. Spatial attention has no normalization. This also applies to CBAM-ResNet with <code class="docutils literal notranslate"><span class="pre">placement=&quot;residual&quot;</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>NestedUNet (U²-Net)</p></td>
-<td><p>65.3 million parameters instead of 44.0 million. With the default <code class="docutils literal notranslate"><span class="pre">dilation_heights</span></code>, the first four stages use dilation and the last one uses pooling, the reverse of the paper. The deepest stage has 1024 channels instead of 512. Upsampling is nearest instead of bilinear. Side outputs keep their resolution and are not fused</p></td>
+<tr class="row-even"><td><p>NestedUNet with its defaults</p></td>
+<td><p>65.3 million parameters instead of 44.0 million, and other channels, dilation, pooling, upsampling and side outputs. For the model of the paper, use <a class="reference internal" href="../api/models/u2net.html"><span class="doc std std-doc">u2net</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>TransformerBase</p></td>
 <td><p>Embeddings are not scaled by the square root of <code class="docutils literal notranslate"><span class="pre">d_model</span></code></p></td>

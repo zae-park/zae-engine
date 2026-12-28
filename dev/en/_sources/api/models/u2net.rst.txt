@@ -1,0 +1,9 @@
+u2net
+==========
+
+Public import: ``from zae_engine.models.foundations import u2net``
+
+Defined in ``zae_engine.models.foundations.unet``.
+
+.. autoapifunction:: zae_engine.models.foundations.u2net
+

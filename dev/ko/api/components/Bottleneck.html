@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a817804a2996">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
   0.8.0 / 개발
 </span></div>
     
@@ -510,6 +510,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet101.html">resnet101</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet152.html">resnet152</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/u2net.html">u2net</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/seresnet50.html">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/cbamresnet50.html">cbamresnet50</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
@@ -640,6 +643,10 @@
 <li><p><strong>dilation</strong> (<em>int</em><em>, </em><em>optional</em>) – Dilation of the 3x3 convolutions. It does not change the output shape. Default is 1.</p></li>
 <li><p><strong>norm_layer</strong> (<em>Callable</em><em>[</em><em>...</em><em>, </em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Normalization layer to use. Default is nn.BatchNorm2d.</p></li>
 </ul>
+</dd>
+<dt class="field-even">변수<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>attention</strong> (<em>nn.Module</em><em> or </em><em>None</em>) – Module that is applied to the residual before the shortcut is added, such as squeeze-and-excitation. Assign it
+after the construction. Default is None.</p>
 </dd>
 </dl>
 <p class="rubric">참조</p>

@@ -16,8 +16,9 @@
 | 구성 요소 | 입력 | 출력 |
 | --- | --- | --- |
 | CNNBase, ResNet | (배치, `ch_in`, 높이, 너비) | (배치, `ch_out`), softmax 없음 |
-| AutoEncoder, `unet_brain` | (배치, `ch_in`, 높이, 너비), 크기는 `2 ** len(layers)`의 배수 | sigmoid를 거친 (배치, `ch_out`, 높이, 너비) |
+| AutoEncoder, `unet_brain` | (배치, `ch_in`, 높이, 너비), 크기는 `2 ** len(layers)`의 배수 | sigmoid 또는 `act_layer`를 거친 (배치, `ch_out`, 높이, 너비) |
 | NestedUNet | (배치, `in_ch`, 높이, 너비), 크기는 `minimum_resolution`의 배수 | 결과와 디코더 단계별 보조 출력, 모두 sigmoid 없음 |
+| `u2net` | (배치, `ch_in`, 높이, 너비), 크기 제한 없음 | 합쳐진 결과와 입력 해상도의 보조 출력 6개, 모두 sigmoid 없음 |
 | EncoderBase | (배치, 길이, `d_model`) | 입력과 같은 형태 |
 | DecoderBase | target과 memory, 둘 다 (배치, 길이, `d_model`) | target과 같은 형태 |
 | SE1d, CBAM1d, Inv1d, SKConv1D | (배치, 채널, 길이) | (배치, 채널, 길이), `stride`를 쓰면 길이가 줄어듦 |
@@ -35,6 +36,8 @@
 | `resnet18` ~ `resnet152` | torchvision |
 | `unet_brain` | mateuszbuda/brain-segmentation-pytorch. 공개된 가중치로도 확인 |
 | `bert_base` | Hugging Face transformers의 BertModel |
+| 논문 값을 쓴 `seresnet18`, `seresnet50` | SqueezeExcitation을 넣은 torchvision |
+| `u2net` | 테스트 안에 작성한 계층 표의 구현 |
 
 ## 논문과 다른 점
 
@@ -44,9 +47,9 @@
 | BasicBlock의 `groups` | 두 번째 합성곱에만 적용 |
 | Bottleneck의 `groups` | 3x3 합성곱의 채널 수가 `ch_out * groups`. ResNeXt의 너비와 다름 |
 | AutoEncoder로 만든 U-Net | 합성곱에 패딩과 정규화를 적용해 출력 크기가 입력과 같음 |
-| SE-ResNet, CBAM-ResNet | 잔차 블록 전체 뒤에 attention을 적용. 논문은 shortcut을 더하기 전에 적용. 축소 비율은 16이 아닌 8 |
-| CBAM1d | 채널 attention에 평균과 최대가 아닌 평균 풀링만 사용 |
-| NestedUNet (U²-Net) | 파라미터가 4400만 개가 아닌 6530만 개. 기본 `dilation_heights`에서는 앞의 네 단계가 dilation을, 마지막 단계가 풀링을 사용해 논문과 반대. 가장 깊은 단계의 채널이 512가 아닌 1024. 업샘플링은 bilinear가 아닌 nearest. 보조 출력은 해상도를 맞추거나 합치지 않음 |
+| SE-ResNet, CBAM-ResNet | 기본값은 잔차 블록 전체 뒤에 attention을 적용하고 축소 비율이 8. `seresnet50(reduction=16, placement="residual")`은 SE-ResNet 논문과 같음 |
+| CBAM1d | 채널 attention에 평균과 최대가 아닌 평균 풀링만 사용. 공간 attention에 정규화가 없음. `placement="residual"`인 CBAM-ResNet도 같음 |
+| 기본값의 NestedUNet | 파라미터가 4400만 개가 아닌 6530만 개이고 채널, dilation, 풀링, 업샘플링, 보조 출력도 다름. 논문의 모델은 [u2net](../api/models/u2net) 사용 |
 | TransformerBase | 임베딩에 `d_model`의 제곱근을 곱하지 않음 |
 | Inv1d | stride에 평균이 아닌 최대 풀링을 사용하고, ReLU 뒤에 정규화 |
 | RotaryPositionalEncoding | 레이어마다 query와 key를 회전하지 않고 입력을 한 번만 회전 |

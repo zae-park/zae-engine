@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>seresnet50 &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>resize_like &#8212; zae-engine 0.8.0 (dev)</title>
   
   
   
@@ -43,13 +43,13 @@
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=afa94a99"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'api/symbols/zae_engine.models.foundations.resnet.seresnet50';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/symbols/zae_engine.nn_night.blocks.unet_block.resize_like';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../_static/zaevicon.ico"/>
     <link rel="index" title="색인" href="../../genindex.html" />
     <link rel="search" title="검색" href="../../search.html" />
-    <link rel="next" title="seresnet101" href="zae_engine.models.foundations.resnet.seresnet101.html" />
-    <link rel="prev" title="seresnet34" href="zae_engine.models.foundations.resnet.seresnet34.html" />
+    <link rel="next" title="RSUBlock" href="zae_engine.nn_night.blocks.unet_block.RSUBlock.html" />
+    <link rel="prev" title="UNetBlock" href="zae_engine.nn_night.blocks.unet_block.UNetBlock.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -139,13 +139,13 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a817804a2996">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
   0.8.0 / 개발
 </span></div>
     
       <div class="navbar-item">
 <a class="nav-link zae-language" lang="en"
-   href="../../../en/api/symbols/zae_engine.models.foundations.resnet.seresnet50.html"
+   href="../../../en/api/symbols/zae_engine.nn_night.blocks.unet_block.resize_like.html"
    aria-label="English documentation">
   EN
 </a></div>
@@ -427,15 +427,15 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/metrics/signals/index.html">signals</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 current active has-children"><a class="reference internal" href="../modules/zae_engine/models/index.html">models</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/models/index.html">models</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/builds/index.html">builds</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/converter/index.html">converter</a></li>
-<li class="toctree-l4 current active"><a class="reference internal" href="../modules/zae_engine/models/foundations/index.html">foundations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/foundations/index.html">foundations</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/models/utility/index.html">utility</a></li>
 </ul>
 </details></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/nn_night/index.html">nn_night</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/nn_night/blocks/index.html">blocks</a></li>
+<li class="toctree-l3 current active has-children"><a class="reference internal" href="../modules/zae_engine/nn_night/index.html">nn_night</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l4 current active"><a class="reference internal" href="../modules/zae_engine/nn_night/blocks/index.html">blocks</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/nn_night/layers/index.html">layers</a></li>
 </ul>
 </details></li>
@@ -510,6 +510,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet101.html">resnet101</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet152.html">resnet152</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/u2net.html">u2net</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/seresnet50.html">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/cbamresnet50.html">cbamresnet50</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
@@ -609,15 +612,15 @@
     <li class="breadcrumb-item"><a href="../modules/zae_engine/index.html" class="nav-link">zae_engine</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/models/index.html" class="nav-link">zae_engine.models</a></li>
+    <li class="breadcrumb-item"><a href="../modules/zae_engine/nn_night/index.html" class="nav-link">zae_engine.nn_night</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/models/foundations/index.html" class="nav-link">zae_engine.models.foundations</a></li>
+    <li class="breadcrumb-item"><a href="../modules/zae_engine/nn_night/blocks/index.html" class="nav-link">zae_engine.nn_night.blocks</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../modules/zae_engine/models/foundations/resnet/index.html" class="nav-link">zae_engine.models.foundations.resnet</a></li>
+    <li class="breadcrumb-item"><a href="../modules/zae_engine/nn_night/blocks/unet_block/index.html" class="nav-link">zae_engine.nn_night.blocks.unet_block</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">seresnet50</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">resize_like</span></li>
   </ul>
 </nav>
 </div>
@@ -634,28 +637,13 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="seresnet50">
-<h1>seresnet50<a class="headerlink" href="#seresnet50" title="Link to this heading">#</a></h1>
-<p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations.resnet</span> <span class="pre">import</span> <span class="pre">seresnet50</span></code></p>
+  <section id="resize-like">
+<h1>resize_like<a class="headerlink" href="#resize-like" title="Link to this heading">#</a></h1>
+<p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.nn_night.blocks.unet_block</span> <span class="pre">import</span> <span class="pre">resize_like</span></code></p>
 <dl class="py function">
-<dt class="sig sig-object py" id="zae_engine.models.foundations.resnet.seresnet50">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">seresnet50</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.seresnet50" title="Link to this definition">#</a></dt>
-<dd><p>Create an SE-ResNet-50 model with the option to load pre-trained weights.</p>
-<dl class="field-list simple">
-<dt class="field-odd">매개변수<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for SE modules. Default is False.</p>
-</dd>
-<dt class="field-even">반환<span class="colon">:</span></dt>
-<dd class="field-even"><p>An instance of the SE-ResNet-50 model.</p>
-</dd>
-<dt class="field-odd">반환 형식<span class="colon">:</span></dt>
-<dd class="field-odd"><p>cnn.CNNBase</p>
-</dd>
-</dl>
-<p class="rubric">참조</p>
-<p>Hu, J., Shen, L., &amp; Sun, G. (2018).
-Squeeze-and-excitation networks.
-In Proceedings of the IEEE conference on computer vision and pattern recognition (pp. 7132-7141).</p>
+<dt class="sig sig-object py" id="zae_engine.nn_night.blocks.unet_block.resize_like">
+<span class="sig-prename descclassname"><span class="pre">zae_engine.nn_night.blocks.unet_block.</span></span><span class="sig-name descname"><span class="pre">resize_like</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.nn_night.blocks.unet_block.resize_like" title="Link to this definition">#</a></dt>
+<dd><p>Resize x bilinearly to the resolution of target.</p>
 </dd></dl>
 
 </section>
@@ -671,20 +659,20 @@ In Proceedings of the IEEE conference on computer vision and pattern recognition
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="zae_engine.models.foundations.resnet.seresnet34.html"
+       href="zae_engine.nn_night.blocks.unet_block.UNetBlock.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">이전</p>
-        <p class="prev-next-title">seresnet34</p>
+        <p class="prev-next-title">UNetBlock</p>
       </div>
     </a>
     <a class="right-next"
-       href="zae_engine.models.foundations.resnet.seresnet101.html"
+       href="zae_engine.nn_night.blocks.unet_block.RSUBlock.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">다음</p>
-        <p class="prev-next-title">seresnet101</p>
+        <p class="prev-next-title">RSUBlock</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -707,7 +695,7 @@ In Proceedings of the IEEE conference on computer vision and pattern recognition
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.models.foundations.resnet.seresnet50"><code class="docutils literal notranslate"><span class="pre">seresnet50()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.nn_night.blocks.unet_block.resize_like"><code class="docutils literal notranslate"><span class="pre">resize_like()</span></code></a></li>
 </ul>
   </nav></div>
 

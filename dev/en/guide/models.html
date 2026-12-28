@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
+      <div class="navbar-item"><span class="zae-version" title="dev / 6c201977078e">
   0.8.0 / dev
 </span></div>
     
@@ -502,6 +502,7 @@
 <h2>AutoEncoder and U-Net<a class="headerlink" href="#autoencoder-and-u-net" title="Link to this heading">#</a></h2>
 <p>AutoEncoder uses the same blocks. <code class="docutils literal notranslate"><span class="pre">layers</span></code> sets the number of stages and the blocks in each. Every stage halves the resolution, so the input size should be divisible by <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block uses the first variant if it has a layer named <code class="docutils literal notranslate"><span class="pre">relu2</span></code>, which must come before downsampling. Otherwise the second is used.</p>
+<p>The output passes a sigmoid. Choose another activation with <code class="docutils literal notranslate"><span class="pre">act_layer</span></code>: <code class="docutils literal notranslate"><span class="pre">nn.Identity</span></code> for logits, noise or signals without limits, and <code class="docutils literal notranslate"><span class="pre">functools.partial(nn.Softmax,</span> <span class="pre">dim=1)</span></code> for class probabilities. VAE has the same option.</p>
 <p>To change what happens between encoder and decoder, use <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">decode</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
@@ -511,6 +512,24 @@
 </div>
 <p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Their input and output shapes, and differences from the papers, are listed in <a class="reference internal" href="architectures.html"><span class="std std-doc">contracts and published architectures</span></a>.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
+</section>
+<section id="options-that-follow-a-paper">
+<h2>Options that follow a paper<a class="headerlink" href="#options-that-follow-a-paper" title="Link to this heading">#</a></h2>
+<p>The defaults of older models stay the same, so that saved weights remain valid. Ask for the published variant explicitly:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">seresnet50</span><span class="p">,</span> <span class="n">u2net</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">seresnet50</span><span class="p">(</span><span class="n">reduction</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="s2">"residual"</span><span class="p">)</span>  <span class="c1"># attention before the shortcut</span>
+<span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="n">sides</span> <span class="o">=</span> <span class="n">u2net</span><span class="p">()(</span><span class="n">images</span><span class="p">)</span>  <span class="c1"># logits of the fused output and six side outputs</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code> and <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code> have the same options. Weights of one placement do not load into the other.</p></li>
+<li><p>In your own model, assign any module to <code class="docutils literal notranslate"><span class="pre">block.attention</span></code> of BasicBlock or Bottleneck. It is applied before the shortcut is added.</p></li>
+<li><p>Train <code class="docutils literal notranslate"><span class="pre">u2net</span></code> with the sum of <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code> over all seven outputs. There are no pretrained weights.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code> and <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+</div>
 </section>
 <section id="converting-between-1d-2d-and-3d">
 <h2>Converting between 1D, 2D and 3D<a class="headerlink" href="#converting-between-1d-2d-and-3d" title="Link to this heading">#</a></h2>
@@ -625,6 +644,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-and-u-net">AutoEncoder and U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#options-that-follow-a-paper">Options that follow a paper</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-between-1d-2d-and-3d">Converting between 1D, 2D and 3D</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
 </ul>

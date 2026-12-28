@@ -22,6 +22,8 @@ AutoEncoder도 같은 블록을 사용합니다. `layers`로 단계 수와 단�
 
 `skip_connect=True`이면 디코더의 각 단계가 해상도가 같은 인코더 특징을 함께 받습니다. UNetBlock에서는 U-Net처럼 각 단계 첫 블록의 풀링 전 출력을 사용하고, 다른 블록에서는 그 단계의 입력을 사용합니다. 직접 만든 블록에 `relu2`라는 층이 있으면 첫 번째 방식을 쓰며, 이 층은 다운샘플링보다 앞에 있어야 합니다. 없으면 두 번째 방식을 씁니다.
 
+출력에는 sigmoid가 적용됩니다. 다른 활성화 함수는 `act_layer`로 지정합니다. logits, 노이즈, 범위 제한이 없는 신호에는 `nn.Identity`를, 클래스 확률에는 `functools.partial(nn.Softmax, dim=1)`을 사용합니다. VAE에도 같은 옵션이 있습니다.
+
 인코더와 디코더 사이의 동작을 바꾸려면 `encode`와 `decode`를 사용합니다.
 
 ```python
@@ -34,6 +36,25 @@ class Shifted(AutoEncoder):
 [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 [구성 요소의 계약과 논문 구조](architectures.md)에 있습니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
+
+## 논문을 따르는 옵션
+
+저장된 가중치를 계속 쓸 수 있도록 기존 모델의 기본값은 바꾸지 않았습니다. 논문 구조는 명시적으로 선택합니다.
+
+```python
+from zae_engine.models.foundations import seresnet50, u2net
+
+model = seresnet50(reduction=16, placement="residual")  # shortcut을 더하기 전에 attention 적용
+result, *sides = u2net()(images)  # 합쳐진 출력과 보조 출력 6개의 logits
+```
+
+- `cbamresnet18`부터 `cbamresnet152`, `se_injection`, `cbam_injection`에도 같은 옵션이 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.
+- 직접 만든 모델에서는 BasicBlock이나 Bottleneck의 `block.attention`에 원하는 모듈을 대입합니다. shortcut을 더하기 전에 적용됩니다.
+- `u2net`은 출력 7개 모두에 대한 `binary_cross_entropy_with_logits`의 합으로 학습합니다. 사전학습 가중치는 없습니다.
+
+```{versionadded} 0.9.0
+`act_layer`, `reduction`, `placement`, `u2net`.
+```
 
 ## 1D, 2D, 3D 사이의 변환
 
