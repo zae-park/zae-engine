@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pytest
 import torch
-from torch.utils.data import DataLoader, TensorDataset
 
 from zae_engine.trainer import Trainer
 from zae_engine.trainer.addons import AddOnSpec, LifecycleAddon, SignalHandlerAddon, StateManagerAddon
@@ -315,6 +314,9 @@ class Data(Dataset):
             sync.Condition.__enter__ = interrupted
         return torch.ones(1)
 
+def own_init(worker_id):
+    print("IGNORED", signal.getsignal(signal.SIGINT) is signal.SIG_IGN, flush=True)
+
 class Task(Trainer):
     def train_step(self, batch):
         return {"loss": self.model(batch).square().mean()}
@@ -326,8 +328,11 @@ if __name__ == "__main__":
     trainer = Task.add_on(SignalHandlerAddon)(
         model, torch.device("cpu"), "train", torch.optim.SGD(model.parameters(), lr=0.1), log_bar=False
     )
-    trainer.run(1000, DataLoader(Data(), batch_size=4, num_workers=2, multiprocessing_context=sys.argv[1]))
-    print("STOPPED", trainer.stop_reason, flush=True)
+    loader = DataLoader(
+        Data(), batch_size=4, num_workers=2, multiprocessing_context=sys.argv[1], worker_init_fn=own_init
+    )
+    trainer.run(1000, loader)
+    print("STOPPED", trainer.stop_reason, loader.worker_init_fn is own_init, flush=True)
 """
 
 
@@ -359,38 +364,8 @@ def test_signal_while_a_worker_holds_a_shared_lock(tmp_path, context):
             process.wait()
         output.seek(0)
         text = output.read()
-    assert code == 0 and "STOPPED received SIGINT" in text, (code, text)
-
-
-def record_worker(worker_id):
-    ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
-    torch.utils.data.get_worker_info().dataset.tensors[0].fill_(float(ignored) + 1)
-
-
-@pytest.mark.parametrize("addons, expected", [((SignalHandlerAddon,), 2), ((), 1)])
-def test_own_worker_init_fn_is_kept(addons, expected):
-    seen = []
-
-    class Recorder(Task):
-        def train_step(self, batch):
-            seen.extend(batch.flatten().tolist())
-            return {"loss": self.model(batch).square().mean()}
-
-    model = torch.nn.Linear(1, 1)
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
-    trainer = (Recorder.add_on(*addons) if addons else Recorder)(
-        model, torch.device("cpu"), "train", optimizer, log_bar=False
-    )
-    loader = DataLoader(
-        TensorDataset(torch.zeros(4, 1)),
-        batch_size=2,
-        num_workers=1,
-        worker_init_fn=record_worker,
-        multiprocessing_context="spawn",
-    )
-    trainer.run(1, loader)
-    assert seen == [expected] * 4
-    assert loader.worker_init_fn is record_worker
+    assert code == 0 and "STOPPED received SIGINT True" in text, (code, text)
+    assert text.count("IGNORED True") == 2, text
 
 
 @pytest.mark.parametrize("position", [0, 1])
