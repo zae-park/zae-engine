@@ -2,11 +2,10 @@ from typing import Union, Tuple, List
 import numpy as np
 import torch
 
-from .iou import giou
 from .confusion import print_confusion_matrix
 from .count import f_beta_from_mat as f_beta_
 
-from zae_engine.operation import arg_nearest, RunLengthCodec, Run, RunList
+from zae_engine.operation import RunLengthCodec, Run, RunList
 
 
 class BijectiveMetrix:
@@ -15,6 +14,8 @@ class BijectiveMetrix:
 
     The surjective operation projects every run in prediction onto label and checks IoU.
     The injective projection is the opposite.
+
+    Runs of the same class with a gap of up to 5 samples count as one. Runs shorter than `th_run_length` are ignored.
 
     Parameters
     ----------
@@ -69,15 +70,13 @@ class BijectiveMetrix:
         assert len(prediction) > 0, "Prediction array is empty."
         assert len(label) > 0, "Label array is empty."
 
-        # Initialize RunLengthCodec
-        codec = RunLengthCodec(base_class=0, merge_closed=True, tol_merge=5)
+        # merge_closed of the codec would also merge different classes.
+        codec = RunLengthCodec(base_class=0, merge_closed=False)
         # Encode prediction and label
-        self.pred_run_list = codec.encode(prediction.tolist(), sense=th_run_length)
-        self.pred_run_list.all_runs = self.pred_run_list.filtered()
+        self.pred_run_list = self._encode(codec, prediction, th_run_length)
         self.pred_runs = self.pred_run_list.all_runs
         self.pred_array = np.array(codec.decode(self.pred_run_list))
-        self.label_run_list = codec.encode(label.tolist(), sense=th_run_length)
-        self.label_run_list.all_runs = self.label_run_list.filtered()
+        self.label_run_list = self._encode(codec, label, th_run_length)
         self.label_runs = self.label_run_list.all_runs
         self.label_array = np.array(codec.decode(self.label_run_list))
 
@@ -98,57 +97,48 @@ class BijectiveMetrix:
         self.injective_acc = self.injective_mat[1:, 1:].trace() / (self.injective_mat[1:, 1:].sum() + self.eps)
         self.surjective_acc = self.surjective_mat[1:, 1:].trace() / (self.surjective_mat[1:, 1:].sum() + self.eps)
 
+    @classmethod
+    def _encode(cls, codec: RunLengthCodec, sequence: Union[np.ndarray, torch.Tensor], sense: int) -> RunList:
+        """Return the runs of a sequence without short runs, and without short gaps in the same class."""
+        run_list = codec.encode(sequence.tolist(), sense=sense)
+        run_list.all_runs = cls._merge(run_list.all_runs)
+        # Runs that were separated by a short run are neighbors now.
+        run_list.all_runs = cls._merge(run_list.filtered())
+        return run_list
+
+    @staticmethod
+    def _merge(runs: List[Run], tolerance: int = 5) -> List[Run]:
+        merged = []
+        for run in runs:
+            previous = merged[-1] if merged else None
+            if previous and previous.value == run.value and run.start_index - previous.end_index - 1 <= tolerance:
+                merged[-1] = Run(previous.start_index, run.end_index, run.value)
+            else:
+                merged.append(run)
+        return merged
+
     def run_pairing(self) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """
-        Pair runs between prediction and label sequences.
+        Pair runs between prediction and label sequences whose IoU is above 0.5.
+
+        Runs of one sequence do not overlap, so each run has at most one such partner. The three results are therefore
+        equal.
 
         Returns
         -------
         Tuple[torch.Tensor, torch.Tensor, torch.Tensor]
             A tuple containing bijective, injective, and surjective run pairs.
         """
-        injective_run_pair = []
-        surjective_run_pair = []
-
+        pairs = []
         if self.label_runs and self.pred_runs:
-            pred_run_starts = torch.tensor([run.start_index for run in self.pred_runs])
-            label_run_starts = torch.tensor([run.start_index for run in self.label_runs])
-            for i_p, p_run in enumerate(self.pred_runs):
-                p_run_values = np.array([p_run.start_index, p_run.end_index, p_run.value])
-                i_nearest, _ = arg_nearest(label_run_starts, p_run.start_index)  # find nearest label run
-                l_run = self.label_runs[i_nearest]
-                l_run_values = np.array([l_run.start_index, l_run.end_index, l_run.value])
-                # end_index is the last sample of a run.
-                iou = giou(p_run_values[:-1] + [0, 1], l_run_values[:-1] + [0, 1])[0]
-                if iou > 0.5:
-                    injective_run_pair.append([i_p, i_nearest, p_run_values[-1], l_run_values[-1]])
-
-            for i_l, l_run in enumerate(self.label_runs):
-                l_run_values = np.array([l_run.start_index, l_run.end_index, l_run.value])
-                i_nearest, _ = arg_nearest(pred_run_starts, l_run.start_index)  # find nearest pred run
-                p_run = self.pred_runs[i_nearest]
-                p_run_values = np.array([p_run.start_index, p_run.end_index, p_run.value])
-                iou = giou(l_run_values[:-1] + [0, 1], p_run_values[:-1] + [0, 1])[0]
-                if iou > 0.5:
-                    surjective_run_pair.append([i_nearest, i_l, p_run_values[-1], l_run_values[-1]])
-
-        bijective_run_pair = [inj for inj in injective_run_pair if inj in surjective_run_pair]
-        injective_run_pair = (
-            torch.tensor(injective_run_pair, dtype=torch.int)
-            if injective_run_pair
-            else torch.empty((0, 4), dtype=torch.int)
-        )
-        surjective_run_pair = (
-            torch.tensor(surjective_run_pair, dtype=torch.int)
-            if surjective_run_pair
-            else torch.empty((0, 4), dtype=torch.int)
-        )
-        bijective_run_pair = (
-            torch.tensor(bijective_run_pair, dtype=torch.int)
-            if bijective_run_pair
-            else torch.empty((0, 4), dtype=torch.int)
-        )
-        return bijective_run_pair, injective_run_pair, surjective_run_pair
+            # end_index is the last sample of a run.
+            p_on, p_off, p_value = np.array([(r.start_index, r.end_index + 1, r.value) for r in self.pred_runs]).T
+            l_on, l_off, l_value = np.array([(r.start_index, r.end_index + 1, r.value) for r in self.label_runs]).T
+            intersection = (np.minimum.outer(p_off, l_off) - np.maximum.outer(p_on, l_on)).clip(min=0)
+            union = np.add.outer(p_off - p_on, l_off - l_on) - intersection
+            pairs = [(i, j, p_value[i], l_value[j]) for i, j in np.argwhere(2 * intersection > union)]
+        pairs = torch.tensor(np.array(pairs, dtype=np.int32).reshape(-1, 4))
+        return pairs, pairs.clone(), pairs.clone()
 
     def map_and_confusion(self, x_runs: List[Run], y_array: np.ndarray) -> np.ndarray:
         """

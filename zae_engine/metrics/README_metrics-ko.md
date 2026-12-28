@@ -52,7 +52,7 @@
 - **peak_signal_to_noise**: 피크 신호 대 잡음비(PSNR)를 계산합니다. PSNR은 신호의 피크 값과 잡음의 비율을 측정하는 데 사용됩니다.
   ```python
   from zae_engine.metrics import peak_signal_to_noise
-  psnr_value = peak_signal_to_noise(signal, noise)
+  psnr_value = peak_signal_to_noise(signal, noisy_signal)
   ```
 
 ## 요약

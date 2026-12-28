@@ -28,22 +28,22 @@ def cross_entropy(logit: torch.Tensor, y_hot: torch.Tensor, class_weights: Union
 
 def compute_gram_matrix(batch: torch.Tensor, reduce: bool = True) -> torch.Tensor:
     """
-    Compute the dot-product for all combinations of vectors in a batch (Gram matrix).
+    Compute the dot-product for all combinations of vectors in a batch (Gram matrix), after scaling them to length 1.
 
     Parameters
     ----------
     batch : torch.Tensor
         The input batch tensor with shape [Batch, N] where N is the length of each vector.
     reduce : bool, optional
-        If True, returns a matrix with dot-product values for each vector combination in the batch (Gram matrix).
-        If False, returns the average of the dot-product values.
+        If True (default), returns the average of the dot-product values.
+        If False, returns a matrix with dot-product values for each vector combination in the batch (Gram matrix).
 
     Returns
     -------
     torch.Tensor
-        If reduce is True, returns a tensor of shape [Batch, Batch] where each value represents
+        If reduce is True, returns a scalar tensor, the average of the dot-product values.
+        If reduce is False, returns a tensor of shape [Batch, Batch] where each value represents
         the dot-product between two vectors (Gram matrix).
-        If reduce is False, returns a tensor representing the average of the dot-product values.
     """
     norm = torch.norm(batch, dim=1, keepdim=True)
     normalized = batch / norm  # [batch, N]

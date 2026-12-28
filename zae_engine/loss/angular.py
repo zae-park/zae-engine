@@ -7,6 +7,8 @@ class ArcFaceLoss(nn.Module):
     """
     ArcFace loss for classification with angular margin.
 
+    The result are logits. Pass them to `torch.nn.functional.cross_entropy` with the same labels to get the loss.
+
     Parameters
     ----------
     in_features : int
@@ -21,7 +23,7 @@ class ArcFaceLoss(nn.Module):
     Methods
     -------
     forward(features, labels):
-        Forward pass to compute the ArcFace loss.
+        Forward pass to compute the logits.
 
     References
     ----------
@@ -39,7 +41,7 @@ class ArcFaceLoss(nn.Module):
 
     def forward(self, features: torch.Tensor, labels: torch.Tensor):
         """
-        Forward pass to compute the ArcFace loss.
+        Forward pass to compute the logits of the ArcFace loss.
 
         Parameters
         ----------
@@ -51,15 +53,16 @@ class ArcFaceLoss(nn.Module):
         Returns
         -------
         torch.Tensor
-            Computed ArcFace logits of shape (batch_size, out_features).
+            Computed ArcFace logits of shape (batch_size, out_features), in float32 at least.
         """
-        cosine = F.linear(F.normalize(features), F.normalize(self.weight))
-        theta = torch.acos(cosine.clamp(-1 + 1e-7, 1 - 1e-7))
-        target_logit = torch.cos(theta + self.m)
+        # In half precision the limits of the cosine round to 1, where acos has no finite gradient.
+        dtype = torch.promote_types(features.dtype, torch.float32)
+        with torch.autocast(features.device.type, enabled=False):
+            cosine = F.linear(F.normalize(features.to(dtype)), F.normalize(self.weight.to(dtype)))
+            theta = torch.acos(cosine.clamp(-1 + 1e-7, 1 - 1e-7))
+            target_logit = torch.cos(theta + self.m)
 
-        one_hot = torch.zeros_like(cosine)
-        one_hot.scatter_(1, labels.view(-1, 1).long(), 1)
+            one_hot = torch.zeros_like(cosine)
+            one_hot.scatter_(1, labels.view(-1, 1).long(), 1)
 
-        output = (one_hot * target_logit) + ((1.0 - one_hot) * cosine)
-        output *= self.s
-        return output
+            return self.s * ((one_hot * target_logit) + ((1.0 - one_hot) * cosine))

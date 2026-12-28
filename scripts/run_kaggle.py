@@ -124,7 +124,8 @@ def main(api, commit: str) -> int:
     with tempfile.TemporaryDirectory() as folder:
         write_kernel(Path(folder), user, commit)
         pushed = api.kernels_push(folder, str(RUN_LIMIT), "NvidiaTeslaT4")
-    if pushed.error and any(word in pushed.error.lower() for word in ("quota", "session count")):
+    error = (pushed.error or "").lower()
+    if ("gpu" in error and "quota" in error) or "session count" in error:
         return no_gpu(" ".join(pushed.error.split()))
     if pushed.error:
         print(f"Kaggle did not start the run: {pushed.error}")

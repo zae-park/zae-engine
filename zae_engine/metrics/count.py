@@ -29,7 +29,7 @@ def accuracy(
     Returns
     -------
     torch.Tensor
-        The accuracy of the predictions as a torch tensor.
+        The accuracy over all elements as a scalar torch tensor.
 
     Examples
     --------
@@ -43,7 +43,7 @@ def accuracy(
     tensor(0.7500)
     """
     correct = torch.eq(true, predict)
-    return sum(correct) / len(correct)
+    return correct.float().mean()
 
 
 class Acc:

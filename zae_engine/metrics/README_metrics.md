@@ -52,7 +52,7 @@ The `metrics` subpackage includes the following metrics:
 - **peak_signal_to_noise**: Calculates the Peak Signal-to-Noise Ratio (PSNR), which measures the ratio of peak signal power to background noise power.
   ```python
   from zae_engine.metrics import peak_signal_to_noise
-  psnr_value = peak_signal_to_noise(signal, noise)
+  psnr_value = peak_signal_to_noise(signal, noisy_signal)
   ```
 
 ## Summary

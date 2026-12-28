@@ -90,3 +90,15 @@ def test_training_on_collated_batches():
     assert len(history) == 60  # losses only, not the outputs
     assert sum(history[-4:]) < 0.5 * sum(history[:4])
     assert trainer.generate(2, 1, 16, 16)[0].isfinite().all()
+
+
+@pytest.mark.parametrize("intermediate", [0, 1, 3, 4, 7, 8])
+def test_number_of_intermediate_samples(intermediate):
+    class Zero(torch.nn.Linear):
+        def forward(self, x, t):
+            return torch.zeros_like(x)
+
+    trainer = trainer_of(Zero(1, 1), NoiseScheduler(timesteps=8))
+    assert len(trainer.generate(1, 1, 4, 4, intermediate=intermediate)[1]) == intermediate
+    with pytest.raises(ValueError, match="between 0 and 8"):
+        trainer.generate(1, 1, 4, 4, intermediate=9)

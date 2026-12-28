@@ -257,3 +257,31 @@ def test_layers_can_be_added():
         correction_map = {**DimConverter.correction_map, nn.Conv1d: Standardized}
 
     assert type(Extended(nn.Conv1d(1, 1, 3)).convert("1d -> 2d")) is Standardized
+
+
+def test_lazy_linear_does_not_prevent_the_conversion():
+    model = nn.Sequential(nn.Conv2d(1, 2, 3), nn.Flatten(), nn.LazyLinear(3))
+    assert DimConverter(model).convert("2d -> 1d", strict=True)(torch.rand(2, 1, 8)).shape == (2, 3)
+
+
+def test_lp_pool_with_one_size_per_axis():
+    new = DimConverter(nn.LPPool2d(2, (3, 2))).convert("2d -> 1d")
+    x = torch.rand(1, 1, 9)
+    assert torch.equal(new(x), nn.LPPool1d(2, 3)(x))
+
+
+def test_hooks_that_use_the_layer_get_the_new_one():
+    layer = nn.Conv2d(1, 1, 3)
+    seen = []
+    layer.register_load_state_dict_pre_hook(lambda module, *args: seen.append(module))
+    new = DimConverter(layer).convert("2d -> 1d")
+    new.load_state_dict(new.state_dict())
+    assert len(seen) == 1 and seen[0] is new
+
+
+@pytest.mark.parametrize("weights", [None, "sum"])
+def test_additional_buffers_are_reported(weights):
+    layer = nn.Conv2d(1, 1, 3)
+    layer.register_buffer("mask", torch.ones(1))
+    with pytest.raises(ValueError, match="additional buffers: mask"):
+        DimConverter(layer).convert("2d -> 1d", weights=weights, strict=True)

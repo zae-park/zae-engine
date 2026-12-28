@@ -1,5 +1,6 @@
 import atexit
 import os
+import time
 from datetime import timedelta
 from typing import Any, Dict, Optional, Type
 
@@ -14,6 +15,15 @@ from .._lifecycle import AddOnSpec, RunState
 from .core import AddOnBase
 from .signal_handler import SignalHandlerAddon
 from .._trainer import T
+
+
+def _leave_processes() -> None:
+    """Close the process group before Python ends."""
+    if dist.is_initialized():
+        dist.destroy_process_group()
+    # A thread of Gloo may still release the tensors of the last operation, for which it needs the interpreter. Without
+    # this pause, Python could end first, and the process would abort after a complete run.
+    time.sleep(0.1)
 
 
 class MultiGPUAddon(AddOnBase):
@@ -254,7 +264,7 @@ class MultiGPUAddon(AddOnBase):
                 if not dist.is_initialized():
                     # Kept until the process ends, because torchrun's store does not support a second start.
                     self._init_process_group()
-                    atexit.register(lambda: dist.is_initialized() and dist.destroy_process_group())
+                    atexit.register(_leave_processes)
 
             # Every process
 
@@ -372,7 +382,7 @@ class MultiGPUAddon(AddOnBase):
                     yield from super()._batches(loader, state)
                     return
                 distributed.renew_order(loader, coordinator, self.progress_checker.completed_epochs)
-                iterator, count, size = iter(loader), 0, len(loader)
+                iterator, count, size = self._start_iterator(loader), 0, len(loader)
                 while True:
                     batch = None
                     if count >= size:

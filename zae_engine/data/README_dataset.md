@@ -67,10 +67,10 @@ In addition to `CollateBase`, the `data/collate` module provides several preproc
 
 - **UnifiedChunker**: Splits input data into chunks based on its dimensionality, supporting both 1D and 2D tensors. Useful for sequence data that needs to be divided into smaller segments.
 - **Chunk**: Reshapes tensors within a batch for specific chunk sizes.
-- **HotEncoder**: Converts labels into one-hot encoded format for easier classification tasks.
+- **HotEncoder**: Converts labels into one-hot encoded format for easier classification tasks. The result is `y_hot`. Add it to `y_key` of `CollateBase`, or it stays a list.
 - **SignalFilter**: Applies signal filtering (e.g., bandpass, lowpass) to the data, which is useful for preprocessing time-series or sensor data.
 - **Spliter**: Splits signals within a batch with optional overlapping segments, helpful for creating overlapping sequences.
-- **SignalScaler**: Scales signal data using MinMaxScaler to normalize values, ensuring consistent data ranges.
+- **SignalScaler**: Scales each signal to values from 0 to 1.
 
 #### Example of Using Preprocessing Functions
 ```python
@@ -80,7 +80,7 @@ from zae_engine.data.collate import CollateBase, HotEncoder, SignalFilter
 encoder = HotEncoder(n_cls=10)
 filter_fn = SignalFilter(fs=100.0, method='bandpass', lowcut=0.5, highcut=30.0)
 
-collator = CollateBase(functions=[encoder, filter_fn])
+collator = CollateBase(y_key=["y", "y_hot"], aux_key=[], functions=[encoder, filter_fn])
 
 # DataLoader with custom collator
 loader = DataLoader(dataset, batch_size=32, collate_fn=collator)

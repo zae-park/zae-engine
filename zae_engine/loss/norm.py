@@ -17,7 +17,10 @@ def mse(true: torch.Tensor, predict: torch.Tensor):
     torch.Tensor
         The mean squared error, with a gradient. `zae_engine.metrics.mse` returns a float instead.
     """
-    difference = torch.as_tensor(true) - torch.as_tensor(predict)
+    true, predict = torch.as_tensor(true), torch.as_tensor(predict)
+    if not torch.is_floating_point(true) and not torch.is_floating_point(predict):
+        true, predict = true.long(), predict.long()  # unsigned types cannot hold negative differences
+    difference = true - predict
     if not torch.is_floating_point(difference):
         difference = difference.float()
     return (difference**2).mean()

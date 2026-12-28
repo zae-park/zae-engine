@@ -52,8 +52,10 @@ def soft_miou(prob: torch.Tensor, true: torch.Tensor) -> torch.Tensor:
             f"Expected probabilities (batch, classes, ...) and labels (batch, ...), but received {tuple(prob.shape)} "
             f"and {tuple(true.shape)}."
         )
-    hot = torch.nn.functional.one_hot(true.long(), prob.shape[1]).movedim(-1, 1).to(prob.dtype)
-    prob, hot = (t.reshape(*prob.shape[:2], -1) for t in (prob, hot))
+    hot = torch.nn.functional.one_hot(true.long(), prob.shape[1]).movedim(-1, 1)
+    # Sums over many values exceed the range of half precision.
+    prob = prob.to(torch.promote_types(prob.dtype, torch.float32))
+    prob, hot = (t.reshape(*prob.shape[:2], -1) for t in (prob, hot.to(prob.dtype)))
     intersection = (prob * hot).sum(-1)
     union = (prob + hot).sum(-1) - intersection
     present = hot.sum(-1) > 0

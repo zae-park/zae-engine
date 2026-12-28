@@ -14,13 +14,15 @@ The `loss` subpackage consists of the following loss functions:
 - **compute\_gram\_matrix**: Computes the Gram matrix for a batch of vectors. This is useful for style transfer or regularization purposes.
   ```python
   from zae_engine.loss import compute_gram_matrix
-  gram_matrix = compute_gram_matrix(batch)
+  gram_matrix = compute_gram_matrix(batch, reduce=False)
+  mean = compute_gram_matrix(batch)  # the average of the matrix
   ```
 - **ArcFaceLoss**: Implements ArcFace loss, which introduces an angular margin to improve the discriminative power of classification models. It is particularly useful in face recognition tasks.
   ```python
   from zae_engine.loss import ArcFaceLoss
   loss_fn = ArcFaceLoss(in_features=512, out_features=10)
-  loss = loss_fn(features, labels)
+  logits = loss_fn(features, labels)
+  loss = torch.nn.functional.cross_entropy(logits, labels)
   ```
   - **Parameters**: `in_features`, `out_features`, `s` (norm of input), `m` (margin).
   - This loss function is based on the paper "ArcFace: Additive Angular Margin Loss for Deep Face Recognition" by Jiankang Deng et al.

@@ -295,7 +295,7 @@ LOCK_SCRIPT = """
 import multiprocessing.synchronize as sync, os, signal, sys, torch
 from torch.utils.data import DataLoader, Dataset, get_worker_info
 from zae_engine.trainer import Trainer
-from zae_engine.trainer.addons import SignalHandlerAddon
+from zae_engine.trainer.addons import MultiGPUAddon, SignalHandlerAddon
 
 class Data(Dataset):
     def __len__(self):
@@ -315,7 +315,8 @@ class Data(Dataset):
         return torch.ones(1)
 
 def own_init(worker_id):
-    print("IGNORED", signal.getsignal(signal.SIGINT) is signal.SIG_IGN, flush=True)
+    # One call, so that lines of two workers do not mix.
+    os.write(1, f"IGNORED {signal.getsignal(signal.SIGINT) is signal.SIG_IGN}\\n".encode())
 
 class Task(Trainer):
     def train_step(self, batch):
@@ -325,8 +326,15 @@ class Task(Trainer):
 if __name__ == "__main__":
     signal.signal(signal.SIGINT, signal.default_int_handler)
     model = torch.nn.Linear(1, 1)
-    trainer = Task.add_on(SignalHandlerAddon)(
-        model, torch.device("cpu"), "train", torch.optim.SGD(model.parameters(), lr=0.1), log_bar=False
+    distributed = sys.argv[2] == "distributed"
+    addons = (SignalHandlerAddon, MultiGPUAddon) if distributed else (SignalHandlerAddon,)
+    cpu = torch.device("cpu")
+    trainer = Task.add_on(*addons)(
+        model,
+        [cpu, cpu] if distributed else cpu,
+        "train",
+        torch.optim.SGD(model.parameters(), lr=0.1),
+        log_bar=False,
     )
     loader = DataLoader(
         Data(), batch_size=4, num_workers=2, multiprocessing_context=sys.argv[1], worker_init_fn=own_init
@@ -337,8 +345,10 @@ if __name__ == "__main__":
 
 
 @pytest.mark.skipif(os.name == "nt", reason="needs process groups")
-@pytest.mark.parametrize("context", ["fork", "spawn", "forkserver"])
-def test_signal_while_a_worker_holds_a_shared_lock(tmp_path, context):
+@pytest.mark.parametrize(
+    "context, strategy", [("fork", "single"), ("spawn", "single"), ("forkserver", "single"), ("spawn", "distributed")]
+)
+def test_signal_while_a_worker_holds_a_shared_lock(tmp_path, context, strategy):
     """The main process waited without end for a lock of a worker that Ctrl+C had ended."""
     import zae_engine
 
@@ -346,7 +356,7 @@ def test_signal_while_a_worker_holds_a_shared_lock(tmp_path, context):
     script.write_text(LOCK_SCRIPT)
     with open(tmp_path / "output", "w+") as output:
         process = subprocess.Popen(
-            [sys.executable, str(script), context],
+            [sys.executable, str(script), context, strategy],
             stdout=output,
             stderr=subprocess.STDOUT,
             env={**os.environ, "PYTHONPATH": str(Path(zae_engine.__file__).parents[1])},

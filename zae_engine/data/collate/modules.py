@@ -3,7 +3,6 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 from scipy import signal
-from sklearn.preprocessing import MinMaxScaler
 import logging
 
 logger = logging.getLogger(__name__)
@@ -35,8 +34,9 @@ class UnifiedChunker:
         ----------
         batch : Dict[str, Any]
             - 'x': torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length)
-            - 'y': Optional[torch.Tensor]. Labels of the shape of x are split like x. Labels of shape (batch_size, ...)
-              are repeated for each chunk of their sample.
+            - 'y': Optional[torch.Tensor]. Labels of the shape of x are split like x. Other labels are repeated for each
+              chunk of their sample. For a batch, their shape is (batch_size, ...). For a single signal, they may have
+              a batch axis of size 1.
             - 'fn': Optional[Any]. Repeated for each chunk. A list has one item per sample.
 
         Returns
@@ -140,12 +140,8 @@ class UnifiedChunker:
             Array of chunks. Shape: (num_chunks, chunk_size)
         """
         step = chunk_size - overlap
-        num_chunks = (len(data) - overlap) // step
-        if (len(data) - overlap) % step != 0:
-            num_chunks += 1  # Add an extra chunk for remaining data
-
         chunks = []
-        for i in range(num_chunks):
+        for i in range(self._get_num_chunks(len(data))):
             start = i * step
             end = start + chunk_size
             chunk = data[start:end]
@@ -154,7 +150,7 @@ class UnifiedChunker:
                 pad_width = chunk_size - len(chunk)
                 chunk = np.pad(chunk, (0, pad_width), mode="edge")
             chunks.append(chunk)
-        return np.array(chunks)
+        return np.array(chunks, dtype=data.dtype).reshape(-1, chunk_size)
 
     def _process_y(self, y: torch.Tensor, x_shape: torch.Size) -> torch.Tensor:
         """
@@ -163,7 +159,7 @@ class UnifiedChunker:
         Parameters
         ----------
         y : torch.Tensor
-            Original 'y' values. Shape: (batch_size, ...) or the shape of 'x'.
+            Original 'y' values. Shape: (batch_size, ...) or the shape of 'x', and any shape for a single signal.
         x_shape : torch.Size
             Shape of 'x' before the split.
 
@@ -172,10 +168,10 @@ class UnifiedChunker:
         torch.Tensor
             Processed 'y' values, with one row for each chunk.
         """
-        if len(x_shape) == 1:
-            return self._split_1d(y)
         if y.shape == x_shape:
-            return self._split_2d(y)
+            return self._split_1d(y) if len(x_shape) == 1 else self._split_2d(y)
+        if len(x_shape) == 1 and (y.dim() == 0 or y.shape[0] != 1):
+            y = y.unsqueeze(0)  # the label of the only sample
         return y.repeat_interleave(self._get_num_chunks(x_shape[-1]), dim=0)
 
     def _process_fn(self, fn: Any, x_shape: torch.Size) -> list:
@@ -213,10 +209,10 @@ class UnifiedChunker:
             Number of chunks.
         """
         step = self.chunk_size - self.overlap
-        num_chunks = (length - self.overlap) // step
-        if (length - self.overlap) % step != 0:
-            num_chunks += 1
-        return num_chunks
+        if length == 0:
+            return 0
+        # Signals that are not longer than the overlap get one padded chunk.
+        return max(1, -(-(length - self.overlap) // step))
 
 
 class Chunk:
@@ -231,7 +227,7 @@ class Chunk:
     Expected Input Shapes
     ---------------------
     batch: Dict[str, Any]
-        - 'x': torch.Tensor of shape (batch_size, n * some_integer)
+        - 'x': torch.Tensor of shape (..., length). Values after the last multiple of n are dropped.
 
     Methods
     -------
@@ -256,7 +252,7 @@ class Chunk:
 
         modulo = x.shape[-1] % self.n
         if modulo != 0:
-            x = x[:, :-modulo]
+            x = x[..., :-modulo]
         x = x.reshape(-1, self.n)
 
         batch["x"] = x
@@ -270,12 +266,14 @@ class HotEncoder:
     Parameters
     ----------
     n_cls : int
-        Number of classes for one-hot encoding.
+        Number of classes for one-hot encoding. Labels have to be between 0 and n_cls - 1.
 
     Expected Input Shapes
     ---------------------
     batch: Dict[str, Any]
         - 'y': torch.Tensor of shape (batch_size,) or (batch_size, ...)
+
+    The result is added as 'y_hot'. Inside of CollateBase, add 'y_hot' to y_key, or it stays a list of tensors.
 
     Methods
     -------
@@ -294,11 +292,9 @@ class HotEncoder:
 
         y = batch["y"]
 
-        if y.dim() == 1:
-            batch["y_hot"] = torch.eye(self.n_cls, device=y.device)[y.long()]
-        else:
-            # Apply one-hot encoding to the last dimension if y is multi-dimensional
-            batch["y_hot"] = torch.eye(self.n_cls, device=y.device)[y.long()]
+        if y.numel() and not 0 <= y.min() <= y.max() < self.n_cls:
+            raise IndexError(f"Labels from {y.min().item()} to {y.max().item()} do not fit into {self.n_cls} classes.")
+        batch["y_hot"] = torch.eye(self.n_cls, device=y.device)[y.long()]
 
         return batch
 
@@ -324,6 +320,9 @@ class SignalFilter:
     ---------------------
     batch: Dict[str, Any]
         - 'x': torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length)
+
+    Each signal is filtered on its own. The shape stays the same, except that a single signal of shape
+    (sequence_length,) gets a channel axis, (1, sequence_length).
 
     Methods
     -------
@@ -351,7 +350,8 @@ class SignalFilter:
             raise ValueError("'x' tensor must have at least 1 dimension.")
 
         nyq = self.fs / 2
-        x_np = x.squeeze().cpu().numpy()
+        x_np = np.atleast_2d(x.cpu().numpy())
+        length = x_np.shape[-1]
 
         if self.method == "bandpass":
             if self.lowcut is None or self.highcut is None:
@@ -376,15 +376,15 @@ class SignalFilter:
 
         # Apply filter with padding to minimize edge effects
         try:
-            x_filtered = signal.filtfilt(b, a, np.concatenate([x_np] * 3), method="gust")
+            x_filtered = signal.filtfilt(b, a, np.concatenate([x_np] * 3, axis=-1), axis=-1, method="gust")
             # Remove padding
-            x_filtered = x_filtered[len(x_np) : 2 * len(x_np)]
+            x_filtered = x_filtered[..., length : 2 * length]
         except Exception as e:
             logger.error(f"Error during filtering: {e}")
             raise TypeError(f"Error during filtering: {e}") from e
 
         # Convert back to torch.Tensor and preserve device
-        batch["x"] = torch.tensor(x_filtered.copy(), dtype=torch.float32).unsqueeze(0).to(x.device)
+        batch["x"] = torch.tensor(x_filtered.copy(), dtype=torch.float32, device=x.device)
 
         return batch
 
@@ -443,15 +443,17 @@ class Spliter:
         # Unfold to create chunks
         splited = raw_data.unfold(dimension=0, size=self.chunk_size, step=step)
 
-        # Update 'x' with splitted chunks
-        batch["x"] = splited
+        # Update 'x' with splitted chunks, which do not share memory with each other or the input
+        batch["x"] = splited.clone()
 
         return batch
 
 
 class SignalScaler:
     """
-    Class for scaling signals within a batch using MinMaxScaler.
+    Class for scaling each signal within a batch to values from 0 to 1.
+
+    Constant signals become 0.
 
     Parameters
     ----------
@@ -460,16 +462,13 @@ class SignalScaler:
     Expected Input Shapes
     ---------------------
     batch: Dict[str, Any]
-        - 'x': torch.Tensor of shape (features,) or (batch_size, features)
+        - 'x': torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length). It keeps its shape.
 
     Methods
     -------
     __call__(batch: Dict[str, Any]) -> Dict[str, Any]:
         Applies MinMax scaling to the signals in the batch.
     """
-
-    def __init__(self):
-        self.scaler = MinMaxScaler()
 
     def __call__(self, batch: Dict[str, Any]) -> Dict[str, Any]:
         if "x" not in batch:
@@ -480,24 +479,13 @@ class SignalScaler:
         if not isinstance(x, torch.Tensor):
             raise TypeError("'x' must be a torch.Tensor.")
 
-        # Convert to numpy for scaling
-        x_np = x.cpu().numpy()
-
-        # Ensure x has at least 2 dimensions for scaler
-        if x_np.ndim == 1:
-            x_np = x_np.reshape(-1, 1)
-        elif x_np.ndim > 2:
+        if not 1 <= x.dim() <= 2:
             raise ValueError("'x' tensor must have 1 or 2 dimensions.")
 
-        # Fit and transform
-        self.scaler.fit(x_np)
-        x_scaled = self.scaler.transform(x_np)
-
-        # If original input was 1D, flatten the scaled array
-        if x_np.shape[1] == 1:
-            x_scaled = x_scaled.flatten()
-
-        # Convert back to torch.Tensor and preserve device
-        batch["x"] = torch.tensor(x_scaled, dtype=torch.float32, device=x.device)
+        if x.numel():
+            x = x.double()
+            low, high = x.amin(-1, keepdim=True), x.amax(-1, keepdim=True)
+            x = (x - low) / torch.where(high > low, high - low, 1)
+        batch["x"] = x.float()
 
         return batch

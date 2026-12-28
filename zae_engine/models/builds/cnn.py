@@ -103,6 +103,8 @@ class CNNBase(nn.Module):
         for m in self.modules():
             if isinstance(m, blk.Bottleneck) and m.norm3.weight is not None:
                 nn.init.constant_(m.norm3.weight, 0)  # type: ignore[arg-type]
+            elif isinstance(m, blk.UNetBlock):
+                continue  # without a shortcut, its output would be 0
             elif isinstance(m, blk.BasicBlock) and m.norm2.weight is not None:
                 nn.init.constant_(m.norm2.weight, 0)  # type: ignore[arg-type]
 
@@ -125,7 +127,8 @@ class CNNBase(nn.Module):
             # Training mode would change the statistics of the normalization layers.
             self.eval()
             with torch.no_grad():
-                return self.forward(torch.zeros(input_size, device=self.fc.weight.device)).shape
+                parameter = next(self.parameters(), torch.empty(0))
+                return self.forward(torch.zeros(input_size, device=parameter.device, dtype=parameter.dtype)).shape
         finally:
             for module, mode in training.items():
                 module.training = mode

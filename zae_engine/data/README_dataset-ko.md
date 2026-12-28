@@ -67,10 +67,10 @@ loader = DataLoader(dataset, batch_size=32, collate_fn=collator)
 
 - **UnifiedChunker**: 입력 데이터를 차원에 따라 청크로 분할하며, 1D 및 2D 텐서를 모두 지원합니다. 시퀀스 데이터를 작은 조각으로 나누어야 할 때 유용합니다.
 - **Chunk**: 배치 내 텐서를 특정 청크 크기로 재구성합니다.
-- **HotEncoder**: 레이블을 원-핫 인코딩 형식으로 변환하여 분류 작업을 쉽게 수행할 수 있습니다.
+- **HotEncoder**: 레이블을 원-핫 인코딩 형식으로 변환하여 분류 작업을 쉽게 수행할 수 있습니다. 결과는 `y_hot`이며, `CollateBase`의 `y_key`에 넣지 않으면 리스트로 남습니다.
 - **SignalFilter**: 신호 데이터를 필터링(예: 밴드패스, 로우패스)하여 시계열 또는 센서 데이터 전처리에 유용합니다.
 - **Spliter**: 배치 내 신호를 중첩된 세그먼트로 분할하여 겹쳐진 시퀀스를 생성합니다.
-- **SignalScaler**: MinMaxScaler를 사용하여 신호 데이터를 스케일링하고, 값의 범위를 일관되게 유지합니다.
+- **SignalScaler**: 신호마다 값을 0~1로 조정합니다.
 
 #### 전처리 함수 사용 예시
 ```python
@@ -80,7 +80,7 @@ from zae_engine.data.collate import CollateBase, HotEncoder, SignalFilter
 encoder = HotEncoder(n_cls=10)
 filter_fn = SignalFilter(fs=100.0, method='bandpass', lowcut=0.5, highcut=30.0)
 
-collator = CollateBase(functions=[encoder, filter_fn])
+collator = CollateBase(y_key=["y", "y_hot"], aux_key=[], functions=[encoder, filter_fn])
 
 # 사용자 정의 collator와 DataLoader 사용
 loader = DataLoader(dataset, batch_size=32, collate_fn=collator)

@@ -14,13 +14,15 @@
 - **compute_gram_matrix**: 벡터 배치의 Gram 행렬을 계산합니다. 스타일 전이 또는 정규화 목적으로 사용할 수 있습니다.
   ```python
   from zae_engine.loss import compute_gram_matrix
-  gram_matrix = compute_gram_matrix(batch)
+  gram_matrix = compute_gram_matrix(batch, reduce=False)
+  mean = compute_gram_matrix(batch)  # 행렬의 평균
   ```
 - **ArcFaceLoss**: ArcFace 손실을 구현하며, 각도 마진을 도입하여 분류 모델의 변별력을 향상시킵니다. 특히 얼굴 인식 작업에 유용합니다.
   ```python
   from zae_engine.loss import ArcFaceLoss
   loss_fn = ArcFaceLoss(in_features=512, out_features=10)
-  loss = loss_fn(features, labels)
+  logits = loss_fn(features, labels)
+  loss = torch.nn.functional.cross_entropy(logits, labels)
   ```
   - **매개변수**: `in_features`, `out_features`, `s` (입력의 노름), `m` (마진).
   - 이 손실 함수는 Jiankang Deng 등이 저술한 "ArcFace: Additive Angular Margin Loss for Deep Face Recognition" 논문을 기반으로 합니다.

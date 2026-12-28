@@ -29,17 +29,22 @@ class SE1d(nn.Module):
            https://arxiv.org/abs/1709.01507
     """
 
-    def __init__(self, ch_in: int, reduction: int = 8, bias: bool = False, *args, max_pool: bool = False, **kwargs):
+    def __init__(self, ch_in: int, reduction: int = 8, bias: bool = False, *, max_pool: bool = False):
         super(SE1d, self).__init__()
         self.reduction = reduction
         self.relu = nn.ReLU()
         self.sigmoid = nn.Sigmoid()
 
-        assert ch_in % reduction == 0, f'Received invalid arguments. The "reduction" must be a divisor of "B".'
+        assert ch_in % reduction == 0, f"reduction ({reduction}) must be a divisor of ch_in ({ch_in})."
         self.pool = nn.AdaptiveAvgPool1d(1)
         self.max_pool = nn.AdaptiveMaxPool1d(1) if max_pool else None
         self.fc = nn.Conv1d(ch_in, ch_in // reduction, kernel_size=(1,), bias=bias)
         self.fc2 = nn.Conv1d(ch_in // reduction, ch_in, kernel_size=(1,), bias=bias)
+
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if not hasattr(self, "max_pool"):  # pickled by release 0.8.0
+            self.max_pool = None
 
     def channel_wise(self, x):
         vec = self.fc2(self.relu(self.fc(self.pool(x))))
@@ -90,10 +95,9 @@ class CBAM1d(nn.Module):
         reduction: int = 8,
         bias: bool = False,
         conv_pool: bool = False,
-        *args,
+        *,
         max_pool: bool = False,
         spatial_norm: bool = False,
-        **kwargs,
     ):
         super(CBAM1d, self).__init__()
         self.kernel_size = kernel_size
@@ -110,6 +114,11 @@ class CBAM1d(nn.Module):
             padding=(kernel_size - 1) // 2,
         )
         self.norm = nn.BatchNorm1d(1, momentum=0.01) if spatial_norm else None
+
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if not hasattr(self, "norm"):  # pickled by release 0.8.0
+            self.norm = None
 
     def spatial_wise(self, x: torch.Tensor):
         if self.conv_pool:

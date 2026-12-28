@@ -48,7 +48,7 @@ With the same weights, these models give the same output as the reference. The t
 | Bottleneck with `groups` | The 3x3 convolution has `ch_out * groups` channels. This is not the width of ResNeXt |
 | U-Net from AutoEncoder | Convolutions are padded and normalized, so the output has the size of the input |
 | SE-ResNet, CBAM-ResNet | By default, attention follows the whole residual block, and the reduction is 8. `seresnet50(reduction=16, placement="residual")` follows the paper of SE-ResNet |
-| CBAM1d, CBAM-ResNet | By default, channel attention uses the average only. The paper adds the maximum: `max_pool=True`. The code of the authors also normalizes the spatial attention: `spatial_norm=True`. `cbamresnet50(reduction=16, placement="residual", max_pool=True, spatial_norm=True)` follows this code |
+| CBAM1d, CBAM-ResNet | By default, channel attention uses the average only. The paper adds the maximum: `max_pool=True`. The code of the authors also normalizes the spatial attention: `spatial_norm=True`. `cbamresnet50(reduction=16, placement="residual", max_pool=True, spatial_norm=True)` computes the same as this code. The initial weights may differ, because they were not compared |
 | NestedUNet with its defaults | 65.3 million parameters instead of 44.0 million, and other channels, dilation, pooling, upsampling and side outputs. For the model of the paper, use [u2net](../api/models/u2net) |
 | TransformerBase | Embeddings are not scaled by the square root of `d_model` |
 | Inv1d | Uses maximum instead of average pooling for strides, and normalizes after the ReLU |

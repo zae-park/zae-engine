@@ -6,7 +6,6 @@ import torch
 
 from ..utils.decorators import np2torch, torch2np
 
-
 EPS = torch.finfo(torch.float32).eps
 
 
@@ -35,6 +34,9 @@ def rms(signal: Union[np.ndarray, torch.Tensor]) -> float:
     >>> rms(signal)
     3.3166247901916504
     """
+    floating = torch.is_floating_point(signal) if isinstance(signal, torch.Tensor) else signal.dtype.kind in "fc"
+    if not floating:  # squares exceed the range of small integer types
+        signal = signal.double() if isinstance(signal, torch.Tensor) else signal.astype(np.float64)
     return ((signal**2).mean() ** 0.5).item()
 
 
@@ -68,7 +70,12 @@ def mse(signal1: Union[np.ndarray, torch.Tensor], signal2: Union[np.ndarray, tor
     >>> mse(signal1, signal2)
     0.20000000298023224
     """
-    return ((signal1 - signal2) ** 2).mean().item()
+    if not torch.is_floating_point(signal1) and not torch.is_floating_point(signal2):
+        signal1, signal2 = signal1.long(), signal2.long()  # unsigned types cannot hold negative differences
+    difference = signal1 - signal2
+    if not torch.is_floating_point(difference):
+        difference = difference.float()
+    return (difference**2).mean().item()
 
 
 @np2torch(torch.float)
@@ -115,7 +122,7 @@ def peak_signal_to_noise(
     """
     Compute the peak signal-to-noise ratio (PSNR).
 
-    This function calculates the PSNR, which is a measure of the ratio of the peak signal power to the power of background noise.
+    This function calculates the PSNR, which is a measure of the ratio of the peak signal power to the mean squared difference of both inputs.
     If peak is not given, the maximum value in the signal is used as the peak value.
 
     Parameters
@@ -123,7 +130,8 @@ def peak_signal_to_noise(
     signal : Union[torch.Tensor, np.ndarray]
         The input signal, either as a torch tensor or a numpy array.
     noise : Union[torch.Tensor, np.ndarray]
-        The noise signal, either as a torch tensor or a numpy array.
+        The noisy or reconstructed signal to compare with, either as a torch tensor or a numpy array. It is not the
+        noise alone, as in `signal_to_noise`.
     peak : Union[bool, int, float], optional
         The peak value to be used in the calculation. If not provided, the maximum value in the signal is used.
 
@@ -135,15 +143,15 @@ def peak_signal_to_noise(
     Examples
     --------
     >>> signal = np.array([1, 2, 3, 4, 5])
-    >>> noise = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
-    >>> peak_signal_to_noise(signal, noise)
-    24.0824
+    >>> noisy = np.array([1.5, 2.5, 3.5, 4.5, 5.5])
+    >>> round(peak_signal_to_noise(signal, noisy), 4)
+    20.0
     >>> signal = torch.tensor([1, 2, 3, 4, 5], dtype=torch.float)
-    >>> noise = torch.tensor([0.1, 0.2, 0.3, 0.4, 0.5], dtype=torch.float)
-    >>> peak_signal_to_noise(signal, noise)
-    24.0824
-    >>> peak_signal_to_noise(signal, noise, peak=5)
-    24.0824
+    >>> noisy = torch.tensor([1.5, 2.5, 3.5, 4.5, 5.5], dtype=torch.float)
+    >>> round(peak_signal_to_noise(signal, noisy), 4)
+    20.0
+    >>> round(peak_signal_to_noise(signal, noisy, peak=10), 4)
+    26.0206
     """
     if not peak:
         peak = signal.max()

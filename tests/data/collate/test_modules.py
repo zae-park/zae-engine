@@ -498,7 +498,7 @@ class TestSignalScaler(unittest.TestCase):
         }
         processed_batch = scaler(batch)
 
-        expected_scaled = torch.tensor([[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]], dtype=torch.float32)
+        expected_scaled = torch.tensor([[0.0, 1.0], [0.0, 1.0], [0.0, 1.0]], dtype=torch.float32)  # per signal
         self.assertTrue(torch.allclose(processed_batch["x"], expected_scaled, atol=1e-4))
 
     def test_signal_scaler_missing_x_key(self):

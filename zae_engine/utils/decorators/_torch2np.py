@@ -65,11 +65,14 @@ def torch2np(dtype: Optional[np.dtype] = None, *keys: str, n: Optional[int] = No
                     if isinstance(modified_args[i], torch.Tensor):
                         modified_args[i] = tensor_to_numpy(modified_args[i], dtype)
 
-            # Otherwise, convert all positional arguments that are tensors
+            # Otherwise, convert all arguments that are tensors
             else:
                 for i in range(offset, len(modified_args)):
                     if isinstance(modified_args[i], torch.Tensor):
                         modified_args[i] = tensor_to_numpy(modified_args[i], dtype)
+                for key, value in kwargs.items():
+                    if isinstance(value, torch.Tensor):
+                        kwargs[key] = tensor_to_numpy(value, dtype)
 
             # Convert keyword arguments if they are specified in keys and are torch tensors
             for key in keys:

@@ -1,3 +1,22 @@
+# Fixes of the independent review for 0.9.0 (2026-12-28)
+
+Branch: fix/independent-review-0.9.0, started from dev `0b8ed88e`. Checks: installed wheel 1147 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: 654 model, metric and data tests and 321 add-on tests passed. Docs build passed. Three independent reviewers read all changes since 0.8.0 and related older code. All 12 main findings and the less urgent ones are fixed or documented. The [migration guide](../source/en/guide/migration.md) lists the changes for users.
+
+- Trainer: the Ctrl+C fix did not cover MultiGPUAddon, because it creates its own iterator. Both use `_start_iterator` now. The test that stops a run while a worker holds the lock covers this combination, and times out without the fix.
+- DimConverter: LazyLinear, LPPool with a tuple, hooks bound to the old layer, and additional buffers. The documentation of the policies names both exceptions.
+- Models: attention that ends with an activation, rotary positions in half precision, `get_output_shape` without a classifier, `batch_first` in partial factories, zero_initializer with UNetBlock. Models that 0.8.0 pickled as a whole run again.
+- Metrics, losses and data: see the migration guide. The test of SignalScaler for 2-D input expected the defect, scaling across the batch, and has other expected values now.
+- Compatibility kept: SignalFilter still returns (1, length) for a signal of shape (length,). `RunLengthCodec(merge_closed=True)` still merges different classes, because its tests define this. BijectiveMetrix merges on its own instead.
+- Layer factories with **kwargs get a warning if their layers are not batch first. Passing batch_first to them could break factories that already set it.
+- Only documented: BatchNorm1d after Linear in DimConverter, u2net in 1d, and initial weights of CBAM.
+- Found by the checks: started with torchrun on CPUs, a process sometimes aborted (SIGABRT) after a complete run. A Gloo thread released the tensors of its last operation while Python ended, as a core dump shows. The dev code did so too. In total 9 of 200 repetitions failed without the fix, a pause of 0.1 seconds after the process group is closed, and 0 of 120 with it.
+- The new tests were also run against the code before the fixes, where 53 of them failed.
+- No GPU run. Published sources of U2-Net and CBAM were not compared.
+
+Next: merge to dev after approval. Then version and release of 0.9.0, or DynOPool.
+
+---
+
 # Hang after Ctrl+C (2026-12-28)
 
 Branch: fix/ctrl-c-worker-hang, started from dev `f4089ea4`. Merged to dev on 2026-12-28. Checks of `1b3ae12d`: installed wheel 1087 passed, 83 skipped, 1 deselected, 87% coverage. Signal tests on PyTorch 2.16 and CI passed.

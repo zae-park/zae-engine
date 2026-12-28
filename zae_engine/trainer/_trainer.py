@@ -355,6 +355,13 @@ class Trainer(ABC):
             self._stop_reason = self._run_state.stop_reason
             self._run_state = outer
 
+    def _start_iterator(self, loader):
+        """Create the iterator of a loader, and with it the loader workers, as the installed add-ons need them."""
+        with ExitStack() as stack:
+            for _, addon in self._lifecycle_addons:
+                stack.enter_context(addon._starting_workers(loader))
+            return iter(loader)
+
     def _batches(self, loader, state: Optional[RunState]):
         """
         Yield the position and content of nonempty batches until the data ends or the run is stopped.
@@ -362,10 +369,7 @@ class Trainer(ABC):
         After a stop, do not depend on loader workers, which Ctrl+C may have ended as well.
         """
         workers = getattr(loader, "num_workers", 0)
-        with ExitStack() as stack:
-            for _, addon in self._lifecycle_addons:
-                stack.enter_context(addon._starting_workers(loader))
-            iterator = iter(loader)
+        iterator = self._start_iterator(loader)
         count = 0
         while True:
             stopped = state is not None and state.stop_reason is not None

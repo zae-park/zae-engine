@@ -103,7 +103,7 @@ class RSUBlock(nn.Module):
     ch_out : int
         Number of output channels.
     height : int
-        Number of layers in the RSU block (e.g., RSU4 has height=4, RSU7 has height=7).
+        Number of layers in the RSU block, at least 2 (e.g., RSU4 has height=4, RSU7 has height=7).
     dilation_height : int
         First layer that uses dilation instead of pooling. `height` means that all layers pool, as in RSU7 to RSU4
         of the paper. 1 means that no layer pools, as in RSU4F.
@@ -205,6 +205,11 @@ class RSUBlock(nn.Module):
     def up_layer(self, at_last: bool = False):
         """Returns an upsampling layer or identity based on the position."""
         return nn.Identity() if at_last else nn.Upsample(scale_factor=self.pool_size)
+
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if not hasattr(self, "original"):  # pickled by release 0.8.0
+            self.original = False
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """

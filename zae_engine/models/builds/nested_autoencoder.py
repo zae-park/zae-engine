@@ -119,6 +119,11 @@ class NestedUNet(nn.Module):
         side_width = [encoder_width[-1], *width[::-1]] if original else width[::-1]
         self.side_layers = nn.ModuleList(nn.Conv2d(ch, out_ch, kernel_size=3, padding=1) for ch in side_width)
 
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if not hasattr(self, "original"):  # pickled by release 0.8.0
+            self.original = False
+
     def forward(self, x):
         encoder_features = []
 

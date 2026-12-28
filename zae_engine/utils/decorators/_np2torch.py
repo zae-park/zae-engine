@@ -7,6 +7,8 @@ from functools import wraps
 def np2torch(dtype: torch.dtype, *keys: str, n: Optional[int] = None) -> Callable:
     """
     Convert numpy arrays to torch tensors with a specified dtype.
+    All positional and keyword arguments are converted, unless `keys` or `n` are given.
+    If n is specified, only the first n positional arguments are converted.
     If keys are specified, only the values corresponding to the keys in the dictionary are converted.
     If a key is missing, a KeyError is raised.
     """
@@ -47,11 +49,14 @@ def np2torch(dtype: torch.dtype, *keys: str, n: Optional[int] = None) -> Callabl
                     if isinstance(modified_args[i], np.ndarray):
                         modified_args[i] = convert_to_tensor(modified_args[i])
 
-            # Convert all numpy arrays in remaining positional arguments if n is not specified
+            # Convert all numpy arrays if n is not specified
             else:
                 for i in range(offset, len(modified_args)):
                     if isinstance(modified_args[i], np.ndarray):
                         modified_args[i] = convert_to_tensor(modified_args[i])
+                for key, value in kwargs.items():
+                    if isinstance(value, np.ndarray):
+                        kwargs[key] = convert_to_tensor(value)
 
             # Convert specified keyword arguments (if keys are given)
             for key in keys:

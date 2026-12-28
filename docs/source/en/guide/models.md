@@ -78,6 +78,8 @@ derived = converter.convert("2d -> 1d", weights="sum")  # weights from the 2D ke
 | Function | Both | `policy(weight, shape)` returns a tensor of the new shape |
 
 - The policies also copy biases and normalization values. Layers that need no conversion, such as Linear, always keep their weights.
+- The type of a layer decides, not its input. A BatchNorm1d after a Linear layer stays as it is with `2d -> 1d`, but `1d -> 2d` replaces it with BatchNorm2d, which then fails. Restore such layers after the conversion.
+- Operations in `forward` stay as they are. `u2net` and NestedUNet with `original=True` resize feature maps with bilinear interpolation, so they cannot run in 1d.
 - `axis` selects the spatial axis that is removed or added. The default is the last one. Use `axis=0` to add time before height and width.
 - Layers that depend on the number of dimensions but cannot be converted stay unchanged. A warning names them, and `converter.unsupported` holds the reasons. `strict=True` raises an error instead.
 - Operations inside of `forward`, such as `x.mean((2, 3))`, cannot be detected. Run the converted model once.

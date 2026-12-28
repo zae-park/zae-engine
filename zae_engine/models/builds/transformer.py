@@ -1,4 +1,5 @@
 import inspect
+import warnings
 from typing import Type, Sequence, Union
 
 import torch
@@ -176,7 +177,8 @@ class BertBase(nn.Module):
             If dtype is float, it is assumed to be precomputed embeddings (inputs_embeds), and the embedding layer
             is skipped. In this case, `position_ids` and `token_type_ids` are not generated.
         src_mask : torch.Tensor, optional
-            Source mask for masking certain positions in the encoder input. Shape: (batch_size, seq_len).
+            Mask of the attention between positions, the same for all samples. Shape: (seq_len, seq_len), or
+            (batch_size * num_heads, seq_len, seq_len) for one mask per sample and head.
         src_key_padding_mask : torch.Tensor, optional
             Mask for padding tokens in the source sequence. Shape: (batch_size, seq_len).
 
@@ -279,8 +281,8 @@ class CoderBase(nn.Module):
     num_heads : int, optional
         Number of attention heads in multi-head attention. Default is 8.
     factory_kwargs : dict, optional
-        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given,
-        if the factory has this parameter.
+        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given
+        here or in a `functools.partial`, if the factory has this parameter.
     """
 
     def __init__(
@@ -296,9 +298,10 @@ class CoderBase(nn.Module):
     ):
         super(CoderBase, self).__init__()
         self.d_model = d_model
-        if "batch_first" in inspect.signature(layer_factory).parameters:
+        chosen = "batch_first" in {**getattr(layer_factory, "keywords", {}), **factory_kwargs}
+        if not chosen and "batch_first" in inspect.signature(layer_factory).parameters:
             # The layers of PyTorch would otherwise treat the batch as the sequence.
-            factory_kwargs.setdefault("batch_first", True)
+            factory_kwargs["batch_first"] = True
 
         # Create layers using the provided layer factory
         self.layers = nn.ModuleList(
@@ -309,6 +312,13 @@ class CoderBase(nn.Module):
                 for _ in range(num_layers)
             ]
         )
+        if not chosen and any(isinstance(m, nn.MultiheadAttention) and not m.batch_first for m in self.modules()):
+            # Factories with **kwargs do not show whether they accept batch_first.
+            warnings.warn(
+                "The layers of layer_factory treat the first axis as the sequence, but inputs have the batch first. "
+                "Pass batch_first=True if the factory accepts it, or batch_first=False to keep this.",
+                stacklevel=3,
+            )
 
     def _get_norm_layer(self, norm_type):
         """
@@ -349,8 +359,8 @@ class EncoderBase(CoderBase):
     num_heads : int, optional
         Number of attention heads in multi-head attention. Default is 8.
     factory_kwargs : dict, optional
-        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given,
-        if the factory has this parameter.
+        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given
+        here or in a `functools.partial`, if the factory has this parameter.
     """
 
     def __init__(
@@ -415,8 +425,8 @@ class DecoderBase(CoderBase):
     num_heads : int, optional
         Number of attention heads in multi-head attention. Default is 8.
     factory_kwargs : dict, optional
-        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given,
-        if the factory has this parameter.
+        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given
+        here or in a `functools.partial`, if the factory has this parameter.
     """
 
     def __init__(

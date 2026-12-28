@@ -150,8 +150,6 @@ class RotaryPositionalEncoding(nn.Module):
         super(RotaryPositionalEncoding, self).__init__()
         assert d_model % 2 == 0, "d_model should be divisible by 2 for rotary encoding."
         self.d_model = d_model
-        inv_freq = 1.0 / (10000 ** (torch.arange(0, d_model, 2).float() / d_model))
-        self.register_buffer("inv_freq", inv_freq, persistent=False)
 
     def forward(self, x):
         """
@@ -169,10 +167,12 @@ class RotaryPositionalEncoding(nn.Module):
         """
         seq_len = x.size(1)
         # Create sinusoidal positional encoding
-        positions = torch.arange(seq_len, device=x.device, dtype=self.inv_freq.dtype)
-        sinusoidal_inp = torch.einsum("i,j->ij", positions, self.inv_freq)
-        sin_enc = torch.sin(sinusoidal_inp)
-        cos_enc = torch.cos(sinusoidal_inp)
+        # Half precision cannot tell long positions apart, so only the result has the type of x.
+        exponents = torch.arange(0, self.d_model, 2, device=x.device, dtype=torch.float32) / self.d_model
+        positions = torch.arange(seq_len, device=x.device, dtype=torch.float32)
+        sinusoidal_inp = positions[:, None] * (1.0 / 10000**exponents)
+        sin_enc = torch.sin(sinusoidal_inp).to(x.dtype)
+        cos_enc = torch.cos(sinusoidal_inp).to(x.dtype)
 
         # Apply rotary embedding
         x1, x2 = x[..., ::2], x[..., 1::2]

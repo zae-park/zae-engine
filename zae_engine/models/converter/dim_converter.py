@@ -16,6 +16,7 @@ _PADDINGS = (
     nn.modules.padding._ReflectionPadNd,
     nn.modules.padding._ReplicationPadNd,
 )
+_BUFFERS = ("running_mean", "running_var", "num_batches_tracked")
 # Layers for images that have no counterpart in other dimensions, although their names do not show it.
 _IMAGE_ONLY = (nn.PixelShuffle, nn.PixelUnshuffle, nn.Fold, nn.Unfold)
 
@@ -174,8 +175,10 @@ class DimConverter:
             - callable: ``policy(weight, shape)`` returns the new weight of the given shape for each kernel.
 
             With "inflate" and "sum", an input that is constant along that axis gives the same output as before,
-            except near borders that are padded. Transposed convolutions with a stride are an exception: with "sum" they
-            give the average over that axis, and with "inflate" the stride has to divide the kernel size. Biases and the values of normalization layers are copied by every policy.
+            except near borders that are padded. There are two exceptions. LPPool adds up values, so its output depends
+            on the size of the kernel. Transposed convolutions with a stride give the average over that axis with "sum".
+            With "inflate" their stride has to divide the kernel size, and must not share a factor with the dilation.
+            Biases and the values of normalization layers are copied by every policy.
         axis : int, optional
             The spatial axis that is removed or added, counted without batch and channels. Default is -1, the last.
             Sizes of a new axis are copied from its neighbor. Use 0 for a time axis before height and width.
@@ -273,12 +276,17 @@ class DimConverter:
                 return None, (f"{kind} has no counterpart" if name else None)
             if not set(parameters) <= {"weight", "bias"}:
                 return None, f"{kind} has a reparametrized weight"
+            extra = sorted(name for name, _ in module.named_buffers(recurse=False) if name not in _BUFFERS)
+            if extra and cls.__module__.startswith("torch.nn."):
+                return None, f"{kind} has additional buffers: {', '.join(extra)}"
             if getattr(module, "divisor_override", None) is not None and target is nn.AvgPool1d:
                 return None, f"{kind} uses divisor_override"
             return target, None
         if base in known or (name is not None and cls.__module__.startswith("torch.nn.")):
             return None, f"{kind} is not known"
-        kernels = [k for k, v in parameters.items() if v.dim() == source + 2]
+        # Lazy layers without a dimension, such as LazyLinear, have no shape yet.
+        lazy = nn.parameter.UninitializedParameter
+        kernels = [k for k, v in parameters.items() if not isinstance(v, lazy) and v.dim() == source + 2]
         return None, (f"{kind} owns {', '.join(kernels)} with {source + 2} axes" if kernels else None)
 
     def _build(self, module: nn.Module, cls: type, steps: int, axis: int) -> nn.Module:
@@ -289,6 +297,8 @@ class DimConverter:
             if isinstance(value, (tuple, list)):
                 pairs = key == "padding" and isinstance(module, _PADDINGS)
                 options[key] = _resize_pairs(value, steps, axis) if pairs else _resize(tuple(value), steps, axis)
+        if cls is nn.LPPool1d and isinstance(options["kernel_size"], tuple):
+            options["kernel_size"] = options["kernel_size"][0]  # it does not accept tuples
         if isinstance(module, nn.Upsample) and module.mode in _LINEAR_MODES.values():
             dimension = next(n for n, mode in _LINEAR_MODES.items() if mode == module.mode)
             options["mode"] = _LINEAR_MODES[dimension + steps]
@@ -318,6 +328,9 @@ class DimConverter:
                 getattr(new, name).copy_(buffer)
         for name, value in vars(old).items():
             if "_hook" in name and value:
+                for key, hook in value.items():
+                    if getattr(hook, "with_module", False):  # bound to the old layer
+                        value[key] = type(hook)(hook.hook, new)
                 setattr(new, name, value)
 
     @staticmethod

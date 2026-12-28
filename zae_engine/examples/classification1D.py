@@ -13,7 +13,6 @@ from zae_engine.nn_night.blocks import BasicBlock
 from zae_engine.data.collate import CollateBase
 from zae_engine.data.collate.modules import SignalFilter, SignalScaler, Chunk, HotEncoder
 
-
 # ------------------------------- Custom ----------------------------------- #
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -110,7 +109,7 @@ def core(x: Union[np.ndarray, torch.Tensor]) -> list:
         # --------------------------------- Data Pipeline --------------------------------- #
         inference_dataset = InferenceDataset(x.reshape(-1, 2048))
 
-        collator = CollateBase(x_key=["x"], y_key=["y"], aux_key=[])
+        collator = CollateBase(x_key=["x"], y_key=["y", "y_hot"], aux_key=[])
         collator.set_batch(inference_dataset[0])
         collator.add_fn("filtering", SignalFilter(fs=250, method="bandpass", lowcut=0.5, highcut=50))
         collator.add_fn("scaling", SignalScaler())

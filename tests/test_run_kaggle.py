@@ -88,7 +88,8 @@ def test_missing_gpu_is_a_warning_and_not_a_failure(monkeypatch, capsys):
 
 
 def test_refused_and_unreachable_runs_fail(monkeypatch):
-    assert script.main(FakeKaggle([], [], error="Invalid slug"), "abc") == 1
+    for error in ("Invalid slug", "Dataset storage quota exceeded"):
+        assert script.main(FakeKaggle([], [], error=error), "abc") == 1
     with pytest.raises(OSError):
         script.main(FakeKaggle([OSError()] * 5, []), "abc")
     monkeypatch.setattr(script, "wait", lambda api, kernel: "TIMEOUT")

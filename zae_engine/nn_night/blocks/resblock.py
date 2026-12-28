@@ -72,6 +72,11 @@ class BasicBlock(nn.Module):
         else:
             self.downsample = None
 
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if not hasattr(self, "attention"):  # pickled by release 0.8.0
+            self.attention = None
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
 
         out = self.conv1(x)
@@ -85,7 +90,7 @@ class BasicBlock(nn.Module):
 
         identity = x if self.downsample is None else self.downsample(x)
 
-        out += identity
+        out = out + identity  # the attention may need its own output for the backward pass
         out = self.relu2(out)
 
         return out
@@ -170,6 +175,11 @@ class Bottleneck(nn.Module):
         else:
             self.downsample = None
 
+    def __setstate__(self, state):
+        super().__setstate__(state)
+        if not hasattr(self, "attention"):  # pickled by release 0.8.0
+            self.attention = None
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
 
         out = self.conv1(x)
@@ -187,7 +197,7 @@ class Bottleneck(nn.Module):
 
         identity = x if self.downsample is None else self.downsample(x)
 
-        out += identity
+        out = out + identity  # the attention may need its own output for the backward pass
         out = self.relu3(out)
 
         return out

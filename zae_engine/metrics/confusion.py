@@ -26,12 +26,13 @@ def confusion_matrix(
     y_true : Union[np.ndarray, torch.Tensor]
         The true labels, either as a numpy array or a torch tensor.
     num_classes : int
-        The number of classes in the classification task.
+        The number of classes in the classification task. Labels have to be between 0 and num_classes - 1. Remove
+        ignored positions, such as -1 or 255, before the call.
 
     Returns
     -------
     torch.Tensor
-        The confusion matrix as a 2-D tensor of shape (num_classes, num_classes).
+        The confusion matrix as a 2-D tensor of shape (num_classes, num_classes). Rows are true labels.
 
     Examples
     --------
@@ -39,21 +40,24 @@ def confusion_matrix(
     >>> y_hat = np.array([0, 2, 2, 2, 0])
     >>> confusion_matrix(y_hat, y_true, 3)
     tensor([[1., 0., 0.],
-            [1., 0., 0.],
-            [0., 1., 2.]])
+            [1., 0., 1.],
+            [0., 0., 2.]])
     >>> y_true = torch.tensor([0, 1, 2, 2, 1])
     >>> y_hat = torch.tensor([0, 2, 2, 2, 0])
     >>> confusion_matrix(y_hat, y_true, 3)
     tensor([[1., 0., 0.],
-            [1., 0., 0.],
-            [0., 1., 2.]])
+            [1., 0., 1.],
+            [0., 0., 2.]])
     """
-    canvas = torch.zeros((num_classes, num_classes))
-
-    for true, hat in zip(y_true, y_hat):
-        canvas[true, hat] += 1
-
-    return canvas
+    y_true, y_hat = y_true.reshape(-1).long(), y_hat.reshape(-1).long().to(y_true.device)
+    for name, labels in (("y_true", y_true), ("y_hat", y_hat)):
+        if labels.numel() and not 0 <= labels.min() <= labels.max() < num_classes:
+            raise ValueError(
+                f"{name} has labels from {labels.min().item()} to {labels.max().item()}, but num_classes is "
+                f"{num_classes}."
+            )
+    counts = torch.bincount(y_true * num_classes + y_hat, minlength=num_classes**2)
+    return counts.view(num_classes, num_classes).float().cpu()
 
 
 def print_confusion_matrix(

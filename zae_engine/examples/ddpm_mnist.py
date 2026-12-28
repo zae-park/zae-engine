@@ -441,7 +441,8 @@ class DDPMTrainer(Trainer):
         width : int
             Width of the generated images.
         intermediate : int, optional
-            Number of intermediate samples to save during generation, by default 0.
+            Number of evenly spaced intermediate samples to save during generation, at most the number of timesteps.
+            By default 0.
         ddim : bool, optional
             Whether to use DDIM sampling. If True, uses DDIM; otherwise, uses DDPM.
 
@@ -452,6 +453,8 @@ class DDPMTrainer(Trainer):
             List of intermediate samples if specified.
         """
         timesteps = self.noise_scheduler.timesteps
+        if not 0 <= intermediate <= timesteps:
+            raise ValueError(f"intermediate must be between 0 and {timesteps}, but received {intermediate}.")
         alpha = self.noise_scheduler.alpha
         alpha_bar = self.noise_scheduler.alpha_bar
         posterior_variance = self.noise_scheduler.posterior_variance
@@ -461,7 +464,7 @@ class DDPMTrainer(Trainer):
 
         self.toggle("test")
         self.model.eval()
-        save_step = timesteps // intermediate if intermediate > 0 else 0
+        save_steps = {timesteps * (i + 1) // intermediate - 1 for i in range(intermediate)}
         save_x = []
         for t_step in reversed(range(timesteps)):
             t_tensor = torch.full((n_samples,), t_step, dtype=torch.long)
@@ -491,7 +494,7 @@ class DDPMTrainer(Trainer):
                     x = (x - (t_noise / self.noise_scheduler.sqrt_one_minus_alpha_bar[t_step]) * predict) / torch.sqrt(
                         alpha[t_step]
                     )
-            if intermediate > 0 and t_step % save_step == save_step - 1:
+            if t_step in save_steps:
                 save_x.append(x.clone())
 
         return x, save_x
