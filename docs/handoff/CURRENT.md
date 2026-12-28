@@ -4,7 +4,7 @@ Branch: fix/ctrl-c-worker-hang, started from dev `f4089ea4`. Not merged.
 
 - Symptom: `test_real_signal_with_loader_workers[spawn-SIGINT]` ended after 120 seconds in CI for `48b65cbc` and `f4089ea4`. 0.8.0 is affected.
 - Cause: Ctrl+C also reaches the loader workers. One that gets a KeyboardInterrupt right after it acquired the lock of the shared Event of the DataLoader never releases it. The main process then waits in `_shutdown_workers`. Forked workers ignored the signal already.
-- Fix: while SignalHandlerAddon handles SIGINT, workers of a torch DataLoader ignore it. The worker_init_fn of the user still runs.
+- Fix: while SignalHandlerAddon handles SIGINT, workers of a torch DataLoader ignore it as soon as they are ready. One that is still starting may end with a traceback, but holds no lock. The worker_init_fn of the user still runs.
 - A test sends the signal at this moment. Before the fix it hangs with spawn and forkserver.
 - Not covered: runs without SignalHandlerAddon, persistent workers that exist before the run, and SIGTERM or SIGKILL sent to the workers themselves.
 

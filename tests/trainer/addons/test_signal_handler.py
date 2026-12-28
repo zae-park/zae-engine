@@ -365,7 +365,8 @@ def test_signal_while_a_worker_holds_a_shared_lock(tmp_path, context):
         output.seek(0)
         text = output.read()
     assert code == 0 and "STOPPED received SIGINT True" in text, (code, text)
-    assert text.count("IGNORED True") == 2, text
+    # The other worker may still be starting. It then ends without a lock.
+    assert "IGNORED True" in text and "IGNORED False" not in text, text
 
 
 @pytest.mark.parametrize("position", [0, 1])

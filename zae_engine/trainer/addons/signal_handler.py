@@ -50,8 +50,8 @@ class SignalHandlerAddon(LifecycleAddon):
     - Signals that the process already ignores stay ignored.
     - Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.
     - SIGKILL and forced termination on Windows cannot be handled.
-    - Workers of a torch DataLoader that start during the run ignore SIGINT. The main process ends them. This does not
-      cover workers that exist before the run, which is possible with persistent_workers.
+    - Workers of a torch DataLoader that start during the run ignore SIGINT as soon as they are ready. The main process
+      ends them. This does not cover workers that exist before the run, which is possible with persistent_workers.
     - With MultiGPUAddon, all processes stop at the same batch. Other distributed runs are rejected.
 
     Examples
