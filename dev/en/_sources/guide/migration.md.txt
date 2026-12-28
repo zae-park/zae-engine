@@ -107,3 +107,11 @@ The following example combines them.
 | SinusoidalPositionalEncoding, RotaryPositionalEncoding and BertBase fail on CUDA | They work | Nothing |
 | CBAM1d changes its input tensor | It does not | Nothing |
 | DimConverter ignores `bias=False` and steps such as `1d -> 3d` | It follows them | See [models](models.md) for old checkpoints of converted models |
+| `giou`, `IoU` and `GIoU` give wrong values for intervals that are separate or contain each other. BijectiveMetrix uses them too | They follow the definition. BijectiveMetrix counts the last sample of a run | Calculate recorded scores again |
+| `miou` and `mIoU` leave out the highest class, and return nan if all labels are 0 | They average all classes that occur | Calculate recorded scores again |
+| `loss.mse` returns a float, and `loss.GIoU` only takes integers | They return a tensor with a gradient | Call `.item()` for a float |
+| `Acc` always counts scores as correct, for each label that is a valid class | It compares the highest score. `Acc(k=5)` gives top-5 | Calculate recorded scores again |
+| CollateBase removes the batch axis of `y` for a batch of one sample | It keeps it | Remove your own workaround |
+| UnifiedChunker returns a wrong number of `y` and `fn` | It returns one for each chunk | Nothing |
+| `Trainer.get_loss_history` also contains outputs and all other values of a step | It contains the losses only | Read other values from `log_train` and `log_test` |
+| The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only | It trains and samples | Train again |

@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
   0.8.0 / dev
 </span></div>
     
@@ -516,6 +516,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
@@ -654,7 +655,7 @@
 <li><p><strong>alpha_bar</strong> (<em>torch.Tensor</em>) – Cumulative product of alpha up to each timestep.</p></li>
 <li><p><strong>sqrt_alpha_bar</strong> (<em>torch.Tensor</em>) – Square root of alpha_bar.</p></li>
 <li><p><strong>sqrt_one_minus_alpha_bar</strong> (<em>torch.Tensor</em>) – Square root of (1 - alpha_bar).</p></li>
-<li><p><strong>posterior_variance</strong> (<em>torch.Tensor</em>) – Variance used in the posterior distribution.</p></li>
+<li><p><strong>posterior_variance</strong> (<em>torch.Tensor</em>) – Variance used in the posterior distribution, for the timesteps from 1. It has timesteps - 1 entries.</p></li>
 <li><p><strong>timesteps</strong> (<em>int</em>) – Total number of diffusion steps.</p></li>
 </ul>
 </dd>
@@ -682,7 +683,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.NoiseScheduler.get_sigma">
 <span class="sig-name descname"><span class="pre">get_sigma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.NoiseScheduler.get_sigma" title="Link to this definition">#</a></dt>
-<dd><p>Get the sigma value for a given timestep.</p>
+<dd><p>Get the sigma value for a given timestep. It is 0 for the last denoising step, t = 0.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

@@ -107,3 +107,11 @@ class PrintLoss(LifecycleAddon):
 | SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패 | 정상 동작 | 없음 |
 | CBAM1d가 입력 텐서를 변경 | 변경하지 않음 | 없음 |
 | DimConverter가 `bias=False`와 `1d -> 3d` 같은 단계를 무시 | 그대로 따름 | 변환된 모델의 이전 체크포인트는 [모델](models.md) 참고 |
+| `giou`, `IoU`, `GIoU`가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용 | 정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함 | 기록한 점수를 다시 계산 |
+| `miou`와 `mIoU`가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환 | 나타난 모든 클래스를 평균 | 기록한 점수를 다시 계산 |
+| `loss.mse`가 float을 반환하고, `loss.GIoU`는 정수만 허용 | 기울기가 있는 텐서를 반환 | float이 필요하면 `.item()` 호출 |
+| `Acc`에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산 | 가장 높은 점수와 비교. `Acc(k=5)`는 top-5 | 기록한 점수를 다시 계산 |
+| CollateBase가 샘플이 하나인 배치에서 `y`의 배치 축을 제거 | 배치 축을 유지 | 직접 넣은 우회 코드를 제거 |
+| UnifiedChunker가 반환하는 `y`와 `fn`의 개수가 틀림 | 청크마다 하나씩 반환 | 없음 |
+| `Trainer.get_loss_history`에 출력 등 단계의 모든 값이 포함 | 손실만 포함 | 다른 값은 `log_train`과 `log_test`에서 읽기 |
+| DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링 | 학습과 샘플링이 동작 | 다시 학습 |

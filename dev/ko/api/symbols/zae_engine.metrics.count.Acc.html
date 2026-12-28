@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a817804a2996">
   0.8.0 / 개발
 </span></div>
     
@@ -517,6 +517,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
@@ -635,9 +636,14 @@
 <p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.metrics.count</span> <span class="pre">import</span> <span class="pre">Acc</span></code></p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.metrics.count.Acc">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.metrics.count.</span></span><span class="sig-name descname"><span class="pre">Acc</span></span><a class="headerlink" href="#zae_engine.metrics.count.Acc" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.metrics.count.</span></span><span class="sig-name descname"><span class="pre">Acc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.metrics.count.Acc" title="Link to this definition">#</a></dt>
 <dd><p>Accuracy calculation class.</p>
-<p>This class calculates either top-1 or top-k accuracy based on the input shapes.</p>
+<p>This class compares labels with labels, or labels with the k highest scores of each sample.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>k</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of highest scores that count as a correct prediction. Not used for predicted labels. Default is 1.</p>
+</dd>
+</dl>
 <p class="rubric">Methods</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">__call__(true,</span> <span class="pre">predict):</span></code></dt><dd><p>Computes the accuracy based on the input shapes.</p>
@@ -647,8 +653,8 @@
 <dt class="sig sig-object py" id="zae_engine.metrics.count.Acc.__call__">
 <span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">true</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.metrics.count.Acc.__call__" title="Link to this definition">#</a></dt>
 <dd><p>Compute the accuracy of predictions.</p>
-<p>If predict has one more dimension than true, calculates top-k accuracy.
-Otherwise, calculates top-1 accuracy.</p>
+<p>If predict has one more dimension than true, it holds scores of shape (batch, classes, …), and the result is
+the top-k accuracy. Otherwise, it holds labels.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

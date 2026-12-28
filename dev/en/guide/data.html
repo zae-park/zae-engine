@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
   0.8.0 / dev
 </span></div>
     
@@ -465,7 +465,7 @@
   <section class="tex2jax_ignore mathjax_ignore" id="data-and-preprocessing">
 <h1>Data and preprocessing<a class="headerlink" href="#data-and-preprocessing" title="Link to this heading">#</a></h1>
 <p>A dataset defines one sample; a collator defines how samples are transformed and assembled into a batch. This separation is useful when experimenting with different input and label representations.</p>
-<p><a class="reference internal" href="../api/data/CollateBase.html"><span class="doc std std-doc">CollateBase</span></a> takes records represented as dictionaries, applies registered functions in sequence to each sample, then stacks the designated keys. Configure x_key, y_key and aux_key to match your task. The default label stacking uses squeeze, so explicitly inspect shapes for singleton batches.</p>
+<p><a class="reference internal" href="../api/data/CollateBase.html"><span class="doc std std-doc">CollateBase</span></a> takes records represented as dictionaries, applies registered functions in sequence to each sample, then stacks the designated keys. Configure x_key, y_key and aux_key to match your task. Labels keep their batch axis, but their other axes of size 1 are removed.</p>
 <p>Use <code class="docutils literal notranslate"><span class="pre">DataLoader(...,</span> <span class="pre">collate_fn=collate)</span></code> to integrate with PyTorch, or call the collator directly to verify the output shape. Use <a class="reference internal" href="../api/data/ParquetDataset.html"><span class="doc std std-doc">ParquetDataset</span></a> when a compatible parquet data source is needed; inspect the schema and constructor first.</p>
 <p>The <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">component tutorial</span></a> demonstrates composing normalized inputs and scalar labels.</p>
 <p>Compare the label contracts in <a class="reference internal" href="../tutorials/signal-classification.html"><span class="doc std std-doc">signal classification</span></a>, <a class="reference internal" href="../tutorials/segmentation.html"><span class="doc std std-doc">segmentation</span></a> and <a class="reference internal" href="../tutorials/reconstruction.html"><span class="doc std std-doc">reconstruction</span></a>. The shape of the target follows the research task, not the name of the model.</p>

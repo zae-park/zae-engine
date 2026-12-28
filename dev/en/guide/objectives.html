@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
   0.8.0 / dev
 </span></div>
     
@@ -467,8 +467,9 @@
 <p>Losses optimize model parameters; metrics describe prediction quality. A metric need not be differentiable, and a loss is not necessarily the best summary of research performance.</p>
 <ul class="simple">
 <li><p>Classification: use a task-appropriate differentiable loss and evaluate <a class="reference internal" href="../api/objectives/accuracy.html"><span class="doc std std-doc">accuracy</span></a> or <a class="reference internal" href="../api/objectives/f_beta.html"><span class="doc std std-doc">f_beta</span></a> on predicted labels.</p></li>
-<li><p>Segmentation: review <a class="reference internal" href="../api/objectives/miou.html"><span class="doc std std-doc">miou</span></a> input labels and empty-class handling before relying on it.</p></li>
-<li><p>Signals and reconstruction: inspect <a class="reference internal" href="../api/objectives/rms.html"><span class="doc std std-doc">rms</span></a>, <a class="reference internal" href="../api/objectives/signal_to_noise.html"><span class="doc std std-doc">signal_to_noise</span></a>, and <a class="reference internal" href="../api/objectives/mse.html"><span class="doc std std-doc">mse</span></a>, including their axes and units.</p></li>
+<li><p>Segmentation: evaluate labels with <a class="reference internal" href="../api/objectives/miou.html"><span class="doc std std-doc">miou</span></a>. It averages the classes that occur in the prediction or the target of a sample, including class 0. Train with <a class="reference internal" href="../api/objectives/soft_miou.html"><span class="doc std std-doc">soft_miou</span></a>, which takes probabilities.</p></li>
+<li><p>Intervals: train with <a class="reference internal" href="../api/objectives/GIoU.html"><span class="doc std std-doc">GIoU</span></a>. Pass pairs of start and end, and add 1 if the end is the index of the last sample. The loss IoU has no gradient for intervals that do not overlap.</p></li>
+<li><p>Signals and reconstruction: inspect <a class="reference internal" href="../api/objectives/rms.html"><span class="doc std std-doc">rms</span></a>, <a class="reference internal" href="../api/objectives/signal_to_noise.html"><span class="doc std std-doc">signal_to_noise</span></a>, and <a class="reference internal" href="../api/objectives/mse.html"><span class="doc std std-doc">mse</span></a>, including their axes and units. <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code> returns a float, and <code class="docutils literal notranslate"><span class="pre">loss.mse</span></code> a tensor with a gradient.</p></li>
 </ul>
 <p>The functions are independent of Trainer. Avoid averaging already-averaged batch metrics when batch sizes differ. For evaluation across a dataset, accumulate the needed predictions/targets or counts before aggregating.</p>
 </section>

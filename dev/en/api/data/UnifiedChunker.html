@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
   0.8.0 / dev
 </span></div>
     
@@ -516,6 +516,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
@@ -644,8 +645,9 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>batch</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>) – <ul class="simple">
 <li><p>‘x’: torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length)</p></li>
-<li><p>’y’: Optional[torch.Tensor]</p></li>
-<li><p>’fn’: Optional[Any]</p></li>
+<li><p>’y’: Optional[torch.Tensor]. Labels of the shape of x are split like x. Labels of shape (batch_size, …)
+are repeated for each chunk of their sample.</p></li>
+<li><p>’fn’: Optional[Any]. Repeated for each chunk. A list has one item per sample.</p></li>
 </ul>
 </p>
 </dd>

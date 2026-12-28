@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="dev / a817804a2996">
   0.8.0 / dev
 </span></div>
     
@@ -516,6 +516,7 @@
 <li class="toctree-l2"><a class="reference internal" href="IoU.html">IoU</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="accuracy.html">accuracy</a></li>
@@ -628,7 +629,7 @@
 <dt class="sig sig-object py" id="zae_engine.loss.mIoU">
 <span class="sig-prename descclassname"><span class="pre">zae_engine.loss.</span></span><span class="sig-name descname"><span class="pre">mIoU</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pred</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">true</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.loss.mIoU" title="Link to this definition">#</a></dt>
 <dd><p>Compute mean Intersection over Union (mIoU) using the given predicted and true labels.</p>
-<p>The outputs and labels must be 1-D or 2-D tensors with elements of integer or boolean type.</p>
+<p>This is a score of labels: higher is better, and it has no gradient. To train a model, use <cite>soft_miou</cite>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -637,7 +638,7 @@
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The mean IoU score.</p>
+<dd class="field-even"><p>The mean of the scores of all samples. See <cite>zae_engine.metrics.miou</cite>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>torch.Tensor</p>

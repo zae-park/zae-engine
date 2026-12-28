@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / a817804a2996">
   0.8.0 / 개발
 </span></div>
     
@@ -468,8 +468,9 @@
 <p>손실 함수는 모델 파라미터 최적화에 사용하고, 평가 지표는 예측 품질을 설명합니다. 평가 지표는 반드시 미분 가능할 필요가 없으며 손실값이 연구 성능을 가장 잘 나타내는 지표인 것도 아닙니다.</p>
 <ul class="simple">
 <li><p>분류: 문제에 맞는 미분 가능한 손실을 사용하고 예측 라벨에 <a class="reference internal" href="../api/objectives/accuracy.html"><span class="doc std std-doc">accuracy</span></a> 또는 <a class="reference internal" href="../api/objectives/f_beta.html"><span class="doc std std-doc">f_beta</span></a>를 적용합니다.</p></li>
-<li><p>세그멘테이션: <a class="reference internal" href="../api/objectives/miou.html"><span class="doc std std-doc">miou</span></a>의 입력 라벨과 빈 클래스 처리 방식을 확인합니다.</p></li>
-<li><p>신호 및 복원: <a class="reference internal" href="../api/objectives/rms.html"><span class="doc std std-doc">rms</span></a>, <a class="reference internal" href="../api/objectives/signal_to_noise.html"><span class="doc std std-doc">signal_to_noise</span></a>, <a class="reference internal" href="../api/objectives/mse.html"><span class="doc std std-doc">mse</span></a>의 연산 축과 단위를 확인합니다.</p></li>
+<li><p>세그멘테이션: 라벨은 <a class="reference internal" href="../api/objectives/miou.html"><span class="doc std std-doc">miou</span></a>로 평가합니다. 샘플의 예측이나 정답에 나타난 클래스를 0번까지 포함해 평균합니다. 학습에는 확률을 입력받는 <a class="reference internal" href="../api/objectives/soft_miou.html"><span class="doc std std-doc">soft_miou</span></a>를 사용합니다.</p></li>
+<li><p>구간: 학습에는 <a class="reference internal" href="../api/objectives/GIoU.html"><span class="doc std std-doc">GIoU</span></a>를 사용합니다. 시작과 끝의 쌍을 전달하며, 끝이 마지막 샘플의 인덱스라면 1을 더합니다. IoU 손실은 겹치지 않는 구간에서 기울기가 없습니다.</p></li>
+<li><p>신호 및 복원: <a class="reference internal" href="../api/objectives/rms.html"><span class="doc std std-doc">rms</span></a>, <a class="reference internal" href="../api/objectives/signal_to_noise.html"><span class="doc std std-doc">signal_to_noise</span></a>, <a class="reference internal" href="../api/objectives/mse.html"><span class="doc std std-doc">mse</span></a>의 연산 축과 단위를 확인합니다. <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code>는 float을, <code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>는 기울기가 있는 텐서를 반환합니다.</p></li>
 </ul>
 <p>이 함수들은 Trainer와 독립적입니다. 배치 크기가 다를 때 배치별 평균을 단순 평균하는 것을 피하세요. 전체 데이터 평가에서는 필요한 예측과 정답 또는 카운트를 누적한 후 집계합니다.</p>
 </section>
