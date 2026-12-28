@@ -1,3 +1,19 @@
+# Metrics, losses, data and DDPM (2026-12-28)
+
+Branch: fix/metrics-loss-data, started from dev `62364ffd`. Not merged. Follows a review of the modules that no phase had covered. The [migration guide](../source/en/guide/migration.md) lists all changes for users.
+
+- Metrics: interval IoU and GIoU, classes of miou, top-k of Acc, tensors and inclusive ends in BijectiveMetrix.
+- Losses: mse and GIoU have gradients. soft_miou is new, because mIoU scores labels and cannot train.
+- Data: batch axis of y in CollateBase, labels per chunk in UnifiedChunker. Assertions of its tests that were commented out are active now.
+- Trainer: the loss history kept every output of every step in memory.
+- DDPM: the example could not train at all, because the collator returned lists. Sampling always used the first prediction. The sigmoid, DDIM, the cosine schedule and get_sigma were wrong as well. Tests use synthetic images. MNIST and image quality were not checked.
+- CNNBase.get_output_shape no longer changes normalization statistics and works on CUDA models.
+- Three tests of Acc expected the defect. They now ask for k=3, with the same expected value.
+
+Next: options for SE and CBAM placement, U2-Net and the last activation of AutoEncoder, and DynOPool. Then an independent review before 0.9.0.
+
+---
+
 # P2-04 Model contracts and pretrained models (2026-12-28)
 
 Branch: feat/p2-04-model-contracts, started from dev `47346826`. Merged to dev on 2026-12-28. All blocks, layers, builders and foundations were read. ResNet, U-Net and BERT were compared with reference implementations by running both. Differences from papers were written from knowledge of the papers, without opening them, and need a review. The result is the page guide/architectures.

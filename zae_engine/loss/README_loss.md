@@ -29,15 +29,20 @@ The `loss` subpackage consists of the following loss functions:
   from zae_engine.loss import mIoU
   score = mIoU(pred, true)
   ```
-- **IoU**: Computes the Intersection over Union for segmentation tasks.
+- **soft_miou**: Differentiable IoU loss from class probabilities. Use it to train segmentation models, because mIoU is a score without a gradient.
+  ```python
+  from zae_engine.loss import soft_miou
+  loss = soft_miou(logits.softmax(1), true)
+  ```
+- **IoU**: Computes 1 - Intersection over Union of intervals.
   ```python
   from zae_engine.loss import IoU
-  score = IoU(pred, true)
+  loss = IoU(pred, true)
   ```
 - **GIoU**: Computes the Generalized Intersection over Union, which is useful for object detection tasks. GIoU extends IoU to handle non-overlapping bounding boxes better.
   ```python
   from zae_engine.loss import GIoU
-  score = GIoU(true_onoff, pred_onoff)
+  loss = GIoU(true_onoff, pred_onoff)
   ```
 - **mse**: Computes the mean squared error, a basic regression loss function that measures the average squared difference between predicted and true values.
   ```python
@@ -52,6 +57,6 @@ The `loss` subpackage of `zae-engine` provides a comprehensive collection of los
 
 - **Basic loss functions** for classification (`cross_entropy`) and regression (`mse`).
 - **Advanced angular margin loss** for facial recognition and other tasks requiring strong discriminative features (`ArcFaceLoss`).
-- **IoU-based losses** for segmentation and object detection tasks (`mIoU`, `IoU`, `GIoU`).
+- **IoU-based losses** for segmentation and object detection tasks (`mIoU`, `soft_miou`, `IoU`, `GIoU`).
 
 These loss functions help users easily implement effective training strategies for various deep learning applications.

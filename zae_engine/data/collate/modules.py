@@ -35,8 +35,9 @@ class UnifiedChunker:
         ----------
         batch : Dict[str, Any]
             - 'x': torch.Tensor of shape (sequence_length,) or (batch_size, sequence_length)
-            - 'y': Optional[torch.Tensor]
-            - 'fn': Optional[Any]
+            - 'y': Optional[torch.Tensor]. Labels of the shape of x are split like x. Labels of shape (batch_size, ...)
+              are repeated for each chunk of their sample.
+            - 'fn': Optional[Any]. Repeated for each chunk. A list has one item per sample.
 
         Returns
         -------
@@ -64,12 +65,12 @@ class UnifiedChunker:
 
         # Process 'y' if it exists (e.g., repeat or average based on chunking)
         if y is not None:
-            y_chunks = self._process_y(y, x.dim())
+            y_chunks = self._process_y(y, x.shape)
             batch["y"] = y_chunks
 
         # Process 'fn' if it exists (e.g., repeat to match chunks)
         if fn is not None:
-            fn_chunks = self._process_fn(fn, x.dim())
+            fn_chunks = self._process_fn(fn, x.shape)
             batch["fn"] = fn_chunks
 
         # Update 'x' in the batch with the chunks
@@ -155,67 +156,47 @@ class UnifiedChunker:
             chunks.append(chunk)
         return np.array(chunks)
 
-    def _process_y(self, y: torch.Tensor, x_dim: int) -> torch.Tensor:
+    def _process_y(self, y: torch.Tensor, x_shape: torch.Size) -> torch.Tensor:
         """
         Processes 'y' values to match the chunked 'x'.
 
         Parameters
         ----------
         y : torch.Tensor
-            Original 'y' values. Shape: (batch_size,) or (sequence_length,)
-        x_dim : int
-            Dimensionality of 'x'.
+            Original 'y' values. Shape: (batch_size, ...) or the shape of 'x'.
+        x_shape : torch.Size
+            Shape of 'x' before the split.
 
         Returns
         -------
         torch.Tensor
-            Processed 'y' values.
+            Processed 'y' values, with one row for each chunk.
         """
-        if x_dim == 1:
-            # For 1D tensor, split 'y' similarly to 'x'
-            y_np = y.cpu().numpy()
-            chunks = self._create_chunks(y_np, self.chunk_size, self.overlap)
-            y_chunks = torch.tensor(chunks, dtype=y.dtype, device=y.device)
-            return y_chunks
-        elif x_dim == 2:
-            # For 2D tensor, repeat 'y' to match the number of chunks
-            y_np = y.cpu().numpy()
-            y_repeated = np.repeat(y_np, self._get_num_chunks(y_np.shape[0]))
-            y_chunks = torch.tensor(y_repeated, dtype=y.dtype, device=y.device)
-            return y_chunks
-        else:
-            raise ValueError("Unsupported tensor dimension for 'y' processing.")
+        if len(x_shape) == 1:
+            return self._split_1d(y)
+        if y.shape == x_shape:
+            return self._split_2d(y)
+        return y.repeat_interleave(self._get_num_chunks(x_shape[-1]), dim=0)
 
-    def _process_fn(self, fn: Any, x_dim: int) -> Any:
+    def _process_fn(self, fn: Any, x_shape: torch.Size) -> list:
         """
         Processes 'fn' values to match the chunked 'x'.
 
         Parameters
         ----------
         fn : Any
-            Original 'fn' value.
-        x_dim : int
-            Dimensionality of 'x'.
+            Original 'fn' value, or a list with one value per sample.
+        x_shape : torch.Size
+            Shape of 'x' before the split.
 
         Returns
         -------
-        Any
-            Processed 'fn' values.
+        list
+            One value for each chunk.
         """
-        if x_dim == 1:
-            # For 1D tensor, repeat 'fn' as a list
-            num_chunks = self._get_num_chunks(len(fn)) if isinstance(fn, list) else 1
-            fn_chunks = [fn] * num_chunks
-            return fn_chunks
-        elif x_dim == 2:
-            # For 2D tensor, repeat each 'fn' for its respective chunks
-            if isinstance(fn, list):
-                fn_chunks = [item for item in fn for _ in range(self._get_num_chunks(len(fn)))]
-            else:
-                fn_chunks = [fn] * self._get_num_chunks(len(fn))
-            return fn_chunks
-        else:
-            raise ValueError("Unsupported tensor dimension for 'fn' processing.")
+        n_samples = 1 if len(x_shape) == 1 else x_shape[0]
+        values = fn if isinstance(fn, list) and len(fn) == n_samples else [fn] * n_samples
+        return [value for value in values for _ in range(self._get_num_chunks(x_shape[-1]))]
 
     def _get_num_chunks(self, length: int) -> int:
         """

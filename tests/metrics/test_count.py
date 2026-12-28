@@ -71,16 +71,26 @@ class TestAcc(unittest.TestCase):
         self.assertAlmostEqual(result, expected_result, places=4)
 
     def test_topk_accuracy_numpy(self):
-        result = self.acc(self.true_np, self.predict_np_topk)
+        result = Acc(k=3)(self.true_np, self.predict_np_topk)
         self.assertAlmostEqual(result, 0.5, places=4)
 
     def test_topk_accuracy_torch(self):
-        result = self.acc(self.true_torch, self.predict_torch_topk)
+        result = Acc(k=3)(self.true_torch, self.predict_torch_topk)
         self.assertAlmostEqual(result, 0.5, places=4)
 
     def test_topk_accuracy_mixed(self):
-        result = self.acc(self.true_np, self.predict_torch_topk)
+        result = Acc(k=3)(self.true_np, self.predict_torch_topk)
         self.assertAlmostEqual(result, 0.5, places=4)
+
+    def test_scores_use_the_highest_one_by_default(self):
+        wrong = torch.tensor([[0.0, 1.0, 2.0]] * 4)
+        self.assertEqual(self.acc(torch.zeros(4), wrong), 0.0)
+        self.assertEqual(self.acc(torch.tensor([2, 2, 0, 1]), wrong), 0.5)
+        self.assertEqual(Acc(k=2)(torch.tensor([2, 2, 0, 1]), wrong), 0.75)
+
+    def test_scores_with_further_axes(self):
+        scores = torch.rand(2, 5, 7)
+        self.assertEqual(self.acc(scores.argmax(1), scores), 1.0)
 
     def test_invalid_dimensions(self):
         with self.assertRaises(ValueError):

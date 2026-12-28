@@ -1,5 +1,6 @@
 import unittest
 import numpy as np
+import torch
 
 from zae_engine.metrics import BijectiveMetrix
 
@@ -80,6 +81,25 @@ class TestBijectiveMetrix(unittest.TestCase):
         self.assertEqual(metric.bijective_f1, 1.0)
         self.assertEqual(metric.injective_f1, 1.0)
         self.assertEqual(metric.surjective_f1, 1.0)
+
+    def test_tensors_give_the_same_result(self):
+        prediction = np.array([0, 1, 1, 0, 2, 2, 0, 0, 3, 3])
+        label = np.array([0, 1, 1, 0, 0, 2, 2, 3, 3, 0])
+        expected = BijectiveMetrix(prediction, label, num_classes=3)
+        result = BijectiveMetrix(torch.tensor(prediction), torch.tensor(label), num_classes=3)
+        np.testing.assert_array_equal(result.bijective_mat, expected.bijective_mat)
+
+    def test_pairs_need_more_than_half_overlap(self):
+        # Runs of 4 and 2 samples with 2 in common: IoU is exactly 0.5. Separate runs never form a pair.
+        label = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0])
+        for start, end, pairs in ((0, 2, 0), (0, 3, 1), (10, 12, 0)):
+            prediction = np.zeros(12, dtype=int)
+            prediction[start:end] = 1
+            self.assertEqual(BijectiveMetrix(prediction, label, num_classes=1).bijective_count, pairs)
+
+    def test_runs_of_one_sample(self):
+        sequence = np.array([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0])
+        self.assertEqual(BijectiveMetrix(sequence, sequence, num_classes=2, th_run_length=1).bijective_count, 2)
 
 
 if __name__ == "__main__":

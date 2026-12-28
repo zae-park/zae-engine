@@ -2,7 +2,7 @@
 
 Dataset은 한 개의 샘플을 정의하고 Collator는 샘플을 변환하여 배치로 만드는 방법을 정의합니다. 서로 다른 입력 및 라벨 표현을 실험할 때 유용한 구분입니다.
 
-[CollateBase](../api/data/CollateBase)는 딕셔너리 레코드를 받아 등록된 함수를 샘플별로 순서대로 적용한 뒤 지정된 키를 쌓아 배치를 구성합니다. x_key, y_key, aux_key를 문제에 맞게 설정하세요. 기본 라벨 결합에는 squeeze가 포함되므로 배치 크기가 1일 때 출력 형태를 확인해야 합니다.
+[CollateBase](../api/data/CollateBase)는 딕셔너리 레코드를 받아 등록된 함수를 샘플별로 순서대로 적용한 뒤 지정된 키를 쌓아 배치를 구성합니다. x_key, y_key, aux_key를 문제에 맞게 설정하세요. 라벨의 배치 축은 유지되지만, 크기가 1인 나머지 축은 제거됩니다.
 
 `DataLoader(..., collate_fn=collate)`로 PyTorch에 결합하거나, Collator를 직접 호출해 출력 형태를 검증할 수 있습니다. 호환되는 Parquet 데이터에는 [ParquetDataset](../api/data/ParquetDataset)을 사용할 수 있으며, 스키마 및 생성자 계약을 먼저 확인하세요.
 

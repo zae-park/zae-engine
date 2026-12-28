@@ -100,3 +100,12 @@ def test_normalization_without_weights():
 def test_blocks_of_different_expansion_in_one_stage():
     body = build(BasicBlock).make_body([Bottleneck, BasicBlock, Bottleneck], 8, 8, stride=2).eval()
     assert body(torch.rand(2, 8, 16, 16)).shape == (2, 32, 8, 8)
+
+
+def test_output_shape_does_not_change_the_model():
+    model = CNNBase(BasicBlock, 3, 4, 8, [1, 1])
+    model.body[0].eval()
+    before = {k: v.clone() for k, v in model.state_dict().items()}
+    assert model.get_output_shape((2, 3, 32, 32)) == (2, 4)
+    assert all(torch.equal(before[k], v) for k, v in model.state_dict().items())
+    assert model.training and not model.body[0].training and model.body[1].training

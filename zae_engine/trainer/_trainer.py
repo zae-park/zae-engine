@@ -743,10 +743,12 @@ class Trainer(ABC):
             v_ = self._to_cpu(v)
             if self.mode == "train":
                 self.log_train[k].append(v_)
-                self.loss_history_train.append(v_)
+                if k == "loss" and v_ is not None:
+                    self.loss_history_train.append(v_)
             elif self.mode == "test":
                 self.log_test[k].append(v_)
-                self.loss_history_test.append(v_)
+                if k == "loss" and v_ is not None:
+                    self.loss_history_test.append(v_)
             else:
                 raise ValueError(f"Unexpected mode {self.mode}.")
 

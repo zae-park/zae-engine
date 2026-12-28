@@ -120,10 +120,15 @@ class CNNBase(nn.Module):
         Tuple[int, int, int, int]
             The shape of the encoder's output tensor.
         """
-        with torch.no_grad():
-            dummy_input = torch.zeros(input_size)
-            features = self.forward(dummy_input)
-            return features.shape
+        training = {module: module.training for module in self.modules()}
+        try:
+            # Training mode would change the statistics of the normalization layers.
+            self.eval()
+            with torch.no_grad():
+                return self.forward(torch.zeros(input_size, device=self.fc.weight.device)).shape
+        finally:
+            for module, mode in training.items():
+                module.training = mode
 
     def _make_stem(self, ch_in: int, ch_out: int, kernel_size: Union[int, tuple[int, int]]):
         conv = nn.Conv2d(ch_in, ch_out, kernel_size=kernel_size, stride=2, padding=3, bias=False)

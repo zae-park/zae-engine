@@ -36,11 +36,11 @@ class TestUnifiedChunker(unittest.TestCase):
 
         expected_y = torch.tensor([[0, 1, 0], [0, 1, 0], [0, 1, 1]], dtype=torch.float32)
 
-        # expected_fn = ["sample_fn", "sample_fn", "sample_fn"]
+        expected_fn = ["sample_fn", "sample_fn", "sample_fn"]
 
         self.assertTrue(torch.equal(processed_batch["x"], expected_x))
         self.assertTrue(torch.equal(processed_batch["y"], expected_y))
-        # self.assertEqual(processed_batch["fn"], expected_fn)
+        self.assertEqual(processed_batch["fn"], expected_fn)
 
     def test_chunker_1d_with_padding(self):
         """Test that a 1D tensor is correctly split into chunks with padding when needed."""
@@ -56,11 +56,11 @@ class TestUnifiedChunker(unittest.TestCase):
 
         expected_y = torch.tensor([[0, 1, 0], [0, 1, 0]], dtype=torch.float32)
 
-        # expected_fn = ["sample_fn", "sample_fn"]
+        expected_fn = ["sample_fn", "sample_fn"]
 
         self.assertTrue(torch.equal(processed_batch["x"], expected_x))
         self.assertTrue(torch.equal(processed_batch["y"], expected_y))
-        # self.assertEqual(processed_batch["fn"], expected_fn)
+        self.assertEqual(processed_batch["fn"], expected_fn)
 
     def test_chunker_2d_no_padding(self):
         """Test that a 2D tensor is correctly split into chunks without needing padding."""
@@ -78,14 +78,13 @@ class TestUnifiedChunker(unittest.TestCase):
             dtype=torch.float32,
         )
 
-        expected_y = torch.tensor([0, 0, 1, 1], dtype=torch.float32)  # Depending on 'y' processing logic
+        expected_y = torch.tensor([0, 0, 1, 1], dtype=torch.float32)
 
-        # expected_fn = ["fn1", "fn1", "fn2", "fn2"]
+        expected_fn = ["fn1", "fn1", "fn2", "fn2"]
 
-        # Depending on how 'y' is processed, this assertion might need adjustment
-        # self.assertTrue(torch.equal(processed_batch['y'], expected_y))
+        self.assertTrue(torch.equal(processed_batch["y"], expected_y))
         self.assertTrue(torch.equal(processed_batch["x"], expected_x))
-        # self.assertEqual(processed_batch["fn"], expected_fn)
+        self.assertEqual(processed_batch["fn"], expected_fn)
 
     def test_chunker_invalid_overlap(self):
         """Test that a ValueError is raised when overlap is greater than or equal to chunk_size."""

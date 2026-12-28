@@ -214,7 +214,7 @@ class CollateBase:
         accumulate_dict = defaultdict(list)
         for idx, b in enumerate(batches):
             # Check for missing keys
-            for key in self.x_key + self.y_key + self.aux_key:
+            for key in (*self.x_key, *self.y_key, *self.aux_key):
                 if key not in b:
                     raise KeyError(f"Batch at index {idx} is missing required key: '{key}'")
             for k, v in b.items():
@@ -225,7 +225,9 @@ class CollateBase:
                 if k in self.x_key:
                     accumulate_dict[k] = torch.stack(v, dim=0) if v else []
                 elif k in self.y_key:
-                    accumulate_dict[k] = torch.stack(v, dim=0).squeeze()
+                    stacked = torch.stack(v, dim=0)
+                    # Drop the other axes of size 1, but never the batch.
+                    accumulate_dict[k] = stacked.reshape(len(v), *(n for n in stacked.shape[1:] if n != 1))
                 else:
                     accumulate_dict[k] = v
             except (TypeError, RuntimeError) as e:

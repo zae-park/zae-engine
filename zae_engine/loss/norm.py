@@ -1,7 +1,5 @@
 import torch
 
-from ..metrics import mse as _mse
-
 
 def mse(true: torch.Tensor, predict: torch.Tensor):
     """
@@ -17,6 +15,9 @@ def mse(true: torch.Tensor, predict: torch.Tensor):
     Returns
     -------
     torch.Tensor
-        The computed mean squared error.
+        The mean squared error, with a gradient. `zae_engine.metrics.mse` returns a float instead.
     """
-    return _mse(true, predict)
+    difference = torch.as_tensor(true) - torch.as_tensor(predict)
+    if not torch.is_floating_point(difference):
+        difference = difference.float()
+    return (difference**2).mean()

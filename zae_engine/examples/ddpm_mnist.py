@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 
 from zae_engine.data import CollateBase
 from zae_engine.models import AutoEncoder
+from zae_engine.models.builds.cnn import expansion_of
 from zae_engine.schedulers import CosineAnnealingScheduler, WarmUpScheduler, SchedulerChain
 from zae_engine.nn_night.blocks import UNetBlock
 from zae_engine.trainer import Trainer
@@ -80,7 +81,6 @@ class TimestepEmbedding(nn.Module):
         """
         if t.dim() > 1:
             t = t.view(-1)  # Ensure t is (batch_size,)
-            print(f"TimestepEmbedding forward: Reshaped t shape: {t.shape}")
 
         half_dim = self.embed_dim // 2
         emb_scale = math.log(10000) / (half_dim - 1)
@@ -123,7 +123,7 @@ class NoiseScheduler:
     sqrt_one_minus_alpha_bar : torch.Tensor
         Square root of (1 - alpha_bar).
     posterior_variance : torch.Tensor
-        Variance used in the posterior distribution.
+        Variance used in the posterior distribution, for the timesteps from 1. It has timesteps - 1 entries.
     timesteps : int
         Total number of diffusion steps.
     """
@@ -186,14 +186,13 @@ class NoiseScheduler:
         x = torch.linspace(0, timesteps, steps)
         alphas_cumprod = torch.cos(((x / timesteps) + s) / (1 + s) * torch.pi / 2) ** 2
         alphas_cumprod = alphas_cumprod / alphas_cumprod[0]
-        alphas_cumprod = alphas_cumprod[:timesteps]
         betas = 1 - (alphas_cumprod[1:] / alphas_cumprod[:-1])
         betas = torch.clamp(betas, min=1e-4, max=0.999)
         return betas
 
     def get_sigma(self, t: torch.Tensor, ddim: bool = False) -> torch.Tensor:
         """
-        Get the sigma value for a given timestep.
+        Get the sigma value for a given timestep. It is 0 for the last denoising step, t = 0.
 
         Parameters
         ----------
@@ -210,7 +209,8 @@ class NoiseScheduler:
         if ddim:
             return torch.zeros_like(self.beta[t])  # Deterministic sampling for DDIM
         else:
-            return torch.sqrt(self.posterior_variance[t])
+            # posterior_variance starts at t = 1.
+            return torch.sqrt(torch.cat((torch.zeros(1), self.posterior_variance))[t])
 
 
 class ForwardDiffusion:
@@ -326,11 +326,12 @@ class DDPM(AutoEncoder):
     ):
         super(DDPM, self).__init__(block, ch_in, ch_out, width, layers, groups, dilation, norm_layer, skip_connect)
 
+        # The model predicts noise, which is not limited to the range of a sigmoid.
+        self.sig = nn.Identity()
         # Timestep embedding module
         self.timestep_embedding = TimestepEmbedding(timestep_embed_dim)
         # Additional layer to project timestep embeddings to match bottleneck dimensions
-        self.t_embed_proj = nn.Linear(timestep_embed_dim, width * 16)
-        print(f"DDPM initialized with timestep_embed_dim={timestep_embed_dim}")
+        self.t_embed_proj = nn.Linear(timestep_embed_dim, width * 2 ** len(layers) * expansion_of(block))
 
     def forward(self, x: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
         """
@@ -346,7 +347,7 @@ class DDPM(AutoEncoder):
         Returns
         -------
         torch.Tensor
-            Reconstructed image tensor of shape (batch_size, channels, height, width).
+            Predicted noise of shape (batch_size, channels, height, width).
         """
         # Ensure t is (batch_size,)
         if t.dim() > 1:
@@ -357,8 +358,8 @@ class DDPM(AutoEncoder):
 
         # Timestep embedding
         t_emb = self.timestep_embedding(t)  # Shape: (batch_size, embed_dim)
-        t_emb = self.t_embed_proj(t_emb)  # Shape: (batch_size, width * 16)
-        t_emb = t_emb[:, :, None, None]  # Shape: (batch_size, width * 16, 1, 1)
+        t_emb = self.t_embed_proj(t_emb)  # Shape: (batch_size, bottleneck channels)
+        t_emb = t_emb[:, :, None, None]  # Shape: (batch_size, bottleneck channels, 1, 1)
         feat = feat + t_emb  # Broadcasting addition
 
         return self.decode(feat, skips)
@@ -458,30 +459,20 @@ class DDPMTrainer(Trainer):
         x = torch.randn(n_samples, channels, height, width)
 
         self.toggle("test")
+        self.model.eval()
         save_step = timesteps // intermediate if intermediate > 0 else 0
         save_x = []
         for t_step in reversed(range(timesteps)):
             t_tensor = torch.full((n_samples,), t_step, dtype=torch.long)
-            batch = {"x_t": x, "t": t_tensor}
-            self.run_batch(batch)
-            predict = self.log_test["output"][0]
+            with torch.no_grad():
+                predict = self.model(*self._to_device(x, t_tensor)).cpu()
 
             if ddim:
-                # Deterministic update for DDIM
+                # Deterministic update for DDIM: estimate x_0, then add the noise of the previous timestep.
+                sigma = self.noise_scheduler.sqrt_one_minus_alpha_bar
+                x = (x - sigma[t_step] * predict) / torch.sqrt(alpha_bar[t_step])
                 if t_step > 0:
-                    sqrt_alpha = torch.sqrt(alpha[t_step])
-                    sqrt_alpha_prev = torch.sqrt(alpha[t_step - 1])
-
-                    x_prev = (x - self.noise_scheduler.sqrt_one_minus_alpha_bar[t_step] * predict) / sqrt_alpha
-                    x_prev = (
-                        sqrt_alpha_prev * x_prev + self.noise_scheduler.sqrt_one_minus_alpha_bar[t_step - 1] * predict
-                    )
-                else:
-                    # Final timestep (t=0) handling
-                    x_prev = (x - self.noise_scheduler.sqrt_one_minus_alpha_bar[t_step] * predict) / torch.sqrt(
-                        alpha[t_step]
-                    )
-                x = x_prev
+                    x = torch.sqrt(alpha_bar[t_step - 1]) * x + sigma[t_step - 1] * predict
             else:
                 # DDPM sampling
                 t_noise = self.noise_scheduler.beta[t_step]
@@ -607,7 +598,7 @@ if __name__ == "__main__":
     dataset = CustomMNISTDataset(root=data_path, train=True, transform=transform, download=True)
     print("CustomMNISTDataset initialized.")
 
-    collator = CollateBase(x_key=["pixel_values"], y_key=[], aux_key=[])
+    collator = CollateBase(x_key=["pixel_values", "x_t", "x0", "t", "noise"], y_key=[], aux_key=[])
     collator.add_fn(name="forward_diffusion", fn=forward_diffusion)
     train_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, collate_fn=collator.wrap())
     print("DataLoader initialized.")
@@ -645,8 +636,6 @@ if __name__ == "__main__":
     trainer.run(n_epoch=epoch, loader=train_loader, valid_loader=None)
     trainer.save_model(os.path.join("../../ddpm_model.pth"))
     print("Training completed.")
-    train_loss = trainer.log_train.get("loss", None)
-    valid_loss = trainer.log_test.get("loss", None)
 
     # 샘플 생성 및 시각화
     print("Generating samples...")
@@ -665,7 +654,7 @@ if __name__ == "__main__":
     trainer.visualize_samples(
         final_samples=generated_samples,
         intermediate_images=generated_intermediate_samples.permute(1, 0, 2, 3, 4),
-        train_losses=trainer.get_loss_history('train'),
+        train_losses=trainer.get_loss_history("train"),
         valid_losses=None,
     )
     print("Sample generation and visualization completed.")

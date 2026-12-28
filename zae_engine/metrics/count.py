@@ -50,13 +50,21 @@ class Acc:
     """
     Accuracy calculation class.
 
-    This class calculates either top-1 or top-k accuracy based on the input shapes.
+    This class compares labels with labels, or labels with the k highest scores of each sample.
+
+    Parameters
+    ----------
+    k : int, optional
+        Number of highest scores that count as a correct prediction. Not used for predicted labels. Default is 1.
 
     Methods
     -------
     __call__(true, predict):
         Computes the accuracy based on the input shapes.
     """
+
+    def __init__(self, k: int = 1):
+        self.k = k
 
     def __call__(
         self,
@@ -66,8 +74,8 @@ class Acc:
         """
         Compute the accuracy of predictions.
 
-        If predict has one more dimension than true, calculates top-k accuracy.
-        Otherwise, calculates top-1 accuracy.
+        If predict has one more dimension than true, it holds scores of shape (batch, classes, ...), and the result is
+        the top-k accuracy. Otherwise, it holds labels.
 
         Parameters
         ----------
@@ -84,8 +92,7 @@ class Acc:
         true, predict = self._check_inputs(true, predict)
 
         if predict.dim() == true.dim() + 1:
-            k = predict.size(-1)
-            return self.top_k_accuracy(true, predict, k)
+            return self.top_k_accuracy(true, predict, self.k)
         elif predict.dim() == true.dim():
             return self.accuracy(true, predict)
         else:
@@ -148,8 +155,9 @@ class Acc:
             predict = predict.unsqueeze(1)
 
         topk = torch.topk(predict, k, dim=1).indices
-        correct = topk.eq(true.view(-1, 1).expand_as(topk))
-        return (correct.float().sum() / len(true)).item()
+        if true.dim() < topk.dim():
+            true = true.unsqueeze(1)
+        return topk.eq(true).any(1).float().mean().item()
 
     def _check_inputs(
         self, true: Union[np.ndarray, torch.Tensor], predict: Union[np.ndarray, torch.Tensor]

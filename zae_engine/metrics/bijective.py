@@ -66,8 +66,8 @@ class BijectiveMetrix:
         self.eps = torch.finfo(torch.float32).eps
         assert prediction.shape == label.shape, f"Unmatched shape error. {prediction.shape} =/= {label.shape}"
         assert len(label.shape) == 1, f"Unexpected shape error. Expect 1-D array but receive {label.shape}."
-        assert prediction.size > 0, "Prediction array is empty."
-        assert label.size > 0, "Label array is empty."
+        assert len(prediction) > 0, "Prediction array is empty."
+        assert len(label) > 0, "Label array is empty."
 
         # Initialize RunLengthCodec
         codec = RunLengthCodec(base_class=0, merge_closed=True, tol_merge=5)
@@ -118,7 +118,8 @@ class BijectiveMetrix:
                 i_nearest, _ = arg_nearest(label_run_starts, p_run.start_index)  # find nearest label run
                 l_run = self.label_runs[i_nearest]
                 l_run_values = np.array([l_run.start_index, l_run.end_index, l_run.value])
-                iou = giou(p_run_values[:-1], l_run_values[:-1])[0]
+                # end_index is the last sample of a run.
+                iou = giou(p_run_values[:-1] + [0, 1], l_run_values[:-1] + [0, 1])[0]
                 if iou > 0.5:
                     injective_run_pair.append([i_p, i_nearest, p_run_values[-1], l_run_values[-1]])
 
@@ -127,7 +128,7 @@ class BijectiveMetrix:
                 i_nearest, _ = arg_nearest(pred_run_starts, l_run.start_index)  # find nearest pred run
                 p_run = self.pred_runs[i_nearest]
                 p_run_values = np.array([p_run.start_index, p_run.end_index, p_run.value])
-                iou = giou(l_run_values[:-1], p_run_values[:-1])[0]
+                iou = giou(l_run_values[:-1] + [0, 1], p_run_values[:-1] + [0, 1])[0]
                 if iou > 0.5:
                     surjective_run_pair.append([i_nearest, i_l, p_run_values[-1], l_run_values[-1]])
 

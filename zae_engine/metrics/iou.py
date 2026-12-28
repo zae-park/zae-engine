@@ -1,9 +1,8 @@
-from typing import Union, Tuple, List
+from typing import Union, Tuple
 
 import numpy as np
 import torch
 
-from ..utils import EPS
 from ..utils.decorators import np2torch, shape_check
 
 
@@ -11,51 +10,47 @@ from ..utils.decorators import np2torch, shape_check
 @shape_check(2)
 def miou(img1: np.ndarray | torch.Tensor, img2: np.ndarray | torch.Tensor) -> torch.Tensor:
     """
-    Compute the mean Intersection over Union (mIoU) for each value in the given images.
+    Compute the mean Intersection over Union (mIoU) of each sample.
 
-    This function calculates the mIoU for 1-dimensional arrays or tensors.
-    Future updates will extend support for higher-dimensional arrays or tensors.
+    The mean covers the classes that occur in at least one of the two inputs, including class 0. Classes that are
+    missing in both do not count.
 
     Parameters
     ----------
     img1 : Union[np.ndarray, torch.Tensor]
-        The first input image, either as a numpy array or a torch tensor. Shape should be [-1, dim].
+        Class labels of shape (batch, ...), or of a single sample with shape (length,).
     img2 : Union[np.ndarray, torch.Tensor]
-        The second input image, either as a numpy array or a torch tensor. Shape should be [-1, dim].
+        Class labels of the same shape.
 
     Returns
     -------
     torch.Tensor
-        The mIoU values for each class, as a torch tensor. Shape is [-1].
+        One score between 0 and 1 for each sample. Shape is (batch,), or (1,) for a single sample.
 
     Examples
     --------
     >>> img1 = np.array([0, 1, 1, 2, 2])
     >>> img2 = np.array([0, 1, 1, 2, 1])
     >>> miou(img1, img2)
-    tensor([1.0000, 0.6667, 0.0000])
-    >>> img1 = torch.tensor([0, 1, 1, 2, 2])
-    >>> img2 = torch.tensor([0, 1, 1, 2, 1])
-    >>> miou(img1, img2)
-    tensor([1.0000, 0.6667, 0.0000])
+    tensor([0.7222])
+    >>> miou(torch.tensor([[0, 1], [0, 1]]), torch.tensor([[0, 1], [1, 0]]))
+    tensor([1., 0.])
     """
-    # TODO: this function works for 1-dimensional arrays or tensors, 2 or greater dimensional mode will be update.
-    if len(img1.shape) == 1:
-        img1 = img1.clone().reshape(1, -1)
-        img2 = img2.clone().reshape(1, -1)
-    n = len(img1)
+    if img1.dim() == 1:
+        img1, img2 = img1.unsqueeze(0), img2.unsqueeze(0)
+    img1, img2 = img1.flatten(1), img2.flatten(1)
 
-    maximum = int(max(img1.max(), img2.max()))
-    iou_ = torch.zeros(n)
-    for m in range(maximum):
-        intersection = ((img1 == m).int() & (img2 == m).int()).float().sum(-1)
-        union = ((img1 == m).int() | (img2 == m).int()).float().sum(-1)
-        iou_ += intersection / (union + EPS)
+    total = torch.zeros(len(img1), device=img1.device)
+    present = torch.zeros(len(img1), device=img1.device)
+    for label in torch.unique(torch.cat((img1, img2.to(img1.device)))):
+        first, second = img1 == label, img2 == label
+        union = (first | second).sum(-1)
+        total += (first & second).sum(-1) / union.clamp(min=1)
+        present += union > 0
 
-    return iou_ / maximum
+    return total / present
 
 
-@np2torch(dtype=torch.int)
 @shape_check("img1", "img2")
 def giou(
     img1: np.ndarray | torch.Tensor,
@@ -63,57 +58,46 @@ def giou(
     iou: bool = False,
 ) -> Union[Tuple[torch.Tensor, torch.Tensor], torch.Tensor]:
     """
-    Compute the Generalized Intersection over Union (GIoU) and optionally the Intersection over Union (IoU) for given images.
+    Compute the Generalized Intersection over Union (GIoU) of intervals, and optionally the Intersection over Union (IoU).
 
-    This function calculates the GIoU and optionally the IoU for bounding boxes in object detection tasks.
+    The length of an interval is off - on. If off is the index of the last sample, add 1 to it. The result is
+    differentiable with respect to floating-point tensors. IoU has no gradient for intervals that do not overlap,
+    but GIoU has.
 
     Parameters
     ----------
     img1 : Union[np.ndarray, torch.Tensor]
-        The first input image, either as a numpy array or a torch tensor. Shape should be [-1, 2], representing on-off pairs.
+        Intervals of shape (batch, 2) or (2,), as pairs of on and off with on <= off.
     img2 : Union[np.ndarray, torch.Tensor]
-        The second input image, either as a numpy array or a torch tensor. Shape should be [-1, 2], representing on-off pairs.
+        Intervals of the same shape.
     iou : bool, optional
-        If True, return both IoU and GIoU. Default is False.
+        If True, return both GIoU and IoU. Default is False.
 
     Returns
     -------
     Union[Tuple[torch.Tensor, torch.Tensor], torch.Tensor]
-        The GIoU values, and optionally the IoU values, as torch tensors. Shape is [-1].
+        The GIoU between -1 and 1, and optionally the IoU between 0 and 1. Shape is (batch,).
 
     Examples
     --------
-    >>> img1 = np.array([[1, 4], [2, 5]])
-    >>> img2 = np.array([[1, 3], [2, 6]])
+    >>> img1 = np.array([[1, 4], [2, 5], [0, 1]])
+    >>> img2 = np.array([[1, 3], [2, 6], [3, 4]])
     >>> giou(img1, img2)
-    tensor([-0.6667, -0.5000])
+    tensor([ 0.6667,  0.7500, -0.5000])
     >>> giou(img1, img2, iou=True)
-    (tensor([-0.6667, -0.5000]), tensor([0.5000, 0.3333]))
-    >>> img1 = torch.tensor([[1, 4], [2, 5]])
-    >>> img2 = torch.tensor([[1, 3], [2, 6]])
-    >>> giou(img1, img2)
-    tensor([-0.6667, -0.5000])
-    >>> giou(img1, img2, iou=True)
-    (tensor([-0.6667, -0.5000]), tensor([0.5000, 0.3333]))
+    (tensor([ 0.6667,  0.7500, -0.5000]), tensor([0.6667, 0.7500, 0.0000]))
     """
+    img1, img2 = torch.as_tensor(img1), torch.as_tensor(img2)
+    if img1.dim() == 1:
+        img1, img2 = img1.unsqueeze(0), img2.unsqueeze(0)
 
-    if len(img1.shape) == 1:
-        img1 = img1.clone().unsqueeze(0)
-    if len(img2.shape) == 1:
-        img2 = img2.clone().unsqueeze(0)
+    on1, off1 = img1[:, 0], img1[:, 1]
+    on2, off2 = img2[:, 0], img2[:, 1]
+    intersection = (torch.min(off1, off2) - torch.max(on1, on2)).clamp(min=0)
+    union = (off1 - on1) + (off2 - on2) - intersection
+    hull = torch.max(off1, off2) - torch.min(on1, on2)
 
-    true_on, true_off = img1[:, 0], img1[:, 1]
-    pred_on, pred_off = img2[:, 0], img2[:, 1]
-    C_on = torch.min(true_on, pred_on)
-    C_off = torch.max(true_off, pred_off)
-
-    C_area = C_off - C_on
-    relative_area = C_area - (true_off - true_on)
-    union = C_area  # they are same in 1-dimension
-    intersection = torch.min(abs(true_on - pred_off), abs(true_off - pred_on))
-
-    IoU = intersection / (union + EPS)
-    if iou:
-        return IoU - abs(relative_area / (C_area + EPS)), IoU
-    else:
-        return IoU - abs(relative_area / (C_area + EPS))
+    # Empty intervals have a length of 0.
+    overlap = intersection / torch.where(union > 0, union, 1)
+    generalized = overlap - (hull - union) / torch.where(hull > 0, hull, 1)
+    return (generalized, overlap) if iou else generalized
