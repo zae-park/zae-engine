@@ -3,8 +3,34 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from publish_docs import stage
+import verify_live
+
+
+class VerifyLiveTest(unittest.TestCase):
+    def outcome(self, *results, limit=100):
+        clock = iter(range(1000))
+        with (
+            patch.object(verify_live, "verify", side_effect=results) as verify,
+            patch.object(verify_live.time, "sleep"),
+            patch.object(verify_live.time, "monotonic", side_effect=lambda: next(clock)),
+        ):
+            try:
+                verify_live.wait("base", "revision", "dev", attempts=3, limit=limit)
+            except Exception as error:
+                return type(error), verify.call_count
+        return None, verify.call_count
+
+    def test_slow_publication_is_not_a_failure(self):
+        old = verify_live.NotPublished("old")
+        self.assertEqual(self.outcome(*[old] * 40, None), (None, 41))
+        self.assertEqual(self.outcome(*[old] * 40, limit=5), (verify_live.NotPublished, 6))
+
+    def test_wrong_content_fails_soon(self):
+        self.assertEqual(self.outcome(*[ValueError("content")] * 5), (ValueError, 3))
+        self.assertEqual(self.outcome(OSError(), None), (None, 2))
 
 
 class PublishDocsTest(unittest.TestCase):

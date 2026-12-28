@@ -6,6 +6,13 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 
+PAGES_LIMIT = 45 * 60  # seconds. GitHub needed 20 minutes for one build on 2026-12-27.
+
+
+class NotPublished(ValueError):
+    """The site still shows an earlier build."""
+
+
 def fetch(url):
     request = Request(url, headers={"Cache-Control": "no-cache", "User-Agent": "zae-engine-doc-check"})
     with urlopen(request, timeout=15) as response:
@@ -16,7 +23,7 @@ def verify(base, revision, channel):
     root = urljoin(base.rstrip("/") + "/", "dev/" if channel == "dev" else "")
     info = json.loads(fetch(urljoin(root, f"build-info.json?revision={revision}")))
     if (info["revision"], info["channel"], info["dirty"]) != (revision, channel, False):
-        raise ValueError(f"Expected {revision}/{channel}, received {info}")
+        raise NotPublished(f"Expected {revision}/{channel}, received {info}")
     for lang in ("en", "ko"):
         for page in ("index.html", "tutorials/signal-classification.html", "api/trainer/Trainer.html", "api/modules/index.html"):
             content = fetch(urljoin(root, f"{lang}/{page}?revision={revision}"))
@@ -41,6 +48,27 @@ def verify(base, revision, channel):
     print(f"Public {channel} documentation verified: {root} ({revision})")
 
 
+def wait(base, revision, channel, attempts=12, limit=PAGES_LIMIT):
+    """Wait for GitHub to publish the revision. Other problems only get a few attempts."""
+    deadline, failures, last = time.monotonic() + limit, 0, None
+    while True:
+        try:
+            return verify(base, revision, channel)
+        except NotPublished as error:
+            if time.monotonic() > deadline:
+                raise
+            message, delay = f"Waiting for GitHub Pages: {error}", 20
+        except Exception as error:
+            failures += 1
+            if failures >= attempts:
+                raise
+            message, delay = f"Attempt {failures}/{attempts}: {error}", 10
+        if message != last:
+            print(message, flush=True)
+        last = message
+        time.sleep(delay)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
@@ -48,12 +76,4 @@ if __name__ == "__main__":
     parser.add_argument("--channel", choices=("dev", "stable"), required=True)
     parser.add_argument("--attempts", type=int, default=12)
     args = parser.parse_args()
-    for attempt in range(args.attempts):
-        try:
-            verify(args.base, args.revision, args.channel)
-            break
-        except Exception as error:
-            print(f"Attempt {attempt+1}/{args.attempts}: {error}", flush=True)
-            if attempt + 1 == args.attempts:
-                raise
-            time.sleep(10)
+    wait(args.base, args.revision, args.channel, args.attempts)

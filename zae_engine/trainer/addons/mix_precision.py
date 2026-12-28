@@ -1,3 +1,4 @@
+import logging
 from typing import List, Sequence, Type, Union
 
 import torch
@@ -5,6 +6,8 @@ import torch
 from .._lifecycle import AddOnSpec
 from .core import AddOnBase
 from .._trainer import T
+
+logger = logging.getLogger(__name__)
 
 _DTYPES = {"fp32": None, "bf16": torch.bfloat16, "fp16": torch.float16}
 
@@ -59,6 +62,7 @@ class PrecisionMixerAddon(AddOnBase):
 
     Notes
     -----
+    - A warning is logged if a preferred mode is not supported and another one is used, also for "auto".
     - With fp16, gradients are unscaled before clipping. An update with non-finite gradients is skipped. It does
       not count as an optimizer update and does not advance a batch scheduler.
     - Reduced precision tensors returned by train_step and test_step are converted to float32 for the
@@ -134,6 +138,14 @@ class PrecisionMixerAddon(AddOnBase):
                     raise ValueError(
                         f"Precision {modes} is not supported on {[str(d) for d in devices]}. "
                         "Use 'auto' or add 'fp32' as a fallback."
+                    )
+                skipped = modes[: modes.index(supported[0])]
+                if skipped:
+                    logger.warning(
+                        "Training uses %s, because %s is not supported on %s.",
+                        supported[0],
+                        " and ".join(skipped),
+                        ", ".join(map(str, devices)),
                     )
                 return supported
 

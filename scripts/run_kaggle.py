@@ -3,6 +3,8 @@ Run the CUDA tests of one commit on two GPUs of Kaggle, and wait for the result.
 
 Usage: KAGGLE_API_TOKEN=... python scripts/run_kaggle.py <commit>
 
+The exit code is 0 if the tests passed, 1 if they failed, and 0 with a warning if Kaggle had no GPU to run them on.
+
 Needs the kaggle package and an account with a verified phone number. The commit must be on GitHub. Tests run in a
 private notebook of the account and use its weekly GPU quota.
 """
@@ -108,6 +110,12 @@ def fetch_log(api, kernel: str, attempts: int = 5) -> str:
             time.sleep(30)
 
 
+def no_gpu(reason: str) -> int:
+    """A lack of GPUs says nothing about the commit, so it is a warning on GitHub instead of a failure."""
+    print(f"::warning title=GPU tests did NOT run::{reason}")
+    return 0
+
+
 def main(api, commit: str) -> int:
     user = api.get_config_value("username")
     if not user:
@@ -116,16 +124,18 @@ def main(api, commit: str) -> int:
     with tempfile.TemporaryDirectory() as folder:
         write_kernel(Path(folder), user, commit)
         pushed = api.kernels_push(folder, str(RUN_LIMIT), "NvidiaTeslaT4")
+    if pushed.error and any(word in pushed.error.lower() for word in ("quota", "session count")):
+        return no_gpu(" ".join(pushed.error.split()))
     if pushed.error:
         print(f"Kaggle did not start the run: {pushed.error}")
         return 1
     # Without the version, Kaggle could still report the run before this one.
     kernel = f"{user}/{NAME}/{pushed.version_number}"
     status = wait(api, kernel)
-    log = "" if status in ("TIMEOUT", "NEVER_STARTED") else fetch_log(api, kernel)
-    print(log)
     if status == "NEVER_STARTED":
-        print("Kaggle assigned no GPU, so no test ran. Check the phone verification, quota and open GPU sessions.")
+        return no_gpu("Kaggle assigned no GPU. Check the phone verification, quota and open GPU sessions.")
+    log = "" if status == "TIMEOUT" else fetch_log(api, kernel)
+    print(log)
     passed = status == "COMPLETE" and f"PASSED {commit}" in log.splitlines()
     print(f"Kaggle: {status}, tests {'passed' if passed else 'did not pass'}")
     return 0 if passed else 1

@@ -117,7 +117,7 @@ PrecisionMixerAddon selects a mode with the `precision` argument.
 | bf16 | Autocast without scaling. CPU, or CUDA with native support |
 | list | First supported entry, for example `["bf16", "fp16"]` |
 
-An unsupported mode raises ValueError instead of running at another precision. `trainer.active_precision` shows the mode in use. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or `optimizer_updates`. The first few fp16 updates are often skipped while the scale settles.
+An unsupported mode raises ValueError instead of running at another precision. `trainer.active_precision` shows the mode in use. If `auto` or a list falls back, for example to fp16 on a GPU without native bf16, a warning is logged. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or `optimizer_updates`. The first few fp16 updates are often skipped while the scale settles.
 
 ## Lifecycle add-ons
 

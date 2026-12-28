@@ -77,8 +77,18 @@ def test_timeout_tells_whether_the_run_started(monkeypatch, statuses, result):
     assert script.wait(FakeKaggle(statuses, []), "kernel", limit=len(statuses) + 1) == result
 
 
+def test_missing_gpu_is_a_warning_and_not_a_failure(monkeypatch, capsys):
+    for error in ("Weekly GPU quota exceeded", "Maximum batch GPU session count of 2 reached."):
+        assert script.main(FakeKaggle([], [], error=error), "abc") == 0
+        assert error in capsys.readouterr().out
+    monkeypatch.setattr(script, "wait", lambda api, kernel: "NEVER_STARTED")
+    assert script.main(FakeKaggle([], []), "abc") == 0
+    output = capsys.readouterr().out
+    assert output.startswith("::warning title=GPU tests did NOT run::") and "passed" not in output
+
+
 def test_refused_and_unreachable_runs_fail(monkeypatch):
-    assert script.main(FakeKaggle([], [], error="quota"), "abc") == 1
+    assert script.main(FakeKaggle([], [], error="Invalid slug"), "abc") == 1
     with pytest.raises(OSError):
         script.main(FakeKaggle([OSError()] * 5, []), "abc")
     monkeypatch.setattr(script, "wait", lambda api, kernel: "TIMEOUT")

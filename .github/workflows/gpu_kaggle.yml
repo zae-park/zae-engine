@@ -1,4 +1,5 @@
-# CUDA tests on two GPUs of Kaggle, after pushes to main. A failure does not block anything.
+# CUDA tests on two GPUs of Kaggle, after pushes to main. Releases do not wait for them.
+# Without a free GPU the run ends with a warning. It only fails if the tests fail or Kaggle cannot be reached.
 # Needs the repository secret KAGGLE_API_TOKEN. Manual runs only work once this file is on main.
 name: GPU (Kaggle)
 on:

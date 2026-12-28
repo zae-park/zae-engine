@@ -67,8 +67,12 @@ def weights(trainer):
         (("fp16", "fp32", "fp32"), ["fp32"]),
     ],
 )
-def test_cpu_selection(request_, expected):
+def test_cpu_selection(caplog, request_, expected):
     trainer = make(request_)
+    # Only a replaced preference is worth a message.
+    assert [r.getMessage() for r in caplog.records] == [
+        f"Training uses {expected[0]}, because fp16 is not supported on cpu."
+    ] * ("fp16" in request_)
     assert trainer.precision == expected and trainer.active_precision == expected[0]
     assert trainer.scaler is None
 
@@ -86,7 +90,7 @@ def test_invalid_requests(request_):
 
 
 @pytest.mark.parametrize("native, expected", [((True, True), ["bf16", "fp16"]), ((True, False), ["fp16"])])
-def test_cuda_auto_checks_every_device(monkeypatch, native, expected):
+def test_cuda_auto_checks_every_device(monkeypatch, caplog, native, expected):
     current = []
 
     class Device:
@@ -108,6 +112,8 @@ def test_cuda_auto_checks_every_device(monkeypatch, native, expected):
     trainer = make("fp32")
     trainer.device = [torch.device("cuda:0"), torch.device("cuda:1")]
     assert trainer._determine_precision("auto") == expected
+    message = "Training uses fp16, because bf16 is not supported on cuda:0, cuda:1."
+    assert [r.getMessage() for r in caplog.records] == [message] * (expected == ["fp16"])
     assert trainer._determine_precision("fp16") == ["fp16"]
     trainer.device = [torch.device("cuda:0"), torch.device("cpu")]
     assert trainer._determine_precision("auto") == ["fp32"]

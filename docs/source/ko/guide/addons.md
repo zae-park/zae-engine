@@ -117,7 +117,7 @@ PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
 | bf16 | 스케일링 없이 autocast. CPU 또는 bf16을 기본 지원하는 CUDA 장치 |
 | 리스트 | 지원되는 첫 항목. 예: `["bf16", "fp16"]` |
 
-지원하지 않는 모드는 다른 정밀도로 바꿔 실행하지 않고 ValueError를 발생시킵니다. 사용 중인 모드는 `trainer.active_precision`으로 확인합니다. fp16에서는 스케일을 되돌린 기울기로 클리핑합니다. overflow로 건너뛴 업데이트는 배치 스케줄러와 `optimizer_updates`를 진행시키지 않습니다. fp16은 스케일이 안정될 때까지 처음 몇 번의 업데이트를 건너뛰는 경우가 많습니다.
+지원하지 않는 모드는 다른 정밀도로 바꿔 실행하지 않고 ValueError를 발생시킵니다. 사용 중인 모드는 `trainer.active_precision`으로 확인합니다. `auto`나 리스트에서 앞선 모드를 쓸 수 없어 다른 모드를 고르면 경고 로그를 남깁니다. 예를 들어 bf16을 기본 지원하지 않는 GPU에서 fp16을 고를 때입니다. fp16에서는 스케일을 되돌린 기울기로 클리핑합니다. overflow로 건너뛴 업데이트는 배치 스케줄러와 `optimizer_updates`를 진행시키지 않습니다. fp16은 스케일이 안정될 때까지 처음 몇 번의 업데이트를 건너뛰는 경우가 많습니다.
 
 ## 생명주기 Add-on
 
