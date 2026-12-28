@@ -18,6 +18,9 @@ class SE1d(nn.Module):
         The reduction ratio for the SE block. Default is 8. Must be a divisor of ch_in.
     bias : bool, optional
         Whether to use bias in the fully connected layers. Default is False.
+    max_pool : bool, optional
+        If True, the same fully connected layers also process the maximum of each channel, and both results are added
+        before the sigmoid, as in the channel attention of CBAM. It has no parameters. Default is False.
 
     References
     ----------
@@ -26,7 +29,7 @@ class SE1d(nn.Module):
            https://arxiv.org/abs/1709.01507
     """
 
-    def __init__(self, ch_in: int, reduction: int = 8, bias: bool = False, *args, **kwargs):
+    def __init__(self, ch_in: int, reduction: int = 8, bias: bool = False, *args, max_pool: bool = False, **kwargs):
         super(SE1d, self).__init__()
         self.reduction = reduction
         self.relu = nn.ReLU()
@@ -34,13 +37,15 @@ class SE1d(nn.Module):
 
         assert ch_in % reduction == 0, f'Received invalid arguments. The "reduction" must be a divisor of "B".'
         self.pool = nn.AdaptiveAvgPool1d(1)
+        self.max_pool = nn.AdaptiveMaxPool1d(1) if max_pool else None
         self.fc = nn.Conv1d(ch_in, ch_in // reduction, kernel_size=(1,), bias=bias)
         self.fc2 = nn.Conv1d(ch_in // reduction, ch_in, kernel_size=(1,), bias=bias)
 
     def channel_wise(self, x):
-        vec = self.relu(self.fc(self.pool(x)))
-        vec = self.sigmoid(self.fc2(vec))
-        return vec
+        vec = self.fc2(self.relu(self.fc(self.pool(x))))
+        if self.max_pool is not None:
+            vec = vec + self.fc2(self.relu(self.fc(self.max_pool(x))))
+        return self.sigmoid(vec)
 
     def forward(self, x):
         return x * self.channel_wise(x)
@@ -64,6 +69,12 @@ class CBAM1d(nn.Module):
         Whether to use bias in the convolutional and fully connected layers. Default is False.
     conv_pool : bool, optional
         If True, use convolutional pooling for the spatial attention mechanism. Default is False.
+    max_pool : bool, optional
+        If True, the channel attention uses the maximum as well as the average, as in the paper. It has no parameters.
+        The spatial attention always uses both. Default is False.
+    spatial_norm : bool, optional
+        If True, batch normalization follows the convolution of the spatial attention, which then has no bias, as in
+        the code of the authors. Default is False.
 
     References
     ----------
@@ -80,22 +91,25 @@ class CBAM1d(nn.Module):
         bias: bool = False,
         conv_pool: bool = False,
         *args,
+        max_pool: bool = False,
+        spatial_norm: bool = False,
         **kwargs,
     ):
         super(CBAM1d, self).__init__()
         self.kernel_size = kernel_size
         self.conv_pool = conv_pool
 
-        self.se_module = SE1d(ch_in=ch_in, reduction=reduction, bias=bias)
+        self.se_module = SE1d(ch_in=ch_in, reduction=reduction, bias=bias, max_pool=max_pool)
 
         self.sigmoid = nn.Sigmoid()
         self.ch_pool = nn.Conv1d(
             in_channels=ch_in if conv_pool else 2,
             out_channels=1,
             kernel_size=kernel_size,
-            bias=bias,
+            bias=bias and not spatial_norm,
             padding=(kernel_size - 1) // 2,
         )
+        self.norm = nn.BatchNorm1d(1, momentum=0.01) if spatial_norm else None
 
     def spatial_wise(self, x: torch.Tensor):
         if self.conv_pool:
@@ -105,6 +119,8 @@ class CBAM1d(nn.Module):
             avg_map = torch.mean(x, dim=1, keepdim=True)
             attn_map = self.ch_pool(torch.cat((max_map, avg_map), dim=1))
 
+        if self.norm is not None:
+            attn_map = self.norm(attn_map)
         return self.sigmoid(attn_map)
 
     def forward(self, x):

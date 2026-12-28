@@ -48,12 +48,12 @@ model = seresnet50(reduction=16, placement="residual")  # shortcut을 더하기 
 result, *sides = u2net()(images)  # 합쳐진 출력과 보조 출력 6개의 logits
 ```
 
-- `cbamresnet18`부터 `cbamresnet152`, `se_injection`, `cbam_injection`에도 같은 옵션이 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.
+- `cbamresnet18`부터 `cbamresnet152`, `se_injection`, `cbam_injection`에도 같은 옵션이 있습니다. CBAM에는 논문의 채널 attention을 위한 `max_pool`과 저자 코드의 정규화를 위한 `spatial_norm`도 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.
 - 직접 만든 모델에서는 BasicBlock이나 Bottleneck의 `block.attention`에 원하는 모듈을 대입합니다. shortcut을 더하기 전에 적용됩니다.
 - `u2net`은 출력 7개 모두에 대한 `binary_cross_entropy_with_logits`의 합으로 학습합니다. 사전학습 가중치는 없습니다.
 
 ```{versionadded} 0.9.0
-`act_layer`, `reduction`, `placement`, `u2net`.
+`act_layer`, `reduction`, `placement`, `max_pool`, `spatial_norm`, `u2net`.
 ```
 
 ## 1D, 2D, 3D 사이의 변환

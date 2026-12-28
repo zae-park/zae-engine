@@ -1,7 +1,9 @@
 from random import randint, choice
 
 import unittest
+import pytest
 import torch
+import torch.nn.functional as F
 
 from zae_engine.nn_night.blocks.spatial_attention import SE1d, CBAM1d
 
@@ -70,6 +72,33 @@ def test_cbam_keeps_the_sign_and_scale_of_its_input():
             parameter.zero_()  # both attention maps are 0.5
         x = torch.randn(2, 8, 16)
         torch.testing.assert_close(model(x), x / 4)
+
+
+@pytest.mark.parametrize("max_pool", [False, True])
+@pytest.mark.parametrize("spatial_norm", [False, True])
+def test_cbam_follows_the_formulas_of_the_paper(max_pool, spatial_norm):
+    torch.manual_seed(0)
+    model = CBAM1d(ch_in=8, reduction=2, bias=True, max_pool=max_pool, spatial_norm=spatial_norm)
+    x = torch.randn(4, 8, 16)
+    state = {name: value.clone() for name, value in model.state_dict().items()}
+
+    def mlp(vector):
+        hidden = F.linear(vector, state["se_module.fc.weight"][..., 0], state["se_module.fc.bias"]).relu()
+        return F.linear(hidden, state["se_module.fc2.weight"][..., 0], state["se_module.fc2.bias"])
+
+    channel = mlp(x.mean(2)) + (mlp(x.amax(2)) if max_pool else 0)
+    y = x * channel.sigmoid()[..., None]
+    pooled = torch.stack((y.amax(1), y.mean(1)), 1)
+    spatial = F.conv1d(pooled, state["ch_pool.weight"], state.get("ch_pool.bias"), padding=3)
+    if spatial_norm:
+        spatial = (spatial - spatial.mean()) / (spatial.var(correction=0) + 1e-5).sqrt()
+    torch.testing.assert_close(model(x), y * spatial.sigmoid())
+    assert ("ch_pool.bias" in state) is not spatial_norm
+
+
+def test_max_pooling_needs_no_other_weights():
+    source, target = CBAM1d(8), CBAM1d(8, max_pool=True)
+    target.load_state_dict(source.state_dict())
 
 
 if __name__ == "__main__":

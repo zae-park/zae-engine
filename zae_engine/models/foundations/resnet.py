@@ -224,7 +224,7 @@ def resnet152(pretrained=False) -> cnn.CNNBase:
     return model
 
 
-def _inject(model: cnn.CNNBase, module, reduction: int, placement: str) -> cnn.CNNBase:
+def _inject(model: cnn.CNNBase, module, reduction: int, placement: str, **options) -> cnn.CNNBase:
     if placement not in ("block", "residual"):
         raise ValueError(f'placement must be "block" or "residual", but received {placement!r}.')
     for stage in model.body:
@@ -233,7 +233,7 @@ def _inject(model: cnn.CNNBase, module, reduction: int, placement: str) -> cnn.C
                 continue
             if placement == "residual" and isinstance(blk, blocks.UNetBlock):
                 raise ValueError('UNetBlock has no shortcut. Use placement="block".')
-            attention = module(ch_in=blk.ch_out * blk.expansion, reduction=reduction, bias=True)
+            attention = module(ch_in=blk.ch_out * blk.expansion, reduction=reduction, bias=True, **options)
             attention = dim_converter.DimConverter(attention).convert("1d -> 2d")
             if placement == "residual":
                 blk.attention = attention
@@ -264,7 +264,13 @@ def se_injection(model: cnn.CNNBase, reduction: int = 8, placement: str = "block
     return _inject(model, blocks.SE1d, reduction, placement)
 
 
-def cbam_injection(model: cnn.CNNBase, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
+def cbam_injection(
+    model: cnn.CNNBase,
+    reduction: int = 8,
+    placement: str = "block",
+    max_pool: bool = False,
+    spatial_norm: bool = False,
+) -> cnn.CNNBase:
     """
     Inject CBAM modules into the given ResNet model.
 
@@ -278,13 +284,18 @@ def cbam_injection(model: cnn.CNNBase, reduction: int = 8, placement: str = "blo
     placement : str, optional
         "block" puts the module after the whole block. "residual" applies it before the shortcut is added, as in the
         paper. Default is "block". Weights of one placement do not load into the other.
+    max_pool : bool, optional
+        If True, the channel attention uses the maximum as well as the average, as in the paper. Default is False.
+    spatial_norm : bool, optional
+        If True, batch normalization follows the convolution of the spatial attention, as in the code of the authors.
+        Default is False.
 
     Returns
     -------
     cnn.CNNBase
         The same model, with CBAM modules injected.
     """
-    return _inject(model, blocks.CBAM1d, reduction, placement)
+    return _inject(model, blocks.CBAM1d, reduction, placement, max_pool=max_pool, spatial_norm=spatial_norm)
 
 
 def seresnet18(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
@@ -444,7 +455,13 @@ def seresnet152(pretrained=False, reduction: int = 8, placement: str = "block") 
     return model
 
 
-def cbamresnet18(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
+def cbamresnet18(
+    pretrained=False,
+    reduction: int = 8,
+    placement: str = "block",
+    max_pool: bool = False,
+    spatial_norm: bool = False,
+) -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-18 model with the option to load pre-trained weights.
 
@@ -456,6 +473,8 @@ def cbamresnet18(pretrained=False, reduction: int = 8, placement: str = "block")
         Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
     placement : str, optional
         "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
+    max_pool, spatial_norm : bool, optional
+        Options of the CBAM modules, as in `cbam_injection`. The code of the authors uses both. Default is False.
 
     Returns
     -------
@@ -472,11 +491,17 @@ def cbamresnet18(pretrained=False, reduction: int = 8, placement: str = "block")
     model = resnet18(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model, reduction=reduction, placement=placement)
+    model = cbam_injection(model, reduction, placement, max_pool=max_pool, spatial_norm=spatial_norm)
     return model
 
 
-def cbamresnet34(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
+def cbamresnet34(
+    pretrained=False,
+    reduction: int = 8,
+    placement: str = "block",
+    max_pool: bool = False,
+    spatial_norm: bool = False,
+) -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-34 model with the option to load pre-trained weights.
 
@@ -488,6 +513,8 @@ def cbamresnet34(pretrained=False, reduction: int = 8, placement: str = "block")
         Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
     placement : str, optional
         "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
+    max_pool, spatial_norm : bool, optional
+        Options of the CBAM modules, as in `cbam_injection`. The code of the authors uses both. Default is False.
 
     Returns
     -------
@@ -504,11 +531,17 @@ def cbamresnet34(pretrained=False, reduction: int = 8, placement: str = "block")
     model = resnet34(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model, reduction=reduction, placement=placement)
+    model = cbam_injection(model, reduction, placement, max_pool=max_pool, spatial_norm=spatial_norm)
     return model
 
 
-def cbamresnet50(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
+def cbamresnet50(
+    pretrained=False,
+    reduction: int = 8,
+    placement: str = "block",
+    max_pool: bool = False,
+    spatial_norm: bool = False,
+) -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-50 model with the option to load pre-trained weights.
 
@@ -520,6 +553,8 @@ def cbamresnet50(pretrained=False, reduction: int = 8, placement: str = "block")
         Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
     placement : str, optional
         "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
+    max_pool, spatial_norm : bool, optional
+        Options of the CBAM modules, as in `cbam_injection`. The code of the authors uses both. Default is False.
 
     Returns
     -------
@@ -536,11 +571,17 @@ def cbamresnet50(pretrained=False, reduction: int = 8, placement: str = "block")
     model = resnet50(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model, reduction=reduction, placement=placement)
+    model = cbam_injection(model, reduction, placement, max_pool=max_pool, spatial_norm=spatial_norm)
     return model
 
 
-def cbamresnet101(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
+def cbamresnet101(
+    pretrained=False,
+    reduction: int = 8,
+    placement: str = "block",
+    max_pool: bool = False,
+    spatial_norm: bool = False,
+) -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-101 model with the option to load pre-trained weights.
 
@@ -552,6 +593,8 @@ def cbamresnet101(pretrained=False, reduction: int = 8, placement: str = "block"
         Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
     placement : str, optional
         "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
+    max_pool, spatial_norm : bool, optional
+        Options of the CBAM modules, as in `cbam_injection`. The code of the authors uses both. Default is False.
 
     Returns
     -------
@@ -568,11 +611,17 @@ def cbamresnet101(pretrained=False, reduction: int = 8, placement: str = "block"
     model = resnet101(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model, reduction=reduction, placement=placement)
+    model = cbam_injection(model, reduction, placement, max_pool=max_pool, spatial_norm=spatial_norm)
     return model
 
 
-def cbamresnet152(pretrained=False, reduction: int = 8, placement: str = "block") -> cnn.CNNBase:
+def cbamresnet152(
+    pretrained=False,
+    reduction: int = 8,
+    placement: str = "block",
+    max_pool: bool = False,
+    spatial_norm: bool = False,
+) -> cnn.CNNBase:
     """
     Create a CBAM-ResNet-152 model with the option to load pre-trained weights.
 
@@ -584,6 +633,8 @@ def cbamresnet152(pretrained=False, reduction: int = 8, placement: str = "block"
         Reduction ratio of the CBAM modules. Default is 8. The paper uses 16.
     placement : str, optional
         "block" or "residual", as in `cbam_injection`. The paper uses "residual". Default is "block".
+    max_pool, spatial_norm : bool, optional
+        Options of the CBAM modules, as in `cbam_injection`. The code of the authors uses both. Default is False.
 
     Returns
     -------
@@ -600,5 +651,5 @@ def cbamresnet152(pretrained=False, reduction: int = 8, placement: str = "block"
     model = resnet152(pretrained=pretrained)
     if pretrained:
         print("No pretrained weight for CBAM module.")
-    model = cbam_injection(model, reduction=reduction, placement=placement)
+    model = cbam_injection(model, reduction, placement, max_pool=max_pool, spatial_norm=spatial_norm)
     return model

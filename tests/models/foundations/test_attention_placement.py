@@ -6,7 +6,7 @@ import torchvision
 from torchvision.ops import SqueezeExcitation
 
 from zae_engine.models import CNNBase
-from zae_engine.models.foundations import cbamresnet18, resnet, resnet18, seresnet18, seresnet50
+from zae_engine.models.foundations import cbamresnet18, cbamresnet50, resnet, resnet18, seresnet18, seresnet50
 from zae_engine.nn_night.blocks import BasicBlock, Bottleneck, UNetBlock
 
 
@@ -73,3 +73,21 @@ def test_wrong_placement():
         seresnet18(placement="inside")
     with pytest.raises(ValueError, match="shortcut"):
         resnet.se_injection(CNNBase(UNetBlock, 3, 4, 16, [1]), placement="residual")
+
+
+def test_cbam_resnet50_of_the_authors():
+    with torch.device("meta"):
+        base = sum(p.numel() for p in resnet.resnet50().parameters())
+        model = cbamresnet50(reduction=16, placement="residual", max_pool=True, spatial_norm=True)
+        se = sum(p.numel() for p in seresnet50(reduction=16, placement="residual").parameters())
+    # Channel attention has the size of SE. Each block adds a 7x7 convolution of two maps and a normalization.
+    assert sum(p.numel() for p in model.parameters()) - base == (se - base) + 16 * (2 * 7 * 7 + 2)
+
+
+def test_cbam_options_are_converted_to_2d():
+    model = cbamresnet18(placement="residual", max_pool=True, spatial_norm=True)
+    attention = model.body[0][0].attention
+    assert isinstance(attention.se_module.max_pool, torch.nn.AdaptiveMaxPool2d)
+    assert isinstance(attention.norm, torch.nn.BatchNorm2d) and attention.norm.momentum == 0.01
+    model(torch.rand(2, 3, 32, 32)).sum().backward()
+    assert all(p.grad is not None for p in model.parameters())

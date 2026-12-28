@@ -1,3 +1,13 @@
+# CBAM (2026-12-28)
+
+Branch: feat/p2-05-cbam-options, started from dev `6c201977`. Not merged.
+
+- Fix: CBAM1d multiplied its input twice, so that it calculated x * x * attention and removed the sign. 0.8.0 did so too. Weights still load, but outputs of CBAM models change.
+- New options `max_pool` and `spatial_norm` in CBAM1d, `cbam_injection` and the CBAM-ResNets, and `max_pool` in SE1d. They are off by default and add no keys then.
+- The tests compare with the formulas of the paper and authors, written with torch functions. No GPU run.
+
+---
+
 # Options that follow papers (2026-12-28)
 
 Branch: feat/p2-05-model-options, started from dev `a817804a`. Merged to dev on 2026-12-28. Checks of `29de065f`: installed wheel 1076 passed, 83 skipped, 1 deselected, 87% coverage. Model tests on PyTorch 2.16: 324 passed. Docs build and CI passed.
@@ -6,7 +16,7 @@ Branch: feat/p2-05-model-options, started from dev `a817804a`. Merged to dev on 
 - SE and CBAM: `reduction` and `placement` in both injections and all ten factories. BasicBlock and Bottleneck have a slot `attention`, which is None and adds no keys to checkpoints.
 - u2net: channels and computation of the paper, 44,009,869 parameters. RSUBlock and NestedUNet have the option `original`, and NestedUNet takes channels per layer.
 - Defaults are unchanged. The code of default paths was kept, and tests check keys and sizes. Outputs before and after were not compared numerically, and neither was the published source of U2-Net. The reference in the tests was written from it.
-- SE-ResNet matches torchvision with SqueezeExcitation. CBAM still differs from its paper in pooling and normalization.
+- SE-ResNet matches torchvision with SqueezeExcitation. CBAM: see above.
 - No GPU run.
 
 Next: DynOPool if wanted, then an independent review before 0.9.0.
