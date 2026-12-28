@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import torch
+from torch.utils.data import DataLoader, TensorDataset
 
 from zae_engine.trainer import Trainer
 from zae_engine.trainer.addons import AddOnSpec, LifecycleAddon, SignalHandlerAddon, StateManagerAddon
@@ -289,6 +290,107 @@ def test_real_signal_with_loader_workers(tmp_path, context, signum):
             process.wait()
     assert f"STOPPED received {signum} 1" in output, output
     assert "RESUMABLE 1" in output, output
+
+
+LOCK_SCRIPT = """
+import multiprocessing.synchronize as sync, os, signal, sys, torch
+from torch.utils.data import DataLoader, Dataset, get_worker_info
+from zae_engine.trainer import Trainer
+from zae_engine.trainer.addons import SignalHandlerAddon
+
+class Data(Dataset):
+    def __len__(self):
+        return 64
+
+    def __getitem__(self, i):
+        if i == 9 and get_worker_info():
+            enter = sync.Condition.__enter__
+
+            def interrupted(self):
+                sync.Condition.__enter__ = enter
+                result = enter(self)
+                os.killpg(0, signal.SIGINT)
+                return result
+
+            sync.Condition.__enter__ = interrupted
+        return torch.ones(1)
+
+class Task(Trainer):
+    def train_step(self, batch):
+        return {"loss": self.model(batch).square().mean()}
+    test_step = train_step
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    model = torch.nn.Linear(1, 1)
+    trainer = Task.add_on(SignalHandlerAddon)(
+        model, torch.device("cpu"), "train", torch.optim.SGD(model.parameters(), lr=0.1), log_bar=False
+    )
+    trainer.run(1000, DataLoader(Data(), batch_size=4, num_workers=2, multiprocessing_context=sys.argv[1]))
+    print("STOPPED", trainer.stop_reason, flush=True)
+"""
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs process groups")
+@pytest.mark.parametrize("context", ["fork", "spawn", "forkserver"])
+def test_signal_while_a_worker_holds_a_shared_lock(tmp_path, context):
+    """The main process waited without end for a lock of a worker that Ctrl+C had ended."""
+    import zae_engine
+
+    script = tmp_path / "train.py"
+    script.write_text(LOCK_SCRIPT)
+    with open(tmp_path / "output", "w+") as output:
+        process = subprocess.Popen(
+            [sys.executable, str(script), context],
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            env={**os.environ, "PYTHONPATH": str(Path(zae_engine.__file__).parents[1])},
+            start_new_session=True,
+        )
+        try:
+            code = process.wait(60)
+        except subprocess.TimeoutExpired:
+            code = "timeout"
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)  # also workers that were left behind
+            except ProcessLookupError:
+                pass
+            process.wait()
+        output.seek(0)
+        text = output.read()
+    assert code == 0 and "STOPPED received SIGINT" in text, (code, text)
+
+
+def record_worker(worker_id):
+    ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
+    torch.utils.data.get_worker_info().dataset.tensors[0].fill_(float(ignored) + 1)
+
+
+@pytest.mark.parametrize("addons, expected", [((SignalHandlerAddon,), 2), ((), 1)])
+def test_own_worker_init_fn_is_kept(addons, expected):
+    seen = []
+
+    class Recorder(Task):
+        def train_step(self, batch):
+            seen.extend(batch.flatten().tolist())
+            return {"loss": self.model(batch).square().mean()}
+
+    model = torch.nn.Linear(1, 1)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    trainer = (Recorder.add_on(*addons) if addons else Recorder)(
+        model, torch.device("cpu"), "train", optimizer, log_bar=False
+    )
+    loader = DataLoader(
+        TensorDataset(torch.zeros(4, 1)),
+        batch_size=2,
+        num_workers=1,
+        worker_init_fn=record_worker,
+        multiprocessing_context="spawn",
+    )
+    trainer.run(1, loader)
+    assert seen == [expected] * 4
+    assert loader.worker_init_fn is record_worker
 
 
 @pytest.mark.parametrize("position", [0, 1])

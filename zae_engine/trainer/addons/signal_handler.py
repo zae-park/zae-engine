@@ -1,11 +1,31 @@
+import contextlib
 import os
 import signal
 import threading
 import warnings
 from typing import Callable, Iterable, Union
 
+from torch.utils.data import DataLoader
+
 from .._lifecycle import AddOnSpec
 from .core import LifecycleAddon
+
+
+class _IgnoreInterrupt:
+    """
+    A worker_init_fn that ignores SIGINT before it calls the one of the user.
+
+    Ctrl+C reaches the loader workers too. One that ends while it holds a lock shared with the main process never
+    releases it, and the main process then waits for it without end. The main process ends the workers instead.
+    """
+
+    def __init__(self, init_fn):
+        self.init_fn = init_fn
+
+    def __call__(self, worker_id):
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if self.init_fn is not None:
+            self.init_fn(worker_id)
 
 
 class SignalHandlerAddon(LifecycleAddon):
@@ -30,6 +50,8 @@ class SignalHandlerAddon(LifecycleAddon):
     - Signals that the process already ignores stay ignored.
     - Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.
     - SIGKILL and forced termination on Windows cannot be handled.
+    - Workers of a torch DataLoader that start during the run ignore SIGINT. The main process ends them. This does not
+      cover workers that exist before the run, which is possible with persistent_workers.
     - With MultiGPUAddon, all processes stop at the same batch. Other distributed runs are rejected.
 
     Examples
@@ -97,6 +119,18 @@ class SignalHandlerAddon(LifecycleAddon):
         except BaseException:
             self._restore()
             raise
+
+    @contextlib.contextmanager
+    def _starting_workers(self, loader):
+        if signal.SIGINT not in self._previous or not isinstance(loader, DataLoader) or not loader.num_workers:
+            yield
+            return
+        init_fn = loader.worker_init_fn
+        loader.worker_init_fn = _IgnoreInterrupt(init_fn)
+        try:
+            yield
+        finally:
+            loader.worker_init_fn = init_fn
 
     def _restore(self):
         # Entries stay until all handlers are back, because another signal may interrupt this and restore them first.

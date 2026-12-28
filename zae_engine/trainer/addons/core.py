@@ -1,6 +1,7 @@
 import inspect
 from typing import Any, Dict, FrozenSet, Optional, Type
 from abc import ABC, abstractmethod
+from contextlib import nullcontext
 
 from .._lifecycle import AddOnSpec, HookResult, TrainingContext, describe_addon
 from .._trainer import T
@@ -211,6 +212,10 @@ class LifecycleAddon(AddOnBase):
 
     def cleanup(self, trainer: T, context: TrainingContext) -> None:
         """Release resources acquired in on_start."""
+
+    def _starting_workers(self, loader):
+        """Context in which a loader starts its workers."""
+        return nullcontext()
 
     def state_dict(self) -> Dict[str, Any]:
         """Return the state to save. The default is stateless."""

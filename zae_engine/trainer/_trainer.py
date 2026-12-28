@@ -2,7 +2,7 @@ import sys
 import time
 from abc import ABC, abstractmethod
 from collections import defaultdict
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from copy import deepcopy
 from typing import Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
 
@@ -362,7 +362,11 @@ class Trainer(ABC):
         After a stop, do not depend on loader workers, which Ctrl+C may have ended as well.
         """
         workers = getattr(loader, "num_workers", 0)
-        iterator, count = iter(loader), 0
+        with ExitStack() as stack:
+            for _, addon in self._lifecycle_addons:
+                stack.enter_context(addon._starting_workers(loader))
+            iterator = iter(loader)
+        count = 0
         while True:
             stopped = state is not None and state.stop_reason is not None
             if stopped and workers and count < len(loader):
