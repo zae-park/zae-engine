@@ -1,6 +1,6 @@
 # Resource limits, precision fallback and DimConverter (2026-12-28)
 
-Branches: feat/release-robustness, started from fix/release-0.8.0-review (dev `fb6da141` plus the release record), and feat/p2-03-dim-converter on top of it. Not merged. Requested by the user after release 0.8.0. The version is still 0.8.0 and the documentation says 0.9.0 for the changes of DimConverter.
+Branches: feat/release-robustness, started from fix/release-0.8.0-review (dev `fb6da141` plus the release record), and feat/p2-03-dim-converter on top of it. Merged to dev on 2026-12-28 without independent review. Requested by the user after release 0.8.0. The version is still 0.8.0 and the documentation says 0.9.0 for the changes of DimConverter.
 
 - The Kaggle workflow ends with a warning instead of a failure if Kaggle assigns no GPU within 5 hours or refuses the run because of the quota or open sessions. The words of a refusal are matched as "quota" and "session count", which has not been seen in a real answer. Failed tests and an unreachable Kaggle still fail. Releases never waited for this workflow.
 - The check of the public documentation waits up to 45 minutes for GitHub Pages instead of 2. Wrong content still fails after 12 attempts.
@@ -9,6 +9,8 @@ Branches: feat/release-robustness, started from fix/release-0.8.0-review (dev `f
 - Fixed in DimConverter: bias=False was ignored; 1d -> 3d and 3d -> 1d only took one step; layers of other dimensions changed too; the second use of a shared layer was not replaced; rectangular kernels lost a size; device, type, mode, frozen state and hooks were lost; a second convert mixed results; subclasses of layers raised KeyError.
 - SE-ResNet and CBAM-ResNet had biases only because of the first of these. They now ask for them, so their checkpoints still load. Converted models with convolutions without bias, such as CNNBase, have fewer parameters than before. The models guide says how to load their old checkpoints.
 - With "sum", a ResNet-18 with circular padding gives the same output as the 2D model on inputs that are constant along the removed axis. Transposed convolutions with a stride only match on average.
+
+Checked on `28a2095d`: 978 passed and 81 skipped with the installed wheel (Python 3.11, PyTorch 2.13), model tests on PyTorch 2.13 and 2.16 (185 passed each, without BERT, whose files cannot be downloaded here), documentation build, hosted CI on both branches. Not checked: a refusal by the real Kaggle, and the precision warning on a real GPU without bf16.
 
 ---
 
