@@ -31,7 +31,7 @@ class Shifted(AutoEncoder):
         return self.decode(self.bottleneck(feature) + shift, skips)
 ```
 
-Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Study their constructor and output contracts before replacing blocks.
+Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Their input and output shapes, and differences from the papers, are listed in [contracts and published architectures](architectures.md).
 
 Use the [independent component tutorial](../tutorials/components) for a CPU CNN example with no Trainer.
 

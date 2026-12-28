@@ -39,7 +39,7 @@ Gate: installed-wheel CPU CI, coverage >=75% with 80% target, combination/resume
 
 ## Phase 2 — Model architecture
 Started on 2026-12-27 at the user's request, before the Phase 1 exit.
-- [ ] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility.
+- [x] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility. On feat/p2-04-model-contracts, not merged. Known differences from papers are in guide/architectures.
 - [x] Fix CNNBase dilation and custom block contracts. Merged to dev on 2026-12-27.
 - [x] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Merged to dev on 2026-12-27. HookManager is not needed, because encode returns the features.
 - [x] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests. Merged to dev on 2026-12-28. Independent review pending.

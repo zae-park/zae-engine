@@ -94,3 +94,16 @@ class PrintLoss(LifecycleAddon):
 ```{literalinclude} /examples/resumable_training.py
 :language: python
 ```
+
+## 0.8.0에서 0.9.0으로
+
+| 0.8.0 | 0.9.0 | 해야 할 일 |
+| --- | --- | --- |
+| `batch_first=True`를 주지 않은 EncoderBase와 DecoderBase가 배치 안의 서로 다른 샘플 사이에서 attention을 계산. TimeSeriesBert와 `bert_base`도 해당 | 문서대로 첫 번째 축이 배치 | `batch_first=True` 없이 학습한 모델은 다시 학습. 이전 동작을 유지하려면 `batch_first=False` 지정 |
+| `bert_base(pretrained=True)`의 결과가 BERT와 다름: head가 12개가 아닌 8개, GELU가 아닌 ReLU, 무작위 pooler | Hugging Face transformers와 같은 결과 | 미세 조정을 다시 실행 |
+| `unet_brain(pretrained=True)`에 무작위 bias가 남음 | 원본 모델과 같은 결과 | 없음 |
+| TransformerBase가 `src_mask`를 디코더의 인코더 출력에도 적용 | 인코더에만 적용 | 필요하면 `memory_mask` 전달 |
+| ConvBlock이 `kernel_size`를 무시 | 지정한 값을 사용 | 이전 크기가 필요하면 3 지정 |
+| SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패 | 정상 동작 | 없음 |
+| CBAM1d가 입력 텐서를 변경 | 변경하지 않음 | 없음 |
+| DimConverter가 `bias=False`와 `1d -> 3d` 같은 단계를 무시 | 그대로 따름 | 변환된 모델의 이전 체크포인트는 [모델](models.md) 참고 |

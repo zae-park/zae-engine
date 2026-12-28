@@ -8,6 +8,11 @@ class DynOPool(nn.Module):
     """
     Dynamic Pooling Layer using Gumbel Softmax trick for discrete pooling ratios.
 
+    Warnings
+    --------
+    This layer does not work as in the paper. It always returns a single value per channel, and `ratio` gets no
+    gradient. Do not use it for new models.
+
     This layer dynamically adjusts the pooling ratio using a learnable parameter,
     allowing for adaptive pooling during training. The Gumbel Softmax trick is
     applied to ensure the ratio remains discrete.

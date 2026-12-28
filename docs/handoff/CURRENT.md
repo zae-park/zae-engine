@@ -1,3 +1,18 @@
+# P2-04 Model contracts and pretrained models (2026-12-28)
+
+Branch: feat/p2-04-model-contracts, started from dev `47346826`. Not merged. All blocks, layers, builders and foundations were read and compared with the papers or reference implementations. The result is the page guide/architectures.
+
+- Pretrained models: ResNets equal torchvision (since 0.8.0). unet_brain kept random biases and now equals the original, also with the real published weights (sha256 e012d006...). bert_base had 8 heads, ReLU, another epsilon, a random pooler and attention over the batch. It now equals BertModel of transformers 5.27.1 with random weights. The real BERT weights cannot be downloaded here.
+- EncoderBase and DecoderBase documented batch first but created layers that are not. The default is now batch_first=True. This changes outputs, not weight shapes.
+- Also fixed: the default encoder of TransformerBase raised TypeError, src_mask was used as memory_mask, position encodings and BertBase failed on CUDA, ConvBlock ignored kernel_size and failed with pre_norm and other channels, CBAM1d changed its input.
+- Only documented, because a fix changes published architectures or needs a design: NestedUNet, SE-ResNet and CBAM-ResNet, DynOPool (does not work at all), GumbelSoftMax, relative and rotary encodings, groups in residual blocks.
+- The BERT comparison needs transformers, which hosted CI does not install. It is skipped there and ran here.
+- CUDA was not run. The meta device stands in for it, and two tests for real CUDA are skipped without a GPU.
+
+Next: ask the user which of the documented differences to fix, then an independent review before 0.9.0.
+
+---
+
 # Resource limits, precision fallback and DimConverter (2026-12-28)
 
 Branches: feat/release-robustness, started from fix/release-0.8.0-review (dev `fb6da141` plus the release record), and feat/p2-03-dim-converter on top of it. Merged to dev on 2026-12-28 without independent review. Requested by the user after release 0.8.0. The version is still 0.8.0 and the documentation says 0.9.0 for the changes of DimConverter.

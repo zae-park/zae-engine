@@ -50,9 +50,9 @@ class SinusoidalPositionalEncoding(nn.Module):
             Positional encoding tensor of shape (batch_size, seq_len, d_model).
         """
         div_term = torch.exp(
-            torch.arange(0, self.d_model, 2).float() * -(torch.log(torch.tensor(10000.0)) / self.d_model)
+            torch.arange(0, self.d_model, 2, device=positions.device).float() * -(math.log(10000.0) / self.d_model)
         )
-        pos_enc = torch.zeros(positions.size(0), positions.size(1), self.d_model)
+        pos_enc = torch.zeros(positions.size(0), positions.size(1), self.d_model, device=positions.device)
         pos_enc[:, :, 0::2] = torch.sin(positions * div_term.unsqueeze(0).unsqueeze(0))
         pos_enc[:, :, 1::2] = torch.cos(positions * div_term.unsqueeze(0).unsqueeze(0))
         return pos_enc
@@ -82,8 +82,8 @@ class SinusoidalPositionalEncoding(nn.Module):
         else:
             positions = torch.arange(seq_len).unsqueeze(0).expand(batch_size, -1).float()
 
-        pos_enc = self._create_positional_encoding(positions.unsqueeze(-1))
-        return x + pos_enc
+        pos_enc = self._create_positional_encoding(positions.to(x.device).unsqueeze(-1))
+        return x + pos_enc.to(x.dtype)
 
 
 class LearnablePositionalEncoding(nn.Module):
@@ -139,13 +139,19 @@ class RotaryPositionalEncoding(nn.Module):
     ----------
     d_model : int
         Dimension of the embedding space. Must be divisible by 2 for rotary encoding.
+
+    Notes
+    -----
+    RoFormer rotates queries and keys inside of every attention layer. This layer rotates the tensor that it gets, and
+    returns the first values of all pairs before the second ones.
     """
 
     def __init__(self, d_model):
         super(RotaryPositionalEncoding, self).__init__()
         assert d_model % 2 == 0, "d_model should be divisible by 2 for rotary encoding."
         self.d_model = d_model
-        self.inv_freq = 1.0 / (10000 ** (torch.arange(0, d_model, 2).float() / d_model))
+        inv_freq = 1.0 / (10000 ** (torch.arange(0, d_model, 2).float() / d_model))
+        self.register_buffer("inv_freq", inv_freq, persistent=False)
 
     def forward(self, x):
         """
@@ -163,7 +169,7 @@ class RotaryPositionalEncoding(nn.Module):
         """
         seq_len = x.size(1)
         # Create sinusoidal positional encoding
-        positions = torch.arange(seq_len, device=x.device).type_as(self.inv_freq)
+        positions = torch.arange(seq_len, device=x.device, dtype=self.inv_freq.dtype)
         sinusoidal_inp = torch.einsum("i,j->ij", positions, self.inv_freq)
         sin_enc = torch.sin(sinusoidal_inp)
         cos_enc = torch.cos(sinusoidal_inp)
@@ -177,7 +183,10 @@ class RotaryPositionalEncoding(nn.Module):
 
 class RelativePositionalEncoding(nn.Module):
     """
-    Implements relative positional encoding that captures relative distances between tokens.
+    Learned vectors that are added per position.
+
+    Despite its name, this layer does not encode distances between tokens. It is the same as
+    LearnablePositionalEncoding. Transformer-XL and T5 change the attention instead of the embeddings [2]_[3]_.
 
     Parameters
     ----------
@@ -188,9 +197,7 @@ class RelativePositionalEncoding(nn.Module):
 
     Notes
     -----
-    - This method is used in models like Transformer-XL and T5 [2]_[3]_.
-    - Benefits: Handles long sequences and captures relative positions.
-    - Drawbacks: May increase computational complexity.
+    - Sequences longer than `max_len` are not supported.
 
     References
     ----------

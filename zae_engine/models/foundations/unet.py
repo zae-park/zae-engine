@@ -50,6 +50,7 @@ def _brain_weight_mapper(src_weight: [OrderedDict | dict], dst_weight: [OrderedD
     Union[OrderedDict, dict]
         The updated destination model's state dictionary with the mapped pre-trained weights.
     """
+    mapped = set()
     for k, v in src_weight.items():
         if k.startswith(prefix := "encoder"):
             k = (
@@ -79,8 +80,15 @@ def _brain_weight_mapper(src_weight: [OrderedDict | dict], dst_weight: [OrderedD
 
         if k in dst_weight.keys():
             dst_weight[k] = v
+            mapped.add(k)
         else:
             print(k)
+
+    # The convolutions of the original model have no bias, but those of the blocks do.
+    for k in mapped:
+        bias = k.removesuffix("weight") + "bias"
+        if bias in dst_weight and bias not in mapped:
+            dst_weight[bias] = torch.zeros_like(dst_weight[bias])
 
     return dst_weight
 

@@ -6,17 +6,17 @@ from torch.autograd import Function
 
 class GumbelSoftMax(torch.autograd.Function):
     """
-    Re-parametric trick for categorical problems using the Gumbel-Softmax trick.
+    Softmax with a straight-through gradient.
 
-    The Gumbel-Softmax trick allows for sampling from a categorical distribution
-    in a differentiable manner, which is useful for incorporating categorical variables
-    into neural networks. This implementation follows the method described in [1]_.
+    Despite its name, it adds no Gumbel noise and has no temperature. For the method of [1]_, use
+    ``torch.nn.functional.gumbel_softmax``.
+
+    The output is the softmax over the last axis. The backward pass returns the incoming gradient unchanged.
 
     Methods
     -------
     forward(ctx, *args)
-        Computes the forward pass, returning a rounded tensor while retaining
-        differentiability.
+        Returns the softmax of the input.
 
     backward(ctx, *grad_outputs)
         Computes the backward pass, returning the gradient of the input.

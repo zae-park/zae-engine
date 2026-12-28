@@ -1,8 +1,8 @@
+import inspect
 from typing import Type, Sequence, Union
 
 import torch
 import torch.nn as nn
-
 
 # TODO: implement Scaled-Dot Product Attention (SDPA).
 # ref: https://magentino.tistory.com/176
@@ -21,7 +21,8 @@ class TransformerBase(nn.Module):
     decoder_embedding : nn.Module, optional
         The embedding layer for the decoder input. If not provided, encoder_embedding is used for both encoder and decoder.
     encoder : nn.Module, optional
-        The encoder module. Defaults to nn.Identity(), which can be replaced with any custom encoder (e.g., TransformerEncoder).
+        The encoder module, called with src_mask and src_key_padding_mask. Defaults to nn.Identity(), which returns the
+        embeddings.
     decoder : nn.Module, optional
         The decoder module. If None, the model operates as an encoder-only model (e.g., BERT). Otherwise, uses a decoder (e.g., for translation models).
 
@@ -53,7 +54,14 @@ class TransformerBase(nn.Module):
         self.decoder = decoder
 
     def forward(
-        self, src, tgt=None, src_mask=None, tgt_mask=None, src_key_padding_mask=None, tgt_key_padding_mask=None
+        self,
+        src,
+        tgt=None,
+        src_mask=None,
+        tgt_mask=None,
+        src_key_padding_mask=None,
+        tgt_key_padding_mask=None,
+        memory_mask=None,
     ):
         """
         Forward pass through the Transformer model.
@@ -72,14 +80,18 @@ class TransformerBase(nn.Module):
             Mask for padding tokens in the source sequence.
         tgt_key_padding_mask : torch.Tensor, optional
             Mask for padding tokens in the target sequence.
+        memory_mask : torch.Tensor, optional
+            Mask for the attention of the target to the encoder output. Shape: (tgt_len, src_len).
 
         Returns
         -------
         torch.Tensor
-            If a decoder is provided, returns the output of the decoder. Otherwise, returns the output of the encoder.
+            The output of the decoder if there is one and `tgt` is given. Otherwise, the output of the encoder.
         """
         # Apply embeddings to source and target sequences
-        src_embed = self.encoder_embedding(src)
+        encoded = self.encoder_embedding(src)
+        if not isinstance(self.encoder, nn.Identity):
+            encoded = self.encoder(encoded, src_mask=src_mask, src_key_padding_mask=src_key_padding_mask)
 
         # If a decoder exists, apply decoder embedding and pass through the decoder
         if self.decoder is not None and tgt is not None:
@@ -87,19 +99,18 @@ class TransformerBase(nn.Module):
                 tgt_embed = self.decoder_embedding(tgt)
             else:
                 tgt_embed = self.encoder_embedding(tgt)
-            encoded = self.encoder(src_embed, src_mask=src_mask, src_key_padding_mask=src_key_padding_mask)
             out = self.decoder(
                 tgt_embed,
                 encoded,
                 tgt_mask=tgt_mask,
-                memory_mask=src_mask,
+                memory_mask=memory_mask,
                 tgt_key_padding_mask=tgt_key_padding_mask,
                 memory_key_padding_mask=src_key_padding_mask,
             )
             return out
         else:
             # If no decoder, only pass through the encoder
-            return self.encoder(src_embed, src_mask=src_mask, src_key_padding_mask=src_key_padding_mask)
+            return encoded
 
 
 class BertBase(nn.Module):
@@ -185,10 +196,12 @@ class BertBase(nn.Module):
             batch_size, seq_len = input_sequence.size()
 
             # Generate position_ids: [batch_size, seq_len]
-            position_ids = torch.arange(seq_len, dtype=torch.long).unsqueeze(0).repeat(batch_size, 1)
+            position_ids = (
+                torch.arange(seq_len, dtype=torch.long, device=input_sequence.device).unsqueeze(0).repeat(batch_size, 1)
+            )
 
             # Generate token_type_ids: [batch_size, seq_len]
-            token_type_ids = self._generate_token_type_ids(input_sequence.tolist())
+            token_type_ids = self._generate_token_type_ids(input_sequence.tolist()).to(input_sequence.device)
 
             # Pass input_ids, position_ids, and token_type_ids to embedding layer
             input_embeds = self.encoder_embedding(input_sequence, position_ids, token_type_ids)
@@ -266,7 +279,8 @@ class CoderBase(nn.Module):
     num_heads : int, optional
         Number of attention heads in multi-head attention. Default is 8.
     factory_kwargs : dict, optional
-        Additional arguments to pass to `layer_factory` when creating layers.
+        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given,
+        if the factory has this parameter.
     """
 
     def __init__(
@@ -282,6 +296,9 @@ class CoderBase(nn.Module):
     ):
         super(CoderBase, self).__init__()
         self.d_model = d_model
+        if "batch_first" in inspect.signature(layer_factory).parameters:
+            # The layers of PyTorch would otherwise treat the batch as the sequence.
+            factory_kwargs.setdefault("batch_first", True)
 
         # Create layers using the provided layer factory
         self.layers = nn.ModuleList(
@@ -332,7 +349,8 @@ class EncoderBase(CoderBase):
     num_heads : int, optional
         Number of attention heads in multi-head attention. Default is 8.
     factory_kwargs : dict, optional
-        Additional arguments to pass to `layer_factory` when creating layers.
+        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given,
+        if the factory has this parameter.
     """
 
     def __init__(
@@ -397,7 +415,8 @@ class DecoderBase(CoderBase):
     num_heads : int, optional
         Number of attention heads in multi-head attention. Default is 8.
     factory_kwargs : dict, optional
-        Additional arguments to pass to `layer_factory` when creating layers.
+        Additional arguments to pass to `layer_factory` when creating layers. `batch_first` is True unless given,
+        if the factory has this parameter.
     """
 
     def __init__(

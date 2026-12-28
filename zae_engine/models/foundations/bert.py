@@ -64,9 +64,8 @@ def __model_weight_mapper(src_weight: Union[OrderedDict | dict], dst_weight: Uni
                     .replace("output.LayerNorm", "norm2")
                 )
 
-        elif k.startswith("pooler"):
-            # Ignore Pooler layer
-            continue
+        elif k.startswith("pooler.dense"):
+            k = k.replace("pooler.dense", "pool_dense")
         else:
             raise NotImplementedError
 
@@ -86,20 +85,42 @@ def __model_weight_mapper(src_weight: Union[OrderedDict | dict], dst_weight: Uni
 
 
 class BertEmbedding(nn.Module):
-    def __init__(self, vocab_size, max_len, dim_embedding):
+    """Sum of word, position and segment embeddings, with normalization and dropout as in BERT."""
+
+    def __init__(self, vocab_size, max_len, dim_embedding, dropout=0.1):
         super(BertEmbedding, self).__init__()
         self.word = nn.Embedding(vocab_size, dim_embedding, padding_idx=0)
         self.position = nn.Embedding(max_len, dim_embedding)
         self.token_type = nn.Embedding(2, dim_embedding)
-        self.norm = nn.LayerNorm(dim_embedding)
+        self.norm = nn.LayerNorm(dim_embedding, eps=1e-12)
+        self.dropout = nn.Dropout(dropout)
 
     def forward(self, *input_args):
         w, p, t = input_args
         emb = self.word(w) + self.position(p) + self.token_type(t)
-        return self.norm(emb)
+        return self.dropout(self.norm(emb))
 
 
 def bert_base(pretrained=False) -> tuple:
+    """
+    Create the tokenizer and model of BERT-base (uncased). Needs the bert extra and downloads the tokenizer.
+
+    Parameters
+    ----------
+    pretrained : bool, optional
+        If True, loads the weights of bert-base-uncased. Default is False.
+
+    Returns
+    -------
+    tuple
+        The tokenizer, and a BertBase that returns the pooled output of shape (batch_size, 768).
+        ``src_key_padding_mask`` is True for padding, the opposite of ``attention_mask`` of the tokenizer.
+
+    References
+    ----------
+    Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019).
+    BERT: Pre-training of deep bidirectional transformers for language understanding. In Proceedings of NAACL-HLT.
+    """
     from transformers import AutoModel, AutoTokenizer
 
     model_name = checkpoint_map["bert"]
@@ -113,7 +134,15 @@ def bert_base(pretrained=False) -> tuple:
 
     # Embedding = word + positional + type
     zae_emb = BertEmbedding(vocab_size=src_vocab_size, max_len=max_len, dim_embedding=dim_model)
-    zae_enc = EncoderBase(d_model=dim_model, num_layers=12, layer_factory=layer_factory, dim_feedforward=dim_ff)
+    zae_enc = EncoderBase(
+        d_model=dim_model,
+        num_layers=12,
+        layer_factory=layer_factory,
+        dim_feedforward=dim_ff,
+        num_heads=12,
+        activation="gelu",
+        layer_norm_eps=1e-12,
+    )
     zae_bert = BertBase(encoder_embedding=zae_emb, encoder=zae_enc, dim_hidden=dim_model, sep_token_id=sep_token_id)
 
     tokenizer_name = model_name
