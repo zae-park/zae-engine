@@ -1,6 +1,6 @@
 # Options that follow papers (2026-12-28)
 
-Branch: feat/p2-05-model-options, started from dev `a817804a`. The user asked to merge it to dev after the checks.
+Branch: feat/p2-05-model-options, started from dev `a817804a`. Merged to dev on 2026-12-28. Checks of `29de065f`: installed wheel 1076 passed, 83 skipped, 1 deselected, 87% coverage. Model tests on PyTorch 2.16: 324 passed. Docs build and CI passed.
 
 - AutoEncoder and VAE: `act_layer` selects the last activation. DDPM uses it.
 - SE and CBAM: `reduction` and `placement` in both injections and all ten factories. BasicBlock and Bottleneck have a slot `attention`, which is None and adds no keys to checkpoints.
