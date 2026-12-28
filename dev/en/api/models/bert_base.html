@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
   0.8.0 / dev
 </span></div>
     
@@ -624,11 +624,26 @@
 <h1>bert_base<a class="headerlink" href="#bert-base" title="Link to this heading">#</a></h1>
 <p>Public import: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations</span> <span class="pre">import</span> <span class="pre">bert_base</span></code></p>
 <p>Defined in <code class="docutils literal notranslate"><span class="pre">zae_engine.models.foundations.bert</span></code>.</p>
-<p>The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.models.foundations.bert_base">
 <span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.</span></span><span class="sig-name descname"><span class="pre">bert_base</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.bert_base" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Create the tokenizer and model of BERT-base (uncased). Needs the bert extra and downloads the tokenizer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, loads the weights of bert-base-uncased. Default is False.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tokenizer, and a BertBase that returns the pooled output of shape (batch_size, 768).
+<code class="docutils literal notranslate"><span class="pre">src_key_padding_mask</span></code> is True for padding, the opposite of <code class="docutils literal notranslate"><span class="pre">attention_mask</span></code> of the tokenizer.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+<p class="rubric">References</p>
+<p>Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2019).
+BERT: Pre-training of deep bidirectional transformers for language understanding. In Proceedings of NAACL-HLT.</p>
+</dd></dl>
 
 </section>
 

@@ -11,9 +11,9 @@ Classes and functions
 .. raw:: html
 
    <ul class="zae-module-symbols">
-   <li id="zae_engine.models.foundations.bert.bert_base"><a href="../../../../../models/bert_base.html#zae_engine.models.foundations.bert_base"><code>bert_base</code></a> <span class="zae-symbol-kind">function</span> <small>No docstring</small>
+   <li id="zae_engine.models.foundations.bert.bert_base"><a href="../../../../../models/bert_base.html#zae_engine.models.foundations.bert_base"><code>bert_base</code></a> <span class="zae-symbol-kind">function</span>
    </li>
-   <li id="zae_engine.models.foundations.bert.BertEmbedding"><a href="../../../../../symbols/zae_engine.models.foundations.bert.BertEmbedding.html#zae_engine.models.foundations.bert.BertEmbedding"><code>BertEmbedding</code></a> <span class="zae-symbol-kind">class</span> <small>No docstring</small>
+   <li id="zae_engine.models.foundations.bert.BertEmbedding"><a href="../../../../../symbols/zae_engine.models.foundations.bert.BertEmbedding.html#zae_engine.models.foundations.bert.BertEmbedding"><code>BertEmbedding</code></a> <span class="zae-symbol-kind">class</span>
    <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.foundations.bert.BertEmbedding.forward"><a href="../../../../../symbols/zae_engine.models.foundations.bert.BertEmbedding.html#zae_engine.models.foundations.bert.BertEmbedding.forward"><code>forward</code></a></li></ul></details>
    </li>
    </ul>

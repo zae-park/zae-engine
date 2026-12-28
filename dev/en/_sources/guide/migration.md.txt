@@ -94,3 +94,16 @@ The following example combines them.
 ```{literalinclude} /examples/resumable_training.py
 :language: python
 ```
+
+## From 0.8.0 to 0.9.0
+
+| 0.8.0 | 0.9.0 | What to do |
+| --- | --- | --- |
+| Without `batch_first=True`, EncoderBase and DecoderBase compute attention between the samples of a batch. This includes TimeSeriesBert and `bert_base` | The first axis is the batch, as documented | Train models again that were trained without `batch_first=True`. To keep the former behavior, pass `batch_first=False` |
+| `bert_base(pretrained=True)` gives other results than BERT: 8 instead of 12 heads, ReLU instead of GELU, a random pooler | It gives the results of Hugging Face transformers | Repeat fine-tuning |
+| `unet_brain(pretrained=True)` keeps random biases | It gives the results of the original model | Nothing |
+| TransformerBase uses `src_mask` for the encoder output in the decoder as well | Only for the encoder | Pass `memory_mask` if you need it |
+| ConvBlock ignores `kernel_size` | It uses it | Pass 3 for the former size |
+| SinusoidalPositionalEncoding, RotaryPositionalEncoding and BertBase fail on CUDA | They work | Nothing |
+| CBAM1d changes its input tensor | It does not | Nothing |
+| DimConverter ignores `bias=False` and steps such as `1d -> 3d` | It follows them | See [models](models.md) for old checkpoints of converted models |

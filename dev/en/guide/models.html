@@ -47,7 +47,7 @@
     <link rel="icon" href="../_static/zaevicon.ico"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Data and preprocessing" href="data.html" />
+    <link rel="next" title="Contracts and published architectures" href="architectures.html" />
     <link rel="prev" title="Migrating from 0.7.6" href="migration.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="dev / 62364ffdb773">
   0.8.0 / dev
 </span></div>
     
@@ -402,6 +402,7 @@
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration.html">Migrating from 0.7.6</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Model architecture and builders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">Contracts and published architectures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
@@ -508,7 +509,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Study their constructor and output contracts before replacing blocks.</p>
+<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Their input and output shapes, and differences from the papers, are listed in <a class="reference internal" href="architectures.html"><span class="std std-doc">contracts and published architectures</span></a>.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
 </section>
 <section id="converting-between-1d-2d-and-3d">
@@ -595,11 +596,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="data.html"
+       href="architectures.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Data and preprocessing</p>
+        <p class="prev-next-title">Contracts and published architectures</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -645,6 +645,9 @@
 <dd class="field-odd"><p><strong>d_model</strong> (<em>int</em>) – Dimension of the embedding space. Must be divisible by 2 for rotary encoding.</p>
 </dd>
 </dl>
+<p class="rubric">참고</p>
+<p>RoFormer rotates queries and keys inside of every attention layer. This layer rotates the tensor that it gets, and
+returns the first values of all pairs before the second ones.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding.forward" title="Link to this definition">#</a></dt>

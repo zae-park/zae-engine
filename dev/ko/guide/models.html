@@ -48,7 +48,7 @@
     <link rel="icon" href="../_static/zaevicon.ico"/>
     <link rel="index" title="색인" href="../genindex.html" />
     <link rel="search" title="검색" href="../search.html" />
-    <link rel="next" title="데이터와 전처리" href="data.html" />
+    <link rel="next" title="구성 요소의 계약과 논문 구조" href="architectures.html" />
     <link rel="prev" title="0.7.6에서 이전하기" href="migration.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -403,6 +403,7 @@
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration.html">0.7.6에서 이전하기</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">모델 아키텍처와 빌더</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">구성 요소의 계약과 논문 구조</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">데이터와 전처리</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">손실 함수와 평가 지표</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">레이어, 스케줄러 및 연산</a></li>
@@ -509,7 +510,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다.</p>
+<p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 <a class="reference internal" href="architectures.html"><span class="std std-doc">구성 요소의 계약과 논문 구조</span></a>에 있습니다.</p>
 <p><a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">독립 컴포넌트 튜토리얼</span></a>에서는 Trainer 없이 CPU CNN을 생성합니다.</p>
 </section>
 <section id="d-2d-3d">
@@ -596,11 +597,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="data.html"
+       href="architectures.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">다음</p>
-        <p class="prev-next-title">데이터와 전처리</p>
+        <p class="prev-next-title">구성 요소의 계약과 논문 구조</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

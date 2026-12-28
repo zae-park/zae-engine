@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -634,7 +634,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>encoder_embedding</strong> (<em>nn.Module</em>) – The embedding layer for the encoder input.</p></li>
 <li><p><strong>decoder_embedding</strong> (<em>nn.Module</em><em>, </em><em>optional</em>) – The embedding layer for the decoder input. If not provided, encoder_embedding is used for both encoder and decoder.</p></li>
-<li><p><strong>encoder</strong> (<em>nn.Module</em><em>, </em><em>optional</em>) – The encoder module. Defaults to nn.Identity(), which can be replaced with any custom encoder (e.g., TransformerEncoder).</p></li>
+<li><p><strong>encoder</strong> (<em>nn.Module</em><em>, </em><em>optional</em>) – The encoder module, called with src_mask and src_key_padding_mask. Defaults to nn.Identity(), which returns the
+embeddings.</p></li>
 <li><p><strong>decoder</strong> (<em>nn.Module</em><em>, </em><em>optional</em>) – The decoder module. If None, the model operates as an encoder-only model (e.g., BERT). Otherwise, uses a decoder (e.g., for translation models).</p></li>
 </ul>
 </dd>
@@ -652,7 +653,7 @@
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.TransformerBase.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.TransformerBase.forward" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.TransformerBase.forward" title="Link to this definition">#</a></dt>
 <dd><p>Forward pass through the Transformer model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
@@ -663,10 +664,11 @@
 <li><p><strong>tgt_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – Target mask for masking certain positions in the decoder input.</p></li>
 <li><p><strong>src_key_padding_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – Mask for padding tokens in the source sequence.</p></li>
 <li><p><strong>tgt_key_padding_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – Mask for padding tokens in the target sequence.</p></li>
+<li><p><strong>memory_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – Mask for the attention of the target to the encoder output. Shape: (tgt_len, src_len).</p></li>
 </ul>
 </dd>
 <dt class="field-even">반환<span class="colon">:</span></dt>
-<dd class="field-even"><p>If a decoder is provided, returns the output of the decoder. Otherwise, returns the output of the encoder.</p>
+<dd class="field-even"><p>The output of the decoder if there is one and <cite>tgt</cite> is given. Otherwise, the output of the encoder.</p>
 </dd>
 <dt class="field-odd">반환 형식<span class="colon">:</span></dt>
 <dd class="field-odd"><p>torch.Tensor</p>

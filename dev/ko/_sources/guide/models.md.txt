@@ -31,7 +31,7 @@ class Shifted(AutoEncoder):
         return self.decode(self.bottleneck(feature) + shift, skips)
 ```
 
-[AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다.
+[AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 [구성 요소의 계약과 논문 구조](architectures.md)에 있습니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
 

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -636,11 +636,25 @@
   <section id="convblock">
 <h1>ConvBlock<a class="headerlink" href="#convblock" title="Link to this heading">#</a></h1>
 <p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.nn_night.blocks.conv_block</span> <span class="pre">import</span> <span class="pre">ConvBlock</span></code></p>
-<p>소스에 시그니처는 있으나 Docstring이 없습니다. 사용법 및 반환 동작은 별도로 검증되지 않았습니다.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.nn_night.blocks.conv_block.ConvBlock">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.nn_night.blocks.conv_block.</span></span><span class="sig-name descname"><span class="pre">ConvBlock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ch_in</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ch_out</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">kernel_type</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dilate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pre_norm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">conv_layer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">nn.Conv2d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_layer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">nn.BatchNorm2d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">act_layer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.nn.Module</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">nn.ReLU</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.nn_night.blocks.conv_block.ConvBlock" title="Link to this definition">#</a></dt>
-<dd><dl class="py method">
+<dd><p>Convolution, normalization and activation. The basic building block of RSUBlock.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ch_in</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of input channels. Default is 3.</p></li>
+<li><p><strong>ch_out</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of output channels. Default is 3.</p></li>
+<li><p><strong>kernel_size</strong> (<em>int</em><em> or </em><em>tuple</em><em> of </em><em>int</em><em>, </em><em>optional</em>) – Kernel size. Odd values keep the resolution. Default is 3.</p></li>
+<li><p><strong>dilate</strong> (<em>int</em><em>, </em><em>optional</em>) – Dilation rate for the convolution. Default is 1.</p></li>
+<li><p><strong>pre_norm</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to normalize the input instead of the output of the convolution. Default is False.</p></li>
+<li><p><strong>conv_layer</strong> (<em>Type</em><em>[</em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Classes of the layers. Default is nn.Conv2d, nn.BatchNorm2d and nn.ReLU.</p></li>
+<li><p><strong>norm_layer</strong> (<em>Type</em><em>[</em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Classes of the layers. Default is nn.Conv2d, nn.BatchNorm2d and nn.ReLU.</p></li>
+<li><p><strong>act_layer</strong> (<em>Type</em><em>[</em><em>nn.Module</em><em>]</em><em>, </em><em>optional</em>) – Classes of the layers. Default is nn.Conv2d, nn.BatchNorm2d and nn.ReLU.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.nn_night.blocks.conv_block.ConvBlock.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.nn_night.blocks.conv_block.ConvBlock.forward" title="Link to this definition">#</a></dt>
 <dd><p>Forward pass through the ConvBlock block.</p>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -625,11 +625,26 @@
 <h1>bert_base<a class="headerlink" href="#bert-base" title="Link to this heading">#</a></h1>
 <p>공개 import: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations</span> <span class="pre">import</span> <span class="pre">bert_base</span></code></p>
 <p>구현 모듈: <code class="docutils literal notranslate"><span class="pre">zae_engine.models.foundations.bert</span></code>.</p>
-<p>소스에 시그니처는 있으나 Docstring이 없습니다. 사용법 및 반환 동작은 별도로 검증되지 않았습니다.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.models.foundations.bert_base">
 <span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.</span></span><span class="sig-name descname"><span class="pre">bert_base</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.bert_base" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Create the tokenizer and model of BERT-base (uncased). Needs the bert extra and downloads the tokenizer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, loads the weights of bert-base-uncased. Default is False.</p>
+</dd>
+<dt class="field-even">반환<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tokenizer, and a BertBase that returns the pooled output of shape (batch_size, 768).
+<code class="docutils literal notranslate"><span class="pre">src_key_padding_mask</span></code> is True for padding, the opposite of <code class="docutils literal notranslate"><span class="pre">attention_mask</span></code> of the tokenizer.</p>
+</dd>
+<dt class="field-odd">반환 형식<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+<p class="rubric">참조</p>
+<p>Devlin, J., Chang, M.-W., Lee, K., &amp; Toutanova, K. (2019).
+BERT: Pre-training of deep bidirectional transformers for language understanding. In Proceedings of NAACL-HLT.</p>
+</dd></dl>
 
 </section>
 

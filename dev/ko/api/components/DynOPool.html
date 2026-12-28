@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -629,6 +629,10 @@
 <dt class="sig sig-object py" id="zae_engine.nn_night.DynOPool">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.nn_night.</span></span><span class="sig-name descname"><span class="pre">DynOPool</span></span><a class="headerlink" href="#zae_engine.nn_night.DynOPool" title="Link to this definition">#</a></dt>
 <dd><p>Dynamic Pooling Layer using Gumbel Softmax trick for discrete pooling ratios.</p>
+<div class="admonition warning">
+<p class="admonition-title">경고</p>
+<p>This layer does not work as in the paper. It always returns a single value per channel, and <cite>ratio</cite> gets no
+gradient. Do not use it for new models.</p>
 <p>This layer dynamically adjusts the pooling ratio using a learnable parameter,
 allowing for adaptive pooling during training. The Gumbel Softmax trick is
 applied to ensure the ratio remains discrete.</p>
@@ -638,6 +642,7 @@ applied to ensure the ratio remains discrete.</p>
 </ul>
 </dd>
 </dl>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

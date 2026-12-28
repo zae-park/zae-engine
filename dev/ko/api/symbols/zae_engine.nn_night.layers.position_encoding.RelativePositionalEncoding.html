@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -639,7 +639,9 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.nn_night.layers.position_encoding.</span></span><span class="sig-name descname"><span class="pre">RelativePositionalEncoding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">d_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_len</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">512</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding" title="Link to this definition">#</a></dt>
-<dd><p>Implements relative positional encoding that captures relative distances between tokens.</p>
+<dd><p>Learned vectors that are added per position.</p>
+<p>Despite its name, this layer does not encode distances between tokens. It is the same as
+LearnablePositionalEncoding. Transformer-XL and T5 change the attention instead of the embeddings [2][3].</p>
 <dl class="field-list simple">
 <dt class="field-odd">매개변수<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -650,9 +652,7 @@
 </dl>
 <p class="rubric">참고</p>
 <ul class="simple">
-<li><p>This method is used in models like Transformer-XL and T5 [2][3].</p></li>
-<li><p>Benefits: Handles long sequences and captures relative positions.</p></li>
-<li><p>Drawbacks: May increase computational complexity.</p></li>
+<li><p>Sequences longer than <cite>max_len</cite> are not supported.</p></li>
 </ul>
 <p class="rubric">참조</p>
 <ol class="arabic simple" start="2">

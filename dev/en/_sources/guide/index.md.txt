@@ -8,6 +8,7 @@ trainer
 addons
 migration
 models
+architectures
 data
 objectives
 components

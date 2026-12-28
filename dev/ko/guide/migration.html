@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 473468267f28">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 62364ffdb773">
   0.8.0 / 개발
 </span></div>
     
@@ -403,6 +403,7 @@
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">0.7.6에서 이전하기</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">모델 아키텍처와 빌더</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">구성 요소의 계약과 논문 구조</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">데이터와 전처리</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">손실 함수와 평가 지표</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">레이어, 스케줄러 및 연산</a></li>
@@ -697,6 +698,52 @@
 </pre></div>
 </div>
 </section>
+<section id="id5">
+<span id="080에서-090으로"></span><h2>0.8.0에서 0.9.0으로<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>0.8.0</p></th>
+<th class="head"><p>0.9.0</p></th>
+<th class="head"><p>해야 할 일</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code>를 주지 않은 EncoderBase와 DecoderBase가 배치 안의 서로 다른 샘플 사이에서 attention을 계산. TimeSeriesBert와 <code class="docutils literal notranslate"><span class="pre">bert_base</span></code>도 해당</p></td>
+<td><p>문서대로 첫 번째 축이 배치</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code> 없이 학습한 모델은 다시 학습. 이전 동작을 유지하려면 <code class="docutils literal notranslate"><span class="pre">batch_first=False</span></code> 지정</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bert_base(pretrained=True)</span></code>의 결과가 BERT와 다름: head가 12개가 아닌 8개, GELU가 아닌 ReLU, 무작위 pooler</p></td>
+<td><p>Hugging Face transformers와 같은 결과</p></td>
+<td><p>미세 조정을 다시 실행</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unet_brain(pretrained=True)</span></code>에 무작위 bias가 남음</p></td>
+<td><p>원본 모델과 같은 결과</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>TransformerBase가 <code class="docutils literal notranslate"><span class="pre">src_mask</span></code>를 디코더의 인코더 출력에도 적용</p></td>
+<td><p>인코더에만 적용</p></td>
+<td><p>필요하면 <code class="docutils literal notranslate"><span class="pre">memory_mask</span></code> 전달</p></td>
+</tr>
+<tr class="row-even"><td><p>ConvBlock이 <code class="docutils literal notranslate"><span class="pre">kernel_size</span></code>를 무시</p></td>
+<td><p>지정한 값을 사용</p></td>
+<td><p>이전 크기가 필요하면 3 지정</p></td>
+</tr>
+<tr class="row-odd"><td><p>SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패</p></td>
+<td><p>정상 동작</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p>CBAM1d가 입력 텐서를 변경</p></td>
+<td><p>변경하지 않음</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>DimConverter가 <code class="docutils literal notranslate"><span class="pre">bias=False</span></code>와 <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> 같은 단계를 무시</p></td>
+<td><p>그대로 따름</p></td>
+<td><p>변환된 모델의 이전 체크포인트는 <a class="reference internal" href="models.html"><span class="std std-doc">모델</span></a> 참고</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 
 
@@ -750,6 +797,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-batch">run_batch를 재정의한 경우</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">직접 만든 애드온</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">새 기능</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.8.0에서 0.9.0으로</a></li>
 </ul>
   </nav></div>
 

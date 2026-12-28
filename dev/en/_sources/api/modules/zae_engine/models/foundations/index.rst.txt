@@ -23,7 +23,7 @@ Classes and functions
 .. raw:: html
 
    <ul class="zae-module-symbols">
-   <li id="zae_engine.models.foundations.bert_base"><a href="../../../../models/bert_base.html#zae_engine.models.foundations.bert_base"><code>bert_base</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.models.foundations.bert</small> <small>No docstring</small>
+   <li id="zae_engine.models.foundations.bert_base"><a href="../../../../models/bert_base.html#zae_engine.models.foundations.bert_base"><code>bert_base</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.models.foundations.bert</small>
    </li>
    <li id="zae_engine.models.foundations.cbamresnet101"><a href="../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet101.html#zae_engine.models.foundations.resnet.cbamresnet101"><code>cbamresnet101</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.models.foundations.resnet</small>
    </li>
