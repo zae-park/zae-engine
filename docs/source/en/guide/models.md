@@ -31,9 +31,40 @@ class Shifted(AutoEncoder):
         return self.decode(self.bottleneck(feature) + shift, skips)
 ```
 
-Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Study their constructor and output contracts before replacing blocks. The [DimConverter](../api/models/DimConverter) is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.
+Other implemented builders include [AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), and [TransformerBase](../api/models/TransformerBase). Study their constructor and output contracts before replacing blocks.
 
 Use the [independent component tutorial](../tutorials/components) for a CPU CNN example with no Trainer.
+
+## Converting between 1D, 2D and 3D
+
+[DimConverter](../api/models/DimConverter) returns a copy of a model whose layers have another number of spatial dimensions. A converted model is not equivalent to the original one, whatever its weights are. Validate or train it for its new task.
+
+```python
+from zae_engine.models.converter import DimConverter
+from zae_engine.models.foundations import resnet18
+
+converter = DimConverter(resnet18())
+new = converter.convert("2d -> 1d")                    # structure only
+derived = converter.convert("2d -> 1d", weights="sum")  # weights from the 2D kernels
+```
+
+| weights | Direction | Kernels of converted layers |
+| --- | --- | --- |
+| None (default) | Both | New random weights |
+| "sum" | Fewer dimensions | Sum over the removed axis |
+| "inflate" | More dimensions | Repeated along the new axis, divided by its size |
+| "center" | Both | Middle of the removed axis, or zeros except in the middle of the new one |
+| Function | Both | `policy(weight, shape)` returns a tensor of the new shape |
+
+- The policies also copy biases and normalization values. Layers that need no conversion, such as Linear, always keep their weights.
+- `axis` selects the spatial axis that is removed or added. The default is the last one. Use `axis=0` to add time before height and width.
+- Layers that depend on the number of dimensions but cannot be converted stay unchanged. A warning names them, and `converter.unsupported` holds the reasons. `strict=True` raises an error instead.
+- Operations inside of `forward`, such as `x.mean((2, 3))`, cannot be detected. Run the converted model once.
+- Create the optimizer after the conversion.
+
+```{versionchanged} 0.9.0
+Weight policies, `axis`, `strict` and the warning are new. Convolutions without bias stay without bias, `1d -> 3d` and `3d -> 1d` convert both steps, and only layers of the first dimension in the pattern change. Before, a converted CNNBase had an additional `stem.0.bias`. To load such a checkpoint, first set `model.stem[0].bias = torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))`.
+```
 
 ## Verified research recipes
 

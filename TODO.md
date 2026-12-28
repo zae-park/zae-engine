@@ -42,7 +42,7 @@ Started on 2026-12-27 at the user's request, before the Phase 1 exit.
 - [ ] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility.
 - [x] Fix CNNBase dilation and custom block contracts. Merged to dev on 2026-12-27.
 - [x] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Merged to dev on 2026-12-27. HookManager is not needed, because encode returns the features.
-- [ ] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests.
+- [x] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests. On feat/p2-03-dim-converter, not merged. Independent review pending.
 Gate: representative model construction, forward and customization tests; no implied semantic equivalence across dimensions.
 
 ## Phase 3 — Deployment bridge

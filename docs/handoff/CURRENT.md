@@ -1,3 +1,17 @@
+# Resource limits, precision fallback and DimConverter (2026-12-28)
+
+Branches: feat/release-robustness, started from fix/release-0.8.0-review (dev `fb6da141` plus the release record), and feat/p2-03-dim-converter on top of it. Not merged. Requested by the user after release 0.8.0. The version is still 0.8.0 and the documentation says 0.9.0 for the changes of DimConverter.
+
+- The Kaggle workflow ends with a warning instead of a failure if Kaggle assigns no GPU within 5 hours or refuses the run because of the quota or open sessions. The words of a refusal are matched as "quota" and "session count", which has not been seen in a real answer. Failed tests and an unreachable Kaggle still fail. Releases never waited for this workflow.
+- The check of the public documentation waits up to 45 minutes for GitHub Pages instead of 2. Wrong content still fails after 12 attempts.
+- PrecisionMixerAddon logs a warning if "auto" or a list falls back, for example from bf16 to fp16.
+- DimConverter has weight policies (None, "sum", "inflate", "center", function), axis, strict and a report of unsupported layers. None stays the default.
+- Fixed in DimConverter: bias=False was ignored; 1d -> 3d and 3d -> 1d only took one step; layers of other dimensions changed too; the second use of a shared layer was not replaced; rectangular kernels lost a size; device, type, mode, frozen state and hooks were lost; a second convert mixed results; subclasses of layers raised KeyError.
+- SE-ResNet and CBAM-ResNet had biases only because of the first of these. They now ask for them, so their checkpoints still load. Converted models with convolutions without bias, such as CNNBase, have fewer parameters than before. The models guide says how to load their old checkpoints.
+- With "sum", a ResNet-18 with circular padding gives the same output as the 2D model on inputs that are constant along the removed axis. Transposed convolutions with a stride only match on average.
+
+---
+
 # Release 0.8.0 preparation (2026-12-27)
 
 Branch: fix/release-0.8.0-review, started from dev `f9fc1d16`. Merged to dev on 2026-12-27. The user asked for these steps and then 0.8.0: merge both branches to dev, run the CUDA tests on two GPUs of Kaggle once, review the security changes independently, and end Phase 1.

@@ -31,9 +31,40 @@ class Shifted(AutoEncoder):
         return self.decode(self.bottleneck(feature) + shift, skips)
 ```
 
-[AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다. [DimConverter](../api/models/DimConverter)는 구조 변환 도구이며, 다른 차원으로 변환한 가중치 및 출력이 의미적으로 동등하다고 가정하지 않습니다.
+[AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 블록을 변경하기 전에 생성자와 입력/출력 계약을 살펴봅니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
+
+## 1D, 2D, 3D 사이의 변환
+
+[DimConverter](../api/models/DimConverter)는 레이어의 공간 차원 수를 바꾼 모델 사본을 반환합니다. 어떤 가중치를 쓰더라도 변환된 모델은 원본과 동등하지 않습니다. 새 문제에 맞게 검증하거나 학습하세요.
+
+```python
+from zae_engine.models.converter import DimConverter
+from zae_engine.models.foundations import resnet18
+
+converter = DimConverter(resnet18())
+new = converter.convert("2d -> 1d")                    # 구조만 변환
+derived = converter.convert("2d -> 1d", weights="sum")  # 2D 커널에서 만든 가중치
+```
+
+| weights | 방향 | 변환된 레이어의 커널 |
+| --- | --- | --- |
+| None (기본값) | 양쪽 | 새로운 무작위 가중치 |
+| "sum" | 차원 축소 | 제거되는 축을 따라 합산 |
+| "inflate" | 차원 확장 | 새 축을 따라 반복하고 그 크기로 나눔 |
+| "center" | 양쪽 | 제거되는 축의 가운데 값, 또는 새 축의 가운데만 채우고 나머지는 0 |
+| 함수 | 양쪽 | `policy(weight, shape)`가 새 형태의 텐서를 반환 |
+
+- 가중치 정책을 쓰면 bias와 정규화 값도 복사합니다. Linear처럼 변환이 필요 없는 레이어는 항상 가중치를 유지합니다.
+- `axis`는 제거하거나 추가할 공간 축입니다. 기본값은 마지막 축입니다. 높이와 너비 앞에 시간 축을 추가하려면 `axis=0`을 사용합니다.
+- 차원 수에 의존하지만 변환할 수 없는 레이어는 그대로 둡니다. 경고로 이름을 알리고 이유는 `converter.unsupported`에 남깁니다. `strict=True`를 쓰면 오류가 발생합니다.
+- `x.mean((2, 3))`처럼 `forward` 안에 있는 연산은 감지할 수 없습니다. 변환한 모델을 한 번 실행해 보세요.
+- 옵티마이저는 변환 후에 생성합니다.
+
+```{versionchanged} 0.9.0
+가중치 정책, `axis`, `strict`, 경고를 추가했습니다. bias가 없는 합성곱은 변환 후에도 bias가 없고, `1d -> 3d`와 `3d -> 1d`는 두 단계를 모두 변환하며, 패턴의 첫 번째 차원에 속한 레이어만 바뀝니다. 이전에는 변환된 CNNBase에 `stem.0.bias`가 추가됐습니다. 그런 체크포인트를 불러오려면 먼저 `model.stem[0].bias = torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))`를 실행하세요.
+```
 
 ## 검증된 연구 예제
 

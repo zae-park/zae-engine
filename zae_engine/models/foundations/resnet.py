@@ -241,7 +241,7 @@ def se_injection(model: cnn.CNNBase) -> cnn.CNNBase:
     for i, b in enumerate(model.body):
         for ii, blk in enumerate(b):
             if isinstance(blk, (blocks.BasicBlock, blocks.Bottleneck)):
-                cvtr = dim_converter.DimConverter(blocks.SE1d(ch_in=blk.ch_out * blk.expansion))
+                cvtr = dim_converter.DimConverter(blocks.SE1d(ch_in=blk.ch_out * blk.expansion, bias=True))
                 se_module = cvtr.convert("1d -> 2d")
                 model.body[i][ii] = nn.Sequential(blk, se_module)
     return model
@@ -264,7 +264,7 @@ def cbam_injection(model: cnn.CNNBase) -> cnn.CNNBase:
     for i, b in enumerate(model.body):
         for ii, blk in enumerate(b):
             if isinstance(blk, (blocks.BasicBlock, blocks.Bottleneck)):
-                cvtr = dim_converter.DimConverter(blocks.CBAM1d(ch_in=blk.ch_out * blk.expansion))
+                cvtr = dim_converter.DimConverter(blocks.CBAM1d(ch_in=blk.ch_out * blk.expansion, bias=True))
                 cbam_module = cvtr.convert("1d -> 2d")
                 model.body[i][ii] = nn.Sequential(blk, cbam_module)
     return model
