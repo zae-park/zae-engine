@@ -42,8 +42,8 @@ Started on 2026-12-27 at the user's request, before the Phase 1 exit.
 - [x] Document Foundation/Builder/Block/Layer contracts and paper defaults; verify pretrained compatibility. Merged to dev. Known differences from papers are in guide/architectures.
 - [x] Fix CNNBase dilation and custom block contracts. Merged to dev on 2026-12-27.
 - [x] Remove AutoEncoder fixed channel assumptions; explicit feature outputs; evaluate HookManager separately. Merged to dev on 2026-12-27. HookManager is not needed, because encode returns the features.
-- [x] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests. Merged to dev and independently reviewed on 2026-12-28. The review fixes are on fix/independent-review-0.9.0.
-- [x] Options that follow papers: last activation of AutoEncoder, placement and reduction of SE and CBAM, u2net. Merged to dev and independently reviewed on 2026-12-28. The review fixes are on fix/independent-review-0.9.0.
+- [x] DimConverter: explicit structure-only and opt-in weight reduction/inflation/custom policies, unsupported-op reporting and shape tests. Merged to dev and independently reviewed on 2026-12-28. The review fixes were merged on the same day.
+- [x] Options that follow papers: last activation of AutoEncoder, placement and reduction of SE and CBAM, u2net. Merged to dev and independently reviewed on 2026-12-28. The review fixes were merged on the same day.
 Gate: representative model construction, forward and customization tests; no implied semantic equivalence across dimensions.
 
 ## Phase 3 — Deployment bridge

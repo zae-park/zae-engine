@@ -1,6 +1,6 @@
 # Fixes of the independent review for 0.9.0 (2026-12-28)
 
-Branch: fix/independent-review-0.9.0, started from dev `0b8ed88e`. Checks: installed wheel 1147 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: 654 model, metric and data tests and 321 add-on tests passed. Docs build passed. Three independent reviewers read all changes since 0.8.0 and related older code. All 12 main findings and the less urgent ones are fixed or documented. The [migration guide](../source/en/guide/migration.md) lists the changes for users.
+Branch: fix/independent-review-0.9.0, started from dev `0b8ed88e`. Merged to dev on 2026-12-28. CI and checks of `2057bc14` passed: installed wheel 1147 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: 654 model, metric and data tests and 321 add-on tests passed. Docs build passed. Three independent reviewers read all changes since 0.8.0 and related older code. All 12 main findings and the less urgent ones are fixed or documented. The [migration guide](../source/en/guide/migration.md) lists the changes for users.
 
 - Trainer: the Ctrl+C fix did not cover MultiGPUAddon, because it creates its own iterator. Both use `_start_iterator` now. The test that stops a run while a worker holds the lock covers this combination, and times out without the fix.
 - DimConverter: LazyLinear, LPPool with a tuple, hooks bound to the old layer, and additional buffers. The documentation of the policies names both exceptions.
@@ -13,7 +13,7 @@ Branch: fix/independent-review-0.9.0, started from dev `0b8ed88e`. Checks: insta
 - The new tests were also run against the code before the fixes, where 53 of them failed.
 - No GPU run. Published sources of U2-Net and CBAM were not compared.
 
-Next: merge to dev after approval. Then version and release of 0.9.0, or DynOPool.
+Next: independent review of these fixes. Then version and release of 0.9.0, or DynOPool.
 
 ---
 
