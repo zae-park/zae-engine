@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6c201977078e">
+      <div class="navbar-item"><span class="zae-version" title="dev / f4089ea4a716">
   0.8.0 / dev
 </span></div>
     
@@ -735,39 +735,43 @@
 <td><p>It does not</p></td>
 <td><p>Nothing</p></td>
 </tr>
-<tr class="row-odd"><td><p>DimConverter ignores <code class="docutils literal notranslate"><span class="pre">bias=False</span></code> and steps such as <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code></p></td>
+<tr class="row-odd"><td><p>CBAM1d and <code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code> multiply the features by themselves before the attention, which removes their sign</p></td>
+<td><p>They only multiply by the attention</p></td>
+<td><p>Train again. Saved weights load, but were trained for the former calculation</p></td>
+</tr>
+<tr class="row-even"><td><p>DimConverter ignores <code class="docutils literal notranslate"><span class="pre">bias=False</span></code> and steps such as <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code></p></td>
 <td><p>It follows them</p></td>
 <td><p>See <a class="reference internal" href="models.html"><span class="std std-doc">models</span></a> for old checkpoints of converted models</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code> and <code class="docutils literal notranslate"><span class="pre">GIoU</span></code> give wrong values for intervals that are separate or contain each other. BijectiveMetrix uses them too</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code> and <code class="docutils literal notranslate"><span class="pre">GIoU</span></code> give wrong values for intervals that are separate or contain each other. BijectiveMetrix uses them too</p></td>
 <td><p>They follow the definition. BijectiveMetrix counts the last sample of a run</p></td>
 <td><p>Calculate recorded scores again</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code> and <code class="docutils literal notranslate"><span class="pre">mIoU</span></code> leave out the highest class, and return nan if all labels are 0</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code> and <code class="docutils literal notranslate"><span class="pre">mIoU</span></code> leave out the highest class, and return nan if all labels are 0</p></td>
 <td><p>They average all classes that occur</p></td>
 <td><p>Calculate recorded scores again</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code> returns a float, and <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code> only takes integers</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code> returns a float, and <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code> only takes integers</p></td>
 <td><p>They return a tensor with a gradient</p></td>
 <td><p>Call <code class="docutils literal notranslate"><span class="pre">.item()</span></code> for a float</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code> always counts scores as correct, for each label that is a valid class</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code> always counts scores as correct, for each label that is a valid class</p></td>
 <td><p>It compares the highest score. <code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code> gives top-5</p></td>
 <td><p>Calculate recorded scores again</p></td>
 </tr>
-<tr class="row-even"><td><p>CollateBase removes the batch axis of <code class="docutils literal notranslate"><span class="pre">y</span></code> for a batch of one sample</p></td>
+<tr class="row-odd"><td><p>CollateBase removes the batch axis of <code class="docutils literal notranslate"><span class="pre">y</span></code> for a batch of one sample</p></td>
 <td><p>It keeps it</p></td>
 <td><p>Remove your own workaround</p></td>
 </tr>
-<tr class="row-odd"><td><p>UnifiedChunker returns a wrong number of <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">fn</span></code></p></td>
+<tr class="row-even"><td><p>UnifiedChunker returns a wrong number of <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">fn</span></code></p></td>
 <td><p>It returns one for each chunk</p></td>
 <td><p>Nothing</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code> also contains outputs and all other values of a step</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code> also contains outputs and all other values of a step</p></td>
 <td><p>It contains the losses only</p></td>
 <td><p>Read other values from <code class="docutils literal notranslate"><span class="pre">log_train</span></code> and <code class="docutils literal notranslate"><span class="pre">log_test</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
+<tr class="row-even"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
 <td><p>It trains and samples</p></td>
 <td><p>Train again</p></td>
 </tr>

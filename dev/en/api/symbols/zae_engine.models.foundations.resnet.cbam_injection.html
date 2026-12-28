@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6c201977078e">
+      <div class="navbar-item"><span class="zae-version" title="dev / f4089ea4a716">
   0.8.0 / dev
 </span></div>
     
@@ -641,7 +641,7 @@
 <p>Source import path: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations.resnet</span> <span class="pre">import</span> <span class="pre">cbam_injection</span></code></p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.models.foundations.resnet.cbam_injection">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">cbam_injection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'block'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.cbam_injection" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">cbam_injection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'block'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_pool</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spatial_norm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.cbam_injection" title="Link to this definition">#</a></dt>
 <dd><p>Inject CBAM modules into the given ResNet model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -651,6 +651,9 @@
 uses 16.</p></li>
 <li><p><strong>placement</strong> (<em>str</em><em>, </em><em>optional</em>) – “block” puts the module after the whole block. “residual” applies it before the shortcut is added, as in the
 paper. Default is “block”. Weights of one placement do not load into the other.</p></li>
+<li><p><strong>max_pool</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, the channel attention uses the maximum as well as the average, as in the paper. Default is False.</p></li>
+<li><p><strong>spatial_norm</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, batch normalization follows the convolution of the spatial attention, as in the code of the authors.
+Default is False.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

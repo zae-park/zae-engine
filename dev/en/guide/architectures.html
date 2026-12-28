@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6c201977078e">
+      <div class="navbar-item"><span class="zae-version" title="dev / f4089ea4a716">
   0.8.0 / dev
 </span></div>
     
@@ -597,8 +597,8 @@
 <tr class="row-even"><td><p>SE-ResNet, CBAM-ResNet</p></td>
 <td><p>By default, attention follows the whole residual block, and the reduction is 8. <code class="docutils literal notranslate"><span class="pre">seresnet50(reduction=16,</span> <span class="pre">placement=&quot;residual&quot;)</span></code> follows the paper of SE-ResNet</p></td>
 </tr>
-<tr class="row-odd"><td><p>CBAM1d</p></td>
-<td><p>Channel attention uses average pooling only, not average and maximum. Spatial attention has no normalization. This also applies to CBAM-ResNet with <code class="docutils literal notranslate"><span class="pre">placement=&quot;residual&quot;</span></code></p></td>
+<tr class="row-odd"><td><p>CBAM1d, CBAM-ResNet</p></td>
+<td><p>By default, channel attention uses the average only. The paper adds the maximum: <code class="docutils literal notranslate"><span class="pre">max_pool=True</span></code>. The code of the authors also normalizes the spatial attention: <code class="docutils literal notranslate"><span class="pre">spatial_norm=True</span></code>. <code class="docutils literal notranslate"><span class="pre">cbamresnet50(reduction=16,</span> <span class="pre">placement=&quot;residual&quot;,</span> <span class="pre">max_pool=True,</span> <span class="pre">spatial_norm=True)</span></code> follows this code</p></td>
 </tr>
 <tr class="row-even"><td><p>NestedUNet with its defaults</p></td>
 <td><p>65.3 million parameters instead of 44.0 million, and other channels, dilation, pooling, upsampling and side outputs. For the model of the paper, use <a class="reference internal" href="../api/models/u2net.html"><span class="doc std std-doc">u2net</span></a></p></td>

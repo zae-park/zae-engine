@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 6c201977078e">
+      <div class="navbar-item"><span class="zae-version" title="dev / f4089ea4a716">
   0.8.0 / dev
 </span></div>
     
@@ -523,12 +523,12 @@
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code> and <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code> have the same options. Weights of one placement do not load into the other.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code> and <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code> have the same options. CBAM also has <code class="docutils literal notranslate"><span class="pre">max_pool</span></code> for the channel attention of the paper, and <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> for the normalization in the code of the authors. Weights of one placement do not load into the other.</p></li>
 <li><p>In your own model, assign any module to <code class="docutils literal notranslate"><span class="pre">block.attention</span></code> of BasicBlock or Bottleneck. It is applied before the shortcut is added.</p></li>
 <li><p>Train <code class="docutils literal notranslate"><span class="pre">u2net</span></code> with the sum of <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code> over all seven outputs. There are no pretrained weights.</p></li>
 </ul>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code> and <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> and <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
 </div>
 </section>
 <section id="converting-between-1d-2d-and-3d">

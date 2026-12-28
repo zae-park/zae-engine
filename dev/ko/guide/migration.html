@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f4089ea4a716">
   0.8.0 / 개발
 </span></div>
     
@@ -736,39 +736,43 @@
 <td><p>변경하지 않음</p></td>
 <td><p>없음</p></td>
 </tr>
-<tr class="row-odd"><td><p>DimConverter가 <code class="docutils literal notranslate"><span class="pre">bias=False</span></code>와 <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> 같은 단계를 무시</p></td>
+<tr class="row-odd"><td><p>CBAM1d와 <code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>~<code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>가 attention을 적용하기 전에 특징을 제곱해 부호가 사라짐</p></td>
+<td><p>attention만 곱함</p></td>
+<td><p>다시 학습. 저장된 가중치는 불러올 수 있지만 이전 계산에 맞춰 학습된 값임</p></td>
+</tr>
+<tr class="row-even"><td><p>DimConverter가 <code class="docutils literal notranslate"><span class="pre">bias=False</span></code>와 <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> 같은 단계를 무시</p></td>
 <td><p>그대로 따름</p></td>
 <td><p>변환된 모델의 이전 체크포인트는 <a class="reference internal" href="models.html"><span class="std std-doc">모델</span></a> 참고</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용</p></td>
 <td><p>정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함</p></td>
 <td><p>기록한 점수를 다시 계산</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code>와 <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code>와 <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환</p></td>
 <td><p>나타난 모든 클래스를 평균</p></td>
 <td><p>기록한 점수를 다시 계산</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>가 float을 반환하고, <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code>는 정수만 허용</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>가 float을 반환하고, <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code>는 정수만 허용</p></td>
 <td><p>기울기가 있는 텐서를 반환</p></td>
 <td><p>float이 필요하면 <code class="docutils literal notranslate"><span class="pre">.item()</span></code> 호출</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code>에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code>에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산</p></td>
 <td><p>가장 높은 점수와 비교. <code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code>는 top-5</p></td>
 <td><p>기록한 점수를 다시 계산</p></td>
 </tr>
-<tr class="row-even"><td><p>CollateBase가 샘플이 하나인 배치에서 <code class="docutils literal notranslate"><span class="pre">y</span></code>의 배치 축을 제거</p></td>
+<tr class="row-odd"><td><p>CollateBase가 샘플이 하나인 배치에서 <code class="docutils literal notranslate"><span class="pre">y</span></code>의 배치 축을 제거</p></td>
 <td><p>배치 축을 유지</p></td>
 <td><p>직접 넣은 우회 코드를 제거</p></td>
 </tr>
-<tr class="row-odd"><td><p>UnifiedChunker가 반환하는 <code class="docutils literal notranslate"><span class="pre">y</span></code>와 <code class="docutils literal notranslate"><span class="pre">fn</span></code>의 개수가 틀림</p></td>
+<tr class="row-even"><td><p>UnifiedChunker가 반환하는 <code class="docutils literal notranslate"><span class="pre">y</span></code>와 <code class="docutils literal notranslate"><span class="pre">fn</span></code>의 개수가 틀림</p></td>
 <td><p>청크마다 하나씩 반환</p></td>
 <td><p>없음</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code>에 출력 등 단계의 모든 값이 포함</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code>에 출력 등 단계의 모든 값이 포함</p></td>
 <td><p>손실만 포함</p></td>
 <td><p>다른 값은 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>과 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 읽기</p></td>
 </tr>
-<tr class="row-odd"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
+<tr class="row-even"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
 <td><p>학습과 샘플링이 동작</p></td>
 <td><p>다시 학습</p></td>
 </tr>

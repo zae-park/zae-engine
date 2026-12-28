@@ -48,7 +48,7 @@
 | Bottleneck의 `groups` | 3x3 합성곱의 채널 수가 `ch_out * groups`. ResNeXt의 너비와 다름 |
 | AutoEncoder로 만든 U-Net | 합성곱에 패딩과 정규화를 적용해 출력 크기가 입력과 같음 |
 | SE-ResNet, CBAM-ResNet | 기본값은 잔차 블록 전체 뒤에 attention을 적용하고 축소 비율이 8. `seresnet50(reduction=16, placement="residual")`은 SE-ResNet 논문과 같음 |
-| CBAM1d | 채널 attention에 평균과 최대가 아닌 평균 풀링만 사용. 공간 attention에 정규화가 없음. `placement="residual"`인 CBAM-ResNet도 같음 |
+| CBAM1d, CBAM-ResNet | 기본값은 채널 attention에 평균만 사용. 논문은 최댓값도 사용: `max_pool=True`. 저자의 코드는 공간 attention도 정규화: `spatial_norm=True`. `cbamresnet50(reduction=16, placement="residual", max_pool=True, spatial_norm=True)`은 이 코드와 같은 구조 |
 | 기본값의 NestedUNet | 파라미터가 4400만 개가 아닌 6530만 개이고 채널, dilation, 풀링, 업샘플링, 보조 출력도 다름. 논문의 모델은 [u2net](../api/models/u2net) 사용 |
 | TransformerBase | 임베딩에 `d_model`의 제곱근을 곱하지 않음 |
 | Inv1d | stride에 평균이 아닌 최대 풀링을 사용하고, ReLU 뒤에 정규화 |

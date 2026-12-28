@@ -48,12 +48,12 @@ model = seresnet50(reduction=16, placement="residual")  # attention before the s
 result, *sides = u2net()(images)  # logits of the fused output and six side outputs
 ```
 
-- `cbamresnet18` to `cbamresnet152`, `se_injection` and `cbam_injection` have the same options. Weights of one placement do not load into the other.
+- `cbamresnet18` to `cbamresnet152`, `se_injection` and `cbam_injection` have the same options. CBAM also has `max_pool` for the channel attention of the paper, and `spatial_norm` for the normalization in the code of the authors. Weights of one placement do not load into the other.
 - In your own model, assign any module to `block.attention` of BasicBlock or Bottleneck. It is applied before the shortcut is added.
 - Train `u2net` with the sum of `binary_cross_entropy_with_logits` over all seven outputs. There are no pretrained weights.
 
 ```{versionadded} 0.9.0
-`act_layer`, `reduction`, `placement` and `u2net`.
+`act_layer`, `reduction`, `placement`, `max_pool`, `spatial_norm` and `u2net`.
 ```
 
 ## Converting between 1D, 2D and 3D

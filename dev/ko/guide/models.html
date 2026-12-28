@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 6c201977078e">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f4089ea4a716">
   0.8.0 / 개발
 </span></div>
     
@@ -524,12 +524,12 @@
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>부터 <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code>, <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code>에도 같은 옵션이 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>부터 <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code>, <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code>에도 같은 옵션이 있습니다. CBAM에는 논문의 채널 attention을 위한 <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>과 저자 코드의 정규화를 위한 <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code>도 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.</p></li>
 <li><p>직접 만든 모델에서는 BasicBlock이나 Bottleneck의 <code class="docutils literal notranslate"><span class="pre">block.attention</span></code>에 원하는 모듈을 대입합니다. shortcut을 더하기 전에 적용됩니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code>은 출력 7개 모두에 대한 <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code>의 합으로 학습합니다. 사전학습 가중치는 없습니다.</p></li>
 </ul>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code>, <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
 </div>
 </section>
 <section id="d-2d-3d">
