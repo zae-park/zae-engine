@@ -1,6 +1,6 @@
 # Hang after Ctrl+C (2026-12-28)
 
-Branch: fix/ctrl-c-worker-hang, started from dev `f4089ea4`. Not merged.
+Branch: fix/ctrl-c-worker-hang, started from dev `f4089ea4`. Merged to dev on 2026-12-28. Checks of `1b3ae12d`: installed wheel 1087 passed, 83 skipped, 1 deselected, 87% coverage. Signal tests on PyTorch 2.16 and CI passed.
 
 - Symptom: `test_real_signal_with_loader_workers[spawn-SIGINT]` ended after 120 seconds in CI for `48b65cbc` and `f4089ea4`. 0.8.0 is affected.
 - Cause: Ctrl+C also reaches the loader workers. One that gets a KeyboardInterrupt right after it acquired the lock of the shared Event of the DataLoader never releases it. The main process then waits in `_shutdown_workers`. Forked workers ignored the signal already.
