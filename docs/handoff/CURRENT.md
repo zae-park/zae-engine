@@ -1,6 +1,6 @@
 # Metrics, losses, data and DDPM (2026-12-28)
 
-Branch: fix/metrics-loss-data, started from dev `62364ffd`. Not merged. Follows a review of the modules that no phase had covered. The [migration guide](../source/en/guide/migration.md) lists all changes for users.
+Branch: fix/metrics-loss-data, started from dev `62364ffd`. Merged to dev on 2026-12-28. Follows a review of the modules that no phase had covered. The [migration guide](../source/en/guide/migration.md) lists all changes for users.
 
 - Metrics: interval IoU and GIoU, classes of miou, top-k of Acc, tensors and inclusive ends in BijectiveMetrix.
 - Losses: mse and GIoU have gradients. soft_miou is new, because mIoU scores labels and cannot train.
