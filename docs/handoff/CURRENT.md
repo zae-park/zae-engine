@@ -1,6 +1,6 @@
 # P2-04 Model contracts and pretrained models (2026-12-28)
 
-Branch: feat/p2-04-model-contracts, started from dev `47346826`. Not merged. All blocks, layers, builders and foundations were read. ResNet, U-Net and BERT were compared with reference implementations by running both. Differences from papers were written from knowledge of the papers, without opening them, and need a review. The result is the page guide/architectures.
+Branch: feat/p2-04-model-contracts, started from dev `47346826`. Merged to dev on 2026-12-28. All blocks, layers, builders and foundations were read. ResNet, U-Net and BERT were compared with reference implementations by running both. Differences from papers were written from knowledge of the papers, without opening them, and need a review. The result is the page guide/architectures.
 
 - Pretrained models: ResNets equal torchvision (since 0.8.0). unet_brain kept random biases and now equals the original, also with the real published weights (sha256 e012d006...). bert_base had 8 heads, ReLU, another epsilon, a random pooler and attention over the batch. It now equals BertModel of transformers 5.27.1 with random weights. The real BERT weights cannot be downloaded here.
 - EncoderBase and DecoderBase documented batch first but created layers that are not. The default is now batch_first=True. This changes outputs, not weight shapes.
