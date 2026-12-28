@@ -115,4 +115,5 @@ The following example combines them.
 | CollateBase removes the batch axis of `y` for a batch of one sample | It keeps it | Remove your own workaround |
 | UnifiedChunker returns a wrong number of `y` and `fn` | It returns one for each chunk | Nothing |
 | `Trainer.get_loss_history` also contains outputs and all other values of a step | It contains the losses only | Read other values from `log_train` and `log_test` |
+| Rarely, a run with SignalHandlerAddon hangs after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
 | The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only | It trains and samples | Train again |

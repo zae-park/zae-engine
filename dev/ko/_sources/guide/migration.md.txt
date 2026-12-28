@@ -115,4 +115,5 @@ class PrintLoss(LifecycleAddon):
 | CollateBase가 샘플이 하나인 배치에서 `y`의 배치 축을 제거 | 배치 축을 유지 | 직접 넣은 우회 코드를 제거 |
 | UnifiedChunker가 반환하는 `y`와 `fn`의 개수가 틀림 | 청크마다 하나씩 반환 | 없음 |
 | `Trainer.get_loss_history`에 출력 등 단계의 모든 값이 포함 | 손실만 포함 | 다른 값은 `log_train`과 `log_test`에서 읽기 |
+| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습이 Ctrl+C 뒤에 드물게 멈춤 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
 | DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링 | 학습과 샘플링이 동작 | 다시 학습 |

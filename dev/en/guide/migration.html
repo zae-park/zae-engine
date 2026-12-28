@@ -138,7 +138,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / f4089ea4a716">
+      <div class="navbar-item"><span class="zae-version" title="dev / 0b8ed88e8ee2">
   0.8.0 / dev
 </span></div>
     
@@ -771,7 +771,11 @@
 <td><p>It contains the losses only</p></td>
 <td><p>Read other values from <code class="docutils literal notranslate"><span class="pre">log_train</span></code> and <code class="docutils literal notranslate"><span class="pre">log_test</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
+<tr class="row-even"><td><p>Rarely, a run with SignalHandlerAddon hangs after Ctrl+C if its loader starts workers with <code class="docutils literal notranslate"><span class="pre">spawn</span></code> or <code class="docutils literal notranslate"><span class="pre">forkserver</span></code></p></td>
+<td><p>Workers ignore Ctrl+C, and the main process ends them</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
 <td><p>It trains and samples</p></td>
 <td><p>Train again</p></td>
 </tr>

@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f4089ea4a716">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
   0.8.0 / 개발
 </span></div>
     
@@ -650,6 +650,8 @@ from the last saved epoch.</p></li>
 <li><p>Signals that the process already ignores stay ignored.</p></li>
 <li><p>Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.</p></li>
 <li><p>SIGKILL and forced termination on Windows cannot be handled.</p></li>
+<li><p>Workers of a torch DataLoader that start during the run ignore SIGINT as soon as they are ready. The main process
+ends them. This does not cover workers that exist before the run, which is possible with persistent_workers.</p></li>
 <li><p>With MultiGPUAddon, all processes stop at the same batch. Other distributed runs are rejected.</p></li>
 </ul>
 <p class="rubric">예제</p>

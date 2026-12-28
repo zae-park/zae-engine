@@ -139,7 +139,7 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / f4089ea4a716">
+      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 0b8ed88e8ee2">
   0.8.0 / 개발
 </span></div>
     
@@ -772,7 +772,11 @@
 <td><p>손실만 포함</p></td>
 <td><p>다른 값은 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>과 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 읽기</p></td>
 </tr>
-<tr class="row-even"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
+<tr class="row-even"><td><p>로더가 <code class="docutils literal notranslate"><span class="pre">spawn</span></code>이나 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code>로 워커를 시작하면, SignalHandlerAddon을 쓴 학습이 Ctrl+C 뒤에 드물게 멈춤</p></td>
+<td><p>워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
 <td><p>학습과 샘플링이 동작</p></td>
 <td><p>다시 학습</p></td>
 </tr>
