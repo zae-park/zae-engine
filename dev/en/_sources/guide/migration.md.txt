@@ -2,6 +2,15 @@
 
 This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.
 
+## From 0.9.0 to 0.10.0
+
+Only models that use `torch.compile` are affected.
+
+| 0.9.0 | 0.10.0 | What to do |
+| --- | --- | --- |
+| Files of a model from `torch.compile(model)` have names that start with `_orig_mod.` and do not fit the original model | Files have the names of the original model. Trainer reads the old and the new files, with or without compilation | If you load a new file without Trainer, load it into the original model, not into the compiled one |
+| MultiGPUAddon silently trains a model without compilation if it was compiled with `model.compile()` | It warns | Use `torch.compile(model)` or torchrun |
+
 ## From 0.8.0 to 0.9.0
 
 Your code keeps working: the calls stay the same. Several calculations were wrong, though, and now give other results. Look for "Train again" and "Calculate recorded scores again" in the table.

@@ -1,9 +1,9 @@
 [
   {
-    "version": "0.9.0",
+    "version": "0.10.0",
     "channel": "dev",
     "path": "dev/",
-    "revision": "7f99f889d9e2e4fc6fb0d07de22fe82173140b2b"
+    "revision": "435aeef1989ad525b7b9f4e92ac69dc152c12ed5"
   },
   {
     "version": "0.9.0",
