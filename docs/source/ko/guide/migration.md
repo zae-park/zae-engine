@@ -125,6 +125,6 @@ class PrintLoss(LifecycleAddon):
 | SE1d와 CBAM1d가 모르는 인자를 무시 | 경고를 표시 | 인자 이름 수정 |
 | `CNNBase.zero_initializer`가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음 | 지름길 연결이 없는 블록은 제외 | 없음 |
 | `Trainer.get_loss_history`에 출력 등 단계의 모든 값이 포함 | 손실만 포함 | 다른 값은 `log_train`과 `log_test`에서 읽기 |
-| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈춤 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
+| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈추거나 오류를 냄 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
 | torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료 | 종료 전에 잠시 기다려 이를 방지 | 없음 |
 | DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링 | 학습과 샘플링이 동작 | 다시 학습 |

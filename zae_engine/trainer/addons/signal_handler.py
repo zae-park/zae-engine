@@ -50,8 +50,8 @@ class SignalHandlerAddon(LifecycleAddon):
     - Signals that the process already ignores stay ignored.
     - Python only allows handlers in the main thread. Elsewhere a warning is issued and nothing changes.
     - SIGKILL and forced termination on Windows cannot be handled.
-    - Workers of a torch DataLoader that start during the run ignore SIGINT as soon as they are ready. The main process
-      ends them. This does not cover workers that exist before the run, which is possible with persistent_workers.
+    - Workers of a torch DataLoader that start during the run ignore SIGINT, on Windows as soon as they are ready. The
+      main process ends them. This does not cover workers that exist before the run, which is possible with persistent_workers.
     - With MultiGPUAddon, all processes stop at the same batch. Other distributed runs are rejected.
 
     Examples
@@ -127,10 +127,20 @@ class SignalHandlerAddon(LifecycleAddon):
             return
         init_fn = loader.worker_init_fn
         loader.worker_init_fn = _IgnoreInterrupt(init_fn)
+        # New processes inherit blocked signals, so Ctrl+C cannot end a worker before it calls worker_init_fn. This
+        # process gets a signal that arrives meanwhile right afterwards.
+        blocks = hasattr(signal, "pthread_sigmask")  # not on Windows
+        if blocks:
+            from multiprocessing import resource_tracker
+
+            resource_tracker.ensure_running()  # its start would unblock SIGINT again
+            mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
         try:
             yield
         finally:
             loader.worker_init_fn = init_fn
+            if blocks:
+                signal.pthread_sigmask(signal.SIG_SETMASK, mask)
 
     def _restore(self):
         # Entries stay until all handlers are back, because another signal may interrupt this and restore them first.

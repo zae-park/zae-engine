@@ -7,7 +7,8 @@ Branch: fix/review-followup-0.9.0, started from dev `2de952c6`. Two independent 
 - Left before: the pause at exit now also covers a process group that the user created. Buffers that were added to a converted layer are kept.
 - Found while comparing: SinusoidalPositionalEncoding truncated its values for integer input, and `loss.mse` could overflow in half precision. Both were new since 0.8.0.
 - Comparison with 0.8.0 (`c91295e6`): 8455 inputs of metrics, losses, data, blocks, layers and DimConverter gave no new error. The tests of 0.8.0 without BERT give 907 passed and 4 failed with the new code. The four expect corrected results: scaling across the batch, and top-k accuracy that counts every score as correct.
-- Checks: wheel suite 1174 passed, 83 skipped, 1 deselected, 88% coverage. PyTorch 2.16: 642 passed, 1 skipped, without BERT and the trainer. The documentation builds.
+- Found by CI at `1f0f49a4`: Ctrl+C ended a loader worker that was still importing, and PyTorch then raised an error in the main process. This race also exists in dev. SignalHandlerAddon now blocks SIGINT while workers start, which they inherit. On Windows, the gap remains. With a delayed worker, the tests failed in 4 of 4 rounds before and passed in 6 of 6 after, on PyTorch 2.13 and 2.16.
+- Checks: wheel suite 1176 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: 642 passed, 1 skipped, without BERT and the trainer. The documentation builds.
 - Not shown: a benefit of the pause for a process group of the user. A reviewer saw 4 aborts in 90 runs before. Here, neither dev (92 runs) nor this branch (80 runs) aborted.
 - Not covered: GPU, and inputs outside of this comparison.
 

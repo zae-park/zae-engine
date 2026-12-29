@@ -125,6 +125,6 @@ The following example combines them.
 | SE1d and CBAM1d ignore unknown arguments | They warn about them | Correct the name of the argument |
 | `CNNBase.zero_initializer` sets the output of UNetBlock to 0, which then hardly trains | It leaves out blocks without a shortcut | Nothing |
 | `Trainer.get_loss_history` also contains outputs and all other values of a step | It contains the losses only | Read other values from `log_train` and `log_test` |
-| Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
+| Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs or raises an error after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
 | Rarely, a process that torchrun started for CPUs aborts after a complete run with MultiGPUAddon | It waits briefly before it ends, which prevents this | Nothing |
 | The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only | It trains and samples | Train again |
