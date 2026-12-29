@@ -72,11 +72,20 @@ def main():
             for width, height in ((1440, 900), (390, 844)):
                 page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 600, is_mobile=width < 600, device_scale_factor=1)
                 page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
-                page.goto(f"{base}/index.html", wait_until="networkidle")
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
-                page.screenshot(path=str(screenshots / f"{width}-root-index.html.png"))
+                # The start page opens the language of the browser. Without scripts it offers both.
+                for locale, lang in (("ko-KR", "ko"), ("de-DE", "en")):
+                    visitor = browser.new_page(locale=locale)
+                    visitor.goto(f"{base}/index.html")
+                    visitor.wait_for_url(f"**/{lang}/index.html")
+                    visitor.close()
+                plain = browser.new_page(viewport={"width": width, "height": height}, java_script_enabled=False)
+                plain.goto(f"{base}/index.html")
+                assert plain.locator("a[href='ko/index.html']").is_visible()
+                plain.screenshot(path=str(screenshots / f"{width}-root-index.html.png"))
+                plain.close()
                 for lang in ("en", "ko"):
-                    for path in ("index.html", "getting-started/quickstart.html", "tutorials/signal-classification.html",
+                    for path in ("index.html", "guide/index.html", "tutorials/index.html", "api/index.html",
+                                 "getting-started/quickstart.html", "tutorials/signal-classification.html",
                                  "tutorials/segmentation.html", "tutorials/reconstruction.html",
                                  "tutorials/conditional-vae.html", "api/modules/index.html",
                                  "api/modules/zae_engine/models/builds/index.html",
@@ -91,7 +100,7 @@ def main():
                         ), (width, lang, path, "API field list overflow")
                         page.screenshot(path=str(screenshots / f"{width}-{lang}-{path.replace('/', '-')}.png"))
                     page.goto(f"{base}/{lang}/index.html", wait_until="networkidle")
-                    page.locator(".zae-home-actions a[href='api/modules/index.html']").click()
+                    page.locator(".zae-links a[href='api/modules/index.html']").click()
                     page.wait_for_url(f"**/{lang}/api/modules/index.html")
                     page.goto(f"{base}/{lang}/api/modules/zae_engine/models/builds/index.html", wait_until="networkidle")
                     page.locator('.zae-module-symbols > li[id="zae_engine.models.builds.CNNBase"] > a').click()

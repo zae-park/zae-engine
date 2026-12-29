@@ -17,6 +17,7 @@ channel = os.environ.get("ZAE_DOCS_CHANNEL", "dev")
 
 extensions = [
     "myst_parser",
+    "sphinx_design",
     "autoapi.extension",
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
@@ -80,7 +81,41 @@ def _insert_version(app, docname, source):
     source[0] = source[0].replace("@VERSION@", release).replace("@REVISION@", revision)
 
 
+# The theme has no Korean texts.
+KOREAN = {
+    "On this page": "이 페이지에서",
+    "Section Navigation": "이 섹션의 문서",
+    "Collapse Sidebar": "사이드바 접기",
+    "Expand Sidebar": "사이드바 펼치기",
+    "Skip to main content": "본문으로 건너뛰기",
+    "Back to top": "맨 위로",
+    "Color mode": "화면 색상",
+    "Light": "밝게",
+    "Dark": "어둡게",
+    "System Settings": "시스템 설정",
+    "Site navigation": "전체 메뉴",
+    "Breadcrumb": "현재 위치",
+    "Home": "홈",
+}
+
+
+def _translate_theme(app, config):
+    if config.language == "ko":
+        from babel.messages.catalog import Catalog
+        from babel.messages.mofile import write_mo
+
+        catalog = Catalog(locale="ko")
+        for text, translation in KOREAN.items():
+            catalog.add(text, translation)
+        folder = Path(app.srcdir).parent / "locale" / "ko" / "LC_MESSAGES"
+        folder.mkdir(parents=True, exist_ok=True)
+        with open(folder / "sphinx.mo", "wb") as file:
+            write_mo(file, catalog)
+        app.add_message_catalog("sphinx", str(folder.parents[1]))
+
+
 def setup(app):
+    app.connect("config-inited", _translate_theme)
     app.connect("source-read", _insert_version)
     logging.getLogger("sphinx.autoapi._mapper").addFilter(_LegacyAliasFilter())
     app.connect("autodoc-process-docstring", _normalize_reference_markup, priority=100)
@@ -116,6 +151,7 @@ html_theme_options = {
 }
 html_show_sourcelink = False
 html_sidebars = {"index": []}
+html_theme_options["secondary_sidebar_items"] = {"**": ["page-toc", "edit-this-page"], "index": []}
 html_css_files = ["zae.css"]
 html_context = {
     "doc_language": language,

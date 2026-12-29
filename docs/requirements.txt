@@ -3,6 +3,7 @@ sphinx==9.2.0
 pydata-sphinx-theme==0.25.0
 myst-parser==5.2.1
 sphinx-autoapi==3.9.0
+sphinx-design==0.8.0
 astroid==4.4.2
 beautifulsoup4==4.15.0
 soupsieve==4.1.6

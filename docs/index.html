@@ -4,47 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>zae-engine documentation</title>
+<script>
+// Open the documentation in the language of the browser. The page below is for browsers without scripts.
+location.replace(((navigator.languages || [navigator.language])[0] || "").startsWith("ko") ? "ko/index.html" : "en/index.html");
+</script>
 <style>
-:root{color-scheme:light dark;--accent:#245bab;--text:#233044;--surface:#fff;--border:#d0d8e3;--bg:#f7f9fc}
-@media(prefers-color-scheme:dark){:root{--accent:#a1c2ff;--text:#e4eaf1;--surface:#172131;--border:#3c495b;--bg:#111827}}
-*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;max-width:54rem;margin:7vh auto;padding:1.5rem;color:var(--text);background:var(--bg)}
-h1{font-size:clamp(2.2rem,5vw,3.2rem);line-height:1.15;margin:0}h2{font-size:1.25rem;margin:0 0 .75rem}
-p{margin:.5rem 0 1.2rem}.languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
-.language{background:var(--surface);border:1px solid var(--border);border-radius:.65rem;padding:1.25rem}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.language h2 a{font-weight:700}.language nav{display:grid;gap:.65rem}.language nav a{display:block;padding:.5rem;border-top:1px solid var(--border)}
-.channels{display:flex;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:1rem}
-@media(max-width:600px){body{margin:1rem auto;padding:1rem}.languages{grid-template-columns:1fr}.language{padding:1rem}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;align-content:center;gap:2rem;padding:6vmin;background:#1539b8;color:#fff;font:1.0625rem/1.6 system-ui,sans-serif}
+h1{font-size:clamp(2.4rem,7vw,4rem);line-height:1.1;margin:0;letter-spacing:-.02em}p{margin:.5rem 0 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:2rem;max-width:60rem}
+a{color:#fff;display:block;padding:.45rem 0}h2{margin:0;font-size:1.4rem}footer a{display:inline-block;margin-right:1.5rem}a:focus-visible{outline:3px solid #ff9d82}
 </style>
 </head>
 <body>
-<h1>zae-engine</h1>
-<!-- build-info -->
-<p>PyTorch research toolkit documentation / PyTorch 연구 도구 공식 문서</p>
-<section class="languages" aria-label="Documentation languages">
-<article class="language" lang="en">
-<h2><a href="en/">English documentation</a></h2>
-<nav aria-label="English">
-<a href="en/getting-started/quickstart.html">Quickstart</a>
+<header><h1>zae-engine</h1><!-- build-info --></header>
+<main>
+<nav lang="en" aria-label="English">
+<h2><a href="en/index.html">English documentation</a></h2>
+<a href="en/getting-started/quickstart.html">First experiment</a>
 <a href="en/tutorials/index.html">Tutorials</a>
 <a href="en/api/index.html">API reference</a>
 <a href="en/api/modules/index.html">All modules</a>
 </nav>
-</article>
-<article class="language" lang="ko">
-<h2><a href="ko/">한국어 문서</a></h2>
-<nav aria-label="한국어">
-<a href="ko/getting-started/quickstart.html">첫 실험 실행하기</a>
+<nav lang="ko" aria-label="한국어">
+<h2><a href="ko/index.html">한국어 문서</a></h2>
+<a href="ko/getting-started/quickstart.html">첫 번째 실험</a>
 <a href="ko/tutorials/index.html">튜토리얼</a>
 <a href="ko/api/index.html">API 레퍼런스</a>
 <a href="ko/api/modules/index.html">전체 모듈</a>
 </nav>
-</article>
-</section>
-<nav class="channels" aria-label="Documentation channels">
-<a href="https://zae-park.github.io/zae-engine/">Stable / 안정</a>
-<a href="https://zae-park.github.io/zae-engine/dev/">Dev / 개발</a>
-<a href="https://zae-park.github.io/zae-engine/versions/">Versions / 버전</a>
-</nav>
+</main>
+<footer><a href="https://zae-park.github.io/zae-engine/">Stable / 안정</a><a href="https://zae-park.github.io/zae-engine/dev/">Dev / 개발</a><a href="https://zae-park.github.io/zae-engine/versions/">All versions / 전체 버전</a></footer>
 </body>
 </html>

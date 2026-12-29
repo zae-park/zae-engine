@@ -13,7 +13,7 @@
 - SE-ResNet과 CBAM-ResNet의 `reduction`, `placement`, CBAM의 `max_pool`, `spatial_norm`
 - AutoEncoder와 VAE의 출력에 쓰는 `act_layer`
 - top-5 정확도를 위한 `Acc(k=5)`
-- [구성 요소의 규약과 논문 구조](architectures.md) 페이지
+- [구성 요소의 계약과 논문 구조](architectures.md) 페이지
 - PrecisionMixerAddon이 원하는 정밀도 대신 다른 정밀도를 쓰면 경고
 
 ### 달라지는 점

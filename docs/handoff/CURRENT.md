@@ -1,3 +1,18 @@
+# Documentation entry pages (2026-12-29)
+
+Branch: feat/docs-home-0.9.0, started from dev `4b1d88d9`, whose CI and publication passed, with the menu on the public site.
+
+- The home page has a banner, an example that CI runs (`docs/examples/home.py`), and illustrated tutorials. The entry pages of getting started, guide, tutorials and API use cards with descriptions. The start page opens the language of the browser.
+- New documentation dependency: sphinx-design 0.8.0, only in docs/requirements.txt. The Korean pages translate the texts of the theme.
+- The illustrations are SVG files in docs/source/images and docs/source/_static. They show no measured results.
+- Checks: strict build, publication tests and browser checks in light, dark and small screens. The package did not change.
+
+Next: merge to dev after approval. Then release 0.9.0, before the Pillow exception ends on 2027-01-25.
+
+Open: DynOPool does not work as in the paper, groups of residual blocks are not those of ResNeXt, bf16 on two GPUs is not tested, 8 Dependabot pull requests are open (numpy 2 and pandas 3 are major versions), and issues #181 and #100 look complete. Phase 3 (ONNX) has not started.
+
+---
+
 # Documentation per version (2026-12-29)
 
 Branch: feat/versioned-docs-0.9.0, started from fix/review-followup-0.9.0 at `641e0223`. Both are merged to dev on 2026-12-29. CI of `632abd58` passed.
@@ -6,9 +21,9 @@ Branch: feat/versioned-docs-0.9.0, started from fix/review-followup-0.9.0 at `64
 - Every published page has a menu with one entry per version, now 0.9.0 (dev), 0.8.0 (stable) and 0.7.6. It keeps the page if the other version has it. The pages of 0.8.0 and 0.7.6 get one script tag. `publish_docs.py --check-dev-changes` makes sure that a dev publication changes nothing else in them.
 - The [rules for versions](../README.md#versions) apply to all authored pages, and `build_docs.py` checks them. The migration page is called Upgrading and starts with the newest version. Install commands name the version of the page.
 - Checks: 8 publication tests, both channels built, browser checks in three widths. The publication of 0.9.0 to dev and then to stable was rehearsed on a copy of the docs branch with the real archives.
-- Not checked: the public site. The workflow does this after the merge to dev.
+- The workflow checked the public dev site after the merge.
 
-Next: check the public menu, then release 0.9.0.
+Next: see above.
 
 ---
 

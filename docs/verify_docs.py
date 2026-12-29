@@ -17,6 +17,7 @@ def verify(root: Path) -> None:
     info = json.loads((root / "build-info.json").read_text(encoding="utf-8"))
     assert info["channel"] in ("stable", "dev") and len(info["revision"]) == 40
     examples = {
+        "home.py": "index.html",
         "quickstart.py": "getting-started/quickstart.html",
         "components.py": "tutorials/components.html",
         "signal_classification.py": "tutorials/signal-classification.html",

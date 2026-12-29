@@ -26,8 +26,24 @@ def title(text: str) -> str:
     return f"{text}\n{'=' * (2 * len(text))}\n\n"
 
 
-def toctree(entries: list[str]) -> str:
-    return ".. toctree::\n   :maxdepth: 1\n\n" + "".join(f"   {entry}\n" for entry in entries)
+def toctree(entries: list[str], hidden: bool = False) -> str:
+    return ".. toctree::\n   :maxdepth: 1\n" + ("   :hidden:\n" if hidden else "") + "\n" + "".join(f"   {entry}\n" for entry in entries)
+
+
+def api_cards(language: str) -> str:
+    """One card per group with the names in it."""
+    def card(heading, link, text):
+        return (f"   .. grid-item-card:: {heading}\n      :link: {link}\n      :link-type: doc\n\n      {text}\n\n")
+
+    content = ".. grid:: 1 1 2 2\n   :gutter: 3\n   :class-container: zae-cards\n\n"
+    for group, en, ko, entries in GROUPS:
+        names = [name for _, name, _ in entries]
+        rest = len(names) - 6
+        more = "" if rest <= 0 else f" and {rest} more" if language == "en" else f" 외 {rest}개"
+        content += card(en if language == "en" else ko, f"{group}/index", ", ".join(f"``{n}``" for n in names[:6]) + more)
+    return content + card("Module index" if language == "en" else "전체 모듈 인덱스", "modules/index",
+                          "Every module, class and function of the package" if language == "en" else
+                          "패키지의 모든 모듈, 클래스, 함수")
 
 
 def write_symbol(destination, symbol, anchor, language, import_module=None, existing_members=()):
@@ -135,7 +151,8 @@ def write_api(source: Path, language: str, inventory) -> None:
     )
     (api / "index.rst").write_text(
         title("API reference" if language == "en" else "API 레퍼런스") + intro + "\n\n"
-        + toctree(["modules/index", *[f"{group}/index" for group, _, _, _ in GROUPS]]), encoding="utf-8"
+        + api_cards(language) + toctree(["modules/index", *[f"{group}/index" for group, _, _, _ in GROUPS]], hidden=True),
+        encoding="utf-8",
     )
     for group, en, ko, entries in GROUPS:
         folder = api / group
@@ -243,6 +260,7 @@ def main() -> None:
             source = Path(temp) / lang
             shutil.copytree(SOURCE / lang, source)
             shutil.copytree(DOCS / "examples", source / "examples")
+            shutil.copytree(SOURCE / "images", source / "images")
             write_api(source, lang, inventory)
             env = {**os.environ, "ZAE_DOCS_LANGUAGE": lang, "ZAE_DOCS_CHANNEL": args.channel, "ZAE_DOCS_REVISION": revision}
             subprocess.run(

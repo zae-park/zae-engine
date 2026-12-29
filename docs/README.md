@@ -28,6 +28,10 @@ Each package version has one documentation. The version in pyproject.toml is the
 
 The menu on each page comes from `versions.js`. `publish_docs.py` lists the versions in `versions/versions.json`, and adds the script to all published pages, also to those of older versions. Their text does not change, which `--check-dev-changes` verifies before a dev push. A local build shows a plain label instead of the menu. `verify_browser.py` stages a site with two versions in `docs/build/site` and tests the menu there.
 
+## Entry pages
+
+The home page and the index pages of the sections use cards of sphinx-design. When you add a page, add a card in both languages, in addition to the hidden toctree. Cards of the API index come from `api_catalog.py`. The home page shows `examples/home.py`, which CI runs. Keep its lines below 80 characters.
+
 ## Build and preview
 
 From the repository root, create a docs-only environment with Python 3.13 (isolated from the package runtime):
