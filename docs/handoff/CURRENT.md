@@ -1,3 +1,20 @@
+# Follow-up of the review fixes for 0.9.0 (2026-12-29)
+
+Branch: fix/review-followup-0.9.0, started from dev `2de952c6`. Two independent reviewers read the fixes below and found defects that they had introduced or left. All are fixed.
+
+- Rule for this branch, set by the user: nothing that ran in 0.8.0 may raise an error now. Negative labels and unknown arguments of SE1d and CBAM1d therefore give warnings instead of the errors that the fixes below introduced.
+- Regressions of the fixes below: full backward hooks in DimConverter, NaN, columns and empty signals in SignalScaler and SignalFilter, complex, uint16 and reversed inputs, integers and doubles in RotaryPositionalEncoding, memory of BijectiveMetrix, false warnings about batch_first. np2torch and torch2np only convert keyword arguments with `keywords=True`, so that functions of users do not change.
+- Left before: the pause at exit now also covers a process group that the user created. Buffers that were added to a converted layer are kept.
+- Found while comparing: SinusoidalPositionalEncoding truncated its values for integer input, and `loss.mse` could overflow in half precision. Both were new since 0.8.0.
+- Comparison with 0.8.0 (`c91295e6`): 8455 inputs of metrics, losses, data, blocks, layers and DimConverter gave no new error. The tests of 0.8.0 without BERT give 907 passed and 4 failed with the new code. The four expect corrected results: scaling across the batch, and top-k accuracy that counts every score as correct.
+- Checks: wheel suite 1174 passed, 83 skipped, 1 deselected, 88% coverage. PyTorch 2.16: 642 passed, 1 skipped, without BERT and the trainer. The documentation builds.
+- Not shown: a benefit of the pause for a process group of the user. A reviewer saw 4 aborts in 90 runs before. Here, neither dev (92 runs) nor this branch (80 runs) aborted.
+- Not covered: GPU, and inputs outside of this comparison.
+
+Next: merge to dev after approval. Then version and release of 0.9.0, or DynOPool.
+
+---
+
 # Fixes of the independent review for 0.9.0 (2026-12-28)
 
 Branch: fix/independent-review-0.9.0, started from dev `0b8ed88e`. Merged to dev on 2026-12-28. CI and checks of `2057bc14` passed: installed wheel 1147 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: 654 model, metric and data tests and 321 add-on tests passed. Docs build passed. Three independent reviewers read all changes since 0.8.0 and related older code. All 12 main findings and the less urgent ones are fixed or documented. The [migration guide](../source/en/guide/migration.md) lists the changes for users.
@@ -13,7 +30,7 @@ Branch: fix/independent-review-0.9.0, started from dev `0b8ed88e`. Merged to dev
 - The new tests were also run against the code before the fixes, where 53 of them failed.
 - No GPU run. Published sources of U2-Net and CBAM were not compared.
 
-Next: independent review of these fixes. Then version and release of 0.9.0, or DynOPool.
+Next: see above.
 
 ---
 

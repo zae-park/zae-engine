@@ -100,5 +100,5 @@ def test_number_of_intermediate_samples(intermediate):
 
     trainer = trainer_of(Zero(1, 1), NoiseScheduler(timesteps=8))
     assert len(trainer.generate(1, 1, 4, 4, intermediate=intermediate)[1]) == intermediate
-    with pytest.raises(ValueError, match="between 0 and 8"):
+    with pytest.raises(ValueError, match="at most 8"):
         trainer.generate(1, 1, 4, 4, intermediate=9)

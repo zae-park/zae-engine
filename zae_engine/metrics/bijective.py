@@ -100,7 +100,7 @@ class BijectiveMetrix:
     @classmethod
     def _encode(cls, codec: RunLengthCodec, sequence: Union[np.ndarray, torch.Tensor], sense: int) -> RunList:
         """Return the runs of a sequence without short runs, and without short gaps in the same class."""
-        run_list = codec.encode(sequence.tolist(), sense=sense)
+        run_list = codec.encode([int(value) for value in sequence.tolist()], sense=sense)
         run_list.all_runs = cls._merge(run_list.all_runs)
         # Runs that were separated by a short run are neighbors now.
         run_list.all_runs = cls._merge(run_list.filtered())
@@ -130,13 +130,18 @@ class BijectiveMetrix:
             A tuple containing bijective, injective, and surjective run pairs.
         """
         pairs = []
-        if self.label_runs and self.pred_runs:
+        i = j = 0
+        while i < len(self.pred_runs) and j < len(self.label_runs):
+            pred, label = self.pred_runs[i], self.label_runs[j]
             # end_index is the last sample of a run.
-            p_on, p_off, p_value = np.array([(r.start_index, r.end_index + 1, r.value) for r in self.pred_runs]).T
-            l_on, l_off, l_value = np.array([(r.start_index, r.end_index + 1, r.value) for r in self.label_runs]).T
-            intersection = (np.minimum.outer(p_off, l_off) - np.maximum.outer(p_on, l_on)).clip(min=0)
-            union = np.add.outer(p_off - p_on, l_off - l_on) - intersection
-            pairs = [(i, j, p_value[i], l_value[j]) for i, j in np.argwhere(2 * intersection > union)]
+            intersection = min(pred.end_index, label.end_index) + 1 - max(pred.start_index, label.start_index)
+            hull = max(pred.end_index, label.end_index) + 1 - min(pred.start_index, label.start_index)
+            if 2 * intersection > hull:  # the hull of overlapping runs is their union
+                pairs.append((i, j, pred.value, label.value))
+            if pred.end_index < label.end_index:
+                i += 1
+            else:
+                j += 1
         pairs = torch.tensor(np.array(pairs, dtype=np.int32).reshape(-1, 4))
         return pairs, pairs.clone(), pairs.clone()
 

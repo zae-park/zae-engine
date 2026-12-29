@@ -1,5 +1,6 @@
 import inspect
 import warnings
+from functools import partial
 from typing import Type, Sequence, Union
 
 import torch
@@ -298,7 +299,10 @@ class CoderBase(nn.Module):
     ):
         super(CoderBase, self).__init__()
         self.d_model = d_model
-        chosen = "batch_first" in {**getattr(layer_factory, "keywords", {}), **factory_kwargs}
+        chosen = "batch_first" in {
+            **(layer_factory.keywords if isinstance(layer_factory, partial) else {}),
+            **factory_kwargs,
+        }
         if not chosen and "batch_first" in inspect.signature(layer_factory).parameters:
             # The layers of PyTorch would otherwise treat the batch as the sequence.
             factory_kwargs["batch_first"] = True
@@ -312,13 +316,20 @@ class CoderBase(nn.Module):
                 for _ in range(num_layers)
             ]
         )
-        if not chosen and any(isinstance(m, nn.MultiheadAttention) and not m.batch_first for m in self.modules()):
+        if not chosen and any(map(self._is_sequence_first, self.layers)):
             # Factories with **kwargs do not show whether they accept batch_first.
             warnings.warn(
                 "The layers of layer_factory treat the first axis as the sequence, but inputs have the batch first. "
                 "Pass batch_first=True if the factory accepts it, or batch_first=False to keep this.",
                 stacklevel=3,
             )
+
+    @staticmethod
+    def _is_sequence_first(layer: nn.Module) -> bool:
+        """Whether a layer uses a forward method of PyTorch with the sequence first. Others may transpose the input."""
+        methods = (nn.TransformerEncoderLayer.forward, nn.TransformerDecoderLayer.forward)
+        attention = getattr(layer, "self_attn", None)
+        return type(layer).forward in methods and not getattr(attention, "batch_first", True)
 
     def _get_norm_layer(self, norm_type):
         """

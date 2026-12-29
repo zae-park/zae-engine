@@ -83,7 +83,7 @@ class SinusoidalPositionalEncoding(nn.Module):
             positions = torch.arange(seq_len).unsqueeze(0).expand(batch_size, -1).float()
 
         pos_enc = self._create_positional_encoding(positions.to(x.device).unsqueeze(-1))
-        return x + pos_enc.to(x.dtype)
+        return x + (pos_enc.to(x.dtype) if torch.is_floating_point(x) else pos_enc)
 
 
 class LearnablePositionalEncoding(nn.Module):
@@ -150,6 +150,9 @@ class RotaryPositionalEncoding(nn.Module):
         super(RotaryPositionalEncoding, self).__init__()
         assert d_model % 2 == 0, "d_model should be divisible by 2 for rotary encoding."
         self.d_model = d_model
+        # Only for code that reads it. A conversion to half precision would make it too inexact for forward.
+        inv_freq = 1.0 / (10000 ** (torch.arange(0, d_model, 2).float() / d_model))
+        self.register_buffer("inv_freq", inv_freq, persistent=False)
 
     def forward(self, x):
         """
@@ -168,11 +171,13 @@ class RotaryPositionalEncoding(nn.Module):
         seq_len = x.size(1)
         # Create sinusoidal positional encoding
         # Half precision cannot tell long positions apart, so only the result has the type of x.
-        exponents = torch.arange(0, self.d_model, 2, device=x.device, dtype=torch.float32) / self.d_model
-        positions = torch.arange(seq_len, device=x.device, dtype=torch.float32)
+        result_type = x.dtype if torch.is_floating_point(x) else torch.float32
+        dtype = torch.promote_types(result_type, torch.float32)
+        exponents = torch.arange(0, self.d_model, 2, device=x.device, dtype=dtype) / self.d_model
+        positions = torch.arange(seq_len, device=x.device, dtype=dtype)
         sinusoidal_inp = positions[:, None] * (1.0 / 10000**exponents)
-        sin_enc = torch.sin(sinusoidal_inp).to(x.dtype)
-        cos_enc = torch.cos(sinusoidal_inp).to(x.dtype)
+        sin_enc = torch.sin(sinusoidal_inp).to(result_type)
+        cos_enc = torch.cos(sinusoidal_inp).to(result_type)
 
         # Apply rotary embedding
         x1, x2 = x[..., ::2], x[..., 1::2]

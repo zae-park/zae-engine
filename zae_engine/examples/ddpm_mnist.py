@@ -453,8 +453,8 @@ class DDPMTrainer(Trainer):
             List of intermediate samples if specified.
         """
         timesteps = self.noise_scheduler.timesteps
-        if not 0 <= intermediate <= timesteps:
-            raise ValueError(f"intermediate must be between 0 and {timesteps}, but received {intermediate}.")
+        if intermediate > timesteps:
+            raise ValueError(f"intermediate must be at most {timesteps}, but received {intermediate}.")
         alpha = self.noise_scheduler.alpha
         alpha_bar = self.noise_scheduler.alpha_bar
         posterior_variance = self.noise_scheduler.posterior_variance

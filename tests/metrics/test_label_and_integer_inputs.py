@@ -58,9 +58,12 @@ def test_confusion_matrix():
     result = confusion_matrix(hat, true, 4)
     assert result.dtype == torch.float32 and torch.equal(result, expected)
     assert f_beta(hat.numpy(), true.numpy(), 1.0, 4) == pytest.approx((hat == true).float().mean().item(), abs=1e-4)
-    for wrong in (-1, 4):
-        with pytest.raises(ValueError, match=f"{wrong}.*num_classes is 4"):
-            confusion_matrix(torch.tensor([0, 1]), torch.tensor([0, wrong]), 4)
+    with pytest.raises(IndexError, match="label 4, but num_classes is 4"):
+        confusion_matrix(torch.tensor([0, 1]), torch.tensor([0, 4]), 4)
+    with pytest.raises(IndexError, match="whole numbers"):
+        confusion_matrix(torch.tensor([0.7, 1.6]), torch.tensor([0, 1]), 2)
+    with pytest.warns(UserWarning, match="1 positions with a negative label"):
+        assert confusion_matrix(torch.tensor([0, 1]), torch.tensor([0, -1]), 2).tolist() == [[1, 0], [0, 0]]
 
 
 def test_accuracy_is_one_number():
@@ -112,3 +115,38 @@ def test_short_gaps_in_one_class_are_closed():
         prediction = runs((1, 10), gap, (1, 20 - gap[1]), (0, 10))
         assert [(r.start_index, r.end_index) for r in BijectiveMetrix(prediction, label, 2).pred_runs] == [(0, 29)]
     assert len(BijectiveMetrix(runs((1, 10), (0, 6), (1, 14), (0, 10)), label, 2).pred_runs) == 2
+
+
+def test_pairs_equal_a_comparison_of_all_runs():
+    rng = np.random.default_rng(0)
+    for _ in range(50):
+        prediction, label = (np.repeat(rng.integers(0, 3, 12), rng.integers(1, 12, 12))[:60] for _ in range(2))
+        length = min(len(prediction), len(label))
+        result = BijectiveMetrix(prediction[:length], label[:length], 2)
+        expected = []
+        for i, p in enumerate(result.pred_runs):
+            for j, r in enumerate(result.label_runs):
+                a, b = set(range(p.start_index, p.end_index + 1)), set(range(r.start_index, r.end_index + 1))
+                if len(a & b) / len(a | b) > 0.5:
+                    expected.append([i, j, p.value, r.value])
+        assert result.bijective_run_pair.tolist() == expected
+
+
+def test_other_inputs_that_worked_in_0_8_0():
+    values = np.arange(4.0)
+    assert mse(signal1=values[::-1], signal2=values) == mse(values[::-1], values) == 5
+    z = torch.tensor([1 + 2j, 3 - 1j])
+    assert rms(z) == pytest.approx((z**2).mean().sqrt().item())
+    assert loss.mse(z, z + 1j).item() == 1
+    flags = np.array([False, True, True])
+    assert BijectiveMetrix(flags, flags, 1).injective_mat.tolist() == [[0, 0], [0, 1]]
+    assert loss.mse(torch.full((2,), 1000.0).half(), torch.zeros(2).half()).item() == 1e6
+    empty = torch.zeros(2, dtype=torch.long, device="meta")
+    assert loss.ArcFaceLoss(4, 2).to("meta")(torch.rand(2, 4, device="meta"), empty).shape == (2, 2)
+
+
+def test_only_library_functions_convert_keyword_arguments():
+    from zae_engine.utils.decorators import np2torch, torch2np
+
+    for decorator, value in ((np2torch(torch.float32), np.ones(2)), (torch2np(np.float32), torch.ones(2))):
+        assert decorator(lambda **kwargs: kwargs["value"])(value=value) is value

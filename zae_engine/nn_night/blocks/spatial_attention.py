@@ -1,7 +1,15 @@
+import warnings
+
 import torch
 import torch.nn as nn
 
 from torch.nn.common_types import _size_1_t
+
+
+def _warn_unused(name: str, args: tuple, kwargs: dict) -> None:
+    if args or kwargs:
+        unused = ", ".join([*map(repr, args), *kwargs])
+        warnings.warn(f"{name} ignores unknown arguments: {unused}", stacklevel=3)
 
 
 class SE1d(nn.Module):
@@ -29,8 +37,9 @@ class SE1d(nn.Module):
            https://arxiv.org/abs/1709.01507
     """
 
-    def __init__(self, ch_in: int, reduction: int = 8, bias: bool = False, *, max_pool: bool = False):
+    def __init__(self, ch_in: int, reduction: int = 8, bias: bool = False, *args, max_pool: bool = False, **kwargs):
         super(SE1d, self).__init__()
+        _warn_unused("SE1d", args, kwargs)
         self.reduction = reduction
         self.relu = nn.ReLU()
         self.sigmoid = nn.Sigmoid()
@@ -95,11 +104,13 @@ class CBAM1d(nn.Module):
         reduction: int = 8,
         bias: bool = False,
         conv_pool: bool = False,
-        *,
+        *args,
         max_pool: bool = False,
         spatial_norm: bool = False,
+        **kwargs,
     ):
         super(CBAM1d, self).__init__()
+        _warn_unused("CBAM1d", args, kwargs)
         self.kernel_size = kernel_size
         self.conv_pool = conv_pool
 

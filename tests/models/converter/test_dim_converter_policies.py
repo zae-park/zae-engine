@@ -280,8 +280,24 @@ def test_hooks_that_use_the_layer_get_the_new_one():
 
 
 @pytest.mark.parametrize("weights", [None, "sum"])
-def test_additional_buffers_are_reported(weights):
+def test_additional_buffers_are_kept(weights):
     layer = nn.Conv2d(1, 1, 3)
     layer.register_buffer("mask", torch.ones(1))
-    with pytest.raises(ValueError, match="additional buffers: mask"):
-        DimConverter(layer).convert("2d -> 1d", weights=weights, strict=True)
+    layer.register_buffer("other", torch.zeros(2), persistent=False)
+    new = DimConverter(layer).convert("2d -> 1d", weights=weights, strict=True)
+    assert type(new) is nn.Conv1d and new.mask.tolist() == [1] and new.other.tolist() == [0, 0]
+    assert set(new.state_dict()) == {"weight", "bias", "mask"}
+
+
+HOOKS = [name for name in dir(nn.Module) if name.startswith("register_") and name.endswith("_hook")]
+
+
+@pytest.mark.parametrize("hook", HOOKS)
+def test_every_kind_of_hook_is_kept(hook):
+    calls = []
+    layer = nn.Conv2d(1, 1, 3)
+    getattr(layer, hook)(lambda *args, **kwargs: calls.append(hook))
+    new = DimConverter(nn.Sequential(layer)).convert("2d -> 1d")
+    new(torch.rand(1, 1, 5, requires_grad=True)).sum().backward()
+    new.load_state_dict(new.state_dict())
+    assert calls

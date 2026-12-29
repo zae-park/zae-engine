@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -57,7 +59,8 @@ class ArcFaceLoss(nn.Module):
         """
         # In half precision the limits of the cosine round to 1, where acos has no finite gradient.
         dtype = torch.promote_types(features.dtype, torch.float32)
-        with torch.autocast(features.device.type, enabled=False):
+        device = features.device.type
+        with torch.autocast(device, enabled=False) if torch.amp.is_autocast_available(device) else nullcontext():
             cosine = F.linear(F.normalize(features.to(dtype)), F.normalize(self.weight.to(dtype)))
             theta = torch.acos(cosine.clamp(-1 + 1e-7, 1 - 1e-7))
             target_logit = torch.cos(theta + self.m)

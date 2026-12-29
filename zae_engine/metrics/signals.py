@@ -34,13 +34,17 @@ def rms(signal: Union[np.ndarray, torch.Tensor]) -> float:
     >>> rms(signal)
     3.3166247901916504
     """
-    floating = torch.is_floating_point(signal) if isinstance(signal, torch.Tensor) else signal.dtype.kind in "fc"
+    floating = (
+        signal.is_floating_point() or signal.is_complex()
+        if isinstance(signal, torch.Tensor)
+        else signal.dtype.kind in "fc"
+    )
     if not floating:  # squares exceed the range of small integer types
-        signal = signal.double() if isinstance(signal, torch.Tensor) else signal.astype(np.float64)
+        signal = signal.float() if isinstance(signal, torch.Tensor) else signal.astype(np.float64)
     return ((signal**2).mean() ** 0.5).item()
 
 
-@np2torch(torch.float)
+@np2torch(torch.float, keywords=True)
 def mse(signal1: Union[np.ndarray, torch.Tensor], signal2: Union[np.ndarray, torch.Tensor]) -> float:
     """
     Compute the mean squared error (MSE) between two signals.
@@ -70,15 +74,13 @@ def mse(signal1: Union[np.ndarray, torch.Tensor], signal2: Union[np.ndarray, tor
     >>> mse(signal1, signal2)
     0.20000000298023224
     """
-    if not torch.is_floating_point(signal1) and not torch.is_floating_point(signal2):
-        signal1, signal2 = signal1.long(), signal2.long()  # unsigned types cannot hold negative differences
-    difference = signal1 - signal2
-    if not torch.is_floating_point(difference):
-        difference = difference.float()
-    return (difference**2).mean().item()
+    if not any(s.is_floating_point() or s.is_complex() for s in (signal1, signal2)):
+        # Unsigned types cannot hold negative differences.
+        signal1, signal2 = (signal1.long() - signal2.long()).float(), 0
+    return ((signal1 - signal2) ** 2).mean().item()
 
 
-@np2torch(torch.float)
+@np2torch(torch.float, keywords=True)
 def signal_to_noise(signal: Union[torch.Tensor, np.ndarray], noise: Union[torch.Tensor, np.ndarray]) -> float:
     """
     Compute the signal-to-noise ratio (SNR).
@@ -113,7 +115,7 @@ def signal_to_noise(signal: Union[torch.Tensor, np.ndarray], noise: Union[torch.
     return db
 
 
-@np2torch(torch.float)
+@np2torch(torch.float, keywords=True)
 def peak_signal_to_noise(
     signal: Union[torch.Tensor, np.ndarray],
     noise: Union[torch.Tensor, np.ndarray],
@@ -161,7 +163,7 @@ def peak_signal_to_noise(
     return db
 
 
-@torch2np(np.float32)
+@torch2np(np.float32, keywords=True)
 def qilv(
     signal1: Union[torch.Tensor, np.ndarray],
     signal2: Union[torch.Tensor, np.ndarray],
@@ -193,11 +195,12 @@ def qilv(
 
     Examples
     --------
-    >>> signal1 = np.array([1, 2, 3, 4, 5])
-    >>> signal2 = np.array([1, 2, 3, 4, 6])
+    >>> signal = np.sin(np.arange(20) ** 1.5)
     >>> window = np.ones(3)
-    >>> qilv(signal1, signal2, window)
-    0.9948761003700519
+    >>> round(float(qilv(signal, signal, window)), 4)
+    1.0
+    >>> round(float(qilv(signal, 2 * signal, window)), 4)
+    0.2215
     """
     # Normalize the window
     window_ = window / np.sum(window)

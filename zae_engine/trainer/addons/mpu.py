@@ -16,14 +16,25 @@ from .core import AddOnBase
 from .signal_handler import SignalHandlerAddon
 from .._trainer import T
 
+_EXIT_ACTIONS = set()
 
-def _leave_processes() -> None:
-    """Close the process group before Python ends."""
-    if dist.is_initialized():
-        dist.destroy_process_group()
+
+def _at_exit(action) -> None:
+    """Register a function once. Those that were registered later run first."""
+    if action not in _EXIT_ACTIONS:
+        _EXIT_ACTIONS.add(action)
+        atexit.register(action)
+
+
+def _wait_for_gloo() -> None:
     # A thread of Gloo may still release the tensors of the last operation, for which it needs the interpreter. Without
     # this pause, Python could end first, and the process would abort after a complete run.
     time.sleep(0.1)
+
+
+def _close_process_group() -> None:
+    if dist.is_initialized():
+        dist.destroy_process_group()
 
 
 class MultiGPUAddon(AddOnBase):
@@ -261,10 +272,11 @@ class MultiGPUAddon(AddOnBase):
             # Processes started by torchrun
 
             def _join_processes(self) -> None:
+                _at_exit(_wait_for_gloo)  # also for a group of the user
                 if not dist.is_initialized():
                     # Kept until the process ends, because torchrun's store does not support a second start.
                     self._init_process_group()
-                    atexit.register(_leave_processes)
+                    _at_exit(_close_process_group)
 
             # Every process
 

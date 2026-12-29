@@ -6,7 +6,7 @@ import torch
 from ..utils.decorators import np2torch, shape_check
 
 
-@np2torch(dtype=torch.int)
+@np2torch(dtype=torch.int, keywords=True)
 @shape_check(2)
 def miou(img1: np.ndarray | torch.Tensor, img2: np.ndarray | torch.Tensor) -> torch.Tensor:
     """
@@ -87,8 +87,11 @@ def giou(
     >>> giou(img1, img2, iou=True)
     (tensor([ 0.6667,  0.7500, -0.5000]), tensor([0.6667, 0.7500, 0.0000]))
     """
-    # Unsigned types cannot hold negative differences.
-    img1, img2 = (t if torch.is_floating_point(t) else t.long() for t in map(torch.as_tensor, (img1, img2)))
+    # Unsigned types cannot hold negative differences, and half precision is inexact.
+    img1, img2 = (
+        t.to(torch.promote_types(t.dtype, torch.float32)) if torch.is_floating_point(t) else t.long()
+        for t in map(torch.as_tensor, (img1, img2))
+    )
     if img1.dim() == 1:
         img1, img2 = img1.unsqueeze(0), img2.unsqueeze(0)
 

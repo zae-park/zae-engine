@@ -15,7 +15,7 @@ def tensor_to_numpy(ts: torch.Tensor, dtype: Optional[np.dtype] = None) -> np.nd
     return np_array
 
 
-def torch2np(dtype: Optional[np.dtype] = None, *keys: str, n: Optional[int] = None) -> Callable:
+def torch2np(dtype: Optional[np.dtype] = None, *keys: str, n: Optional[int] = None, keywords: bool = False) -> Callable:
     """
     Convert torch tensors to numpy arrays.
     This decorator handles both class methods and standalone functions.
@@ -31,6 +31,8 @@ def torch2np(dtype: Optional[np.dtype] = None, *keys: str, n: Optional[int] = No
         The keys of the dictionary to convert. If not provided, positional arguments are used.
     n : int, optional
         The number of initial arguments to convert. If None, all arguments are converted.
+    keywords : bool, optional
+        Whether to convert keyword arguments as well, if neither keys nor n are given. Default is False.
 
     Returns
     -------
@@ -65,12 +67,12 @@ def torch2np(dtype: Optional[np.dtype] = None, *keys: str, n: Optional[int] = No
                     if isinstance(modified_args[i], torch.Tensor):
                         modified_args[i] = tensor_to_numpy(modified_args[i], dtype)
 
-            # Otherwise, convert all arguments that are tensors
+            # Otherwise, convert all positional arguments that are tensors, and all others with `keywords`
             else:
                 for i in range(offset, len(modified_args)):
                     if isinstance(modified_args[i], torch.Tensor):
                         modified_args[i] = tensor_to_numpy(modified_args[i], dtype)
-                for key, value in kwargs.items():
+                for key, value in kwargs.items() if keywords else ():
                     if isinstance(value, torch.Tensor):
                         kwargs[key] = tensor_to_numpy(value, dtype)
 

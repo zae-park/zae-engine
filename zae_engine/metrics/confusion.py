@@ -1,3 +1,4 @@
+import warnings
 from typing import Union, List, Tuple, Optional
 
 import numpy as np
@@ -9,7 +10,7 @@ from rich.table import Table
 from ..utils.decorators import np2torch, shape_check
 
 
-@np2torch(dtype=torch.int)
+@np2torch(dtype=torch.int, keywords=True)
 @shape_check(2)
 def confusion_matrix(
     y_hat: Union[np.ndarray, torch.Tensor], y_true: Union[np.ndarray, torch.Tensor], num_classes: int
@@ -26,8 +27,8 @@ def confusion_matrix(
     y_true : Union[np.ndarray, torch.Tensor]
         The true labels, either as a numpy array or a torch tensor.
     num_classes : int
-        The number of classes in the classification task. Labels have to be between 0 and num_classes - 1. Remove
-        ignored positions, such as -1 or 255, before the call.
+        The number of classes in the classification task. Positions with a negative label, such as -1, are left out
+        with a warning.
 
     Returns
     -------
@@ -49,13 +50,19 @@ def confusion_matrix(
             [1., 0., 1.],
             [0., 0., 2.]])
     """
-    y_true, y_hat = y_true.reshape(-1).long(), y_hat.reshape(-1).long().to(y_true.device)
-    for name, labels in (("y_true", y_true), ("y_hat", y_hat)):
-        if labels.numel() and not 0 <= labels.min() <= labels.max() < num_classes:
-            raise ValueError(
-                f"{name} has labels from {labels.min().item()} to {labels.max().item()}, but num_classes is "
-                f"{num_classes}."
-            )
+    labels = []
+    for name, values in (("y_true", y_true), ("y_hat", y_hat)):
+        whole = values.reshape(-1).long().to(y_true.device)
+        if torch.is_floating_point(values) and not torch.equal(whole.to(values), values.reshape(-1)):
+            raise IndexError(f"{name} has values that are not whole numbers. Pass labels instead of scores.")
+        if whole.numel() and whole.max() >= num_classes:
+            raise IndexError(f"{name} has the label {whole.max().item()}, but num_classes is {num_classes}.")
+        labels.append(whole)
+    y_true, y_hat = labels
+    valid = (y_true >= 0) & (y_hat >= 0)
+    if not valid.all():
+        warnings.warn(f"confusion_matrix leaves out {(~valid).sum().item()} positions with a negative label.")
+        y_true, y_hat = y_true[valid], y_hat[valid]
     counts = torch.bincount(y_true * num_classes + y_hat, minlength=num_classes**2)
     return counts.view(num_classes, num_classes).float().cpu()
 

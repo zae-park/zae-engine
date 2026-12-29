@@ -12,7 +12,7 @@ from zae_engine.models import CNNBase, EncoderBase
 from zae_engine.models.builds import nested_autoencoder
 from zae_engine.nn_night.blocks import BasicBlock, Bottleneck, CBAM1d, SE1d, UNetBlock
 from zae_engine.nn_night.blocks.unet_block import RSUBlock
-from zae_engine.nn_night.layers import RotaryPositionalEncoding
+from zae_engine.nn_night.layers import RotaryPositionalEncoding, SinusoidalPositionalEncoding
 
 
 @pytest.mark.parametrize("block", [BasicBlock, Bottleneck])
@@ -33,6 +33,26 @@ def test_rotary_positions_in_reduced_precision(dtype):
         assert torch.equal(layer(x), expected)
 
 
+@pytest.mark.parametrize("layer", [RotaryPositionalEncoding, SinusoidalPositionalEncoding])
+def test_positions_of_integers_and_doubles(layer):
+    x = torch.arange(24).reshape(1, 3, 8)
+    assert torch.equal(layer(8)(x), layer(8)(x.float()))
+    assert layer(8)(x.double()).dtype == torch.float64
+
+
+def test_rotary_positions_are_exact_in_double_precision():
+    angles = torch.arange(20000).double()[:, None] / 10000 ** (torch.arange(0, 16, 2).double() / 16)
+    expected = torch.cat([angles.cos() - angles.sin(), angles.sin() + angles.cos()], -1)
+    assert torch.allclose(RotaryPositionalEncoding(16)(torch.ones(1, 20000, 16).double())[0], expected, atol=1e-9)
+
+
+def test_attention_must_keep_the_shape():
+    layer = BasicBlock(8, 8)
+    layer.attention = nn.AdaptiveAvgPool2d(1)
+    with pytest.raises(RuntimeError, match="shape"):
+        layer(torch.rand(2, 8, 4, 4))
+
+
 def test_output_shape_without_a_classifier():
     model = CNNBase(BasicBlock, 3, 5, 8, [1, 1])
     model.fc = nn.Identity()
@@ -49,16 +69,25 @@ def test_zero_initializer_keeps_blocks_without_shortcut():
 
 
 @pytest.mark.parametrize("block", [SE1d, CBAM1d])
-def test_unknown_options_are_errors(block):
-    with pytest.raises(TypeError):
+def test_unknown_options_are_reported(block):
+    with pytest.warns(UserWarning, match="unknown arguments: maxpool") as record:
         block(16, maxpool=True)
+    assert record[0].filename == __file__
     with pytest.raises(AssertionError, match=r"reduction \(5\).*ch_in \(16\)"):
         block(16, reduction=5)
 
 
 class Hidden(nn.TransformerEncoderLayer):
+    keywords = ["not those of functools.partial"]
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
+
+class Transposing(nn.Module):
+    def __init__(self, d_model, nhead, dim_feedforward, dropout):
+        super().__init__()
+        self.self_attn = nn.MultiheadAttention(d_model, nhead)
 
 
 def batch_first_of(factory, **kwargs):
@@ -71,6 +100,7 @@ def test_batch_first_of_layer_factories():
         warnings.simplefilter("error")
         assert batch_first_of(layer) and batch_first_of(partial(layer, activation="gelu"))
         assert not batch_first_of(partial(layer, batch_first=False))
+        assert not batch_first_of(Transposing)  # it has its own forward method
         assert batch_first_of(Hidden, batch_first=True) and not batch_first_of(Hidden, batch_first=False)
     with pytest.warns(UserWarning, match="batch_first=True"):
         batch_first_of(Hidden)

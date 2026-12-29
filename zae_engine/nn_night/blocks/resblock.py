@@ -86,11 +86,11 @@ class BasicBlock(nn.Module):
         out = self.conv2(out)
         out = self.norm2(out)
         if self.attention is not None:
-            out = self.attention(out)
+            out = self.attention(out).clone()  # it may need its own output for the backward pass
 
         identity = x if self.downsample is None else self.downsample(x)
 
-        out = out + identity  # the attention may need its own output for the backward pass
+        out += identity
         out = self.relu2(out)
 
         return out
@@ -193,11 +193,11 @@ class Bottleneck(nn.Module):
         out = self.conv3(out)
         out = self.norm3(out)
         if self.attention is not None:
-            out = self.attention(out)
+            out = self.attention(out).clone()  # it may need its own output for the backward pass
 
         identity = x if self.downsample is None else self.downsample(x)
 
-        out = out + identity  # the attention may need its own output for the backward pass
+        out += identity
         out = self.relu3(out)
 
         return out

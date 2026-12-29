@@ -8,7 +8,7 @@ from ..utils import EPS
 from ..utils.decorators import np2torch, shape_check
 
 
-@np2torch(dtype=torch.int)
+@np2torch(dtype=torch.int, keywords=True)
 @shape_check(2)
 def accuracy(
     true: Union[np.ndarray, torch.Tensor],
@@ -101,7 +101,7 @@ class Acc:
             )
 
     @staticmethod
-    @np2torch(dtype=torch.int)
+    @np2torch(dtype=torch.int, keywords=True)
     @shape_check(2)
     def accuracy(
         true: Union[np.ndarray, torch.Tensor],
@@ -128,7 +128,7 @@ class Acc:
         return torch.mean(correct.float()).item()
 
     @staticmethod
-    @np2torch(dtype=torch.float32)
+    @np2torch(dtype=torch.float32, keywords=True)
     def top_k_accuracy(
         true: Union[np.ndarray, torch.Tensor], predict: Union[np.ndarray, torch.Tensor], k: int
     ) -> float:

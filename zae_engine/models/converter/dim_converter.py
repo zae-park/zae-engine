@@ -16,7 +16,6 @@ _PADDINGS = (
     nn.modules.padding._ReflectionPadNd,
     nn.modules.padding._ReplicationPadNd,
 )
-_BUFFERS = ("running_mean", "running_var", "num_batches_tracked")
 # Layers for images that have no counterpart in other dimensions, although their names do not show it.
 _IMAGE_ONLY = (nn.PixelShuffle, nn.PixelUnshuffle, nn.Fold, nn.Unfold)
 
@@ -176,9 +175,11 @@ class DimConverter:
 
             With "inflate" and "sum", an input that is constant along that axis gives the same output as before,
             except near borders that are padded. There are two exceptions. LPPool adds up values, so its output depends
-            on the size of the kernel. Transposed convolutions with a stride give the average over that axis with "sum".
+            on the size of the kernel. Transposed convolutions with a stride give the average over that axis with "sum",
+            if the kernel is not smaller than the stride there.
             With "inflate" their stride has to divide the kernel size, and must not share a factor with the dilation.
-            Biases and the values of normalization layers are copied by every policy.
+            Biases and the values of normalization layers are copied by every policy. Buffers that were added to a
+            layer are always kept as they are.
         axis : int, optional
             The spatial axis that is removed or added, counted without batch and channels. Default is -1, the last.
             Sizes of a new axis are copied from its neighbor. Use 0 for a time axis before height and width.
@@ -276,9 +277,6 @@ class DimConverter:
                 return None, (f"{kind} has no counterpart" if name else None)
             if not set(parameters) <= {"weight", "bias"}:
                 return None, f"{kind} has a reparametrized weight"
-            extra = sorted(name for name, _ in module.named_buffers(recurse=False) if name not in _BUFFERS)
-            if extra and cls.__module__.startswith("torch.nn."):
-                return None, f"{kind} has additional buffers: {', '.join(extra)}"
             if getattr(module, "divisor_override", None) is not None and target is nn.AvgPool1d:
                 return None, f"{kind} uses divisor_override"
             return target, None
@@ -323,12 +321,14 @@ class DimConverter:
                 with torch.no_grad():
                     value.copy_(self._convert_weight(old, name, parameter, value.shape, policy, steps, axis))
             parameters[id(parameter)] = value
-        if policy is not None:
-            for name, buffer in old.named_buffers(recurse=False):
-                getattr(new, name).copy_(buffer)
+        for name, buffer in old.named_buffers(recurse=False):
+            if name not in new._buffers:  # added by the user
+                new.register_buffer(name, buffer, persistent=name not in old._non_persistent_buffers_set)
+            elif policy is not None:
+                new._buffers[name].copy_(buffer)
         for name, value in vars(old).items():
-            if "_hook" in name and value:
-                for key, hook in value.items():
+            if "_hook" in name and value not in (None, {}):  # False marks backward hooks of the former kind
+                for key, hook in value.items() if isinstance(value, dict) else ():
                     if getattr(hook, "with_module", False):  # bound to the old layer
                         value[key] = type(hook)(hook.hook, new)
                 setattr(new, name, value)

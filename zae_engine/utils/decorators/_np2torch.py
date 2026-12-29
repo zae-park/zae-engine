@@ -4,10 +4,11 @@ import torch
 from functools import wraps
 
 
-def np2torch(dtype: torch.dtype, *keys: str, n: Optional[int] = None) -> Callable:
+def np2torch(dtype: torch.dtype, *keys: str, n: Optional[int] = None, keywords: bool = False) -> Callable:
     """
     Convert numpy arrays to torch tensors with a specified dtype.
-    All positional and keyword arguments are converted, unless `keys` or `n` are given.
+    All positional arguments are converted, unless `keys` or `n` are given. With `keywords=True`, so are all keyword
+    arguments.
     If n is specified, only the first n positional arguments are converted.
     If keys are specified, only the values corresponding to the keys in the dictionary are converted.
     If a key is missing, a KeyError is raised.
@@ -15,6 +16,8 @@ def np2torch(dtype: torch.dtype, *keys: str, n: Optional[int] = None) -> Callabl
 
     def convert_to_tensor(array: np.ndarray) -> torch.Tensor:
         """Helper function to convert numpy array to torch tensor."""
+        if any(stride < 0 for stride in array.strides):  # such as array[::-1]
+            array = array.copy()
         try:
             return torch.from_numpy(array).type(dtype)
         except TypeError:
@@ -54,7 +57,7 @@ def np2torch(dtype: torch.dtype, *keys: str, n: Optional[int] = None) -> Callabl
                 for i in range(offset, len(modified_args)):
                     if isinstance(modified_args[i], np.ndarray):
                         modified_args[i] = convert_to_tensor(modified_args[i])
-                for key, value in kwargs.items():
+                for key, value in kwargs.items() if keywords else ():
                     if isinstance(value, np.ndarray):
                         kwargs[key] = convert_to_tensor(value)
 

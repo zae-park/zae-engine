@@ -56,7 +56,38 @@ def test_splits_do_not_share_memory():
 
 def test_hot_encoder():
     with pytest.raises(IndexError):
-        HotEncoder(3)({"y": torch.tensor([0, -1])})
+        HotEncoder(3)({"y": torch.tensor([0, 3])})
+    with pytest.warns(UserWarning, match="negative labels as zeros"):
+        assert HotEncoder(3)({"y": torch.tensor([1, -1])})["y_hot"].tolist() == [[0, 1, 0], [0, 0, 0]]
     collator = CollateBase(y_key=["y", "y_hot"], aux_key=[], functions=[HotEncoder(3)])
     samples = [{"x": torch.rand(1, 4), "y": torch.tensor([i])} for i in (2, 0)]
     assert collator(samples)["y_hot"].tolist() == [[0, 0, 1], [1, 0, 0]]
+
+
+def test_missing_values_do_not_affect_others():
+    result = SignalScaler()({"x": torch.tensor([[0, 1, float("nan"), 4], [1, 2, 3, 5]])})["x"]
+    assert result.nan_to_num(-1).tolist() == [[0, 0.25, -1, 1], [0, 0.25, 0.5, 1]]
+    with pytest.raises(ValueError, match="infinity"):
+        SignalScaler()({"x": torch.tensor([1, float("inf")])})
+
+
+def test_columns_are_signals():
+    x = torch.randn(50)
+    fn = SignalFilter(fs=100, method="lowpass", cutoff=10)
+    assert torch.equal(fn({"x": x[:, None]})["x"], fn({"x": x})["x"])
+    assert torch.equal(SignalScaler()({"x": x[:, None]})["x"], SignalScaler()({"x": x})["x"])
+    batch = torch.randn(3, 50)
+    assert torch.equal(fn({"x": batch[..., None]})["x"], fn({"x": batch})["x"])
+    assert fn({"x": torch.empty(0)})["x"].shape == (1, 0)
+
+
+@pytest.mark.parametrize("dtype", [torch.bool, torch.uint8, torch.uint16, torch.int8, torch.int64, torch.float32])
+def test_types_of_labels(dtype):
+    assert HotEncoder(2)({"y": torch.tensor([1, 0]).to(dtype)})["y_hot"].tolist() == [[0, 1], [1, 0]]
+
+
+@pytest.mark.parametrize("length", [1, 2, 3])
+def test_split_of_short_signals(length):
+    x = torch.arange(1.0, length + 1)
+    result = Spliter(chunk_size=4, overlapped=2)({"x": x})["x"]
+    assert result.tolist() == [[*x.tolist(), *[length] * (4 - length)]]
