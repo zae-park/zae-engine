@@ -7,7 +7,7 @@ Read [TODO.md](TODO.md) and [the current handoff](docs/handoff/CURRENT.md) first
 - Start focused branches from updated dev. Target dev for integration and keep main stable. Preserve unmerged branches. Do not force-push or merge unrelated history.
 - Check git status first. Keep local experiments, datasets, credentials, downloaded weights, virtual environments and generated reports out of commits.
 - Preserve public imports and Trainer.add_on compatibility. Document API changes and add focused regression tests with each fix. Keep optional services and downloads out of default imports and CPU tests.
-- Use the existing Python style, four-space indentation and Black line length 120. Keep installation instructions and bilingual user documentation consistent when changing usage.
+- Use the existing Python style, four-space indentation and Black line length 120. Keep installation instructions and bilingual user documentation consistent when changing usage. Follow the [version rules of the documentation](docs/README.md#versions).
 
 ## Verification and review
 

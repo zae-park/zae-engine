@@ -108,7 +108,7 @@ jobs:
         with:
           ref: docs
           path: pages-worktree
-      - name: Stage documentation without changing the other channel
+      - name: Stage documentation without changing the text of other versions
         run: |
           python docs/publish_docs.py --source docs/build/html --pages pages-worktree \
             --channel "${{ steps.publication.outputs.channel }}" --revision "$GITHUB_SHA"
@@ -121,7 +121,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if [ "${{ steps.publication.outputs.channel }}" = "dev" ]; then
-            git diff --cached --name-only -z | python -c 'import sys; paths = sys.stdin.buffer.read().split(b"\0"); assert all(not p or p.startswith(b"dev/") or p == b"versions/index.html" for p in paths), paths'
+            python ../docs/publish_docs.py --pages . --check-dev-changes
           fi
           if ! git diff --cached --quiet; then
             git commit -m "docs: publish ${{ steps.publication.outputs.channel }} $GITHUB_SHA"

@@ -15,7 +15,11 @@
 
 ## 진행 상태와 스케줄링
 
-0.8.0부터 [ProgressChecker](../api/trainer/ProgressChecker)는 완료된 비어 있지 않은 학습 epoch, 성공적으로 로깅한 배치(평가 포함), 성공한 옵티마이저 업데이트를 구분합니다. 배치 스케줄러는 실제 업데이트 성공 시, epoch 스케줄러는 비어 있지 않은 학습 epoch 완료 시 진행합니다. 빈 epoch 시도는 완료로 기록하지 않습니다.
+[ProgressChecker](../api/trainer/ProgressChecker)는 완료된 비어 있지 않은 학습 epoch, 성공적으로 로깅한 배치(평가 포함), 성공한 옵티마이저 업데이트를 구분합니다. 배치 스케줄러는 실제 업데이트 성공 시, epoch 스케줄러는 비어 있지 않은 학습 epoch 완료 시 진행합니다. 빈 epoch 시도는 완료로 기록하지 않습니다.
+
+```{versionchanged} 0.8.0
+ProgressChecker가 epoch, 배치, 업데이트를 따로 셉니다.
+```
 
 super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. PrecisionMixerAddon은 같은 훅을 사용합니다. MultiGPUAddon은 이 훅을 기준으로 데이터를 나누고 프로세스를 조율합니다. 저장과 재개는 [Add-on 안내](addons.md)를 참고하세요.
 

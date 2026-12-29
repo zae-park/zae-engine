@@ -103,7 +103,11 @@ Pass the arguments of `wandb.init` as `web_logger={"wandb": {...}}`.
 - The W&B run opens when `run` starts and closes when it ends. After an error it is marked as failed.
 - Training scalars keep their names. Validation scalars start with `test_`, results of completed epochs with `epoch/`.
 - Later `run` calls and training resumed from a checkpoint continue the same W&B run.
-- `trainer.web_logger` is available once `run` has started. Before 0.8.0, it was created together with the trainer.
+- `trainer.web_logger` is available once `run` has started.
+
+```{versionchanged} 0.8.0
+Before, `trainer.web_logger` was created together with the trainer.
+```
 
 ## Mixed precision
 
@@ -119,9 +123,17 @@ PrecisionMixerAddon selects a mode with the `precision` argument.
 
 An unsupported mode raises ValueError instead of running at another precision. `trainer.active_precision` shows the mode in use. If `auto` or a list falls back, for example to fp16 on a GPU without native bf16, a warning is logged. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or `optimizer_updates`. The first few fp16 updates are often skipped while the scale settles.
 
+```{versionchanged} 0.9.0
+The warning about a fallback is new.
+```
+
 ## Lifecycle add-ons
 
-Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one `add_on` call. It is available since 0.8.0.
+Use [LifecycleAddon](../api/trainer/LifecycleAddon) when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one `add_on` call.
+
+```{versionadded} 0.8.0
+LifecycleAddon.
+```
 
 | Hook | When it runs |
 | --- | --- |
@@ -169,4 +181,6 @@ The order means two different things:
 
 Add-ons without an AddOnSpec, and overrides that skip `super()`, can still interfere without an error.
 
-NeptuneLoggerAddon was removed in 0.8.0 because the Neptune service shut down in March 2026. Release 0.7.6 still contains it. Use WandBLoggerAddon or a custom LifecycleAddon instead.
+```{versionremoved} 0.8.0
+NeptuneLoggerAddon, because the Neptune service shut down in March 2026. Use WandBLoggerAddon or a custom LifecycleAddon instead.
+```

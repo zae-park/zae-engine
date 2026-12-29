@@ -74,7 +74,14 @@ def _normalize_reference_markup(app, what, name, obj, options, lines):
         lines[i] = line
 
 
+def _insert_version(app, docname, source):
+    """Fill in the version and commit that a page describes."""
+    revision = os.environ.get("ZAE_DOCS_REVISION", "dev")
+    source[0] = source[0].replace("@VERSION@", release).replace("@REVISION@", revision)
+
+
 def setup(app):
+    app.connect("source-read", _insert_version)
     logging.getLogger("sphinx.autoapi._mapper").addFilter(_LegacyAliasFilter())
     app.connect("autodoc-process-docstring", _normalize_reference_markup, priority=100)
 

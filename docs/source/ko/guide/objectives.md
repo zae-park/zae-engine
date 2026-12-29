@@ -8,3 +8,7 @@
 - 신호 및 복원: [rms](../api/objectives/rms), [signal_to_noise](../api/objectives/signal_to_noise), [mse](../api/objectives/mse)의 연산 축과 단위를 확인합니다. `metrics.mse`는 float을, `loss.mse`는 기울기가 있는 텐서를 반환합니다.
 
 이 함수들은 Trainer와 독립적입니다. 배치 크기가 다를 때 배치별 평균을 단순 평균하는 것을 피하세요. 전체 데이터 평가에서는 필요한 예측과 정답 또는 카운트를 누적한 후 집계합니다.
+
+```{versionchanged} 0.9.0
+`miou`, `f_beta`, `GIoU` 등의 계산을 바로잡아 이전 버전과 결과가 다릅니다. 점수를 비교하기 전에 [업그레이드](migration.md)를 확인하세요.
+```

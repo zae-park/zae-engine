@@ -1,10 +1,62 @@
-# 0.7.6에서 이전하기
+# 업그레이드
+
+버전마다 코드에서 달라지는 점을 최신 버전부터 정리합니다. 여러 버전을 건너뛴다면 사용하던 버전부터 아래에서 위로 모든 절을 확인하세요. 한 버전의 문서를 보려면 위쪽 메뉴에서 선택합니다.
+
+## 0.8.0에서 0.9.0으로
+
+사용법은 그대로이므로 기존 코드는 계속 동작합니다. 다만 잘못된 계산 여러 개를 바로잡아 결과가 달라집니다. 표에서 다시 학습하거나 점수를 다시 계산해야 하는 항목을 확인하세요.
+
+### 0.9.0의 새 기능
+
+- [DimConverter](models.md)가 기존 가중치로 새 가중치를 만들고, 변환할 수 없는 레이어를 알려 줌
+- 논문 구조를 따르는 `u2net`
+- SE-ResNet과 CBAM-ResNet의 `reduction`, `placement`, CBAM의 `max_pool`, `spatial_norm`
+- AutoEncoder와 VAE의 출력에 쓰는 `act_layer`
+- top-5 정확도를 위한 `Acc(k=5)`
+- [구성 요소의 규약과 논문 구조](architectures.md) 페이지
+- PrecisionMixerAddon이 원하는 정밀도 대신 다른 정밀도를 쓰면 경고
+
+### 달라지는 점
+
+| 0.8.0 | 0.9.0 | 해야 할 일 |
+| --- | --- | --- |
+| `batch_first=True`를 주지 않은 EncoderBase와 DecoderBase가 배치 안의 서로 다른 샘플 사이에서 attention을 계산. TimeSeriesBert와 `bert_base`도 해당 | 문서대로 첫 번째 축이 배치 | `batch_first=True` 없이 학습한 모델은 다시 학습. 이전 동작을 유지하려면 `batch_first=False` 지정 |
+| `bert_base(pretrained=True)`의 결과가 BERT와 다름: head가 12개가 아닌 8개, GELU가 아닌 ReLU, 무작위 pooler | Hugging Face transformers와 같은 결과 | 미세 조정을 다시 실행 |
+| `unet_brain(pretrained=True)`에 무작위 bias가 남음 | 원본 모델과 같은 결과 | 없음 |
+| TransformerBase가 `src_mask`를 디코더의 인코더 출력에도 적용 | 인코더에만 적용 | 필요하면 `memory_mask` 전달 |
+| ConvBlock이 `kernel_size`를 무시 | 지정한 값을 사용 | 이전 크기가 필요하면 3 지정 |
+| SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패 | 정상 동작 | 없음 |
+| CBAM1d가 입력 텐서를 변경 | 변경하지 않음 | 없음 |
+| CBAM1d와 `cbamresnet18`~`cbamresnet152`가 attention을 적용하기 전에 특징을 제곱해 부호가 사라짐 | attention만 곱함 | 다시 학습. 저장된 가중치는 불러올 수 있지만 이전 계산에 맞춰 학습된 값임 |
+| DimConverter가 `bias=False`와 `1d -> 3d` 같은 단계를 무시 | 그대로 따름 | 변환된 모델의 이전 체크포인트는 [모델](models.md) 참고 |
+| `giou`, `IoU`, `GIoU`가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용 | 정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함 | 기록한 점수를 다시 계산 |
+| `miou`와 `mIoU`가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환 | 나타난 모든 클래스를 평균 | 기록한 점수를 다시 계산 |
+| `loss.mse`가 float을 반환하고, `loss.GIoU`는 정수만 허용 | 기울기가 있는 텐서를 반환 | float이 필요하면 `.item()` 호출 |
+| `Acc`에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산 | 가장 높은 점수와 비교. `Acc(k=5)`는 top-5 | 기록한 점수를 다시 계산 |
+| CollateBase가 샘플이 하나인 배치에서 `y`의 배치 축을 제거 | 배치 축을 유지 | 직접 넣은 우회 코드를 제거 |
+| UnifiedChunker가 반환하는 `y`와 `fn`의 개수가 틀리고, 신호 하나의 라벨을 잘라 나누며, overlap보다 길지 않은 신호를 버림 | 청크마다 하나씩 반환하고, 짧은 신호도 채워서 청크를 하나 이상 만듦 | 없음 |
+| SignalScaler가 배치 전체에서 시점별로 값을 조정하고, (1, 길이) 모양의 신호는 모두 0이 됨 | 신호마다 0~1로 조정 | 다시 학습 |
+| SignalFilter가 배치에 축을 하나 더 붙여 반환하고, 신호 하나일 때와 다르게 필터링 | 모양을 유지하고 신호마다 따로 필터링 | 직접 넣은 `squeeze(0)` 제거 |
+| HotEncoder와 `confusion_matrix`가 라벨 -1을 마지막 클래스로 계산. `f_beta`도 `confusion_matrix`를 사용 | 경고를 띄우고, 음수 라벨을 HotEncoder는 0으로 채우며 `confusion_matrix`는 제외 | 라벨에 -1이 있었다면 기록한 점수를 다시 계산 |
+| BijectiveMetrix가 이웃한 서로 다른 클래스의 구간을 합치고, 시작점이 가장 가까운 구간끼리 짝지음 | 같은 클래스의 구간만 합치고, IoU가 0.5보다 큰 구간끼리 짝지음 | 기록한 점수를 다시 계산 |
+| `loss.mse`, `metrics.mse`, `rms`, `giou`가 uint8 같은 일부 정수 입력에서 틀린 값을 반환하거나 오류를 냄 | 올바르게 계산 | 이런 자료형을 썼다면 기록한 점수를 다시 계산 |
+| `metrics.accuracy`가 2차원 라벨에서 열마다 값을 반환 | 값 하나를 반환 | 없음 |
+| `ArcFaceLoss`와 `soft_miou`가 반정밀도에서 nan이나 무한대 기울기를 낼 수 있음 | float32로 계산 | 없음 |
+| `model.half()` 뒤에 RotaryPositionalEncoding이 먼 위치를 구분하지 못함 | 위치를 float32로 계산 | 없음 |
+| SE1d와 CBAM1d가 모르는 인자를 무시 | 경고를 표시 | 인자 이름 수정 |
+| `CNNBase.zero_initializer`가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음 | 지름길 연결이 없는 블록은 제외 | 없음 |
+| `Trainer.get_loss_history`에 출력 등 단계의 모든 값이 포함 | 손실만 포함 | 다른 값은 `log_train`과 `log_test`에서 읽기 |
+| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈추거나 오류를 냄 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
+| torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료 | 종료 전에 잠시 기다려 이를 방지 | 없음 |
+| DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링 | 학습과 샘플링이 동작 | 다시 학습 |
+
+## 0.7.6에서 0.8.0으로
 
 릴리스 0.7.6에 맞춰 작성한 코드를 0.8.0으로 업그레이드할 때 달라지는 점을 정리합니다.
 
 `train_step`과 `test_step`을 구현한 하위 클래스, `Trainer.add_on(...)`, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. 아래 표의 기능을 쓰지 않는 학습 스크립트를 CPU에서 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.
 
-## 바꿔야 할 수 있는 부분
+### 바꿔야 할 수 있는 부분
 
 | 0.7.6 | 0.8.0 | 할 일 |
 | --- | --- | --- |
@@ -39,13 +91,13 @@
 
 직접 만들지 않은 파일에는 `allow_legacy_pickle=True`를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.
 
-## run_batch를 재정의한 경우
+### run_batch를 재정의한 경우
 
 PrecisionMixerAddon은 이제 `run_batch`를 대체하지 않고 그 안에서 동작합니다. `super().run_batch(...)`를 호출하지 않고 `run_batch`를 재정의하면 혼합 정밀도가 적용되지 않으며, 단계 수도 직접 세어야 합니다.
 
 가능하면 직접 작성한 부분을 `train_step`으로 옮기세요.
 
-## 직접 만든 애드온
+### 직접 만든 애드온
 
 기존 애드온은 수정 없이 동작합니다. 다만 [AddOnSpec](../api/trainer/AddOnSpec)을 선언하기 전에는 충돌 검사를 받지 않습니다.
 
@@ -82,7 +134,7 @@ class PrintLoss(LifecycleAddon):
 
 사용할 수 있는 이벤트는 [애드온 안내](addons.md)를 참고하세요.
 
-## 새 기능
+### 0.8.0의 새 기능
 
 - `checkpoint_every`와 `load_checkpoint`로 이어서 학습
 - SignalHandlerAddon으로 Ctrl+C와 SIGTERM에서 안전하게 중단
@@ -94,37 +146,3 @@ class PrintLoss(LifecycleAddon):
 ```{literalinclude} /examples/resumable_training.py
 :language: python
 ```
-
-## 0.8.0에서 0.9.0으로
-
-| 0.8.0 | 0.9.0 | 해야 할 일 |
-| --- | --- | --- |
-| `batch_first=True`를 주지 않은 EncoderBase와 DecoderBase가 배치 안의 서로 다른 샘플 사이에서 attention을 계산. TimeSeriesBert와 `bert_base`도 해당 | 문서대로 첫 번째 축이 배치 | `batch_first=True` 없이 학습한 모델은 다시 학습. 이전 동작을 유지하려면 `batch_first=False` 지정 |
-| `bert_base(pretrained=True)`의 결과가 BERT와 다름: head가 12개가 아닌 8개, GELU가 아닌 ReLU, 무작위 pooler | Hugging Face transformers와 같은 결과 | 미세 조정을 다시 실행 |
-| `unet_brain(pretrained=True)`에 무작위 bias가 남음 | 원본 모델과 같은 결과 | 없음 |
-| TransformerBase가 `src_mask`를 디코더의 인코더 출력에도 적용 | 인코더에만 적용 | 필요하면 `memory_mask` 전달 |
-| ConvBlock이 `kernel_size`를 무시 | 지정한 값을 사용 | 이전 크기가 필요하면 3 지정 |
-| SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패 | 정상 동작 | 없음 |
-| CBAM1d가 입력 텐서를 변경 | 변경하지 않음 | 없음 |
-| CBAM1d와 `cbamresnet18`~`cbamresnet152`가 attention을 적용하기 전에 특징을 제곱해 부호가 사라짐 | attention만 곱함 | 다시 학습. 저장된 가중치는 불러올 수 있지만 이전 계산에 맞춰 학습된 값임 |
-| DimConverter가 `bias=False`와 `1d -> 3d` 같은 단계를 무시 | 그대로 따름 | 변환된 모델의 이전 체크포인트는 [모델](models.md) 참고 |
-| `giou`, `IoU`, `GIoU`가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용 | 정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함 | 기록한 점수를 다시 계산 |
-| `miou`와 `mIoU`가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환 | 나타난 모든 클래스를 평균 | 기록한 점수를 다시 계산 |
-| `loss.mse`가 float을 반환하고, `loss.GIoU`는 정수만 허용 | 기울기가 있는 텐서를 반환 | float이 필요하면 `.item()` 호출 |
-| `Acc`에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산 | 가장 높은 점수와 비교. `Acc(k=5)`는 top-5 | 기록한 점수를 다시 계산 |
-| CollateBase가 샘플이 하나인 배치에서 `y`의 배치 축을 제거 | 배치 축을 유지 | 직접 넣은 우회 코드를 제거 |
-| UnifiedChunker가 반환하는 `y`와 `fn`의 개수가 틀리고, 신호 하나의 라벨을 잘라 나누며, overlap보다 길지 않은 신호를 버림 | 청크마다 하나씩 반환하고, 짧은 신호도 채워서 청크를 하나 이상 만듦 | 없음 |
-| SignalScaler가 배치 전체에서 시점별로 값을 조정하고, (1, 길이) 모양의 신호는 모두 0이 됨 | 신호마다 0~1로 조정 | 다시 학습 |
-| SignalFilter가 배치에 축을 하나 더 붙여 반환하고, 신호 하나일 때와 다르게 필터링 | 모양을 유지하고 신호마다 따로 필터링 | 직접 넣은 `squeeze(0)` 제거 |
-| HotEncoder와 `confusion_matrix`가 라벨 -1을 마지막 클래스로 계산. `f_beta`도 `confusion_matrix`를 사용 | 경고를 띄우고, 음수 라벨을 HotEncoder는 0으로 채우며 `confusion_matrix`는 제외 | 라벨에 -1이 있었다면 기록한 점수를 다시 계산 |
-| BijectiveMetrix가 이웃한 서로 다른 클래스의 구간을 합치고, 시작점이 가장 가까운 구간끼리 짝지음 | 같은 클래스의 구간만 합치고, IoU가 0.5보다 큰 구간끼리 짝지음 | 기록한 점수를 다시 계산 |
-| `loss.mse`, `metrics.mse`, `rms`, `giou`가 uint8 같은 일부 정수 입력에서 틀린 값을 반환하거나 오류를 냄 | 올바르게 계산 | 이런 자료형을 썼다면 기록한 점수를 다시 계산 |
-| `metrics.accuracy`가 2차원 라벨에서 열마다 값을 반환 | 값 하나를 반환 | 없음 |
-| `ArcFaceLoss`와 `soft_miou`가 반정밀도에서 nan이나 무한대 기울기를 낼 수 있음 | float32로 계산 | 없음 |
-| `model.half()` 뒤에 RotaryPositionalEncoding이 먼 위치를 구분하지 못함 | 위치를 float32로 계산 | 없음 |
-| SE1d와 CBAM1d가 모르는 인자를 무시 | 경고를 표시 | 인자 이름 수정 |
-| `CNNBase.zero_initializer`가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음 | 지름길 연결이 없는 블록은 제외 | 없음 |
-| `Trainer.get_loss_history`에 출력 등 단계의 모든 값이 포함 | 손실만 포함 | 다른 값은 `log_train`과 `log_test`에서 읽기 |
-| 로더가 `spawn`이나 `forkserver`로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈추거나 오류를 냄 | 워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료 | 없음 |
-| torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료 | 종료 전에 잠시 기다려 이를 방지 | 없음 |
-| DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링 | 학습과 샘플링이 동작 | 다시 학습 |

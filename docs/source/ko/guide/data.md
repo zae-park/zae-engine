@@ -9,3 +9,7 @@ Dataset은 한 개의 샘플을 정의하고 Collator는 샘플을 변환하여 
 [개별 컴포넌트 튜토리얼](../tutorials/components)에서 정규화한 입력과 스칼라 라벨을 결합하는 예제를 제공합니다.
 
 [신호 분류](../tutorials/signal-classification), [분할](../tutorials/segmentation), [복원](../tutorials/reconstruction)의 정답 형태를 비교하세요. 정답의 형태는 모델 명칭이 아니라 연구 과제에 따라 달라집니다.
+
+```{versionchanged} 0.9.0
+SignalScaler, SignalFilter, UnifiedChunker의 계산을 바로잡아 이전 버전과 결과가 다릅니다. [업그레이드](migration.md)를 확인하세요.
+```

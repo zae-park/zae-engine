@@ -1,15 +1,40 @@
 # 설치 및 버전 선택
 
-## 공개 패키지
+## 버전 선택
+
+이 페이지는 @VERSION@ 버전을 설명합니다. 문서는 버전마다 따로 있습니다. 설치한 버전을 확인한 뒤 위쪽 메뉴에서 선택하세요.
+
+```bash
+python -c "from importlib.metadata import version; print(version('zae-engine'))"
+```
+
+다른 버전에도 같은 페이지가 있으면 그 페이지로 이동합니다. **안정**은 최신 릴리스이고, **개발**은 다음 버전으로 아직 바뀔 수 있습니다.
+
+## 설치
 
 [PyTorch 설치 안내](https://pytorch.org/get-started/locally/)에서 환경에 맞는 PyTorch를 선택한 후 zae-engine을 설치합니다.
 
+````{only} dev
+@VERSION@은 아직 릴리스되지 않았습니다. 아래 명령은 dev 브랜치의 현재 상태를 설치하며, 이 페이지보다 최신일 수 있습니다.
+
 ```bash
-python -m pip install zae-engine
+python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+```
+````
+
+````{only} stable
+```bash
+python -m pip install "zae-engine==@VERSION@"
+```
+````
+
+설치를 확인합니다.
+
+```bash
 zae hello
 ```
 
-0.8.0은 Python 3.11.5 이상, 3.13 미만(3.11 또는 3.12)이 필요하며 PyTorch 2.13.0 CPU에서 검증했습니다. 가상 환경 사용을 권장합니다. PyPI의 최신 패키지가 이 문서와 동일한 소스 버전이라는 보장은 없습니다.
+@VERSION@ 버전은 Python 3.11.5 이상, 3.13 미만(3.11 또는 3.12)이 필요하며 PyTorch 2.13.0 CPU에서 검증했습니다. 가상 환경 사용을 권장합니다.
 
 ### 검증한 버전
 
@@ -19,19 +44,22 @@ zae hello
 | 3.12 | 2.16.0 | Linux, CPU로 실행 | 2026-12-26에 전체 테스트 한 번 실행 |
 | 3.12 | 2.13.0, CUDA 13.0 | Windows, RTX 3070 한 장 | 정밀도, 체크포인트, 애드온 조합, GPU 한 장을 나눠 쓰는 프로세스 두 개 테스트 실행(최근 2026-12-27) |
 
-허용 범위(Python >=3.11.5,<3.13, PyTorch >=2.13,<3)의 다른 버전도 설치할 수 있지만 검증하지는 않았습니다. 여러 GPU를 쓰는 학습은 Linux에서 GPU 두 장으로 검증했습니다. macOS는 검증하지 않았습니다. 기존 코드를 업그레이드하기 전에 [0.7.6에서 이전하기](../guide/migration.md)를 읽어 주세요.
+허용 범위(Python >=3.11.5,<3.13, PyTorch >=2.13,<3)의 다른 버전도 설치할 수 있지만 검증하지는 않았습니다. 여러 GPU를 쓰는 학습은 Linux에서 GPU 두 장으로 검증했습니다. macOS는 검증하지 않았습니다. 기존 코드를 업그레이드하기 전에 [업그레이드](../guide/migration.md)를 읽어 주세요.
 
 ## 소스에서 설치
 
-문서와 일치하는 예제를 실행하려면 해당 소스 커밋 또는 릴리스 태그를 체크아웃한 후 설치합니다.
+이 페이지는 커밋 `@REVISION@`에서 만들었습니다. 문서와 똑같은 코드를 실행하려면 이 커밋을 체크아웃해 설치합니다.
 
 ```bash
+git clone https://github.com/zae-park/zae-engine
+cd zae-engine
+git checkout @REVISION@
 python -m pip install .
 python -m pip check
 zae hello
 ```
 
-재현 가능한 개발 환경은 [저장소 CPU 테스트 절차](https://github.com/zae-park/zae-engine/blob/dev/docs/handoff/CURRENT.md)와 `requirements-cpu-py311.txt`를 참고합니다.
+재현 가능한 개발 환경은 [저장소 CPU 테스트 절차](https://github.com/zae-park/zae-engine/blob/@REVISION@/docs/handoff/CURRENT.md)와 `requirements-cpu-py311.txt`를 참고합니다.
 
 ## 선택 의존성
 

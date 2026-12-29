@@ -9,11 +9,21 @@
 <a href="api/modules/index.html">전체 모듈 보기</a>
 </div>
 
-```bash
-pip install zae-engine
-```
+````{only} dev
+@VERSION@은 개발 중인 버전으로, 아직 PyPI에 없습니다.
 
-PyPI 패키지와 문서 소스가 다를 수 있으므로 [설치 및 버전 선택](getting-started/install)을 확인하세요.
+```bash
+python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+```
+````
+
+````{only} stable
+```bash
+python -m pip install "zae-engine==@VERSION@"
+```
+````
+
+이 문서는 @VERSION@ 버전을 설명합니다. 위쪽 메뉴에서 설치한 버전을 선택하세요. 자세한 내용은 [설치 및 버전 선택](getting-started/install)에 있습니다.
 
 ## 학습 및 활용
 

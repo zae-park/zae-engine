@@ -14,6 +14,20 @@ callable APIs. Original-language docstrings are retained, and missing
 docstrings are explicitly identified. Optional backends are not imported by
 the site build. Installed-wheel checks validate import identity separately.
 
+## Versions
+
+Each package version has one documentation. The version in pyproject.toml is the only source for it. `build_docs.py` checks these rules.
+
+- After a release, the first change on dev raises the version in pyproject.toml. The dev documentation then shows the next version. A version is only released from main.
+- A page describes the behavior of its own version, in the present tense. Do not write "since 0.8.0" in the text.
+- Mark differences with `{versionadded}`, `{versionchanged}` or `{versionremoved}` and the full version, for example 0.9.0. State what differs, not the history.
+- Whatever users have to change or calculate again also belongs into `guide/migration.md`. The newest version comes first, and each minor version has a section.
+- Write `@VERSION@` for the version and `@REVISION@` for the commit of the page. Use `{only} dev` and `{only} stable` where a released and an unreleased version differ, such as the pip command.
+- Change English and Korean pages together.
+- To correct the documentation of a released version, merge the correction to main without a new version. It replaces the stable site and becomes the archive of that version in the menu. Older versions stay as they are.
+
+The menu on each page comes from `versions.js`. `publish_docs.py` lists the versions in `versions/versions.json`, and adds the script to all published pages, also to those of older versions. Their text does not change, which `--check-dev-changes` verifies before a dev push. A local build shows a plain label instead of the menu. `verify_browser.py` stages a site with two versions in `docs/build/site` and tests the menu there.
+
 ## Build and preview
 
 From the repository root, create a docs-only environment with Python 3.13 (isolated from the package runtime):
@@ -31,8 +45,7 @@ On Windows activate with `.docs-venv\Scripts\activate` (PowerShell:
 sites, a language chooser, and redirects for legacy top-level API URLs. Serve
 the output at any base path. The language switch keeps the equivalent page.
 A development build is labeled dev; a main branch build uses `--channel stable`.
-The package version is read from pyproject.toml; stable is the source channel,
-not a claim that the matching PyPI wheel has already been released.
+The version is read from pyproject.toml.
 
 The strict build checks Sphinx warnings, language parity, all local HTML
 links/assets and anchors, global navigation, selected API symbol signatures, and
@@ -63,12 +76,12 @@ Review branches and pull requests produce preview artifacts only. Verified dev
 pushes publish to the existing Pages branch under /dev/; stable root content
 is preserved. Only a main push updates the stable root and creates an immutable
 archive under /versions/<metadata-version>/<full-source-sha>/. The index lists
-actual archives (it does not manufacture historical snapshots). The build
+actual archives, starting with 0.7.6. The build
 manifest identifies the channel, exact source commit and whether the worktree
 was dirty. Dirty artifacts are not publishable.
 
 The staging script replaces only the selected channel, rejects stale
-provenance and preserves the other channel and existing archives. Run
+provenance and preserves the text of the other channel and existing archives. Run
 `python docs/test_publish_docs.py` for offline staging tests. The publication
 job checks the existing branch-root Pages configuration, never changes it,
 pushes without force and explicitly requests a Pages build because an
@@ -80,8 +93,7 @@ or reachability failure remains a failed publication job, not a false PASS.
 Legacy Sphinx module URLs redirect to the corresponding module index. Known
 class/function/method fragments redirect to the detailed API page, with a
 nearest-class fallback for undocumented or removed attribute fragments. Other
-historical fragments cannot be guaranteed. The archives identify source snapshots, not
-confirmed PyPI releases. Pre-existing historical sites are not backfilled.
+historical fragments cannot be guaranteed.
 
 For optional external API cross-references, enable
 `ZAE_DOCS_INTERSPHINX=1` during a network-enabled build. The default build uses

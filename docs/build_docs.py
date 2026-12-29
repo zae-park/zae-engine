@@ -7,6 +7,7 @@ import json
 import os
 import posixpath
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -189,6 +190,30 @@ def redirects(output: Path, inventory) -> None:
         )
 
 
+def check_versions(version: str) -> None:
+    """Keep the authored pages to the rules for versions in docs/README.md."""
+    def key(text):
+        return tuple(int(number) for number in text.split("."))
+
+    failures = []
+    for path in sorted(SOURCE.rglob("*.md")):
+        name = path.relative_to(SOURCE).as_posix()
+        text = path.read_text(encoding="utf-8")
+        for directive, since in re.findall(r"^`{3,}\{(version\w+|deprecated)\} *(\S*)", text, re.M):
+            if not re.fullmatch(r"\d+\.\d+\.\d+", since) or key(since) > key(version):
+                failures.append(f"{name}: {directive} {since!r} does not fit version {version}")
+        if name.endswith("guide/migration.md"):
+            sections = re.findall(r"^## .*?(\d+\.\d+)\.\d+[^\d\n]*$", text, re.M)
+            if not sections or sections[0] != ".".join(version.split(".")[:2]):
+                failures.append(f"{name}: the first section has to describe the upgrade to {version}")
+            continue
+        for number, line in enumerate(text.split("\n"), 1):
+            if not re.match(r"`{3,}\{(version\w+|deprecated)\}", line) and re.search(r"(?<![\d.])0\.\d+\.\d+(?![\d.]*\d)", line):
+                failures.append(f"{name}:{number}: write @VERSION@ or a versionadded/versionchanged note")
+    if failures:
+        raise SystemExit("\n".join(failures))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DOCS / "build" / "html")
@@ -198,6 +223,7 @@ def main() -> None:
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True))
     version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["poetry"]["version"]
+    check_versions(version)
     info = dict(version=version, revision=revision, channel=args.channel, dirty=dirty)
     target = args.output.resolve()
     # Refuse arbitrary existing output outside the documentation build directory.
@@ -221,7 +247,7 @@ def main() -> None:
             env = {**os.environ, "ZAE_DOCS_LANGUAGE": lang, "ZAE_DOCS_CHANNEL": args.channel, "ZAE_DOCS_REVISION": revision}
             subprocess.run(
                 [sys.executable, "-m", "sphinx", "-W", "--keep-going", "-b", "html",
-                 "-c", str(SOURCE), str(source), str(target / lang)],
+                 "-t", args.channel, "-c", str(SOURCE), str(source), str(target / lang)],
                 env=env,
                 check=True,
             )

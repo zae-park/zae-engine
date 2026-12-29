@@ -9,3 +9,7 @@ Use `DataLoader(..., collate_fn=collate)` to integrate with PyTorch, or call the
 The [component tutorial](../tutorials/components) demonstrates composing normalized inputs and scalar labels.
 
 Compare the label contracts in [signal classification](../tutorials/signal-classification), [segmentation](../tutorials/segmentation) and [reconstruction](../tutorials/reconstruction). The shape of the target follows the research task, not the name of the model.
+
+```{versionchanged} 0.9.0
+Corrected results of SignalScaler, SignalFilter and UnifiedChunker differ from older versions. See [upgrading](migration.md).
+```

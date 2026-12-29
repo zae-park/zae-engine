@@ -9,11 +9,21 @@ Reuse training, model building, data processing, losses and metrics while keepin
 <a href="api/modules/index.html">Browse all modules</a>
 </div>
 
-```bash
-pip install zae-engine
-```
+````{only} dev
+Version @VERSION@ is under development and not on PyPI yet.
 
-Check [installation and version selection](getting-started/install): the PyPI package and this documentation source may differ.
+```bash
+python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+```
+````
+
+````{only} stable
+```bash
+python -m pip install "zae-engine==@VERSION@"
+```
+````
+
+This documentation describes version @VERSION@. Select the version that you have installed in the menu at the top. See [installation and versions](getting-started/install).
 
 ## Learn and explore
 

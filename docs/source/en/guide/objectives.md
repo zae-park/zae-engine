@@ -8,3 +8,7 @@ Losses optimize model parameters; metrics describe prediction quality. A metric 
 - Signals and reconstruction: inspect [rms](../api/objectives/rms), [signal_to_noise](../api/objectives/signal_to_noise), and [mse](../api/objectives/mse), including their axes and units. `metrics.mse` returns a float, and `loss.mse` a tensor with a gradient.
 
 The functions are independent of Trainer. Avoid averaging already-averaged batch metrics when batch sizes differ. For evaluation across a dataset, accumulate the needed predictions/targets or counts before aggregating.
+
+```{versionchanged} 0.9.0
+Corrected results of `miou`, `f_beta`, `GIoU` and others differ from older versions. See [upgrading](migration.md) before you compare scores.
+```
