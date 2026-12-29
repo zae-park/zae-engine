@@ -23,4 +23,25 @@ ProgressChecker가 epoch, 배치, 업데이트를 따로 셉니다.
 
 super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. PrecisionMixerAddon은 같은 훅을 사용합니다. MultiGPUAddon은 이 훅을 기준으로 데이터를 나누고 프로세스를 조율합니다. 저장과 재개는 [Add-on 안내](addons.md)를 참고하세요.
 
+## 모델 컴파일
+
+[torch.compile](https://docs.pytorch.org/docs/stable/generated/torch.compile.html)로 모델을 컴파일한 다음 trainer에 전달합니다.
+
+```python
+model = torch.compile(model)
+optimizer = torch.optim.AdamW(model.parameters())
+trainer = MyTrainer(model, device, "train", optimizer)
+```
+
+`save_model`과 StateManagerAddon은 원래 모델의 이름으로 파일을 저장합니다. 컴파일 여부와 상관없이 파일을 불러올 수 있고, 컴파일 없이 시작한 학습을 컴파일해서 이어가거나 그 반대로도 할 수 있습니다.
+
+- 첫 배치는 더 오래 걸리며, 1분 이상 걸릴 수도 있습니다. CPU에서 기본 백엔드를 쓰려면 C++ 컴파일러가 필요합니다.
+- 반올림 때문에 결과가 조금 다를 수 있습니다. Dropout은 다른 난수를 쓸 수 있습니다.
+- 여러 GPU를 쓸 때는 `torch.compile(model)`을 사용하세요. `model.compile()`로 컴파일한 모델은 `run`이 시작한 프로세스에서 컴파일 없이 학습되며, MultiGPUAddon이 이를 경고합니다.
+- Trainer 없이 파일을 불러올 때는 `torch.compile`을 적용하기 전의 원래 모델에 불러오세요.
+
+```{versionadded} 0.10.0
+컴파일한 모델의 파일을 원래 모델에서 불러올 수 있습니다.
+```
+
 [CPU 첫 학습 예제](../getting-started/quickstart)에서 완전한 문제별 서브클래스를 확인할 수 있습니다.

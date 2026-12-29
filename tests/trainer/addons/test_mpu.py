@@ -200,6 +200,32 @@ def test_two_processes_equal_one_with_the_doubled_batch(tasks):
     assert len(torch.cat(two.inference(tasks.loader(23, 5)))) == 23
 
 
+def test_compiled_model_equals_the_original(tasks, tmp_path):
+    options = {"save_path": str(tmp_path), "checkpoint_every": 1}
+    original, compiled = tasks.make(norm=True), tasks.make(StateManagerAddon, norm=True, **options)
+    names = original.model.state_dict().keys()
+    compiled.model = model = torch.compile(compiled.model, backend="aot_eager")
+    for trainer in (original, compiled):
+        trainer.run(2, tasks.loader(), tasks.loader(23, 5))
+    close(tasks.outcome(compiled), tasks.outcome(original))
+    assert compiled.model is model
+    state = torch.load(tmp_path / "resume.ckpt", weights_only=True)["model"]
+    assert state.keys() == torch.load(tmp_path / "model.ckpt", weights_only=True).keys() == names
+    # Continue without compilation.
+    resumed = tasks.make(StateManagerAddon, norm=True, seed=5, **options)
+    resumed.load_checkpoint()
+    for trainer in (original, resumed):
+        trainer.run(1, tasks.loader(), tasks.loader(23, 5))
+    close(tasks.outcome(resumed), tasks.outcome(original))
+
+
+def test_lost_compilation_is_reported(tasks):
+    trainer = tasks.make()
+    trainer.model.compile(backend="aot_eager")
+    with pytest.warns(UserWarning, match="without compilation"):
+        trainer.run(1, tasks.loader())
+
+
 def test_test_mode_and_batch_norm(tasks):
     trainer = tasks.make(norm=True)
     trainer.run(1, tasks.loader(shuffle=True), tasks.loader(23, 5))

@@ -13,7 +13,10 @@ from .._lifecycle import AddOnSpec
 from .._checkpoint import (
     CheckpointError,
     atomic_path,
+    load_model_state,
+    model_state,
     read_checkpoint,
+    plain_names,
     rng_state,
     set_rng_state,
     snapshot,
@@ -80,6 +83,8 @@ class StateManagerAddon(AddOnBase):
     detected during training based on loss.
 
     Each file is replaced only after it was written completely. A failed write keeps the previous file.
+
+    Files use the names of the model without torch.compile. They fit the model whether it is compiled or not.
 
     Resuming continues after the last saved epoch. Results match an uninterrupted run if the model, data and
     operations are deterministic. States of a DataLoader's own generator, persistent workers and loss histories
@@ -179,7 +184,7 @@ class StateManagerAddon(AddOnBase):
                 rng = snapshot(rng_state(self._rng_devices()), "rng")
                 others = self._other_rng if self._distributed is None else self._distributed.all_gather(rng)[1:]
                 return {
-                    "model": snapshot(self._unwrapped_model().state_dict(), "model"),
+                    "model": snapshot(model_state(self._unwrapped_model()), "model"),
                     "optimizer": None if self.optimizer is None else snapshot(self.optimizer.state_dict(), "optimizer"),
                     "scheduler": None if self.scheduler is None else snapshot(self.scheduler.state_dict(), "scheduler"),
                     "scaler": None if scaler is None else snapshot(scaler.state_dict(), "scaler"),
@@ -290,12 +295,12 @@ class StateManagerAddon(AddOnBase):
                 ]
                 if (state["scaler"] is None) != (self._amp_scaler() is None):
                     problems.append("only one of the file and the trainer uses a gradient scaler")
-                model = self._unwrapped_model().state_dict()
-                missing, unexpected = model.keys() - state["model"].keys(), state["model"].keys() - model.keys()
+                model, saved_model = model_state(self._unwrapped_model()), plain_names(state["model"])
+                missing, unexpected = model.keys() - saved_model.keys(), saved_model.keys() - model.keys()
                 if missing or unexpected:
                     problems.append(f"model keys differ, missing {sorted(missing)}, unexpected {sorted(unexpected)}")
-                for key in sorted(model.keys() & state["model"].keys()):
-                    ours, theirs = model[key], state["model"][key]
+                for key in sorted(model.keys() & saved_model.keys()):
+                    ours, theirs = model[key], saved_model[key]
                     if isinstance(ours, torch.Tensor) and (ours.shape, ours.dtype) != (
                         getattr(theirs, "shape", None),
                         getattr(theirs, "dtype", None),
@@ -309,7 +314,7 @@ class StateManagerAddon(AddOnBase):
                     raise CheckpointError("The checkpoint does not fit this trainer:\n- " + "\n- ".join(problems))
 
             def _restore_checkpoint(self, state: dict, strict: bool) -> None:
-                self._unwrapped_model().load_state_dict(state["model"])
+                load_model_state(self._unwrapped_model(), state["model"])
                 if self.optimizer is not None:
                     self.optimizer.load_state_dict(state["optimizer"])
                 if self.scheduler is not None:
@@ -330,12 +335,12 @@ class StateManagerAddon(AddOnBase):
                     return
                 if self.save_format == "safetensor":
                     with atomic_path(filename) as temporary:
-                        safetensors.torch.save_file(self._own_model().state_dict(), temporary)
+                        safetensors.torch.save_file(model_state(self._own_model()), temporary)
                 elif hasattr(filename, "write"):
-                    torch.save(self._own_model().state_dict(), filename)
+                    torch.save(model_state(self._own_model()), filename)
                 else:
                     with atomic_path(filename) as temporary:
-                        torch.save(self._own_model().state_dict(), temporary)
+                        torch.save(model_state(self._own_model()), temporary)
 
             def save_optimizer(self) -> None:
                 if self.optimizer is not None and self._writes_files():
@@ -394,19 +399,19 @@ class StateManagerAddon(AddOnBase):
 
                 # Read all present files before mutating model/optimizer/scheduler
                 # state. load_checkpoint also rolls back a failed restore.
-                model_state = optimizer_state = scheduler_state = None
+                weights = optimizer_state = scheduler_state = None
                 if self.save_format == "ckpt" and os.path.exists(model_file):
-                    model_state = torch.load(model_file, map_location="cpu", weights_only=True)
+                    weights = torch.load(model_file, map_location="cpu", weights_only=True)
                 elif self.save_format == "safetensor" and os.path.exists(model_file):
-                    model_state = safetensors.torch.load_file(model_file, device="cpu")
+                    weights = safetensors.torch.load_file(model_file, device="cpu")
 
                 if self.optimizer is not None and os.path.exists(optimizer_file):
                     optimizer_state = read_auxiliary(optimizer_file)
                 if self.scheduler is not None and os.path.exists(scheduler_file):
                     scheduler_state = read_auxiliary(scheduler_file)
 
-                if model_state is not None:
-                    self._own_model().load_state_dict(model_state)
+                if weights is not None:
+                    load_model_state(self._own_model(), weights)
                 if optimizer_state is not None:
                     self.optimizer.load_state_dict(optimizer_state)
                 if scheduler_state is not None:

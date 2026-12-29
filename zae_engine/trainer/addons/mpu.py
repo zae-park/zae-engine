@@ -1,6 +1,7 @@
 import atexit
 import os
 import time
+import warnings
 from datetime import timedelta
 from typing import Any, Dict, Optional, Type
 
@@ -75,6 +76,8 @@ class MultiGPUAddon(AddOnBase):
     - If training fails in processes started by run, this trainer keeps its state from before the run.
     - On Windows, gradients of CUDA models are averaged in CPU memory, because PyTorch crashes otherwise. This is
       slower, and find_unused_parameters, static_graph and SyncBatchNorm are rejected there.
+    - A model from torch.compile works. One compiled in place with model.compile() only stays compiled with
+      torchrun, because PyTorch does not send the result to processes started by run.
     - A single device runs in this process.
 
     Examples
@@ -174,6 +177,11 @@ class MultiGPUAddon(AddOnBase):
             def _run_spawned(self, n_epoch, loader, valid_loader, **kwargs) -> None:
                 if self._run_state is not None:
                     raise RuntimeError("Trainer.run cannot be nested with MultiGPUAddon.")
+                if any(module._compiled_call_impl is not None for module in self.model.modules()):
+                    warnings.warn(
+                        "The model trains without compilation, because PyTorch does not send the result of "
+                        "model.compile() to other processes. Use torch.compile(model), or start the script with torchrun."
+                    )
                 kept = ("_run_state", "_stop_reason", "loader", "valid_loader")
                 state = {k: v for k, v in self.__dict__.items() if k not in kept}
                 payload = {

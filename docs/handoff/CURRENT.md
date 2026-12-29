@@ -1,3 +1,16 @@
+# torch.compile (2026-12-29)
+
+Branch: feat/torch-compile-0.10.0, started from fix/release-0.9.0-record (dev `7f99f889` plus the release record). The version is 0.10.0 now, as the version rules ask after a release.
+
+- Files of save_model and StateManagerAddon have the names of the model without torch.compile. Loading accepts files with and without `_orig_mod.`, also of version 0.9.0, for compiled and original models. This includes models of which only some layers are compiled.
+- Changed behavior: a file of a compiled model no longer loads directly into the compiled model without Trainer. The upgrade page says so. weight_buffer keeps the names of the live model.
+- MultiGPUAddon warns if the model was compiled in place, because pickling drops that in PyTorch 2.13 and 2.16.
+- Not checked: CUDA, and the default backend on Windows, which needs a C++ compiler.
+
+Next: scaled dot product attention.
+
+---
+
 # Release 0.9.0 (2026-12-29)
 
 Released from `7f99f889`, a fast-forward of main to dev: PyPI, tag v0.9.0 and the stable documentation. The user approved that the push bypassed the rule of main that asks for a reviewed pull request.

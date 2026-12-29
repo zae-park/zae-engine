@@ -14,6 +14,7 @@ from torch.utils import data as td
 
 from ..schedulers import core
 from ._checkpoint import FORMAT as CHECKPOINT_FORMAT
+from ._checkpoint import load_model_state, model_state
 from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
 from ._merger import AddOnMerger
 
@@ -858,7 +859,7 @@ class Trainer(ABC):
 
     def save_model(self, filename: str) -> None:
         """
-        Save the model's state dictionary to a file.
+        Save the model's state dictionary to a file. The names are those of the model without torch.compile.
 
         Parameters
         ----------
@@ -866,7 +867,7 @@ class Trainer(ABC):
             The name of the file to save the model's state dictionary.
         """
         if hasattr(filename, "write") or self._writes_files():
-            torch.save(self._own_model().state_dict(), filename)
+            torch.save(model_state(self._own_model()), filename)
 
     def apply_weights(self, filename: str = None, strict: bool = True) -> None:
         """
@@ -891,7 +892,7 @@ class Trainer(ABC):
                     weights = weights["model"]
             else:
                 weights = self.weight_buffer["weight"][-1]
-            self._own_model().load_state_dict(weights, strict=strict)
+            load_model_state(self._own_model(), weights, strict=strict)
         except FileNotFoundError as e:
             print(f"Cannot find file {filename}", e)
         except IndexError as e:

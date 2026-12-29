@@ -48,7 +48,7 @@ Gate: representative model construction, forward and customization tests; no imp
 
 ### PyTorch 2 features
 The package already requires PyTorch 2 (>=2.13,<3). These features of PyTorch 2 have no official support yet.
-- [ ] torch.compile: Trainer runs a compiled model on CPU (tried with the aot_eager backend), but a checkpoint of `torch.compile(model)` has keys that start with `_orig_mod.`. Save the original keys, add tests with add-ons and with the default backend, and document the use.
+- [x] torch.compile: files use the names of the original model, and training resumes with or without compilation. Tested on CPU with add-ons, two processes and the default backend. Not tested on CUDA.
 - [ ] Scaled dot product attention, and flash attention where the device has it, in the transformer models.
 - [ ] Evaluate FSDP2 as an add-on for models that do not fit on one GPU.
 Gate: same results as without the feature within a documented tolerance, and checkpoints that load both ways.

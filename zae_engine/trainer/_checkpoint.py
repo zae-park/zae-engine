@@ -55,6 +55,36 @@ def snapshot(value: Any, path: str = "state") -> Any:
     raise TypeError(f"{path} contains {type(value).__qualname__}. Use tensors, numbers, strings, lists and dicts.")
 
 
+def _plain_name(name):
+    """Name without the part that torch.compile inserts for each module it wraps."""
+    return ".".join(part for part in name.split(".") if part != "_orig_mod") if isinstance(name, str) else name
+
+
+def _rename(state: Dict[str, Any], rename) -> Dict[str, Any]:
+    renamed = OrderedDict((rename(key), value) for key, value in state.items())
+    if hasattr(state, "_metadata"):  # module versions in nn.Module.state_dict()
+        renamed._metadata = OrderedDict((rename(key), value) for key, value in state._metadata.items())
+    return renamed
+
+
+def plain_names(state: Dict[str, Any]) -> Dict[str, Any]:
+    """The same state with the names that the model has without torch.compile."""
+    return _rename(state, _plain_name) if any(_plain_name(key) != key for key in state) else state
+
+
+def model_state(model: torch.nn.Module) -> Dict[str, Any]:
+    return plain_names(model.state_dict())
+
+
+def load_model_state(model: torch.nn.Module, state: Dict[str, Any], strict: bool = True) -> None:
+    """Load a state into a model, whether or not torch.compile wraps the model or wrapped the saved one."""
+    own = model.state_dict()
+    if any(_plain_name(key) != key for key in (*own, *state)):
+        names = {_plain_name(key): key for key in (*getattr(own, "_metadata", ()), *own)}
+        state = _rename(state, lambda key: names.get(_plain_name(key), key))
+    model.load_state_dict(state, strict=strict)
+
+
 def rng_state(devices: Sequence[torch.device]) -> Dict[str, Any]:
     """Collect the global random states of Python, NumPy and Torch, and those of the given CUDA devices."""
     numpy_state = np.random.get_state()
