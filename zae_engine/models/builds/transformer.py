@@ -1,15 +1,51 @@
 import inspect
+import threading
 import warnings
+from contextlib import nullcontext
 from functools import partial
 from typing import Type, Sequence, Union
 
 import torch
 import torch.nn as nn
 
-# TODO: implement Scaled-Dot Product Attention (SDPA).
-# ref: https://magentino.tistory.com/176
-# ref: https://tutorials.pytorch.kr/intermediate/scaled_dot_product_attention_tutorial.html
-# from transformers.modeling_attn_mask_utils import _prepare_4d_attention_mask_for_sdpa
+
+class _ScaledDotProduct:
+    """
+    Make the layers of PyTorch use scaled_dot_product_attention for inference with a mask.
+
+    Their own inference path is slower with a mask, never uses flash or memory-efficient attention for it, and returns
+    NaN for samples that are padding only. PyTorch has one switch for the whole process, so uses are counted, and the
+    last one to end restores the setting.
+    """
+
+    def __init__(self):
+        self._lock, self._users, self._previous = threading.Lock(), 0, True
+
+    def __enter__(self):
+        with self._lock:
+            if self._users == 0:
+                self._previous = torch.backends.mha.get_fastpath_enabled()
+                torch.backends.mha.set_fastpath_enabled(False)
+            self._users += 1
+
+    def __exit__(self, *_):
+        with self._lock:
+            self._users -= 1
+            if self._users == 0:
+                torch.backends.mha.set_fastpath_enabled(self._previous)
+
+
+_scaled_dot_product = _ScaledDotProduct()
+
+
+def _causal_mask(length: int, mask: torch.Tensor, padding: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+    """The mask that hides later positions, combined with ``mask`` and of the same kind as the other masks."""
+    causal = torch.ones(length, length, dtype=torch.bool, device=x.device).triu(1)
+    if mask is None:
+        if padding is None or padding.dtype == torch.bool:
+            return causal
+        mask = torch.zeros(length, length, dtype=padding.dtype, device=x.device)
+    return mask | causal if mask.dtype == torch.bool else mask.masked_fill(causal, float("-inf"))
 
 
 class TransformerBase(nn.Module):
@@ -64,6 +100,8 @@ class TransformerBase(nn.Module):
         src_key_padding_mask=None,
         tgt_key_padding_mask=None,
         memory_mask=None,
+        src_is_causal=False,
+        tgt_is_causal=False,
     ):
         """
         Forward pass through the Transformer model.
@@ -84,6 +122,10 @@ class TransformerBase(nn.Module):
             Mask for padding tokens in the target sequence.
         memory_mask : torch.Tensor, optional
             Mask for the attention of the target to the encoder output. Shape: (tgt_len, src_len).
+        src_is_causal : bool, optional
+            Passed to the encoder as ``is_causal`` if True. Default is False.
+        tgt_is_causal : bool, optional
+            Passed to the decoder as ``tgt_is_causal`` if True. Default is False.
 
         Returns
         -------
@@ -93,7 +135,9 @@ class TransformerBase(nn.Module):
         # Apply embeddings to source and target sequences
         encoded = self.encoder_embedding(src)
         if not isinstance(self.encoder, nn.Identity):
-            encoded = self.encoder(encoded, src_mask=src_mask, src_key_padding_mask=src_key_padding_mask)
+            # Other encoders and decoders may not have these arguments.
+            causal = {"is_causal": True} if src_is_causal else {}
+            encoded = self.encoder(encoded, src_mask=src_mask, src_key_padding_mask=src_key_padding_mask, **causal)
 
         # If a decoder exists, apply decoder embedding and pass through the decoder
         if self.decoder is not None and tgt is not None:
@@ -101,6 +145,7 @@ class TransformerBase(nn.Module):
                 tgt_embed = self.decoder_embedding(tgt)
             else:
                 tgt_embed = self.encoder_embedding(tgt)
+            causal = {"tgt_is_causal": True} if tgt_is_causal else {}
             out = self.decoder(
                 tgt_embed,
                 encoded,
@@ -108,6 +153,7 @@ class TransformerBase(nn.Module):
                 memory_mask=memory_mask,
                 tgt_key_padding_mask=tgt_key_padding_mask,
                 memory_key_padding_mask=src_key_padding_mask,
+                **causal,
             )
             return out
         else:
@@ -325,11 +371,32 @@ class CoderBase(nn.Module):
             )
 
     @staticmethod
-    def _is_sequence_first(layer: nn.Module) -> bool:
+    def _is_torch_layer(layer: nn.Module) -> bool:
+        """Whether a layer uses a forward method of PyTorch."""
+        return type(layer).forward in (nn.TransformerEncoderLayer.forward, nn.TransformerDecoderLayer.forward)
+
+    @classmethod
+    def _is_sequence_first(cls, layer: nn.Module) -> bool:
         """Whether a layer uses a forward method of PyTorch with the sequence first. Others may transpose the input."""
-        methods = (nn.TransformerEncoderLayer.forward, nn.TransformerDecoderLayer.forward)
-        attention = getattr(layer, "self_attn", None)
-        return type(layer).forward in methods and not getattr(attention, "batch_first", True)
+        return cls._is_torch_layer(layer) and not getattr(getattr(layer, "self_attn", None), "batch_first", True)
+
+    def _run(self, x, *args, causal: str = None, mask_name: str, padding_name: str, **masks):
+        """Apply the layers. ``causal`` is the name of the argument for the hint that the mask is causal, if it is."""
+        hint = {}
+        if causal is not None and len(self.layers):
+            length = x.size(0) if self._is_sequence_first(self.layers[0]) else x.size(-2)
+            # With this hint alone, PyTorch needs no mask and can use flash attention.
+            hint = {causal: True} if masks[mask_name] is None else hint
+            masks[mask_name] = _causal_mask(length, masks[mask_name], masks[padding_name], x)
+
+        masked = masks[mask_name] is not None or masks[padding_name] is not None
+        for layer in self.layers:
+            known = self._is_torch_layer(layer)
+            # The compiler never uses the inference path of PyTorch, and cannot follow the switch.
+            switch = known and masked and not layer.training and not torch.compiler.is_compiling()
+            with _scaled_dot_product if switch else nullcontext():
+                x = layer(x, *args, **masks, **(hint if known else {}))
+        return x
 
     def _get_norm_layer(self, norm_type):
         """
@@ -389,7 +456,7 @@ class EncoderBase(CoderBase):
             d_model, num_layers, layer_factory, dim_feedforward, dropout, num_heads, **factory_kwargs
         )
 
-    def forward(self, src, src_mask=None, src_key_padding_mask=None):
+    def forward(self, src, src_mask=None, src_key_padding_mask=None, is_causal=False):
         """
         Forward pass through the encoder.
 
@@ -401,6 +468,9 @@ class EncoderBase(CoderBase):
             A mask tensor to prevent attention to certain positions in the source sequence.
         src_key_padding_mask : torch.Tensor, optional
             A mask tensor to prevent attention to padding tokens in the source sequence.
+        is_causal : bool, optional
+            If True, no position sees later ones, in addition to the given masks. Without other masks, PyTorch can
+            then use flash attention. Default is False.
 
         Returns
         -------
@@ -409,10 +479,14 @@ class EncoderBase(CoderBase):
         """
 
         # Pass the source sequence through each encoder layer
-        for layer in self.layers:
-            src = layer(src, src_mask=src_mask, src_key_padding_mask=src_key_padding_mask)
-
-        return src
+        return self._run(
+            src,
+            causal="is_causal" if is_causal else None,
+            mask_name="src_mask",
+            padding_name="src_key_padding_mask",
+            src_mask=src_mask,
+            src_key_padding_mask=src_key_padding_mask,
+        )
 
 
 class DecoderBase(CoderBase):
@@ -463,6 +537,7 @@ class DecoderBase(CoderBase):
         memory_mask=None,
         tgt_key_padding_mask=None,
         memory_key_padding_mask=None,
+        tgt_is_causal=False,
     ):
         """
         Forward pass through the decoder.
@@ -481,6 +556,9 @@ class DecoderBase(CoderBase):
             A mask tensor to prevent attention to padding tokens in the target sequence.
         memory_key_padding_mask : torch.Tensor, optional
             A mask tensor to prevent attention to padding tokens in the memory sequence.
+        tgt_is_causal : bool, optional
+            If True, no position of the target sees later ones, in addition to the given masks. Without other masks
+            of the target, PyTorch can then use flash attention. Default is False.
 
         Returns
         -------
@@ -489,14 +567,14 @@ class DecoderBase(CoderBase):
         """
 
         # Pass the target sequence through each decoder layer
-        for layer in self.layers:
-            tgt = layer(
-                tgt,
-                memory,
-                tgt_mask=tgt_mask,
-                memory_mask=memory_mask,
-                tgt_key_padding_mask=tgt_key_padding_mask,
-                memory_key_padding_mask=memory_key_padding_mask,
-            )
-
-        return tgt
+        return self._run(
+            tgt,
+            memory,
+            causal="tgt_is_causal" if tgt_is_causal else None,
+            mask_name="tgt_mask",
+            padding_name="tgt_key_padding_mask",
+            tgt_mask=tgt_mask,
+            memory_mask=memory_mask,
+            tgt_key_padding_mask=tgt_key_padding_mask,
+            memory_key_padding_mask=memory_key_padding_mask,
+        )

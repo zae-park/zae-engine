@@ -26,6 +26,7 @@
 - 인코더와 디코더 레이어는 `layer_factory(d_model=..., nhead=..., dim_feedforward=..., dropout=...)`에 추가 인자를 더해 호출합니다.
 - `src_key_padding_mask`는 패딩 위치가 True입니다. Hugging Face 토크나이저의 `attention_mask`와 반대입니다.
 - TransformerBase의 임베딩은 직접 만든 모듈입니다. 위치 정보도 그 안에 포함해야 합니다.
+- 언어 모델처럼 뒤쪽 위치를 가려야 하는 모델은 마스크를 직접 만들지 말고 EncoderBase에 `is_causal=True`, DecoderBase에 `tgt_is_causal=True`, TransformerBase에 `src_is_causal`이나 `tgt_is_causal`을 전달하세요. 다른 마스크가 없으면 이를 지원하는 GPU에서 PyTorch가 flash attention을 사용할 수 있습니다. 다른 마스크를 함께 전달하면 둘 다 적용됩니다.
 
 ## 다른 구현과 비교 확인
 

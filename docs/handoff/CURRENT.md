@@ -1,3 +1,16 @@
+# Scaled dot product attention (2026-12-29)
+
+Branch: feat/sdpa-0.10.0, on top of fix/security-dependencies-0.10.0. Code: zae_engine/models/builds/transformer.py.
+
+- The layers of PyTorch already used scaled_dot_product_attention in training. In inference they use a path of their own, which is slower with a mask and gives NaN for samples of padding only. EncoderBase and DecoderBase now avoid it if there is a mask. Without a mask nothing changed.
+- New options that hide later positions: is_causal, tgt_is_causal, src_is_causal. Without other masks PyTorch gets no mask tensor, which flash attention requires.
+- Inference on 4 CPU threads, one layer, width 256, length 512, batch 4: 53 to 23 ms with a mask. Two layers of BERT size: 369 to 300 ms at length 512, within -15 to +6 % at lengths 16 to 128. Very short inputs of small models are slower, 0.3 to 0.5 ms per layer at length 8.
+- Tests: tests/models/builds/test_scaled_dot_product.py. Its CUDA test runs only with a GPU, so speed and flash attention on CUDA are not checked.
+
+Next: evaluate FSDP2.
+
+---
+
 # Dependencies (2026-12-29)
 
 Branch: fix/security-dependencies-0.10.0, started from dev `435aeef1`. It covers the open Dependabot pull requests 186 to 193, which close by themselves once dev has the changes, or can be closed.

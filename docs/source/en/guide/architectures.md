@@ -26,6 +26,7 @@ Input shapes:
 - Encoder and decoder layers are called as `layer_factory(d_model=..., nhead=..., dim_feedforward=..., dropout=...)`, with your additional arguments.
 - `src_key_padding_mask` is True for padding. This is the opposite of `attention_mask` of Hugging Face tokenizers.
 - Embeddings of TransformerBase are your own modules. They have to contain position information.
+- For a language model or another causal model, pass `is_causal=True` to EncoderBase, `tgt_is_causal=True` to DecoderBase, or `src_is_causal` and `tgt_is_causal` to TransformerBase instead of building a mask. Without other masks, PyTorch can then use flash attention on GPUs that support it. A given mask still applies in addition.
 
 ## Checked against other implementations
 
