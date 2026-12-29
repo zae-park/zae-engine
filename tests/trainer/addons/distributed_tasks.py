@@ -181,6 +181,11 @@ class Blocks(torch.nn.Module):
         return self.last(self.dropout(x))
 
 
+class Momentum(torch.optim.SGD):
+    def __init__(self, parameters, lr):
+        super().__init__(parameters, lr=lr, momentum=0.9)
+
+
 class Uneven(torch.optim.Optimizer):
     """One state in the shape of the parameter, one value per parameter, a plain number and an empty entry."""
 
@@ -311,6 +316,7 @@ def reduced(rank, path):
         gradients.append(model.module.weight.grad)
     assert torch.equal(*gradients) and gradients[0].tolist() == [[3.0] * 3]
     dist.destroy_process_group()
+    os._exit(0)  # without the end of the interpreter, which a thread of Gloo can abort
 
 
 class Announce(LifecycleAddon):

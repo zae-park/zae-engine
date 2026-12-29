@@ -8,6 +8,7 @@ Branch: feat/fsdp2-0.10.0, started from dev `99388961`, which has the merged dep
 - Checked with two CPU processes: ResNet18, unet_brain and an encoder-decoder with a shared weight gave the same weights as DDP after three updates. Also training against one process, resuming in both directions, shared and frozen parameters, three optimizers, bf16, torchrun, PyTorch 2.16.
 - Not checked: CUDA. tests/trainer/addons/test_fsdp.py::test_cuda runs on two GPUs, and the Kaggle workflow selects it. Memory use and speed on GPUs are not measured.
 - Limits: NCCL only for CUDA, no compilation, only forward of the model may be called, whole state in CPU memory of every process.
+- Fixed as well: the DDP check of zae doctor --distributed sometimes reported a failure (about 1 of 60 runs, and once in the CI of dev), because a thread of Gloo aborted the process while Python ended. The check now leaves without that phase. 168 repetitions passed.
 
 Next: Phase 3, model artifact and ONNX export.
 

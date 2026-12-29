@@ -50,6 +50,10 @@ def _process(rank: int, name: str, backend: str, devices: Sequence[str], path: s
     dist.init_process_group(backend, store=store, rank=rank, world_size=len(devices), timeout=timedelta(seconds=30))
     TORCH_CHECKS[name](device)
     dist.destroy_process_group()
+    # The check passed. A thread of Gloo may still release tensors, and would abort the end of the interpreter.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
 
 
 class Task(Trainer):

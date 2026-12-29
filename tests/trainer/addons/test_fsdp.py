@@ -69,7 +69,7 @@ def test_same_results_as_one_process_and_ddp(tasks, tmp_path):
 
 @pytest.mark.parametrize("optimizer", ["AdamW", "Uneven", "SGD"])
 def test_shared_and_frozen_parameters_and_optimizers(tasks, optimizer):
-    cls = {"AdamW": None, "Uneven": tasks.Uneven, "SGD": Momentum}[optimizer]
+    cls = {"AdamW": None, "Uneven": tasks.Uneven, "SGD": tasks.Momentum}[optimizer]
     ddp, fsdp = (tasks.make(blocks=True, strategy=s, optimizer=cls) for s in ("ddp", "fsdp"))
     for _ in range(2):
         for trainer in (ddp, fsdp):
@@ -80,11 +80,6 @@ def test_shared_and_frozen_parameters_and_optimizers(tasks, optimizer):
         for a, b in zip(ddp.optimizer.state[p].values(), fsdp.optimizer.state[q].values()):
             assert type(a) is type(b) and (torch.allclose(a, b, atol=1e-5) if isinstance(a, torch.Tensor) else a == b)
     assert fsdp.model.blocks[0][0].weight is fsdp.model.blocks[2][0].weight
-
-
-class Momentum(torch.optim.SGD):
-    def __init__(self, parameters, lr):
-        super().__init__(parameters, lr=lr, momentum=0.9)
 
 
 def test_checkpoints_load_with_either_strategy(tasks, tmp_path):
