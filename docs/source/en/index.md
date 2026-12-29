@@ -1,8 +1,8 @@
 # zae-engine
 
 <div class="zae-hero"><div>
-<p class="zae-tagline">PyTorch research tools for trying out new blocks</p>
-<p>Use a published architecture as it is, or replace its blocks. Write the training step, and Trainer runs the loop, validation and logging.</p>
+<p class="zae-tagline">A training framework for PyTorch research</p>
+<p>Write the training step, and Trainer runs the loop, validation and logging. Add mixed precision and several GPUs with add-ons, and use the included models and blocks from papers.</p>
 <p class="zae-home-actions"><a class="zae-primary" href="getting-started/quickstart.html">Run your first experiment</a> <a href="tutorials/index.html">See the tutorials</a></p>
 </div><img class="only-light" src="_static/home.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."><img class="only-dark" src="_static/home-dark.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."></div>
 
@@ -21,7 +21,7 @@ python -m pip install "zae-engine==@VERSION@"
 ```
 ````
 
-This documentation is for version @VERSION@. If you have another version, change it in the menu at the top. See [installation and versions](getting-started/install).
+This documentation is for version @VERSION@. If you have another version, change it in the menu at the top. See [installation and versions](getting-started/install). You need Python 3.11 or 3.12 and PyTorch 2.13 or later.
 :::::
 
 ## This is all the training code you need

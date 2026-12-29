@@ -1,8 +1,8 @@
 # zae-engine
 
 <div class="zae-hero"><div>
-<p class="zae-tagline">블록을 쉽게 바꾸는 PyTorch 연구 도구</p>
-<p>논문에 나온 모델을 그대로 쓰거나 원하는 블록으로 바꿔 보세요. 학습 스텝만 작성하면 반복 학습과 검증, 로깅은 Trainer가 처리합니다.</p>
+<p class="zae-tagline">PyTorch 연구를 위한 학습 프레임워크</p>
+<p>학습 스텝만 작성하면 반복 학습과 검증, 로깅은 Trainer가 처리합니다. 혼합 정밀도와 다중 GPU는 Add-on으로 더하고, 논문에 나온 모델과 블록도 바로 가져다 쓸 수 있습니다.</p>
 <p class="zae-home-actions"><a class="zae-primary" href="getting-started/quickstart.html">첫 실험 시작하기</a> <a href="tutorials/index.html">튜토리얼 보기</a></p>
 </div><img class="only-light" src="_static/home.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."><img class="only-dark" src="_static/home-dark.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."></div>
 
@@ -21,7 +21,7 @@ python -m pip install "zae-engine==@VERSION@"
 ```
 ````
 
-이 문서는 @VERSION@ 버전 기준입니다. 다른 버전을 설치했다면 위쪽 메뉴에서 바꾸세요. 자세한 내용은 [설치 및 버전 선택](getting-started/install)을 참고하세요.
+이 문서는 @VERSION@ 버전 기준입니다. 다른 버전을 설치했다면 위쪽 메뉴에서 바꾸세요. 자세한 내용은 [설치 및 버전 선택](getting-started/install)을 참고하세요. Python 3.11 또는 3.12와 PyTorch 2.13 이상이 필요합니다.
 :::::
 
 ## 학습 코드는 이만큼이면 됩니다

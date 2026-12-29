@@ -46,6 +46,13 @@ Started on 2026-12-27 at the user's request, before the Phase 1 exit.
 - [x] Options that follow papers: last activation of AutoEncoder, placement and reduction of SE and CBAM, u2net. Merged to dev and independently reviewed on 2026-12-28. The review fixes were merged on the same day.
 Gate: representative model construction, forward and customization tests; no implied semantic equivalence across dimensions.
 
+### PyTorch 2 features
+The package already requires PyTorch 2 (>=2.13,<3). These features of PyTorch 2 have no official support yet.
+- [ ] torch.compile: Trainer runs a compiled model on CPU (tried with the aot_eager backend), but a checkpoint of `torch.compile(model)` has keys that start with `_orig_mod.`. Save the original keys, add tests with add-ons and with the default backend, and document the use.
+- [ ] Scaled dot product attention, and flash attention where the device has it, in the transformer models.
+- [ ] Evaluate FSDP2 as an add-on for models that do not fit on one GPU.
+Gate: same results as without the feature within a documented tolerance, and checkpoints that load both ways.
+
 ## Phase 3 — Deployment bridge
 - [ ] Model artifact and input/output/preprocessing contract.
 - [ ] ONNX export and runtime parity for ResNet, UNet and 1D CNN.
