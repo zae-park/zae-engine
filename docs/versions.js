@@ -40,7 +40,7 @@
       select.setAttribute("aria-label", korean ? "문서 버전" : "Documentation version");
       select.title = label.title;
       // Older versions have no style for it.
-      select.style.cssText = "font:inherit;font-size:.8rem;max-width:min(9.5rem,27vw);padding:.2rem .3rem;border-radius:.3rem;" +
+      select.style.cssText = "font:inherit;font-size:.8rem;max-width:clamp(4.3rem,calc(100vw - 18rem),9.5rem);padding:.2rem .3rem;border-radius:.3rem;" +
         "color:var(--pst-color-text-base);background:var(--pst-color-surface);border:1px solid var(--pst-color-border)";
       versions.forEach((entry, i) => select.add(new Option(`${entry.version} (${names[entry.channel]})`, i)));
       select.selectedIndex = current;
