@@ -1,0 +1,31 @@
+zae_engine.examples
+======================================
+
+.. py:module:: zae_engine.examples
+
+Package
+
+Legacy research examples; these are not the validated tutorials.
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   classification1D </api/modules/zae_engine/examples/classification1D/index>
+   ddpm_mnist </api/modules/zae_engine/examples/ddpm_mnist/index>
+   segmentation1D </api/modules/zae_engine/examples/segmentation1D/index>
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.examples.classification_1dim"><a href="../../../symbols/zae_engine.examples.classification1D.core.html#zae_engine.examples.classification1D.core"><code>classification_1dim</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.examples.classification1D</small>
+   </li>
+   <li id="zae_engine.examples.segmentation_1dim"><a href="../../../symbols/zae_engine.examples.segmentation1D.core.html#zae_engine.examples.segmentation1D.core"><code>segmentation_1dim</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.examples.segmentation1D</small>
+   </li>
+   </ul>
+

@@ -1,0 +1,7 @@
+generators
+====================
+
+Source import path: ``from zae_engine.trainer._distributed import generators``
+
+.. autoapifunction:: zae_engine.trainer._distributed.generators
+

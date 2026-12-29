@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>NestedUNet &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>NestedUNet &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,9 +40,10 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/models/NestedUNet';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../_static/zaevicon.ico"/>
@@ -53,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -509,6 +512,9 @@
 <li class="toctree-l2"><a class="reference internal" href="resnet101.html">resnet101</a></li>
 <li class="toctree-l2"><a class="reference internal" href="resnet152.html">resnet152</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="u2net.html">u2net</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seresnet50.html">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cbamresnet50.html">cbamresnet50</a></li>
 <li class="toctree-l2"><a class="reference internal" href="bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
@@ -516,6 +522,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
@@ -626,20 +633,31 @@
 <p>Defined in <code class="docutils literal notranslate"><span class="pre">zae_engine.models.builds.nested_autoencoder</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.models.NestedUNet">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.models.</span></span><span class="sig-name descname"><span class="pre">NestedUNet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_ch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_ch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(7,</span> <span class="pre">6,</span> <span class="pre">5,</span> <span class="pre">4,</span> <span class="pre">4)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dilation_heights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(2,</span> <span class="pre">2,</span> <span class="pre">2,</span> <span class="pre">2,</span> <span class="pre">4)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middle_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(32,</span> <span class="pre">32,</span> <span class="pre">64,</span> <span class="pre">128,</span> <span class="pre">256)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.NestedUNet" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.models.</span></span><span class="sig-name descname"><span class="pre">NestedUNet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_ch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_ch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(7,</span> <span class="pre">6,</span> <span class="pre">5,</span> <span class="pre">4,</span> <span class="pre">4)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dilation_heights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(2,</span> <span class="pre">2,</span> <span class="pre">2,</span> <span class="pre">2,</span> <span class="pre">4)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middle_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(32,</span> <span class="pre">32,</span> <span class="pre">64,</span> <span class="pre">128,</span> <span class="pre">256)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoder_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decoder_middle_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">original</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.NestedUNet" title="Link to this definition">#</a></dt>
 <dd><p>Implementation of the U²-Net architecture.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>in_ch</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of input channels. Default is 3.</p></li>
 <li><p><strong>out_ch</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of output channels. Default is 1.</p></li>
-<li><p><strong>width</strong> (<em>Union</em><em>[</em><em>int</em><em>, </em><em>Sequence</em><em>]</em><em>, </em><em>optional</em>) – Initial number of middle channels. Default is 32.</p></li>
+<li><p><strong>width</strong> (<em>Union</em><em>[</em><em>int</em><em>, </em><em>Sequence</em><em>]</em><em>, </em><em>optional</em>) – Output channels of each decoder layer, from the first to the deepest one. The encoder layers have twice as many.
+An integer is doubled in each layer. Default is 32.</p></li>
 <li><p><strong>heights</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em><em>, </em><em>optional</em>) – List of RSU block heights for each encoder layer. Default is (7, 6, 5, 4, 4).</p></li>
-<li><p><strong>dilation_heights</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em><em>, </em><em>optional</em>) – List of dilation heights for each encoder layer. Default is (2, 2, 2, 2, 4).</p></li>
+<li><p><strong>dilation_heights</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em><em>, </em><em>optional</em>) – List of dilation heights for each encoder layer. See RSUBlock. Default is (2, 2, 2, 2, 4).</p></li>
 <li><p><strong>middle_width</strong> (<em>Union</em><em>[</em><em>int</em><em>, </em><em>Sequence</em><em>]</em><em>, </em><em>optional</em>) – List of middle channels for each RSU block. Default is (32, 32, 64, 128, 256).</p></li>
+<li><p><strong>encoder_width</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em><em>, </em><em>optional</em>) – Output channels of each encoder layer. The bottleneck has those of the last one. Default is twice <cite>width</cite>.</p></li>
+<li><p><strong>decoder_middle_width</strong> (<em>Sequence</em><em>[</em><em>int</em><em>]</em><em>, </em><em>optional</em>) – Middle channels of the RSU blocks in the decoder, from the first to the deepest layer. Default is
+<cite>middle_width</cite>.</p></li>
+<li><p><strong>original</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, computes as the authors of the paper do: RSU blocks with <cite>original=True</cite>, bilinear upsampling, a side
+output of the bottleneck, side outputs in the resolution of the input, and an output that fuses them. Any input
+size works. Default is False. For their channels as well, use <cite>zae_engine.models.foundations.u2net</cite>.</p></li>
 </ul>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>The model returns the output and its side outputs as a flat tuple, without a sigmoid. Side outputs start at the
+deepest decoder layer, and have its resolution. With <cite>original</cite> they start at the first layer, as in the paper, and
+end with the bottleneck. For deep supervision, add up the losses of all of them.</p>
 <p class="rubric">References</p>
 <ol class="arabic simple">
 <li><dl class="simple">

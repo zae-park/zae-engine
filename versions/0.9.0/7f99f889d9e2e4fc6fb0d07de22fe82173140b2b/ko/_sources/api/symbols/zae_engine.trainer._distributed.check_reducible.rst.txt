@@ -1,0 +1,7 @@
+check_reducible
+==============================
+
+소스 import 경로: ``from zae_engine.trainer._distributed import check_reducible``
+
+.. autoapifunction:: zae_engine.trainer._distributed.check_reducible
+

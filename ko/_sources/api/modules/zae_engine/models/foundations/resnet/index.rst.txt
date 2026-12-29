@@ -21,7 +21,7 @@ zae_engine.models.foundations.resnet
    </li>
    <li id="zae_engine.models.foundations.resnet.cbamresnet34"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet34.html#zae_engine.models.foundations.resnet.cbamresnet34"><code>cbamresnet34</code></a> <span class="zae-symbol-kind">function</span>
    </li>
-   <li id="zae_engine.models.foundations.resnet.cbamresnet50"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.cbamresnet50.html#zae_engine.models.foundations.resnet.cbamresnet50"><code>cbamresnet50</code></a> <span class="zae-symbol-kind">function</span>
+   <li id="zae_engine.models.foundations.resnet.cbamresnet50"><a href="../../../../../models/cbamresnet50.html#zae_engine.models.foundations.cbamresnet50"><code>cbamresnet50</code></a> <span class="zae-symbol-kind">function</span>
    </li>
    <li id="zae_engine.models.foundations.resnet.resnet101"><a href="../../../../../models/resnet101.html#zae_engine.models.foundations.resnet101"><code>resnet101</code></a> <span class="zae-symbol-kind">function</span>
    </li>
@@ -45,7 +45,7 @@ zae_engine.models.foundations.resnet
    </li>
    <li id="zae_engine.models.foundations.resnet.seresnet34"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet34.html#zae_engine.models.foundations.resnet.seresnet34"><code>seresnet34</code></a> <span class="zae-symbol-kind">function</span>
    </li>
-   <li id="zae_engine.models.foundations.resnet.seresnet50"><a href="../../../../../symbols/zae_engine.models.foundations.resnet.seresnet50.html#zae_engine.models.foundations.resnet.seresnet50"><code>seresnet50</code></a> <span class="zae-symbol-kind">function</span>
+   <li id="zae_engine.models.foundations.resnet.seresnet50"><a href="../../../../../models/seresnet50.html#zae_engine.models.foundations.seresnet50"><code>seresnet50</code></a> <span class="zae-symbol-kind">function</span>
    </li>
    </ul>
 
@@ -58,11 +58,9 @@ zae_engine.models.foundations.resnet
    /api/symbols/zae_engine.models.foundations.resnet.cbam_injection
    /api/symbols/zae_engine.models.foundations.resnet.seresnet18
    /api/symbols/zae_engine.models.foundations.resnet.seresnet34
-   /api/symbols/zae_engine.models.foundations.resnet.seresnet50
    /api/symbols/zae_engine.models.foundations.resnet.seresnet101
    /api/symbols/zae_engine.models.foundations.resnet.seresnet152
    /api/symbols/zae_engine.models.foundations.resnet.cbamresnet18
    /api/symbols/zae_engine.models.foundations.resnet.cbamresnet34
-   /api/symbols/zae_engine.models.foundations.resnet.cbamresnet50
    /api/symbols/zae_engine.models.foundations.resnet.cbamresnet101
    /api/symbols/zae_engine.models.foundations.resnet.cbamresnet152

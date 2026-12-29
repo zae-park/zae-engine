@@ -1,0 +1,8 @@
+DecoderBase
+======================
+
+소스 import 경로: ``from zae_engine.models.builds.transformer import DecoderBase``
+
+.. autoapiclass:: zae_engine.models.builds.transformer.DecoderBase
+   :members: forward
+

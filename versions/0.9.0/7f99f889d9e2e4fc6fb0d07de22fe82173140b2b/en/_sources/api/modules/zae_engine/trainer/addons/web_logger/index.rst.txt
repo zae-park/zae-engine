@@ -1,0 +1,18 @@
+zae_engine.trainer.addons.web_logger
+========================================================================
+
+.. py:module:: zae_engine.trainer.addons.web_logger
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon"><code>WandBLoggerAddon</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (8)</summary><ul><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.on_start"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.on_batch_end"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_batch_end"><code>on_batch_end</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.on_epoch_commit"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_epoch_commit"><code>on_epoch_commit</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.on_stop"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_stop"><code>on_stop</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.on_error"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.on_error"><code>on_error</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.cleanup"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.cleanup"><code>cleanup</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.state_dict"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.state_dict"><code>state_dict</code></a></li><li id="zae_engine.trainer.addons.web_logger.WandBLoggerAddon.load_state_dict"><a href="../../../../../trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.load_state_dict"><code>load_state_dict</code></a></li></ul></details>
+   </li>
+   </ul>
+

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>miou &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>miou &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,9 +40,10 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/objectives/miou';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../_static/zaevicon.ico"/>
@@ -53,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -509,6 +512,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet101.html">resnet101</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet152.html">resnet152</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/u2net.html">u2net</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/seresnet50.html">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/cbamresnet50.html">cbamresnet50</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
@@ -516,6 +522,7 @@
 <li class="toctree-l2"><a class="reference internal" href="IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="accuracy.html">accuracy</a></li>
@@ -627,18 +634,18 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.metrics.miou">
 <span class="sig-prename descclassname"><span class="pre">zae_engine.metrics.</span></span><span class="sig-name descname"><span class="pre">miou</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">img2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">torch.Tensor</span></span></span><a class="headerlink" href="#zae_engine.metrics.miou" title="Link to this definition">#</a></dt>
-<dd><p>Compute the mean Intersection over Union (mIoU) for each value in the given images.</p>
-<p>This function calculates the mIoU for 1-dimensional arrays or tensors.
-Future updates will extend support for higher-dimensional arrays or tensors.</p>
+<dd><p>Compute the mean Intersection over Union (mIoU) of each sample.</p>
+<p>The mean covers the classes that occur in at least one of the two inputs, including class 0. Classes that are
+missing in both do not count.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>img1</strong> (<em>Union</em><em>[</em><em>np.ndarray</em><em>, </em><em>torch.Tensor</em><em>]</em>) – The first input image, either as a numpy array or a torch tensor. Shape should be [-1, dim].</p></li>
-<li><p><strong>img2</strong> (<em>Union</em><em>[</em><em>np.ndarray</em><em>, </em><em>torch.Tensor</em><em>]</em>) – The second input image, either as a numpy array or a torch tensor. Shape should be [-1, dim].</p></li>
+<li><p><strong>img1</strong> (<em>Union</em><em>[</em><em>np.ndarray</em><em>, </em><em>torch.Tensor</em><em>]</em>) – Class labels of shape (batch, …), or of a single sample with shape (length,).</p></li>
+<li><p><strong>img2</strong> (<em>Union</em><em>[</em><em>np.ndarray</em><em>, </em><em>torch.Tensor</em><em>]</em>) – Class labels of the same shape.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The mIoU values for each class, as a torch tensor. Shape is [-1].</p>
+<dd class="field-even"><p>One score between 0 and 1 for each sample. Shape is (batch,), or (1,) for a single sample.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>torch.Tensor</p>
@@ -648,11 +655,9 @@ Future updates will extend support for higher-dimensional arrays or tensors.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">img1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">img2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">miou</span><span class="p">(</span><span class="n">img1</span><span class="p">,</span> <span class="n">img2</span><span class="p">)</span>
-<span class="go">``tensor([1.0000, 0.6667, 0.0000])``</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">img1</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">img2</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">miou</span><span class="p">(</span><span class="n">img1</span><span class="p">,</span> <span class="n">img2</span><span class="p">)</span>
-<span class="go">``tensor([1.0000, 0.6667, 0.0000])``</span>
+<span class="go">``tensor([0.7222])``</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">miou</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]))</span>
+<span class="go">``tensor([1., 0.])``</span>
 </pre></div>
 </div>
 </dd></dl>

@@ -1,0 +1,13 @@
+Operations and utilities
+================================================
+
+.. toctree::
+   :maxdepth: 1
+
+   RunLengthCodec
+   Run
+   RunList
+   arg_nearest
+   MorphologicalLayer
+   example_ecg
+   example_mri

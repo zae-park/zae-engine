@@ -37,5 +37,7 @@ Classes and functions
    </li>
    <li id="zae_engine.loss.mse"><a href="../../../symbols/zae_engine.loss.norm.mse.html#zae_engine.loss.norm.mse"><code>mse</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.norm</small>
    </li>
+   <li id="zae_engine.loss.soft_miou"><a href="../../../objectives/soft_miou.html#zae_engine.loss.soft_miou"><code>soft_miou</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.iou</small>
+   </li>
    </ul>
 

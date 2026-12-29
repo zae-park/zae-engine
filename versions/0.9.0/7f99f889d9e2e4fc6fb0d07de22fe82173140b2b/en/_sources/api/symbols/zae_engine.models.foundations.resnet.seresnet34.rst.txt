@@ -1,0 +1,7 @@
+seresnet34
+====================
+
+Source import path: ``from zae_engine.models.foundations.resnet import seresnet34``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet.seresnet34
+

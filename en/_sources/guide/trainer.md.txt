@@ -15,7 +15,11 @@ Evaluation uses test_step without gradient updates. A validation loader is optio
 
 ## Progress and scheduling
 
-Since 0.8.0, [ProgressChecker](../api/trainer/ProgressChecker) distinguishes completed nonempty training epochs, successfully logged batches (including evaluation), and successful optimizer updates. Batch scheduling follows successful updates; epoch scheduling follows completed nonempty training passes, even when an update is skipped. An empty pass does not commit an epoch.
+[ProgressChecker](../api/trainer/ProgressChecker) distinguishes completed nonempty training epochs, successfully logged batches (including evaluation), and successful optimizer updates. Batch scheduling follows successful updates; epoch scheduling follows completed nonempty training passes, even when an update is skipped. An empty pass does not commit an epoch.
+
+```{versionchanged} 0.8.0
+ProgressChecker counts epochs, batches and updates separately.
+```
 
 A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. PrecisionMixerAddon uses the same hooks. MultiGPUAddon divides the data and coordinates the processes around them. See the [add-on guide](addons.md) for saving and resuming.
 

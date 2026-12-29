@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>seresnet152 &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>seresnet152 &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,9 +40,10 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/symbols/zae_engine.models.foundations.resnet.seresnet152';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../../_static/zaevicon.ico"/>
@@ -53,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -509,6 +512,9 @@
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet101.html">resnet101</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/resnet152.html">resnet152</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/unet_brain.html">unet_brain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/u2net.html">u2net</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/seresnet50.html">seresnet50</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/cbamresnet50.html">cbamresnet50</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/bert_base.html">bert_base</a></li>
 </ul>
 </details></li>
@@ -516,6 +522,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/IoU.html">IoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/loss-miou.html">mIoU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/GIoU.html">GIoU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
@@ -637,11 +644,15 @@
 <p>Source import path: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.models.foundations.resnet</span> <span class="pre">import</span> <span class="pre">seresnet152</span></code></p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.models.foundations.resnet.seresnet152">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">seresnet152</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.seresnet152" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">zae_engine.models.foundations.resnet.</span></span><span class="sig-name descname"><span class="pre">seresnet152</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pretrained</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'block'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.models.builds.cnn.CNNBase</span></span></span><a class="headerlink" href="#zae_engine.models.foundations.resnet.seresnet152" title="Link to this definition">#</a></dt>
 <dd><p>Create an SE-ResNet-152 model with the option to load pre-trained weights.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for SE modules. Default is False.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pretrained</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, prints a message indicating no pre-trained weights for SE modules. Default is False.</p></li>
+<li><p><strong>reduction</strong> (<em>int</em><em>, </em><em>optional</em>) – Reduction ratio of the SE modules. Default is 8. The paper uses 16.</p></li>
+<li><p><strong>placement</strong> (<em>str</em><em>, </em><em>optional</em>) – “block” or “residual”, as in <cite>se_injection</cite>. The paper uses “residual”. Default is “block”.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>An instance of the SE-ResNet-152 model.</p>

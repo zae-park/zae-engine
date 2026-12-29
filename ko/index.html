@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>zae-engine &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>zae-engine &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,10 +40,11 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9ad2157f"></script>
+    <script src="_static/documentation_options.js?v=fe1dc53b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/translations.js?v=afa94a99"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="_static/zaevicon.ico"/>
@@ -53,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -77,13 +79,13 @@
   <body data-default-mode="">
   
   
-  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">본문으로 건너뛰기</a></div>
 
   
   <div id="pst-scroll-pixel-helper"></div>
   
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
-    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+    <i class="fa-solid fa-arrow-up"></i>맨 위로</button>
   
   
   
@@ -114,7 +116,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="전체 메뉴" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / 안정
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -212,16 +215,16 @@
       
         <div class="navbar-item">
 
-<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="화면 색상">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="화면 색상" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="밝게"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="어둡게"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="시스템 설정"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>시스템 설정</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>밝게</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>어둡게</button></li>
   </ul>
 </div></div>
       
@@ -264,10 +267,6 @@
     </div>
   
 
-  
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
-      <span class="fa-solid fa-outdent"></span>
-    </button>
   
 </div>
 
@@ -343,16 +342,16 @@
         
           <div class="navbar-item">
 
-<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="화면 색상">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="화면 색상" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="밝게"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="어둡게"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="시스템 설정"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>시스템 설정</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>밝게</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>어둡게</button></li>
   </ul>
 </div></div>
         
@@ -416,38 +415,144 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="zae-engine">
 <h1>zae-engine<a class="headerlink" href="#zae-engine" title="Link to this heading">#</a></h1>
-<p><strong>PyTorch 기반 AI 연구를 위한 모듈형 도구</strong></p>
-<p>학습, 모델 구성, 데이터 처리, 손실 함수 및 평가 지표를 독립적으로 조합하고 연구 과제에 집중하세요.</p>
-<div class="zae-home-actions">
-<a class="zae-primary" href="getting-started/quickstart.html">첫 실험 실행하기</a>
-<a href="api/modules/index.html">전체 모듈 보기</a>
-</div>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>zae-engine
+<div class="zae-hero"><div>
+<p class="zae-tagline">PyTorch 연구를 위한 학습 프레임워크</p>
+<p>학습 스텝만 작성하면 반복 학습과 검증, 로깅은 Trainer가 처리합니다. 혼합 정밀도와 다중 GPU는 Add-on으로 더하고, 논문에 나온 모델과 블록도 바로 가져다 쓸 수 있습니다.</p>
+<p class="zae-home-actions"><a class="zae-primary" href="getting-started/quickstart.html">첫 실험 시작하기</a> <a href="tutorials/index.html">튜토리얼 보기</a></p>
+</div><img class="only-light" src="_static/home.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."><img class="only-dark" src="_static/home-dark.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."></div>
+<div class="zae-install docutils container">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zae-engine==0.9.0"</span>
 </pre></div>
 </div>
-<p>PyPI 패키지와 문서 소스가 다를 수 있으므로 <a class="reference internal" href="getting-started/install.html"><span class="doc std std-doc">설치 및 버전 선택</span></a>을 확인하세요.</p>
+<p>이 문서는 0.9.0 버전 기준입니다. 다른 버전을 설치했다면 위쪽 메뉴에서 바꾸세요. 자세한 내용은 <a class="reference internal" href="getting-started/install.html"><span class="doc std std-doc">설치 및 버전 선택</span></a>을 참고하세요. Python 3.11 또는 3.12와 PyTorch 2.13 이상이 필요합니다.</p>
+</div>
 <section id="id1">
-<span id="학습-및-활용"></span><h2>학습 및 활용<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
-<div class="zae-home-grid">
-<a href="getting-started/index.html"><strong>시작하기</strong>설치와 첫 학습 실행.</a>
-<a href="guide/index.html"><strong>사용자 가이드</strong>구성 요소의 역할과 조합 방법.</a>
-<a href="tutorials/index.html"><strong>튜토리얼</strong>분류, 분할, 복원, VAE 예제.</a>
-<a href="api/index.html"><strong>API 레퍼런스</strong>시그니처, 매개변수, 반환값, 메서드.</a>
+<span id="학습-코드는-이만큼이면-됩니다"></span><h2>학습 코드는 이만큼이면 됩니다<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="zae-split docutils container">
+<div class="zae-points docutils container">
+<p><strong>모델 고르기</strong> <a class="reference internal" href="api/models/CNNBase.html"><span class="doc std std-doc">CNNBase</span></a>에 원하는 <a class="reference internal" href="guide/models.html"><span class="doc std std-doc">블록</span></a>을 넣어 CNN을 만듭니다. 직접 만든 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>도 그대로 쓸 수 있습니다.</p>
+<p><strong>학습 스텝 작성하기</strong> 배치 하나로 손실을 계산해 반환합니다. 가중치 갱신과 검증, 로깅은 <a class="reference internal" href="guide/trainer.html"><span class="doc std std-doc">Trainer</span></a>가 처리합니다.</p>
+<p><strong>필요한 기능 더하기</strong> 혼합 정밀도, 다중 GPU 학습, 체크포인트 저장 같은 기능은 <a class="reference internal" href="guide/addons.html"><span class="doc std std-doc">Add-on</span></a>으로 추가합니다.</p>
+<p>데이터를 내려받을 필요 없이 CPU에서 바로 실행해 볼 수 있습니다.</p>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Choose a block, write the task step, and train with add-ons."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CNNBase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.nn_night</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasicBlock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">PrecisionMixerAddon</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Classifier</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+        <span class="n">image</span><span class="p">,</span> <span class="n">label</span> <span class="o">=</span> <span class="n">batch</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">label</span><span class="p">)}</span>
+
+    <span class="n">test_step</span> <span class="o">=</span> <span class="n">train_step</span>
+
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">CNNBase</span><span class="p">(</span><span class="n">BasicBlock</span><span class="p">,</span> <span class="n">ch_in</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">ch_out</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+<span class="n">images</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+
+<span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Classifier</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">PrecisionMixerAddon</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">),</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="p">[(</span><span class="n">images</span><span class="p">,</span> <span class="n">labels</span><span class="p">)])</span>
+</pre></div>
+</div>
 </div>
 </section>
 <section id="id2">
-<span id="구성-요소-찾아보기"></span><h2>구성 요소 찾아보기<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<div class="zae-component-grid">
-<a href="api/trainer/index.html"><strong>Trainer</strong>학습 루프, 진행 상태, Add-on</a>
-<a href="api/data/index.html"><strong>데이터</strong>Dataset, Collator, 전처리</a>
-<a href="api/models/index.html"><strong>모델</strong>Foundation, Builder, 변환</a>
-<a href="api/objectives/index.html"><strong>손실 함수 및 평가 지표</strong>학습 목표와 평가</a>
-<a href="api/components/index.html"><strong>신경망 구성 요소</strong>Block, Layer, 활성화 함수</a>
-<a href="api/schedulers/index.html"><strong>스케줄러</strong>학습률 스케줄</a>
-<a href="api/operations/index.html"><strong>유틸리티</strong>연산, 예제</a>
-<a href="api/modules/index.html"><strong>전체 모듈</strong>Python 패키지 계층 구조</a>
+<span id="예제로-배우기"></span><h2>예제로 배우기<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 zae-cards docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-3 sd-row-cols-lg-3 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="_images/quickstart.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+첫 번째 실험</div>
+<p class="sd-card-text">Trainer로 분류기를 학습하고 검증합니다.</p>
 </div>
-<p><a class="reference internal" href="development/index.html"><span class="doc std std-doc">개발, 검증 범위 및 릴리스</span></a></p>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="getting-started/quickstart.html"><span class="doc">첫 번째 학습 실험</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="_images/components.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+구성 요소만 따로 쓰기</div>
+<p class="sd-card-text">Trainer 없이 collator, CNN, 지표를 함께 씁니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/components.html"><span class="doc">독립 컴포넌트 조합하기</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="_images/signal-classification.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+신호 분류</div>
+<p class="sd-card-text">1D CNN으로 두 주파수를 구분합니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/signal-classification.html"><span class="doc">1차원 신호 분류</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="_images/segmentation.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+분할</div>
+<p class="sd-card-text">이미지에서 물체의 영역을 픽셀 단위로 찾습니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/segmentation.html"><span class="doc">이진 전경 분할</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="_images/reconstruction.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+복원</div>
+<p class="sd-card-text">AutoEncoder로 노이즈를 제거합니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/reconstruction.html"><span class="doc">손상된 입력 복원</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="_images/conditional-vae.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+조건부 VAE</div>
+<p class="sd-card-text">직접 정의한 손실 함수로 VAE를 학습합니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tutorials/conditional-vae.html"><span class="doc">조건부 Variational AutoEncoder 구성</span></a></div>
+</div>
+</div>
+</div>
+</section>
+<section id="id3">
+<span id="기능별로-찾아보기"></span><h2>기능별로 찾아보기<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="zae-links">
+<a href="api/trainer/index.html"><strong>Trainer</strong><span>학습 루프, 진행 상태, Add-on</span></a>
+<a href="api/data/index.html"><strong>데이터</strong><span>데이터셋, collator, 전처리</span></a>
+<a href="api/models/index.html"><strong>모델</strong><span>모델 구조, 빌더, 1D·2D·3D 변환</span></a>
+<a href="api/objectives/index.html"><strong>손실 함수와 지표</strong><span>학습 목표와 평가</span></a>
+<a href="api/components/index.html"><strong>신경망 구성 요소</strong><span>블록, 레이어, 활성화 함수</span></a>
+<a href="api/schedulers/index.html"><strong>스케줄러</strong><span>학습률 스케줄</span></a>
+<a href="api/operations/index.html"><strong>유틸리티</strong><span>연산과 데코레이터</span></a>
+<a href="api/modules/index.html"><strong>전체 모듈</strong><span>Python 패키지 전체</span></a>
+</div>
+</section>
+<section id="id4">
+<span id="더-알아보기"></span><h2>더 알아보기<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<div class="zae-links">
+<a href="guide/index.html"><strong>사용자 가이드</strong><span>구성 요소를 함께 쓰는 방법과 주의할 점</span></a>
+<a href="guide/architectures.html"><strong>논문과 다른 점</strong><span>구현이 논문과 다른 부분과 확인 방법</span></a>
+<a href="guide/migration.html"><strong>업그레이드</strong><span>버전별 새 기능과 수정할 코드</span></a>
+<a href="development/index.html"><strong>개발 및 기여</strong><span>버전, 로드맵, 기여 방법</span></a>
+</div>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -478,25 +583,6 @@
             </div>
             
             
-              
-                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
-                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
-
-
-  <div class="sidebar-secondary-item">
-<div
-    id="pst-page-navigation-heading-2"
-    class="page-toc tocsection onthispage">
-    <i class="fa-solid fa-list"></i> On this page
-  </div>
-  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
-    <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">학습 및 활용</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">구성 요소 찾아보기</a></li>
-</ul>
-  </nav></div>
-
-</div></div>
               
             
           </div>

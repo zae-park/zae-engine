@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Model architecture and builders &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>Model architecture and builders &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,21 +40,22 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/models';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/zaevicon.ico"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Data and preprocessing" href="data.html" />
-    <link rel="prev" title="Migrating from 0.7.6" href="migration.html" />
+    <link rel="next" title="Inputs, outputs and published architectures" href="architectures.html" />
+    <link rel="prev" title="Upgrading" href="migration.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -400,8 +403,9 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration.html">Migrating from 0.7.6</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Model architecture and builders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">Inputs, outputs and published architectures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
@@ -501,6 +505,7 @@
 <h2>AutoEncoder and U-Net<a class="headerlink" href="#autoencoder-and-u-net" title="Link to this heading">#</a></h2>
 <p>AutoEncoder uses the same blocks. <code class="docutils literal notranslate"><span class="pre">layers</span></code> sets the number of stages and the blocks in each. Every stage halves the resolution, so the input size should be divisible by <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block uses the first variant if it has a layer named <code class="docutils literal notranslate"><span class="pre">relu2</span></code>, which must come before downsampling. Otherwise the second is used.</p>
+<p>The output passes a sigmoid. Choose another activation with <code class="docutils literal notranslate"><span class="pre">act_layer</span></code>: <code class="docutils literal notranslate"><span class="pre">nn.Identity</span></code> for logits, noise or signals without limits, and <code class="docutils literal notranslate"><span class="pre">functools.partial(nn.Softmax,</span> <span class="pre">dim=1)</span></code> for class probabilities. VAE has the same option.</p>
 <p>To change what happens between encoder and decoder, use <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">decode</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
@@ -508,8 +513,81 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Study their constructor and output contracts before replacing blocks. The <a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> is a structural conversion tool; do not assume converted weights or outputs are semantically equivalent across dimensions.</p>
+<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Their input and output shapes, and differences from the papers, are listed in <a class="reference internal" href="architectures.html"><span class="std std-doc">inputs, outputs and published architectures</span></a>.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
+</section>
+<section id="options-that-follow-a-paper">
+<h2>Options that follow a paper<a class="headerlink" href="#options-that-follow-a-paper" title="Link to this heading">#</a></h2>
+<p>The defaults of older models stay the same, so that saved weights remain valid. Ask for the published variant explicitly:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">seresnet50</span><span class="p">,</span> <span class="n">u2net</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">seresnet50</span><span class="p">(</span><span class="n">reduction</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="s2">"residual"</span><span class="p">)</span>  <span class="c1"># attention before the shortcut</span>
+<span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="n">sides</span> <span class="o">=</span> <span class="n">u2net</span><span class="p">()(</span><span class="n">images</span><span class="p">)</span>  <span class="c1"># logits of the fused output and six side outputs</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code> and <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code> have the same options. CBAM also has <code class="docutils literal notranslate"><span class="pre">max_pool</span></code> for the channel attention of the paper, and <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> for the normalization in the code of the authors. Weights of one placement do not load into the other.</p></li>
+<li><p>In your own model, assign any module to <code class="docutils literal notranslate"><span class="pre">block.attention</span></code> of BasicBlock or Bottleneck. It is applied before the shortcut is added.</p></li>
+<li><p>Train <code class="docutils literal notranslate"><span class="pre">u2net</span></code> with the sum of <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code> over all seven outputs. There are no pretrained weights.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> and <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+</div>
+</section>
+<section id="converting-between-1d-2d-and-3d">
+<h2>Converting between 1D, 2D and 3D<a class="headerlink" href="#converting-between-1d-2d-and-3d" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> returns a copy of a model whose layers have another number of spatial dimensions. A converted model is not equivalent to the original one, whatever its weights are. Validate or train it for its new task.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DimConverter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+
+<span class="n">converter</span> <span class="o">=</span> <span class="n">DimConverter</span><span class="p">(</span><span class="n">resnet18</span><span class="p">())</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">)</span>                    <span class="c1"># structure only</span>
+<span class="n">derived</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># weights from the 2D kernels</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>weights</p></th>
+<th class="head"><p>Direction</p></th>
+<th class="head"><p>Kernels of converted layers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>None (default)</p></td>
+<td><p>Both</p></td>
+<td><p>New random weights</p></td>
+</tr>
+<tr class="row-odd"><td><p>“sum”</p></td>
+<td><p>Fewer dimensions</p></td>
+<td><p>Sum over the removed axis</p></td>
+</tr>
+<tr class="row-even"><td><p>“inflate”</p></td>
+<td><p>More dimensions</p></td>
+<td><p>Repeated along the new axis, divided by its size</p></td>
+</tr>
+<tr class="row-odd"><td><p>“center”</p></td>
+<td><p>Both</p></td>
+<td><p>Middle of the removed axis, or zeros except in the middle of the new one</p></td>
+</tr>
+<tr class="row-even"><td><p>Function</p></td>
+<td><p>Both</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code> returns a tensor of the new shape</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>The policies also copy biases and normalization values. Layers that need no conversion, such as Linear, always keep their weights.</p></li>
+<li><p>The type of a layer decides, not its input. A BatchNorm1d after a Linear layer stays as it is with <code class="docutils literal notranslate"><span class="pre">2d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>, but <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">2d</span></code> replaces it with BatchNorm2d, which then fails. Restore such layers after the conversion.</p></li>
+<li><p>Operations in <code class="docutils literal notranslate"><span class="pre">forward</span></code> stay as they are. <code class="docutils literal notranslate"><span class="pre">u2net</span></code> and NestedUNet with <code class="docutils literal notranslate"><span class="pre">original=True</span></code> resize feature maps with bilinear interpolation, so they cannot run in 1d.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code> selects the spatial axis that is removed or added. The default is the last one. Use <code class="docutils literal notranslate"><span class="pre">axis=0</span></code> to add time before height and width.</p></li>
+<li><p>Layers that depend on the number of dimensions but cannot be converted stay unchanged. A warning names them, and <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code> holds the reasons. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises an error instead.</p></li>
+<li><p>Operations inside of <code class="docutils literal notranslate"><span class="pre">forward</span></code>, such as <code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>, cannot be detected. Run the converted model once.</p></li>
+<li><p>Create the optimizer after the conversion.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.9.0: </span>Weight policies, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">strict</span></code> and the warning are new. Convolutions without bias stay without bias, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> and <code class="docutils literal notranslate"><span class="pre">3d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code> convert both steps, and only layers of the first dimension in the pattern change. Before, a converted CNNBase had an additional <code class="docutils literal notranslate"><span class="pre">stem.0.bias</span></code>. To load such a checkpoint, first set <code class="docutils literal notranslate"><span class="pre">model.stem[0].bias</span> <span class="pre">=</span> <span class="pre">torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))</span></code>.</p>
+</div>
 </section>
 <section id="verified-research-recipes">
 <h2>Verified research recipes<a class="headerlink" href="#verified-research-recipes" title="Link to this heading">#</a></h2>
@@ -538,15 +616,15 @@
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Migrating from 0.7.6</p>
+        <p class="prev-next-title">Upgrading</p>
       </div>
     </a>
     <a class="right-next"
-       href="data.html"
+       href="architectures.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Data and preprocessing</p>
+        <p class="prev-next-title">Inputs, outputs and published architectures</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -571,6 +649,8 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-and-u-net">AutoEncoder and U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#options-that-follow-a-paper">Options that follow a paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-between-1d-2d-and-3d">Converting between 1D, 2D and 3D</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
 </ul>
   </nav></div>

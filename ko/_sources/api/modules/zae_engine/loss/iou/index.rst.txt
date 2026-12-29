@@ -17,5 +17,7 @@ zae_engine.loss.iou
    </li>
    <li id="zae_engine.loss.iou.mIoU"><a href="../../../../objectives/loss-miou.html#zae_engine.loss.mIoU"><code>mIoU</code></a> <span class="zae-symbol-kind">function</span>
    </li>
+   <li id="zae_engine.loss.iou.soft_miou"><a href="../../../../objectives/soft_miou.html#zae_engine.loss.soft_miou"><code>soft_miou</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
    </ul>
 

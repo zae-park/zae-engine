@@ -1,0 +1,44 @@
+zae_engine.examples.ddpm_mnist
+============================================================
+
+.. py:module:: zae_engine.examples.ddpm_mnist
+
+소스 모듈
+
+기존 연구 예제이며 검증된 튜토리얼과 구분됩니다.
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.examples.ddpm_mnist.CustomMNISTDataset"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.CustomMNISTDataset.html#zae_engine.examples.ddpm_mnist.CustomMNISTDataset"><code>CustomMNISTDataset</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.DDPM"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPM.html#zae_engine.examples.ddpm_mnist.DDPM"><code>DDPM</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.examples.ddpm_mnist.DDPM.forward"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPM.html#zae_engine.examples.ddpm_mnist.DDPM.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.DDPMTrainer"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer"><code>DDPMTrainer</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (5)</summary><ul><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.train_step"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.train_step"><code>train_step</code></a></li><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.test_step"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.test_step"><code>test_step</code></a></li><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.noise_scheduling"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.noise_scheduling"><code>noise_scheduling</code></a></li><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.generate"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.generate"><code>generate</code></a></li><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><code>visualize_samples</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.ForwardDiffusion"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.ForwardDiffusion.html#zae_engine.examples.ddpm_mnist.ForwardDiffusion"><code>ForwardDiffusion</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.examples.ddpm_mnist.ForwardDiffusion.__call__"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.ForwardDiffusion.html#zae_engine.examples.ddpm_mnist.ForwardDiffusion.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.NoiseScheduler"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.NoiseScheduler.html#zae_engine.examples.ddpm_mnist.NoiseScheduler"><code>NoiseScheduler</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (3)</summary><ul><li id="zae_engine.examples.ddpm_mnist.NoiseScheduler.linear_beta_schedule"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.NoiseScheduler.html#zae_engine.examples.ddpm_mnist.NoiseScheduler.linear_beta_schedule"><code>linear_beta_schedule</code></a></li><li id="zae_engine.examples.ddpm_mnist.NoiseScheduler.cosine_beta_schedule"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.NoiseScheduler.html#zae_engine.examples.ddpm_mnist.NoiseScheduler.cosine_beta_schedule"><code>cosine_beta_schedule</code></a></li><li id="zae_engine.examples.ddpm_mnist.NoiseScheduler.get_sigma"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.NoiseScheduler.html#zae_engine.examples.ddpm_mnist.NoiseScheduler.get_sigma"><code>get_sigma</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.TimestepEmbedding"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.TimestepEmbedding.html#zae_engine.examples.ddpm_mnist.TimestepEmbedding"><code>TimestepEmbedding</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.examples.ddpm_mnist.TimestepEmbedding.forward"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.TimestepEmbedding.html#zae_engine.examples.ddpm_mnist.TimestepEmbedding.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.examples.ddpm_mnist.CustomMNISTDataset
+   /api/symbols/zae_engine.examples.ddpm_mnist.TimestepEmbedding
+   /api/symbols/zae_engine.examples.ddpm_mnist.NoiseScheduler
+   /api/symbols/zae_engine.examples.ddpm_mnist.ForwardDiffusion
+   /api/symbols/zae_engine.examples.ddpm_mnist.DDPM
+   /api/symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer

@@ -1,0 +1,9 @@
+AddOnSpec
+==================
+
+Public import: ``from zae_engine.trainer.addons import AddOnSpec``
+
+Defined in ``zae_engine.trainer._lifecycle``.
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnSpec
+

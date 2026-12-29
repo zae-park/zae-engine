@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Tutorials &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>Tutorials &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,9 +40,10 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/index';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/zaevicon.ico"/>
@@ -53,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -458,15 +461,62 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="tutorials">
 <h1>Tutorials<a class="headerlink" href="#tutorials" title="Link to this heading">#</a></h1>
-<p>These CPU examples use generated data and assert behavior, not benchmark quality. No credentials, pretrained weights or external datasets are required. Start with <a class="reference internal" href="../getting-started/quickstart.html"><span class="doc std std-doc">classification training</span></a>.</p>
+<p>Every example generates its own data and runs on a CPU. You need no account, pretrained weights or external dataset. The examples show how to use the package. They do not measure model quality. Start with <a class="reference internal" href="../getting-started/quickstart.html"><span class="doc std std-doc">classification training</span></a>.</p>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 zae-cards docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/components.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Components on their own</div>
+<p class="sd-card-text">Use a collator, a CNN and a metric without Trainer.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="components.html"><span class="doc">Compose independent components</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/signal-classification.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Signal classification</div>
+<p class="sd-card-text">Tell two frequencies apart with a 1D CNN.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="signal-classification.html"><span class="doc">Classify a one-dimensional signal</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/segmentation.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Segmentation</div>
+<p class="sd-card-text">Find the area of an object, pixel by pixel.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="segmentation.html"><span class="doc">Segment a binary foreground</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/reconstruction.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Reconstruction</div>
+<p class="sd-card-text">Remove noise with an AutoEncoder.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="reconstruction.html"><span class="doc">Reconstruct a corrupted input</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/conditional-vae.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Conditional VAE</div>
+<p class="sd-card-text">Train a VAE with a loss that you define.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="conditional-vae.html"><span class="doc">Customize a conditional variational autoencoder</span></a></div>
+</div>
+</div>
+</div>
 <div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="components.html">Compose independent components</a></li>
-<li class="toctree-l1"><a class="reference internal" href="signal-classification.html">Classify a one-dimensional signal</a></li>
-<li class="toctree-l1"><a class="reference internal" href="segmentation.html">Segment a binary foreground</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reconstruction.html">Reconstruct a corrupted input</a></li>
-<li class="toctree-l1"><a class="reference internal" href="conditional-vae.html">Customize a conditional variational autoencoder</a></li>
-</ul>
 </div>
 </section>
 

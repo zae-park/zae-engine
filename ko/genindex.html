@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>색인 &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>색인 &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -30,7 +30,8 @@
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -38,10 +39,11 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=9ad2157f"></script>
+    <script src="_static/documentation_options.js?v=fe1dc53b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/translations.js?v=afa94a99"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'genindex';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="_static/zaevicon.ico"/>
@@ -51,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -75,13 +77,13 @@
   <body data-default-mode="">
   
   
-  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">본문으로 건너뛰기</a></div>
 
   
   <div id="pst-scroll-pixel-helper"></div>
   
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
-    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+    <i class="fa-solid fa-arrow-up"></i>맨 위로</button>
   
   
   
@@ -112,7 +114,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="전체 메뉴" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -136,8 +138,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / 안정
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -210,16 +213,16 @@
       
         <div class="navbar-item">
 
-<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="화면 색상">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="화면 색상" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="밝게"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="어둡게"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="시스템 설정"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>시스템 설정</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>밝게</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>어둡게</button></li>
   </ul>
 </div></div>
       
@@ -337,16 +340,16 @@
         
           <div class="navbar-item">
 
-<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
-  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="화면 색상">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="화면 색상" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="밝게"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="어둡게"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="시스템 설정"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>시스템 설정</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>밝게</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>어둡게</button></li>
   </ul>
 </div></div>
         
@@ -577,7 +580,7 @@
 </li>
       <li><a href="api/symbols/zae_engine.models.foundations.resnet.cbamresnet34.html#zae_engine.models.foundations.resnet.cbamresnet34">cbamresnet34() (zae_engine.models.foundations.resnet 모듈)</a>
 </li>
-      <li><a href="api/symbols/zae_engine.models.foundations.resnet.cbamresnet50.html#zae_engine.models.foundations.resnet.cbamresnet50">cbamresnet50() (zae_engine.models.foundations.resnet 모듈)</a>
+      <li><a href="api/models/cbamresnet50.html#zae_engine.models.foundations.cbamresnet50">cbamresnet50() (zae_engine.models.foundations 모듈)</a>
 </li>
       <li><a href="api/components/SE1d.html#zae_engine.nn_night.SE1d.channel_wise">channel_wise() (zae_engine.nn_night.SE1d 메서드)</a>
 </li>
@@ -1268,16 +1271,18 @@
       </ul></li>
       <li><a href="api/components/Residual.html#zae_engine.nn_night.Residual">Residual (zae_engine.nn_night 클래스)</a>
 </li>
+      <li><a href="api/symbols/zae_engine.nn_night.blocks.unet_block.resize_like.html#zae_engine.nn_night.blocks.unet_block.resize_like">resize_like() (zae_engine.nn_night.blocks.unet_block 모듈)</a>
+</li>
       <li><a href="api/models/resnet101.html#zae_engine.models.foundations.resnet101">resnet101() (zae_engine.models.foundations 모듈)</a>
 </li>
       <li><a href="api/models/resnet152.html#zae_engine.models.foundations.resnet152">resnet152() (zae_engine.models.foundations 모듈)</a>
 </li>
       <li><a href="api/models/resnet18.html#zae_engine.models.foundations.resnet18">resnet18() (zae_engine.models.foundations 모듈)</a>
 </li>
-      <li><a href="api/models/resnet34.html#zae_engine.models.foundations.resnet34">resnet34() (zae_engine.models.foundations 모듈)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/models/resnet34.html#zae_engine.models.foundations.resnet34">resnet34() (zae_engine.models.foundations 모듈)</a>
+</li>
       <li><a href="api/models/resnet50.html#zae_engine.models.foundations.resnet50">resnet50() (zae_engine.models.foundations 모듈)</a>
 </li>
       <li><a href="api/symbols/zae_engine.models.foundations.resnet.resnet_deco.html#zae_engine.models.foundations.resnet.resnet_deco">resnet_deco() (zae_engine.models.foundations.resnet 모듈)</a>
@@ -1340,7 +1345,7 @@
 </li>
       <li><a href="api/symbols/zae_engine.models.foundations.resnet.seresnet34.html#zae_engine.models.foundations.resnet.seresnet34">seresnet34() (zae_engine.models.foundations.resnet 모듈)</a>
 </li>
-      <li><a href="api/symbols/zae_engine.models.foundations.resnet.seresnet50.html#zae_engine.models.foundations.resnet.seresnet50">seresnet50() (zae_engine.models.foundations.resnet 모듈)</a>
+      <li><a href="api/models/seresnet50.html#zae_engine.models.foundations.seresnet50">seresnet50() (zae_engine.models.foundations 모듈)</a>
 </li>
       <li><a href="api/symbols/zae_engine.trainer._lifecycle.RunState.html#zae_engine.trainer._lifecycle.RunState.session">session() (zae_engine.trainer._lifecycle.RunState 메서드)</a>
 </li>
@@ -1371,6 +1376,8 @@
       <li><a href="api/components/SKConv1D.html#zae_engine.nn_night.SKConv1D">SKConv1D (zae_engine.nn_night 클래스)</a>
 </li>
       <li><a href="api/symbols/zae_engine.trainer._checkpoint.snapshot.html#zae_engine.trainer._checkpoint.snapshot">snapshot() (zae_engine.trainer._checkpoint 모듈)</a>
+</li>
+      <li><a href="api/objectives/soft_miou.html#zae_engine.loss.soft_miou">soft_miou() (zae_engine.loss 모듈)</a>
 </li>
       <li><a href="api/components/CBAM1d.html#zae_engine.nn_night.CBAM1d.spatial_wise">spatial_wise() (zae_engine.nn_night.CBAM1d 메서드)</a>
 </li>
@@ -1452,14 +1459,16 @@
 <h2 id="U">U</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/models/u2net.html#zae_engine.models.foundations.u2net">u2net() (zae_engine.models.foundations 모듈)</a>
+</li>
       <li><a href="api/models/unet_brain.html#zae_engine.models.foundations.unet_brain">unet_brain() (zae_engine.models.foundations 모듈)</a>
 </li>
       <li><a href="api/symbols/zae_engine.nn_night.blocks.unet_block.UNetBlock.html#zae_engine.nn_night.blocks.unet_block.UNetBlock">UNetBlock (zae_engine.nn_night.blocks.unet_block 클래스)</a>
 </li>
-      <li><a href="api/data/UnifiedChunker.html#zae_engine.data.UnifiedChunker">UnifiedChunker (zae_engine.data 클래스)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/data/UnifiedChunker.html#zae_engine.data.UnifiedChunker">UnifiedChunker (zae_engine.data 클래스)</a>
+</li>
       <li><a href="api/symbols/zae_engine.nn_night.blocks.unet_block.RSUBlock.html#zae_engine.nn_night.blocks.unet_block.RSUBlock.up_layer">up_layer() (zae_engine.nn_night.blocks.unet_block.RSUBlock 메서드)</a>
 </li>
       <li><a href="api/trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.update_epoch">update_epoch() (zae_engine.trainer.ProgressChecker 메서드)</a>

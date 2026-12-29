@@ -11,7 +11,7 @@ zae_engine.nn_night.blocks.conv_block
 .. raw:: html
 
    <ul class="zae-module-symbols">
-   <li id="zae_engine.nn_night.blocks.conv_block.ConvBlock"><a href="../../../../../symbols/zae_engine.nn_night.blocks.conv_block.ConvBlock.html#zae_engine.nn_night.blocks.conv_block.ConvBlock"><code>ConvBlock</code></a> <span class="zae-symbol-kind">class</span> <small>Docstring 없음</small>
+   <li id="zae_engine.nn_night.blocks.conv_block.ConvBlock"><a href="../../../../../symbols/zae_engine.nn_night.blocks.conv_block.ConvBlock.html#zae_engine.nn_night.blocks.conv_block.ConvBlock"><code>ConvBlock</code></a> <span class="zae-symbol-kind">class</span>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.nn_night.blocks.conv_block.ConvBlock.forward"><a href="../../../../../symbols/zae_engine.nn_night.blocks.conv_block.ConvBlock.html#zae_engine.nn_night.blocks.conv_block.ConvBlock.forward"><code>forward</code></a></li></ul></details>
    </li>
    </ul>

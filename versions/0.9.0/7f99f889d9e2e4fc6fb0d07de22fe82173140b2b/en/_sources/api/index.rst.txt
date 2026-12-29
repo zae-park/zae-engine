@@ -1,0 +1,69 @@
+API reference
+==========================
+
+The main APIs, grouped by use. The module index lists the parameters, return values and methods of every function and class.
+
+.. grid:: 1 1 2 2
+   :gutter: 3
+   :class-container: zae-cards
+
+   .. grid-item-card:: Training and add-ons
+      :link: trainer/index
+      :link-type: doc
+
+      ``Trainer``, ``ProgressChecker``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec``, ``TrainingContext`` and 9 more
+
+   .. grid-item-card:: Data and preprocessing
+      :link: data/index
+      :link-type: doc
+
+      ``CollateBase``, ``ParquetDataset``, ``UnifiedChunker``, ``Chunk``, ``HotEncoder``, ``SignalFilter`` and 2 more
+
+   .. grid-item-card:: Models and builders
+      :link: models/index
+      :link-type: doc
+
+      ``CNNBase``, ``AutoEncoder``, ``VAE``, ``NestedUNet``, ``TransformerBase``, ``BertBase`` and 11 more
+
+   .. grid-item-card:: Losses and metrics
+      :link: objectives/index
+      :link-type: doc
+
+      ``IoU``, ``mIoU``, ``GIoU``, ``soft_miou``, ``ArcFaceLoss``, ``cross_entropy`` and 7 more
+
+   .. grid-item-card:: Neural network components
+      :link: components/index
+      :link-type: doc
+
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Residual`` and 4 more
+
+   .. grid-item-card:: Schedulers
+      :link: schedulers/index
+      :link-type: doc
+
+      ``SchedulerBase``, ``SchedulerChain``, ``WarmUpScheduler``, ``CosineAnnealingScheduler``
+
+   .. grid-item-card:: Operations and utilities
+      :link: operations/index
+      :link-type: doc
+
+      ``RunLengthCodec``, ``Run``, ``RunList``, ``arg_nearest``, ``MorphologicalLayer``, ``example_ecg`` and 1 more
+
+   .. grid-item-card:: Module index
+      :link: modules/index
+      :link-type: doc
+
+      Every module, class and function of the package
+
+.. toctree::
+   :maxdepth: 1
+   :hidden:
+
+   modules/index
+   trainer/index
+   data/index
+   models/index
+   objectives/index
+   components/index
+   schedulers/index
+   operations/index

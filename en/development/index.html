@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Development &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>Development &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,9 +40,10 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'development/index';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/zaevicon.ico"/>
@@ -52,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -137,8 +139,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -454,7 +457,7 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="development">
 <h1>Development<a class="headerlink" href="#development" title="Link to this heading">#</a></h1>
-<p>This documentation describes the source revision used to build it. A development artifact is not a release or proof of deployment. The version shown in the browser title is taken from package metadata.</p>
+<p>This documentation describes version 0.9.0, built from commit <code class="docutils literal notranslate"><span class="pre">7f99f889d9e2e4fc6fb0d07de22fe82173140b2b</span></code>.</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/zae-park/zae-engine/blob/dev/TODO.md">Roadmap and phase gates</a></p></li>
 <li><p><a class="reference external" href="https://github.com/zae-park/zae-engine/blob/dev/docs/handoff/CURRENT.md">Current implementation and verification</a></p></li>
@@ -463,14 +466,16 @@
 </ul>
 <p>Public imports, compatibility, and the installed-wheel baseline are reviewed with each implementation. CUDA, full pretrained weights, online loggers, and export/runtime parity are separate verification targets.</p>
 <p>Build the documentation using the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/dev/docs/README.md">documentation contributor guide</a>. Korean and English authored pages are paired by path; generated Python docstrings are retained in their original language.</p>
-<section id="documentation-channels">
-<h2>Documentation channels<a class="headerlink" href="#documentation-channels" title="Link to this heading">#</a></h2>
+<section id="documentation-versions">
+<h2>Documentation versions<a class="headerlink" href="#documentation-versions" title="Link to this heading">#</a></h2>
+<p>Every version of the package has its own documentation. Select it in the menu at the top of each page.</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://zae-park.github.io/zae-engine/">Stable</a>: the last authorized main publication.</p></li>
-<li><p><a class="reference external" href="https://zae-park.github.io/zae-engine/dev/">Dev</a>: the latest verified dev source.</p></li>
-<li><p><a class="reference external" href="https://zae-park.github.io/zae-engine/versions/">Version archives</a>: stable snapshots keyed by package metadata version and source commit.</p></li>
+<li><p><a class="reference external" href="https://zae-park.github.io/zae-engine/">Stable</a>: the latest release, built from main.</p></li>
+<li><p><a class="reference external" href="https://zae-park.github.io/zae-engine/dev/">Dev</a>: the next version, built from the dev branch. It can still change.</p></li>
+<li><p><a class="reference external" href="https://zae-park.github.io/zae-engine/versions/">All versions</a>: also older publications of the same version, with their source commits.</p></li>
 </ul>
-<p>Each artifact includes a build-info.json manifest with the exact source revision, channel and dirty-worktree marker. Version labels are not proof of a published PyPI release. Archives become available with an authorized stable publication.</p>
+<p>Pages describe the behavior of their own version. Notes such as “Added in version” and “Changed in version” name earlier differences, and <a class="reference internal" href="../guide/migration.html"><span class="std std-doc">upgrading</span></a> collects them.</p>
+<p>The file build-info.json of each publication names its version and source commit. A main publication can appear some minutes before the package on PyPI.</p>
 </section>
 </section>
 
@@ -512,7 +517,7 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation-channels">Documentation channels</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation-versions">Documentation versions</a></li>
 </ul>
   </nav></div>
 

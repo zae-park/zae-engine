@@ -1,0 +1,7 @@
+renew_order
+======================
+
+Source import path: ``from zae_engine.trainer._distributed import renew_order``
+
+.. autoapifunction:: zae_engine.trainer._distributed.renew_order
+

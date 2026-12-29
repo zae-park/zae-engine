@@ -6,9 +6,15 @@
     "revision": "7f99f889d9e2e4fc6fb0d07de22fe82173140b2b"
   },
   {
-    "version": "0.8.0",
+    "version": "0.9.0",
     "channel": "stable",
     "path": "",
+    "revision": "7f99f889d9e2e4fc6fb0d07de22fe82173140b2b"
+  },
+  {
+    "version": "0.8.0",
+    "channel": "old",
+    "path": "versions/0.8.0/fb6da14173157c0a3bee4df641e5a1583ee79f01/",
     "revision": "fb6da14173157c0a3bee4df641e5a1583ee79f01"
   },
   {

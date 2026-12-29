@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Migrating from 0.7.6 &#8212; zae-engine 0.8.0 (stable)</title>
+    <title>Upgrading &#8212; zae-engine 0.9.0 (stable)</title>
   
   
   
@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -39,9 +40,10 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/migration';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/zaevicon.ico"/>
@@ -53,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +140,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="stable / fb6da1417315">
-  0.8.0 / stable
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7f99f889d9e2">
+  0.9.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -400,8 +403,9 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Migrating from 0.7.6</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Upgrading</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">Model architecture and builders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">Inputs, outputs and published architectures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
@@ -448,7 +452,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">User guide</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Migrating from 0.7.6</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Upgrading</span></li>
   </ul>
 </nav>
 </div>
@@ -465,12 +469,161 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section class="tex2jax_ignore mathjax_ignore" id="migrating-from-0-7-6">
-<span id="migrating-from-076"></span><h1>Migrating from 0.7.6<a class="headerlink" href="#migrating-from-0-7-6" title="Link to this heading">#</a></h1>
+  <section class="tex2jax_ignore mathjax_ignore" id="upgrading">
+<h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
+<p>This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.</p>
+<section id="from-0-8-0-to-0-9-0">
+<span id="from-080-to-090"></span><h2>From 0.8.0 to 0.9.0<a class="headerlink" href="#from-0-8-0-to-0-9-0" title="Link to this heading">#</a></h2>
+<p>Your code keeps working: the calls stay the same. Several calculations were wrong, though, and now give other results. Look for “Train again” and “Calculate recorded scores again” in the table.</p>
+<section id="new-in-0-9-0">
+<span id="new-in-090"></span><h3>New in 0.9.0<a class="headerlink" href="#new-in-0-9-0" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="models.html"><span class="std std-doc">DimConverter</span></a> can derive the new weights from the old ones, and reports layers that it cannot convert</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code> with the layers of the paper</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reduction</span></code> and <code class="docutils literal notranslate"><span class="pre">placement</span></code> for SE-ResNet and CBAM-ResNet, and <code class="docutils literal notranslate"><span class="pre">max_pool</span></code> and <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> for CBAM</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">act_layer</span></code> for the output of AutoEncoder and VAE</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code> for top-5 accuracy</p></li>
+<li><p>A page about <a class="reference internal" href="architectures.html"><span class="std std-doc">inputs, outputs and published architectures</span></a></p></li>
+<li><p>PrecisionMixerAddon warns when it uses another precision than the preferred one</p></li>
+</ul>
+</section>
+<section id="what-changes">
+<h3>What changes<a class="headerlink" href="#what-changes" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>0.8.0</p></th>
+<th class="head"><p>0.9.0</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Without <code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code>, EncoderBase and DecoderBase compute attention between the samples of a batch. This includes TimeSeriesBert and <code class="docutils literal notranslate"><span class="pre">bert_base</span></code></p></td>
+<td><p>The first axis is the batch, as documented</p></td>
+<td><p>Train models again that were trained without <code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code>. To keep the former behavior, pass <code class="docutils literal notranslate"><span class="pre">batch_first=False</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bert_base(pretrained=True)</span></code> gives other results than BERT: 8 instead of 12 heads, ReLU instead of GELU, a random pooler</p></td>
+<td><p>It gives the results of Hugging Face transformers</p></td>
+<td><p>Repeat fine-tuning</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unet_brain(pretrained=True)</span></code> keeps random biases</p></td>
+<td><p>It gives the results of the original model</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>TransformerBase uses <code class="docutils literal notranslate"><span class="pre">src_mask</span></code> for the encoder output in the decoder as well</p></td>
+<td><p>Only for the encoder</p></td>
+<td><p>Pass <code class="docutils literal notranslate"><span class="pre">memory_mask</span></code> if you need it</p></td>
+</tr>
+<tr class="row-even"><td><p>ConvBlock ignores <code class="docutils literal notranslate"><span class="pre">kernel_size</span></code></p></td>
+<td><p>It uses it</p></td>
+<td><p>Pass 3 for the former size</p></td>
+</tr>
+<tr class="row-odd"><td><p>SinusoidalPositionalEncoding, RotaryPositionalEncoding and BertBase fail on CUDA</p></td>
+<td><p>They work</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>CBAM1d changes its input tensor</p></td>
+<td><p>It does not</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>CBAM1d and <code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code> multiply the features by themselves before the attention, which removes their sign</p></td>
+<td><p>They only multiply by the attention</p></td>
+<td><p>Train again. Saved weights load, but were trained for the former calculation</p></td>
+</tr>
+<tr class="row-even"><td><p>DimConverter ignores <code class="docutils literal notranslate"><span class="pre">bias=False</span></code> and steps such as <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code></p></td>
+<td><p>It follows them</p></td>
+<td><p>See <a class="reference internal" href="models.html"><span class="std std-doc">models</span></a> for old checkpoints of converted models</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code> and <code class="docutils literal notranslate"><span class="pre">GIoU</span></code> give wrong values for intervals that are separate or contain each other. BijectiveMetrix uses them too</p></td>
+<td><p>They follow the definition. BijectiveMetrix counts the last sample of a run</p></td>
+<td><p>Calculate recorded scores again</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code> and <code class="docutils literal notranslate"><span class="pre">mIoU</span></code> leave out the highest class, and return nan if all labels are 0</p></td>
+<td><p>They average all classes that occur</p></td>
+<td><p>Calculate recorded scores again</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code> returns a float, and <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code> only takes integers</p></td>
+<td><p>They return a tensor with a gradient</p></td>
+<td><p>Call <code class="docutils literal notranslate"><span class="pre">.item()</span></code> for a float</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code> always counts scores as correct, for each label that is a valid class</p></td>
+<td><p>It compares the highest score. <code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code> gives top-5</p></td>
+<td><p>Calculate recorded scores again</p></td>
+</tr>
+<tr class="row-odd"><td><p>CollateBase removes the batch axis of <code class="docutils literal notranslate"><span class="pre">y</span></code> for a batch of one sample</p></td>
+<td><p>It keeps it</p></td>
+<td><p>Remove your own workaround</p></td>
+</tr>
+<tr class="row-even"><td><p>UnifiedChunker returns a wrong number of <code class="docutils literal notranslate"><span class="pre">y</span></code> and <code class="docutils literal notranslate"><span class="pre">fn</span></code>, cuts the label of a single signal into pieces, and drops signals that are not longer than the overlap</p></td>
+<td><p>It returns one of each for every chunk, and at least one padded chunk</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>SignalScaler scales each time step across the batch. A single signal of shape (1, length) becomes 0</p></td>
+<td><p>It scales each signal to 0..1</p></td>
+<td><p>Train again</p></td>
+</tr>
+<tr class="row-even"><td><p>SignalFilter returns a batch with an additional axis, and filters it differently from single signals</p></td>
+<td><p>The shape stays the same, and each signal is filtered on its own</p></td>
+<td><p>Remove your own <code class="docutils literal notranslate"><span class="pre">squeeze(0)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>HotEncoder and <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code> count the label -1 as the last class. <code class="docutils literal notranslate"><span class="pre">f_beta</span></code> uses <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code></p></td>
+<td><p>With a warning, HotEncoder returns zeros for negative labels, and <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code> leaves them out</p></td>
+<td><p>Calculate recorded scores again if your labels contain -1</p></td>
+</tr>
+<tr class="row-even"><td><p>BijectiveMetrix merges neighboring runs of different classes, and pairs the runs with the nearest start</p></td>
+<td><p>It only merges runs of the same class, and pairs the runs with an IoU above 0.5</p></td>
+<td><p>Calculate recorded scores again</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code> and <code class="docutils literal notranslate"><span class="pre">giou</span></code> overflow or raise an error with some integer inputs, such as uint8</p></td>
+<td><p>They calculate the correct value</p></td>
+<td><p>Calculate recorded scores again if your inputs had such types</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metrics.accuracy</span></code> returns one value per column for 2-D labels</p></td>
+<td><p>It returns one value</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code> and <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code> can return nan or infinite gradients in half precision</p></td>
+<td><p>They compute in float32</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>RotaryPositionalEncoding mixes up long positions after <code class="docutils literal notranslate"><span class="pre">model.half()</span></code></p></td>
+<td><p>It computes positions in float32</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>SE1d and CBAM1d ignore unknown arguments</p></td>
+<td><p>They warn about them</p></td>
+<td><p>Correct the name of the argument</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CNNBase.zero_initializer</span></code> sets the output of UNetBlock to 0, which then hardly trains</p></td>
+<td><p>It leaves out blocks without a shortcut</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code> also contains outputs and all other values of a step</p></td>
+<td><p>It contains the losses only</p></td>
+<td><p>Read other values from <code class="docutils literal notranslate"><span class="pre">log_train</span></code> and <code class="docutils literal notranslate"><span class="pre">log_test</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs or raises an error after Ctrl+C if its loader starts workers with <code class="docutils literal notranslate"><span class="pre">spawn</span></code> or <code class="docutils literal notranslate"><span class="pre">forkserver</span></code></p></td>
+<td><p>Workers ignore Ctrl+C, and the main process ends them</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rarely, a process that torchrun started for CPUs aborts after a complete run with MultiGPUAddon</p></td>
+<td><p>It waits briefly before it ends, which prevents this</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only</p></td>
+<td><p>It trains and samples</p></td>
+<td><p>Train again</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="from-0-7-6-to-0-8-0">
+<span id="from-076-to-080"></span><h2>From 0.7.6 to 0.8.0<a class="headerlink" href="#from-0-7-6-to-0-8-0" title="Link to this heading">#</a></h2>
 <p>This page lists what changes for code written for release 0.7.6 when you upgrade to 0.8.0.</p>
 <p>Task subclasses with <code class="docutils literal notranslate"><span class="pre">train_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">Trainer.add_on(...)</span></code> and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.</p>
 <section id="what-you-may-have-to-change">
-<h2>What you may have to change<a class="headerlink" href="#what-you-may-have-to-change" title="Link to this heading">#</a></h2>
+<h3>What you may have to change<a class="headerlink" href="#what-you-may-have-to-change" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>0.7.6</p></th>
@@ -597,12 +750,12 @@
 <p>Never use <code class="docutils literal notranslate"><span class="pre">allow_legacy_pickle=True</span></code> for files that you did not create yourself. Loading them can run code.</p>
 </section>
 <section id="overriding-run-batch">
-<span id="overriding-run_batch"></span><h2>Overriding run_batch<a class="headerlink" href="#overriding-run-batch" title="Link to this heading">#</a></h2>
+<span id="overriding-run_batch"></span><h3>Overriding run_batch<a class="headerlink" href="#overriding-run-batch" title="Link to this heading">#</a></h3>
 <p>PrecisionMixerAddon no longer replaces <code class="docutils literal notranslate"><span class="pre">run_batch</span></code>. It works inside it. If your trainer overrides <code class="docutils literal notranslate"><span class="pre">run_batch</span></code> without calling <code class="docutils literal notranslate"><span class="pre">super().run_batch(...)</span></code>, it gets no mixed precision, and it has to count its steps itself.</p>
 <p>Move the custom part into <code class="docutils literal notranslate"><span class="pre">train_step</span></code> where possible.</p>
 </section>
 <section id="custom-add-ons">
-<h2>Custom add-ons<a class="headerlink" href="#custom-add-ons" title="Link to this heading">#</a></h2>
+<h3>Custom add-ons<a class="headerlink" href="#custom-add-ons" title="Link to this heading">#</a></h3>
 <p>Existing add-ons work without changes. They are not checked for conflicts until they declare an <a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyAddon</span><span class="p">(</span><span class="n">AddOnBase</span><span class="p">):</span>
     <span class="n">addon_spec</span> <span class="o">=</span> <span class="n">AddOnSpec</span><span class="p">(</span><span class="s2">"my_project.my_addon"</span><span class="p">)</span>
@@ -631,8 +784,8 @@
 </div>
 <p>See the <a class="reference internal" href="addons.html"><span class="std std-doc">add-on guide</span></a> for all hooks.</p>
 </section>
-<section id="new-in-this-version">
-<h2>New in this version<a class="headerlink" href="#new-in-this-version" title="Link to this heading">#</a></h2>
+<section id="new-in-0-8-0">
+<span id="new-in-080"></span><h3>New in 0.8.0<a class="headerlink" href="#new-in-0-8-0" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Resumable training with <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> and <code class="docutils literal notranslate"><span class="pre">load_checkpoint</span></code></p></li>
 <li><p>Safe stop on Ctrl+C and SIGTERM with SignalHandlerAddon</p></li>
@@ -697,6 +850,7 @@
 </div>
 </section>
 </section>
+</section>
 
 
                 </article>
@@ -745,10 +899,18 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-may-have-to-change">What you may have to change</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overriding-run-batch">Overriding run_batch</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#custom-add-ons">Custom add-ons</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#new-in-this-version">New in this version</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-8-0-to-0-9-0">From 0.8.0 to 0.9.0</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-in-0-9-0">New in 0.9.0</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-changes">What changes</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-7-6-to-0-8-0">From 0.7.6 to 0.8.0</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-may-have-to-change">What you may have to change</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#overriding-run-batch">Overriding run_batch</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#custom-add-ons">Custom add-ons</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-in-0-8-0">New in 0.8.0</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

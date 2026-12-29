@@ -17,4 +17,7 @@
    resnet101
    resnet152
    unet_brain
+   u2net
+   seresnet50
+   cbamresnet50
    bert_base

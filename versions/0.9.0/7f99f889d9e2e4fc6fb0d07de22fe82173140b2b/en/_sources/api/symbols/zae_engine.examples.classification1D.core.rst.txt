@@ -1,0 +1,9 @@
+core
+========
+
+Source import path: ``from zae_engine.examples.classification1D import core``
+
+Legacy research example; not part of the six validated tutorials. External data or optional dependencies may be required.
+
+.. autoapifunction:: zae_engine.examples.classification1D.core
+

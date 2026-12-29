@@ -1,0 +1,7 @@
+snapshot
+================
+
+소스 import 경로: ``from zae_engine.trainer._checkpoint import snapshot``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.snapshot
+

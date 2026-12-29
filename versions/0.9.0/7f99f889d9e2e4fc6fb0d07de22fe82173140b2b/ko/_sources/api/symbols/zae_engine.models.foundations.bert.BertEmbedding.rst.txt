@@ -1,0 +1,8 @@
+BertEmbedding
+==========================
+
+소스 import 경로: ``from zae_engine.models.foundations.bert import BertEmbedding``
+
+.. autoapiclass:: zae_engine.models.foundations.bert.BertEmbedding
+   :members: forward
+

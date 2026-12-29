@@ -11,6 +11,8 @@ Classes and functions
 .. raw:: html
 
    <ul class="zae-module-symbols">
+   <li id="zae_engine.models.foundations.unet.u2net"><a href="../../../../../models/u2net.html#zae_engine.models.foundations.u2net"><code>u2net</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
    <li id="zae_engine.models.foundations.unet.unet_brain"><a href="../../../../../models/unet_brain.html#zae_engine.models.foundations.unet_brain"><code>unet_brain</code></a> <span class="zae-symbol-kind">function</span>
    </li>
    </ul>
