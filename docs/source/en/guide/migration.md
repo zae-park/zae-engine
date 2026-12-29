@@ -4,7 +4,7 @@ This page lists what changes for your code, the newest version first. If you ski
 
 ## From 0.9.0 to 0.10.0
 
-Only models that use `torch.compile` are affected.
+NumPy 2, pandas 3, Rich 15 and newer W&B clients can be installed. NumPy 1.26 and pandas 2 still work. pip may choose the new versions when you upgrade, so check your own code with them, or keep the former ones with `pip install "numpy<2" "pandas<3"`.
 
 | 0.9.0 | 0.10.0 | What to do |
 | --- | --- | --- |

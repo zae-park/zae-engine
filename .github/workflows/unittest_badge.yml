@@ -11,6 +11,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.12"]
+        versions: [current]
+        include:
+          # The previous major versions of these packages are still supported.
+          - {os: ubuntu-latest, python: "3.11", versions: previous}
     defaults:
       run:
         shell: bash
@@ -19,14 +23,17 @@ jobs:
       MKL_NUM_THREADS: "2"
       MPLBACKEND: Agg
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install uv==0.14.0
       - run: uv build --wheel
       - name: Install CPU wheel and check metadata
         run: |
+          if [ "${{ matrix.versions }}" = previous ]; then
+            sed -i 's/^numpy==.*/numpy==1.26.4/; s/^pandas==.*/pandas==2.3.3/; s/^rich==.*/rich==13.9.4/' requirements-cpu-py311.txt
+          fi
           uv venv .venv --python "${{ matrix.python }}"
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
           uv pip install --python "$py" --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.13.0+cpu
@@ -44,13 +51,13 @@ jobs:
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
           uv pip install --python "$py" -c requirements-cpu-py311.txt transformers==5.27.1
           "$py" -I -c "from transformers import AutoModel, BertConfig; print(AutoModel.from_config(BertConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32, num_hidden_layers=1)).__class__)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: coverage-${{ matrix.os }}-py${{ matrix.python }}
+          name: coverage-${{ matrix.os }}-py${{ matrix.python }}-${{ matrix.versions }}
           path: coverage.xml
       - uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
-        if: github.event_name == 'push' && github.workflow == 'Unittest' && matrix.os == 'ubuntu-latest' && matrix.python == '3.11'
+        if: github.event_name == 'push' && github.workflow == 'Unittest' && matrix.os == 'ubuntu-latest' && matrix.python == '3.11' && matrix.versions == 'current'
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.xml

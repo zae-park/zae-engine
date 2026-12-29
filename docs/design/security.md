@@ -65,6 +65,8 @@ Dev review evidence: current source SHA, dependency graph/pins, exact environmen
 
 This supersedes the earlier statements that no exception was authorized, for this advisory only. The audit workflow enforces the end date and still fails on any other finding. Remove the exception as soon as a fixed Pillow release is adopted. Extending it needs a new approval. It does not authorize a main or PyPI release.
 
+Checked again on 2026-12-29: Pillow 13.0.0 is still the newest release and is affected, so the exception stays as approved. After main was updated for 0.9.0, GitHub closed all alerts but two, both for this advisory. The entry is not extended.
+
 ## Independent review before 0.8.0 (2026-12-27)
 
 A reviewer who had not written the code examined `f9fc1d16`: 54 attempts to load malicious or damaged files, the temporary files of distributed training, image downloads, the workflows, fresh dependency resolutions on Python 3.11 and 3.12, the commits and the built packages. No code ran through a default load path, and the only advisory was the approved one for Pillow.

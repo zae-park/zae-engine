@@ -19,8 +19,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install documentation toolchain
@@ -42,7 +42,7 @@ jobs:
           .docs-venv/bin/python -m pip install playwright==1.62.0
           .docs-venv/bin/python -m playwright install --with-deps chromium --only-shell
           .docs-venv/bin/python docs/verify_browser.py
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Install isolated CPU wheel
@@ -62,13 +62,13 @@ jobs:
           for example in docs/examples/*.py; do
             .runtime-venv/bin/python -I "$example"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: documentation-browser-checks
           path: docs/build/qa/
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: documentation
           path: docs/build/html/
@@ -87,8 +87,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: documentation
           path: docs/build/html
@@ -104,7 +104,7 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then channel=stable; fi
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: docs
           path: pages-worktree

@@ -1,3 +1,17 @@
+# Dependencies (2026-12-29)
+
+Branch: fix/security-dependencies-0.10.0, started from dev `435aeef1`. It covers the open Dependabot pull requests 186 to 193, which close by themselves once dev has the changes, or can be closed.
+
+- Allowed ranges: numpy <3, pandas <4, rich <16, seaborn <0.14, wandb <0.33. The lower ends did not change. CPU pins: numpy 2.4.6, pandas 3.1.2, rich 15.0.0. numpy 2.6 needs Python 3.12.
+- Actions: checkout, setup-python and upload-artifact v7, download-artifact v8. Publishing with them is only tested by the next push to dev.
+- CI has one more job with numpy 1.26.4, pandas 2.3.3 and rich 13.9.4.
+- Checked locally with Python 3.11 (numpy 2.4.6, PyTorch 2.13) and 3.12 (numpy 2.6.0, PyTorch 2.16): all tests but four of BERT, which need huggingface.co. The two-process tests ran with 3.12 only. ParquetDataset returns the same values and types with pandas 2 and 3. W&B 0.32 was tested offline.
+- Pillow has no fixed release. The exception still ends on 2027-01-25, and the maintainer decides about an extension.
+
+Next: scaled dot product attention.
+
+---
+
 # torch.compile (2026-12-29)
 
 Branch: feat/torch-compile-0.10.0, started from fix/release-0.9.0-record (dev `7f99f889` plus the release record). The version is 0.10.0 now, as the version rules ask after a release.
