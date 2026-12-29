@@ -4,7 +4,7 @@ Branch: feat/docs-home-0.9.0, started from dev `4b1d88d9`, whose CI and publicat
 
 - The home page has a banner, an example that CI runs (`docs/examples/home.py`), and illustrated tutorials. The entry pages of getting started, guide, tutorials and API use cards with descriptions. The start page opens the language of the browser.
 - New documentation dependency: sphinx-design 0.8.0, only in docs/requirements.txt. The Korean pages translate the texts of the theme.
-- The illustrations are SVG files in docs/source/images and docs/source/_static. They show no measured results.
+- The illustrations are SVG files in docs/source/images and docs/source/_static. They show no measured results. At the request of the maintainer, pages, pictures and code use gray and one blue only.
 - Checks: strict build, publication tests and browser checks in light, dark and small screens. The package did not change.
 
 Next: merge to dev after approval. Then release 0.9.0, before the Pillow exception ends on 2027-01-25.

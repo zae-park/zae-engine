@@ -4,7 +4,7 @@
 <p class="zae-tagline">부품처럼 바꿔 끼우는 PyTorch 연구 코드</p>
 <p>논문의 모델을 그대로 쓰거나 원하는 블록으로 바꾸세요. 과제에 맞는 학습 스텝만 작성하면 나머지는 Trainer가 맡습니다. 장치가 하나든 여러 개든 같습니다.</p>
 <p class="zae-home-actions"><a class="zae-primary" href="getting-started/quickstart.html">첫 실험 실행하기</a> <a href="tutorials/index.html">튜토리얼 보기</a></p>
-</div><img src="_static/home.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."></div>
+</div><img class="only-light" src="_static/home.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."><img class="only-dark" src="_static/home-dark.svg" width="640" height="455" alt="특징 맵으로 그린 인코더와 디코더. 블록 하나를 직접 만든 블록으로 바꾼 모습."></div>
 
 :::::{container} zae-install
 ````{only} dev

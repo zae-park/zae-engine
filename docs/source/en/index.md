@@ -4,7 +4,7 @@
 <p class="zae-tagline">PyTorch research code from parts you can swap</p>
 <p>Use a published architecture as it is, or replace its blocks. Write only the step of your task. The trainer does the rest, on one device or several.</p>
 <p class="zae-home-actions"><a class="zae-primary" href="getting-started/quickstart.html">Run your first experiment</a> <a href="tutorials/index.html">See the tutorials</a></p>
-</div><img src="_static/home.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."></div>
+</div><img class="only-light" src="_static/home.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."><img class="only-dark" src="_static/home-dark.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."></div>
 
 :::::{container} zae-install
 ````{only} dev
