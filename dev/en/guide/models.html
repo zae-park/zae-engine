@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -42,12 +43,13 @@
     <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/models';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/zaevicon.ico"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Contracts and published architectures" href="architectures.html" />
+    <link rel="next" title="Inputs, outputs and published architectures" href="architectures.html" />
     <link rel="prev" title="Upgrading" href="migration.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -139,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 4b1d88d90168">
+<span class="zae-version" title="dev / 7f99f889d9e2">
   0.9.0 / dev
 </span></div>
     
@@ -403,7 +405,7 @@
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
 <li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Model architecture and builders</a></li>
-<li class="toctree-l1"><a class="reference internal" href="architectures.html">Contracts and published architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">Inputs, outputs and published architectures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
@@ -511,7 +513,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Their input and output shapes, and differences from the papers, are listed in <a class="reference internal" href="architectures.html"><span class="std std-doc">contracts and published architectures</span></a>.</p>
+<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Their input and output shapes, and differences from the papers, are listed in <a class="reference internal" href="architectures.html"><span class="std std-doc">inputs, outputs and published architectures</span></a>.</p>
 <p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
 </section>
 <section id="options-that-follow-a-paper">
@@ -622,7 +624,7 @@
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Contracts and published architectures</p>
+        <p class="prev-next-title">Inputs, outputs and published architectures</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

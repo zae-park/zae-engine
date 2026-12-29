@@ -31,7 +31,8 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
-    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=9805fdc2" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -42,6 +43,7 @@
     <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/index';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/zaevicon.ico"/>
@@ -139,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 4b1d88d90168">
+<span class="zae-version" title="dev / 7f99f889d9e2">
   0.9.0 / dev
 </span></div>
     
@@ -617,18 +619,84 @@
                   
   <section id="api-reference">
 <h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h1>
-<p>Find curated APIs by task, or browse the complete source module index with signatures, parameters, return values and methods where specified in the source.</p>
+<p>The main APIs, grouped by use. The module index lists the parameters, return values and methods of every function and class.</p>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 zae-cards docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Training and add-ons</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">Trainer</span></code>, <code class="docutils literal notranslate"><span class="pre">ProgressChecker</span></code>, <code class="docutils literal notranslate"><span class="pre">AddOnBase</span></code>, <code class="docutils literal notranslate"><span class="pre">LifecycleAddon</span></code>, <code class="docutils literal notranslate"><span class="pre">AddOnSpec</span></code>, <code class="docutils literal notranslate"><span class="pre">TrainingContext</span></code> and 9 more</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="trainer/index.html"><span class="doc">Training and add-ons</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Data and preprocessing</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">CollateBase</span></code>, <code class="docutils literal notranslate"><span class="pre">ParquetDataset</span></code>, <code class="docutils literal notranslate"><span class="pre">UnifiedChunker</span></code>, <code class="docutils literal notranslate"><span class="pre">Chunk</span></code>, <code class="docutils literal notranslate"><span class="pre">HotEncoder</span></code>, <code class="docutils literal notranslate"><span class="pre">SignalFilter</span></code> and 2 more</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="data/index.html"><span class="doc">Data and preprocessing</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Models and builders</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">CNNBase</span></code>, <code class="docutils literal notranslate"><span class="pre">AutoEncoder</span></code>, <code class="docutils literal notranslate"><span class="pre">VAE</span></code>, <code class="docutils literal notranslate"><span class="pre">NestedUNet</span></code>, <code class="docutils literal notranslate"><span class="pre">TransformerBase</span></code>, <code class="docutils literal notranslate"><span class="pre">BertBase</span></code> and 11 more</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="models/index.html"><span class="doc">Models and builders</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Losses and metrics</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>, <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code>, <code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code>, <code class="docutils literal notranslate"><span class="pre">cross_entropy</span></code> and 7 more</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="objectives/index.html"><span class="doc">Losses and metrics</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Neural network components</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">BasicBlock</span></code>, <code class="docutils literal notranslate"><span class="pre">Bottleneck</span></code>, <code class="docutils literal notranslate"><span class="pre">SE1d</span></code>, <code class="docutils literal notranslate"><span class="pre">CBAM1d</span></code>, <code class="docutils literal notranslate"><span class="pre">Inv1d</span></code>, <code class="docutils literal notranslate"><span class="pre">Residual</span></code> and 4 more</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="components/index.html"><span class="doc">Neural network components</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Schedulers</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">SchedulerBase</span></code>, <code class="docutils literal notranslate"><span class="pre">SchedulerChain</span></code>, <code class="docutils literal notranslate"><span class="pre">WarmUpScheduler</span></code>, <code class="docutils literal notranslate"><span class="pre">CosineAnnealingScheduler</span></code></p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="schedulers/index.html"><span class="doc">Schedulers</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Operations and utilities</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">RunLengthCodec</span></code>, <code class="docutils literal notranslate"><span class="pre">Run</span></code>, <code class="docutils literal notranslate"><span class="pre">RunList</span></code>, <code class="docutils literal notranslate"><span class="pre">arg_nearest</span></code>, <code class="docutils literal notranslate"><span class="pre">MorphologicalLayer</span></code>, <code class="docutils literal notranslate"><span class="pre">example_ecg</span></code> and 1 more</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="operations/index.html"><span class="doc">Operations and utilities</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Module index</div>
+<p class="sd-card-text">Every module, class and function of the package</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="modules/index.html"><span class="doc">Module index</span></a></div>
+</div>
+</div>
+</div>
 <div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="modules/index.html">Module index</a></li>
-<li class="toctree-l1"><a class="reference internal" href="trainer/index.html">Training and add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="data/index.html">Data and preprocessing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="models/index.html">Models and builders</a></li>
-<li class="toctree-l1"><a class="reference internal" href="objectives/index.html">Losses and metrics</a></li>
-<li class="toctree-l1"><a class="reference internal" href="components/index.html">Neural network components</a></li>
-<li class="toctree-l1"><a class="reference internal" href="schedulers/index.html">Schedulers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="operations/index.html">Operations and utilities</a></li>
-</ul>
 </div>
 </section>
 

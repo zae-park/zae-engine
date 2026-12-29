@@ -1,8 +1,8 @@
-# Contracts and published architectures
+# Inputs, outputs and published architectures
 
 This page describes what the parts of a model expect from each other, and where the implementations differ from the papers they are named after. Read it before you compare results with a paper.
 
-## Contracts
+## Inputs and outputs
 
 | Level | Is called with | Returns |
 | --- | --- | --- |

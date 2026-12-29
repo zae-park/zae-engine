@@ -13,7 +13,7 @@ Your code keeps working: the calls stay the same. Several calculations were wron
 - `reduction` and `placement` for SE-ResNet and CBAM-ResNet, and `max_pool` and `spatial_norm` for CBAM
 - `act_layer` for the output of AutoEncoder and VAE
 - `Acc(k=5)` for top-5 accuracy
-- A page about [contracts and published architectures](architectures.md)
+- A page about [inputs, outputs and published architectures](architectures.md)
 - PrecisionMixerAddon warns when it uses another precision than the preferred one
 
 ### What changes
