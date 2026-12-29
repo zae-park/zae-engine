@@ -1,3 +1,14 @@
+# Release 0.9.0 (2026-12-29)
+
+Released from `7f99f889`, a fast-forward of main to dev: PyPI, tag v0.9.0 and the stable documentation. The user approved that the push bypassed the rule of main that asks for a reviewed pull request.
+
+- All gates of the release passed. A new environment with zae-engine 0.9.0 from PyPI (Python 3.11, PyTorch 2.16.0) ran four examples of the documentation on CPU.
+- The two-GPU check on Kaggle (run 52541107560) had not finished when this was written.
+
+Next: torch.compile checkpoints (TODO.md, PyTorch 2 features), then the open Dependabot pull requests. Decide on the Pillow exception before 2027-01-25.
+
+---
+
 # Documentation entry pages (2026-12-29)
 
 Branch: feat/docs-home-0.9.0, started from dev `4b1d88d9`, whose CI and publication passed, with the menu on the public site.
