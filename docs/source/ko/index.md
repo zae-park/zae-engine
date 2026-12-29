@@ -13,7 +13,7 @@
 @VERSION@은 개발 중인 버전으로, 아직 PyPI에 없습니다.
 
 ```bash
-python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+python -m pip install "zae-engine @ git+https://github.com/zae-park/zae-engine@dev"
 ```
 ````
 

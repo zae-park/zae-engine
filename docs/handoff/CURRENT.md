@@ -1,3 +1,17 @@
+# Documentation per version (2026-12-29)
+
+Branch: feat/versioned-docs-0.9.0, started from fix/review-followup-0.9.0 at `641e0223`, which is not merged to dev yet.
+
+- The version in pyproject.toml is 0.9.0 now, because the documentation of dev described 0.9.0 but showed 0.8.0. Nothing is released by this: only a push to main does that.
+- Every published page has a menu with one entry per version, now 0.9.0 (dev), 0.8.0 (stable) and 0.7.6. It keeps the page if the other version has it. The pages of 0.8.0 and 0.7.6 get one script tag. `publish_docs.py --check-dev-changes` makes sure that a dev publication changes nothing else in them.
+- The [rules for versions](../README.md#versions) apply to all authored pages, and `build_docs.py` checks them. The migration page is called Upgrading and starts with the newest version. Install commands name the version of the page.
+- Checks: 8 publication tests, both channels built, browser checks in three widths. The publication of 0.9.0 to dev and then to stable was rehearsed on a copy of the docs branch with the real archives.
+- Not checked: the public site. The workflow does this after the merge to dev.
+
+Next: merge fix/review-followup-0.9.0 and this branch to dev after approval, then check the public menu. Then release 0.9.0.
+
+---
+
 # Follow-up of the review fixes for 0.9.0 (2026-12-29)
 
 Branch: fix/review-followup-0.9.0, started from dev `2de952c6`. Two independent reviewers read the fixes below and found defects that they had introduced or left. All are fixed.

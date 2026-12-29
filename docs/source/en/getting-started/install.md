@@ -18,7 +18,7 @@ Install a PyTorch build suitable for your machine following the [PyTorch install
 Version @VERSION@ is not released yet. The command installs the current state of the dev branch, which can be newer than this page.
 
 ```bash
-python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+python -m pip install "zae-engine @ git+https://github.com/zae-park/zae-engine@dev"
 ```
 ````
 
@@ -63,8 +63,10 @@ Use the [repository CPU recipe](https://github.com/zae-park/zae-engine/blob/@REV
 
 ## Optional integrations
 
-- `pip install "zae-engine[bert]"` enables the optional Transformers dependency.
-- `pip install "zae-engine[web_log]"` enables optional web logger clients in the current source package.
+Add the name of an extra in brackets to the package in the command above, for example `zae-engine[bert]`, or `".[bert]"` in a source checkout.
+
+- `bert`: Transformers.
+- `web_log`: clients of web loggers.
 - Pretrained torchvision weights require a compatible torchvision installation and downloads.
 - CUDA and distributed execution are separate validation targets; a CPU pass is not evidence of GPU support for every combination.
 

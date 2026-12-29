@@ -68,6 +68,7 @@ Specification and verification: [documentation overhaul handoff](docs/handoff/do
 - [x] DOC-05 Current validated model and research recipes, including CNN dimension conversion, U-Net foundation, AutoEncoder builder and conditional VAE research objective. Extend this baseline alongside implementation and review of Phases 2–4 (open in those phases).
 - [x] DOC-06 Implement isolated dev/stable publication, source-identified immutable stable archives, publication staging checks and live revision verification.
   - Acceptance: the documentation workflow must pass both build and public DEV verification on the published source revision. Stable root publication and population of stable archives require an authorized main release and a separate live verification. Historical archives are not fabricated.
+- [x] DOC-07 One documentation per package version, a menu to select it on every page, and rules for versions that the build checks. Public verification follows the merge to dev.
 
 This track does not block or replace P1-02 and must not claim planned Trainer features as implemented. Main release remains approval-gated.
 

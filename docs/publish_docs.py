@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import io
 import json
 import os
 from pathlib import Path
@@ -102,12 +103,10 @@ def check_dev_changes(pages: Path) -> None:
         changed += [b"HEAD:" + name, b":" + name]
     if not changed:
         return
-    output, contents = git("cat-file", "--batch", input=b"\n".join(changed) + b"\n"), []
-    while output:
-        header, _, output = output.partition(b"\n")
-        size = int(header.split()[2])
-        contents.append(output[:size])
-        output = output[size + 1 :]
+    output, contents = io.BytesIO(git("cat-file", "--batch", input=b"\n".join(changed) + b"\n")), []
+    while header := output.readline():
+        contents.append(output.read(int(header.split()[2])))
+        output.read(1)  # the line break after each file
     for name, old, new in zip(changed[1::2], contents[::2], contents[1::2]):
         if MENU_TAG.sub(b"", new) != MENU_TAG.sub(b"", old):
             raise ValueError(f"Dev publication changes the text of {name.decode()[1:]}")

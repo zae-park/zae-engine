@@ -13,7 +13,7 @@ Reuse training, model building, data processing, losses and metrics while keepin
 Version @VERSION@ is under development and not on PyPI yet.
 
 ```bash
-python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+python -m pip install "zae-engine @ git+https://github.com/zae-park/zae-engine@dev"
 ```
 ````
 

@@ -34,7 +34,7 @@ def check_version_menu(browser, server_root):
     site = f"{server_root}/site/"
     home = "dev/" if info["channel"] == "dev" else ""
     names = {"en": {"dev": "dev", "stable": "stable"}, "ko": {"dev": "개발", "stable": "안정"}}
-    for width in (1440, 390):
+    for width in (1440, 390, 360):
         page = browser.new_page(viewport={"width": width, "height": 844})
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(site) else route.abort())
         for lang in ("en", "ko"):
@@ -43,7 +43,7 @@ def check_version_menu(browser, server_root):
                       f"{site}{home}{lang}/guide/trainer.html")
             label = f"{info['version']} ({names[lang][info['channel']]})"
             assert menu.locator("option:checked").inner_text() == label
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (width, lang, "version menu")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, lang, "version menu")
             page.screenshot(path=str(DOCS / "build" / "qa" / f"{width}-{lang}-version-menu.png"))
             older = next(text for text in menu.locator("option").all_inner_texts() if text.startswith(OLD))
             menu.select_option(label=older)

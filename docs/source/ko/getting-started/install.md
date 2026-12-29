@@ -18,7 +18,7 @@ python -c "from importlib.metadata import version; print(version('zae-engine'))"
 @VERSION@은 아직 릴리스되지 않았습니다. 아래 명령은 dev 브랜치의 현재 상태를 설치하며, 이 페이지보다 최신일 수 있습니다.
 
 ```bash
-python -m pip install "git+https://github.com/zae-park/zae-engine@dev"
+python -m pip install "zae-engine @ git+https://github.com/zae-park/zae-engine@dev"
 ```
 ````
 
@@ -63,8 +63,10 @@ zae hello
 
 ## 선택 의존성
 
-- `pip install "zae-engine[bert]"`: Transformers 선택 의존성을 설치합니다.
-- `pip install "zae-engine[web_log]"`: 현재 소스 패키지의 웹 로거 선택 의존성을 설치합니다.
+위 설치 명령의 패키지 이름 뒤에 `zae-engine[bert]`처럼 대괄호로 추가합니다. 소스에서 설치할 때는 `".[bert]"`로 씁니다.
+
+- `bert`: Transformers를 설치합니다.
+- `web_log`: 웹 로거 클라이언트를 설치합니다.
 - torchvision의 사전 학습 가중치를 사용하려면 호환되는 torchvision과 다운로드가 필요합니다.
 - CUDA 및 분산 학습은 별도 검증 대상입니다. CPU 테스트 통과가 모든 GPU 조합의 동작을 보장하지 않습니다.
 
