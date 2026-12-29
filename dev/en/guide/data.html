@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Data and preprocessing &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>Data and preprocessing &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/data';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -138,8 +138,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
-  0.8.0 / dev
+      <div class="navbar-item">
+<span class="zae-version" title="dev / 4b1d88d90168">
+  0.9.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -396,7 +397,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration.html">Migrating from 0.7.6</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">Model architecture and builders</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architectures.html">Contracts and published architectures</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Data and preprocessing</a></li>
@@ -469,6 +470,9 @@
 <p>Use <code class="docutils literal notranslate"><span class="pre">DataLoader(...,</span> <span class="pre">collate_fn=collate)</span></code> to integrate with PyTorch, or call the collator directly to verify the output shape. Use <a class="reference internal" href="../api/data/ParquetDataset.html"><span class="doc std std-doc">ParquetDataset</span></a> when a compatible parquet data source is needed; inspect the schema and constructor first.</p>
 <p>The <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">component tutorial</span></a> demonstrates composing normalized inputs and scalar labels.</p>
 <p>Compare the label contracts in <a class="reference internal" href="../tutorials/signal-classification.html"><span class="doc std std-doc">signal classification</span></a>, <a class="reference internal" href="../tutorials/segmentation.html"><span class="doc std std-doc">segmentation</span></a> and <a class="reference internal" href="../tutorials/reconstruction.html"><span class="doc std std-doc">reconstruction</span></a>. The shape of the target follows the research task, not the name of the model.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.9.0: </span>Corrected results of SignalScaler, SignalFilter and UnifiedChunker differ from older versions. See <a class="reference internal" href="migration.html"><span class="std std-doc">upgrading</span></a>.</p>
+</div>
 </section>
 
 

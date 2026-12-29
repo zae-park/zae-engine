@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>Trainer &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9ad2157f"></script>
+    <script src="../_static/documentation_options.js?v=fe1dc53b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -139,8 +139,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
-  0.8.0 / 개발
+      <div class="navbar-item">
+<span class="zae-version" title="개발 문서 / 4b1d88d90168">
+  0.9.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -401,7 +402,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration.html">0.7.6에서 이전하기</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">업그레이드</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">모델 아키텍처와 빌더</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architectures.html">구성 요소의 계약과 논문 구조</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">데이터와 전처리</a></li>
@@ -481,7 +482,10 @@
 </section>
 <section id="id2">
 <span id="진행-상태와-스케줄링"></span><h2>진행 상태와 스케줄링<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>0.8.0부터 <a class="reference internal" href="../api/trainer/ProgressChecker.html"><span class="doc std std-doc">ProgressChecker</span></a>는 완료된 비어 있지 않은 학습 epoch, 성공적으로 로깅한 배치(평가 포함), 성공한 옵티마이저 업데이트를 구분합니다. 배치 스케줄러는 실제 업데이트 성공 시, epoch 스케줄러는 비어 있지 않은 학습 epoch 완료 시 진행합니다. 빈 epoch 시도는 완료로 기록하지 않습니다.</p>
+<p><a class="reference internal" href="../api/trainer/ProgressChecker.html"><span class="doc std std-doc">ProgressChecker</span></a>는 완료된 비어 있지 않은 학습 epoch, 성공적으로 로깅한 배치(평가 포함), 성공한 옵티마이저 업데이트를 구분합니다. 배치 스케줄러는 실제 업데이트 성공 시, epoch 스케줄러는 비어 있지 않은 학습 epoch 완료 시 진행합니다. 빈 epoch 시도는 완료로 기록하지 않습니다.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 0.8.0에서 변경: </span>ProgressChecker가 epoch, 배치, 업데이트를 따로 셉니다.</p>
+</div>
 <p>super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. PrecisionMixerAddon은 같은 훅을 사용합니다. MultiGPUAddon은 이 훅을 기준으로 데이터를 나누고 프로세스를 조율합니다. 저장과 재개는 <a class="reference internal" href="addons.html"><span class="std std-doc">Add-on 안내</span></a>를 참고하세요.</p>
 <p><a class="reference internal" href="../getting-started/quickstart.html"><span class="doc std std-doc">CPU 첫 학습 예제</span></a>에서 완전한 문제별 서브클래스를 확인할 수 있습니다.</p>
 </section>

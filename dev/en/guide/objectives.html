@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Losses and metrics &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>Losses and metrics &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/objectives';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -138,8 +138,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
-  0.8.0 / dev
+      <div class="navbar-item">
+<span class="zae-version" title="dev / 4b1d88d90168">
+  0.9.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -396,7 +397,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration.html">Migrating from 0.7.6</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">Model architecture and builders</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architectures.html">Contracts and published architectures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
@@ -472,6 +473,9 @@
 <li><p>Signals and reconstruction: inspect <a class="reference internal" href="../api/objectives/rms.html"><span class="doc std std-doc">rms</span></a>, <a class="reference internal" href="../api/objectives/signal_to_noise.html"><span class="doc std std-doc">signal_to_noise</span></a>, and <a class="reference internal" href="../api/objectives/mse.html"><span class="doc std std-doc">mse</span></a>, including their axes and units. <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code> returns a float, and <code class="docutils literal notranslate"><span class="pre">loss.mse</span></code> a tensor with a gradient.</p></li>
 </ul>
 <p>The functions are independent of Trainer. Avoid averaging already-averaged batch metrics when batch sizes differ. For evaluation across a dataset, accumulate the needed predictions/targets or counts before aggregating.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.9.0: </span>Corrected results of <code class="docutils literal notranslate"><span class="pre">miou</span></code>, <code class="docutils literal notranslate"><span class="pre">f_beta</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code> and others differ from older versions. See <a class="reference internal" href="migration.html"><span class="std std-doc">upgrading</span></a> before you compare scores.</p>
+</div>
 </section>
 
 

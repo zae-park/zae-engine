@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>데이터와 전처리 &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>데이터와 전처리 &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9ad2157f"></script>
+    <script src="../_static/documentation_options.js?v=fe1dc53b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -139,8 +139,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
-  0.8.0 / 개발
+      <div class="navbar-item">
+<span class="zae-version" title="개발 문서 / 4b1d88d90168">
+  0.9.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -397,7 +398,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration.html">0.7.6에서 이전하기</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">업그레이드</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">모델 아키텍처와 빌더</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architectures.html">구성 요소의 계약과 논문 구조</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">데이터와 전처리</a></li>
@@ -470,6 +471,9 @@
 <p><code class="docutils literal notranslate"><span class="pre">DataLoader(...,</span> <span class="pre">collate_fn=collate)</span></code>로 PyTorch에 결합하거나, Collator를 직접 호출해 출력 형태를 검증할 수 있습니다. 호환되는 Parquet 데이터에는 <a class="reference internal" href="../api/data/ParquetDataset.html"><span class="doc std std-doc">ParquetDataset</span></a>을 사용할 수 있으며, 스키마 및 생성자 계약을 먼저 확인하세요.</p>
 <p><a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">개별 컴포넌트 튜토리얼</span></a>에서 정규화한 입력과 스칼라 라벨을 결합하는 예제를 제공합니다.</p>
 <p><a class="reference internal" href="../tutorials/signal-classification.html"><span class="doc std std-doc">신호 분류</span></a>, <a class="reference internal" href="../tutorials/segmentation.html"><span class="doc std std-doc">분할</span></a>, <a class="reference internal" href="../tutorials/reconstruction.html"><span class="doc std std-doc">복원</span></a>의 정답 형태를 비교하세요. 정답의 형태는 모델 명칭이 아니라 연구 과제에 따라 달라집니다.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 0.9.0에서 변경: </span>SignalScaler, SignalFilter, UnifiedChunker의 계산을 바로잡아 이전 버전과 결과가 다릅니다. <a class="reference internal" href="migration.html"><span class="std std-doc">업그레이드</span></a>를 확인하세요.</p>
+</div>
 </section>
 
 

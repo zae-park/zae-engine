@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Installation and versions &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>Installation and versions &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'getting-started/install';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -138,8 +138,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
-  0.8.0 / dev
+      <div class="navbar-item">
+<span class="zae-version" title="dev / 4b1d88d90168">
+  0.9.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -462,14 +463,26 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="installation-and-versions">
 <h1>Installation and versions<a class="headerlink" href="#installation-and-versions" title="Link to this heading">#</a></h1>
-<section id="published-package">
-<h2>Published package<a class="headerlink" href="#published-package" title="Link to this heading">#</a></h2>
-<p>Install a PyTorch build suitable for your machine following the <a class="reference external" href="https://pytorch.org/get-started/locally/">PyTorch installation guide</a>, then install zae-engine:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>zae-engine
-zae<span class="w"> </span>hello
+<section id="select-your-version">
+<h2>Select your version<a class="headerlink" href="#select-your-version" title="Link to this heading">#</a></h2>
+<p>This page describes version 0.9.0. Each version has its own documentation. Print the installed version, then select it in the menu at the top:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from importlib.metadata import version; print(version('zae-engine'))"</span>
 </pre></div>
 </div>
-<p>Release 0.8.0 requires Python &gt;=3.11.5 and &lt;3.13 (Python 3.11 or 3.12) and is tested with PyTorch 2.13.0 on CPU. Use a virtual environment. The newest package on PyPI is not necessarily built from this documentation’s source revision.</p>
+<p>The menu keeps the page if it exists in the other version. <strong>stable</strong> is the latest release, and <strong>dev</strong> is the next version, which can still change.</p>
+</section>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
+<p>Install a PyTorch build suitable for your machine following the <a class="reference external" href="https://pytorch.org/get-started/locally/">PyTorch installation guide</a>, then install zae-engine:</p>
+<p>Version 0.9.0 is not released yet. The command installs the current state of the dev branch, which can be newer than this page.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zae-engine @ git+https://github.com/zae-park/zae-engine@dev"</span>
+</pre></div>
+</div>
+<p>Check the installation:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>hello
+</pre></div>
+</div>
+<p>Version 0.9.0 requires Python &gt;=3.11.5 and &lt;3.13 (Python 3.11 or 3.12) and is tested with PyTorch 2.13.0 on CPU. Use a virtual environment.</p>
 <section id="tested-versions">
 <h3>Tested versions<a class="headerlink" href="#tested-versions" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -499,24 +512,28 @@ zae<span class="w"> </span>hello
 </tbody>
 </table>
 </div>
-<p>Other versions in the allowed range (Python &gt;=3.11.5,&lt;3.13 and PyTorch &gt;=2.13,&lt;3) can be installed but are not tested. Training on several GPUs is tested with two GPUs on Linux. macOS is not tested. See <a class="reference internal" href="../guide/migration.html"><span class="std std-doc">Migrating from 0.7.6</span></a> before you upgrade existing code.</p>
+<p>Other versions in the allowed range (Python &gt;=3.11.5,&lt;3.13 and PyTorch &gt;=2.13,&lt;3) can be installed but are not tested. Training on several GPUs is tested with two GPUs on Linux. macOS is not tested. See <a class="reference internal" href="../guide/migration.html"><span class="std std-doc">Upgrading</span></a> before you upgrade existing code.</p>
 </section>
 </section>
 <section id="source-checkout">
 <h2>Source checkout<a class="headerlink" href="#source-checkout" title="Link to this heading">#</a></h2>
-<p>For examples matching the documentation, check out the corresponding source commit or release tag, then:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
+<p>This page was built from commit <code class="docutils literal notranslate"><span class="pre">4b1d88d90168f304250122229af97a07083242a1</span></code>. To run exactly the documented code, check it out and install it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/zae-park/zae-engine
+<span class="nb">cd</span><span class="w"> </span>zae-engine
+git<span class="w"> </span>checkout<span class="w"> </span>4b1d88d90168f304250122229af97a07083242a1
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
 zae<span class="w"> </span>hello
 </pre></div>
 </div>
-<p>Use the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/dev/docs/handoff/CURRENT.md">repository CPU recipe</a> and <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code> for a reproducible development environment.</p>
+<p>Use the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/4b1d88d90168f304250122229af97a07083242a1/docs/handoff/CURRENT.md">repository CPU recipe</a> and <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code> for a reproducible development environment.</p>
 </section>
 <section id="optional-integrations">
 <h2>Optional integrations<a class="headerlink" href="#optional-integrations" title="Link to this heading">#</a></h2>
+<p>Add the name of an extra in brackets to the package in the command above, for example <code class="docutils literal notranslate"><span class="pre">zae-engine[bert]</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;.[bert]&quot;</span></code> in a source checkout.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;zae-engine[bert]&quot;</span></code> enables the optional Transformers dependency.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;zae-engine[web_log]&quot;</span></code> enables optional web logger clients in the current source package.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bert</span></code>: Transformers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">web_log</span></code>: clients of web loggers.</p></li>
 <li><p>Pretrained torchvision weights require a compatible torchvision installation and downloads.</p></li>
 <li><p>CUDA and distributed execution are separate validation targets; a CPU pass is not evidence of GPU support for every combination.</p></li>
 </ul>
@@ -580,7 +597,8 @@ zae<span class="w"> </span>hello
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#published-package">Published package</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#select-your-version">Select your version</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tested-versions">Tested versions</a></li>
 </ul>
 </li>

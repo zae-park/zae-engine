@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>Trainer &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cce5339e"></script>
+    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guide/trainer';</script>
@@ -53,7 +53,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -73,7 +73,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -138,8 +138,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="dev / 2de952c6f0ad">
-  0.8.0 / dev
+      <div class="navbar-item">
+<span class="zae-version" title="dev / 4b1d88d90168">
+  0.9.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -400,7 +401,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1"><a class="reference internal" href="migration.html">Migrating from 0.7.6</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">Model architecture and builders</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architectures.html">Contracts and published architectures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
@@ -480,7 +481,10 @@
 </section>
 <section id="progress-and-scheduling">
 <h2>Progress and scheduling<a class="headerlink" href="#progress-and-scheduling" title="Link to this heading">#</a></h2>
-<p>Since 0.8.0, <a class="reference internal" href="../api/trainer/ProgressChecker.html"><span class="doc std std-doc">ProgressChecker</span></a> distinguishes completed nonempty training epochs, successfully logged batches (including evaluation), and successful optimizer updates. Batch scheduling follows successful updates; epoch scheduling follows completed nonempty training passes, even when an update is skipped. An empty pass does not commit an epoch.</p>
+<p><a class="reference internal" href="../api/trainer/ProgressChecker.html"><span class="doc std std-doc">ProgressChecker</span></a> distinguishes completed nonempty training epochs, successfully logged batches (including evaluation), and successful optimizer updates. Batch scheduling follows successful updates; epoch scheduling follows completed nonempty training passes, even when an update is skipped. An empty pass does not commit an epoch.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.8.0: </span>ProgressChecker counts epochs, batches and updates separately.</p>
+</div>
 <p>A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. PrecisionMixerAddon uses the same hooks. MultiGPUAddon divides the data and coordinates the processes around them. See the <a class="reference internal" href="addons.html"><span class="std std-doc">add-on guide</span></a> for saving and resuming.</p>
 <p>See <a class="reference internal" href="../getting-started/quickstart.html"><span class="doc std std-doc">the runnable CPU quickstart</span></a> for the complete task subclass.</p>
 </section>

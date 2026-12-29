@@ -1,10 +1,62 @@
-# Migrating from 0.7.6
+# Upgrading
+
+This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.
+
+## From 0.8.0 to 0.9.0
+
+Your code keeps working: the calls stay the same. Several calculations were wrong, though, and now give other results. Look for "Train again" and "Calculate recorded scores again" in the table.
+
+### New in 0.9.0
+
+- [DimConverter](models.md) can derive the new weights from the old ones, and reports layers that it cannot convert
+- `u2net` with the layers of the paper
+- `reduction` and `placement` for SE-ResNet and CBAM-ResNet, and `max_pool` and `spatial_norm` for CBAM
+- `act_layer` for the output of AutoEncoder and VAE
+- `Acc(k=5)` for top-5 accuracy
+- A page about [contracts and published architectures](architectures.md)
+- PrecisionMixerAddon warns when it uses another precision than the preferred one
+
+### What changes
+
+| 0.8.0 | 0.9.0 | What to do |
+| --- | --- | --- |
+| Without `batch_first=True`, EncoderBase and DecoderBase compute attention between the samples of a batch. This includes TimeSeriesBert and `bert_base` | The first axis is the batch, as documented | Train models again that were trained without `batch_first=True`. To keep the former behavior, pass `batch_first=False` |
+| `bert_base(pretrained=True)` gives other results than BERT: 8 instead of 12 heads, ReLU instead of GELU, a random pooler | It gives the results of Hugging Face transformers | Repeat fine-tuning |
+| `unet_brain(pretrained=True)` keeps random biases | It gives the results of the original model | Nothing |
+| TransformerBase uses `src_mask` for the encoder output in the decoder as well | Only for the encoder | Pass `memory_mask` if you need it |
+| ConvBlock ignores `kernel_size` | It uses it | Pass 3 for the former size |
+| SinusoidalPositionalEncoding, RotaryPositionalEncoding and BertBase fail on CUDA | They work | Nothing |
+| CBAM1d changes its input tensor | It does not | Nothing |
+| CBAM1d and `cbamresnet18` to `cbamresnet152` multiply the features by themselves before the attention, which removes their sign | They only multiply by the attention | Train again. Saved weights load, but were trained for the former calculation |
+| DimConverter ignores `bias=False` and steps such as `1d -> 3d` | It follows them | See [models](models.md) for old checkpoints of converted models |
+| `giou`, `IoU` and `GIoU` give wrong values for intervals that are separate or contain each other. BijectiveMetrix uses them too | They follow the definition. BijectiveMetrix counts the last sample of a run | Calculate recorded scores again |
+| `miou` and `mIoU` leave out the highest class, and return nan if all labels are 0 | They average all classes that occur | Calculate recorded scores again |
+| `loss.mse` returns a float, and `loss.GIoU` only takes integers | They return a tensor with a gradient | Call `.item()` for a float |
+| `Acc` always counts scores as correct, for each label that is a valid class | It compares the highest score. `Acc(k=5)` gives top-5 | Calculate recorded scores again |
+| CollateBase removes the batch axis of `y` for a batch of one sample | It keeps it | Remove your own workaround |
+| UnifiedChunker returns a wrong number of `y` and `fn`, cuts the label of a single signal into pieces, and drops signals that are not longer than the overlap | It returns one of each for every chunk, and at least one padded chunk | Nothing |
+| SignalScaler scales each time step across the batch. A single signal of shape (1, length) becomes 0 | It scales each signal to 0..1 | Train again |
+| SignalFilter returns a batch with an additional axis, and filters it differently from single signals | The shape stays the same, and each signal is filtered on its own | Remove your own `squeeze(0)` |
+| HotEncoder and `confusion_matrix` count the label -1 as the last class. `f_beta` uses `confusion_matrix` | With a warning, HotEncoder returns zeros for negative labels, and `confusion_matrix` leaves them out | Calculate recorded scores again if your labels contain -1 |
+| BijectiveMetrix merges neighboring runs of different classes, and pairs the runs with the nearest start | It only merges runs of the same class, and pairs the runs with an IoU above 0.5 | Calculate recorded scores again |
+| `loss.mse`, `metrics.mse`, `rms` and `giou` overflow or raise an error with some integer inputs, such as uint8 | They calculate the correct value | Calculate recorded scores again if your inputs had such types |
+| `metrics.accuracy` returns one value per column for 2-D labels | It returns one value | Nothing |
+| `ArcFaceLoss` and `soft_miou` can return nan or infinite gradients in half precision | They compute in float32 | Nothing |
+| RotaryPositionalEncoding mixes up long positions after `model.half()` | It computes positions in float32 | Nothing |
+| SE1d and CBAM1d ignore unknown arguments | They warn about them | Correct the name of the argument |
+| `CNNBase.zero_initializer` sets the output of UNetBlock to 0, which then hardly trains | It leaves out blocks without a shortcut | Nothing |
+| `Trainer.get_loss_history` also contains outputs and all other values of a step | It contains the losses only | Read other values from `log_train` and `log_test` |
+| Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs or raises an error after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
+| Rarely, a process that torchrun started for CPUs aborts after a complete run with MultiGPUAddon | It waits briefly before it ends, which prevents this | Nothing |
+| The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only | It trains and samples | Train again |
+
+## From 0.7.6 to 0.8.0
 
 This page lists what changes for code written for release 0.7.6 when you upgrade to 0.8.0.
 
 Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and custom AddOnBase classes keep working. In a comparison on CPU, both versions gave identical weights, best models and learning rates for training scripts without the features marked below.
 
-## What you may have to change
+### What you may have to change
 
 | 0.7.6 | 0.8.0 | What to do |
 | --- | --- | --- |
@@ -39,13 +91,13 @@ Task subclasses with `train_step` and `test_step`, `Trainer.add_on(...)` and cus
 
 Never use `allow_legacy_pickle=True` for files that you did not create yourself. Loading them can run code.
 
-## Overriding run_batch
+### Overriding run_batch
 
 PrecisionMixerAddon no longer replaces `run_batch`. It works inside it. If your trainer overrides `run_batch` without calling `super().run_batch(...)`, it gets no mixed precision, and it has to count its steps itself.
 
 Move the custom part into `train_step` where possible.
 
-## Custom add-ons
+### Custom add-ons
 
 Existing add-ons work without changes. They are not checked for conflicts until they declare an [AddOnSpec](../api/trainer/AddOnSpec).
 
@@ -82,7 +134,7 @@ class PrintLoss(LifecycleAddon):
 
 See the [add-on guide](addons.md) for all hooks.
 
-## New in this version
+### New in 0.8.0
 
 - Resumable training with `checkpoint_every` and `load_checkpoint`
 - Safe stop on Ctrl+C and SIGTERM with SignalHandlerAddon
@@ -94,37 +146,3 @@ The following example combines them.
 ```{literalinclude} /examples/resumable_training.py
 :language: python
 ```
-
-## From 0.8.0 to 0.9.0
-
-| 0.8.0 | 0.9.0 | What to do |
-| --- | --- | --- |
-| Without `batch_first=True`, EncoderBase and DecoderBase compute attention between the samples of a batch. This includes TimeSeriesBert and `bert_base` | The first axis is the batch, as documented | Train models again that were trained without `batch_first=True`. To keep the former behavior, pass `batch_first=False` |
-| `bert_base(pretrained=True)` gives other results than BERT: 8 instead of 12 heads, ReLU instead of GELU, a random pooler | It gives the results of Hugging Face transformers | Repeat fine-tuning |
-| `unet_brain(pretrained=True)` keeps random biases | It gives the results of the original model | Nothing |
-| TransformerBase uses `src_mask` for the encoder output in the decoder as well | Only for the encoder | Pass `memory_mask` if you need it |
-| ConvBlock ignores `kernel_size` | It uses it | Pass 3 for the former size |
-| SinusoidalPositionalEncoding, RotaryPositionalEncoding and BertBase fail on CUDA | They work | Nothing |
-| CBAM1d changes its input tensor | It does not | Nothing |
-| CBAM1d and `cbamresnet18` to `cbamresnet152` multiply the features by themselves before the attention, which removes their sign | They only multiply by the attention | Train again. Saved weights load, but were trained for the former calculation |
-| DimConverter ignores `bias=False` and steps such as `1d -> 3d` | It follows them | See [models](models.md) for old checkpoints of converted models |
-| `giou`, `IoU` and `GIoU` give wrong values for intervals that are separate or contain each other. BijectiveMetrix uses them too | They follow the definition. BijectiveMetrix counts the last sample of a run | Calculate recorded scores again |
-| `miou` and `mIoU` leave out the highest class, and return nan if all labels are 0 | They average all classes that occur | Calculate recorded scores again |
-| `loss.mse` returns a float, and `loss.GIoU` only takes integers | They return a tensor with a gradient | Call `.item()` for a float |
-| `Acc` always counts scores as correct, for each label that is a valid class | It compares the highest score. `Acc(k=5)` gives top-5 | Calculate recorded scores again |
-| CollateBase removes the batch axis of `y` for a batch of one sample | It keeps it | Remove your own workaround |
-| UnifiedChunker returns a wrong number of `y` and `fn`, cuts the label of a single signal into pieces, and drops signals that are not longer than the overlap | It returns one of each for every chunk, and at least one padded chunk | Nothing |
-| SignalScaler scales each time step across the batch. A single signal of shape (1, length) becomes 0 | It scales each signal to 0..1 | Train again |
-| SignalFilter returns a batch with an additional axis, and filters it differently from single signals | The shape stays the same, and each signal is filtered on its own | Remove your own `squeeze(0)` |
-| HotEncoder and `confusion_matrix` count the label -1 as the last class. `f_beta` uses `confusion_matrix` | They raise an error | Remove ignored labels before the call |
-| BijectiveMetrix merges neighboring runs of different classes, and pairs the runs with the nearest start | It only merges runs of the same class, and pairs the runs with an IoU above 0.5 | Calculate recorded scores again |
-| `loss.mse`, `metrics.mse`, `rms` and `giou` overflow with small integer types such as uint8 | They do not | Calculate recorded scores again if your inputs had such types |
-| `metrics.accuracy` returns one value per column for 2-D labels | It returns one value | Nothing |
-| `ArcFaceLoss` and `soft_miou` can return nan or infinite gradients in half precision | They compute in float32 | Nothing |
-| RotaryPositionalEncoding mixes up long positions after `model.half()` | It computes positions in float32. It has no buffer `inv_freq` anymore | Nothing |
-| SE1d and CBAM1d ignore unknown arguments | They raise TypeError | Correct the name of the argument |
-| `CNNBase.zero_initializer` sets the output of UNetBlock to 0, which then hardly trains | It leaves out blocks without a shortcut | Nothing |
-| `Trainer.get_loss_history` also contains outputs and all other values of a step | It contains the losses only | Read other values from `log_train` and `log_test` |
-| Rarely, a run with SignalHandlerAddon, also together with MultiGPUAddon, hangs after Ctrl+C if its loader starts workers with `spawn` or `forkserver` | Workers ignore Ctrl+C, and the main process ends them | Nothing |
-| Rarely, a process that torchrun started for CPUs aborts after a complete run with MultiGPUAddon | It ends normally | Nothing |
-| The DDPM example does not train, limits the predicted noise to 0..1 and samples with the first prediction only | It trains and samples | Train again |

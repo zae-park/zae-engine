@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>np2torch &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>np2torch &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=9ad2157f"></script>
+    <script src="../../_static/documentation_options.js?v=fe1dc53b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -139,8 +139,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
-  0.8.0 / 개발
+      <div class="navbar-item">
+<span class="zae-version" title="개발 문서 / 4b1d88d90168">
+  0.9.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -642,9 +643,10 @@
 <p>소스 import 경로: <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">zae_engine.utils.decorators._np2torch</span> <span class="pre">import</span> <span class="pre">np2torch</span></code></p>
 <dl class="py function">
 <dt class="sig sig-object py" id="zae_engine.utils.decorators._np2torch.np2torch">
-<span class="sig-prename descclassname"><span class="pre">zae_engine.utils.decorators._np2torch.</span></span><span class="sig-name descname"><span class="pre">np2torch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.dtype</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">keys</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span></span></span><a class="headerlink" href="#zae_engine.utils.decorators._np2torch.np2torch" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">zae_engine.utils.decorators._np2torch.</span></span><span class="sig-name descname"><span class="pre">np2torch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.dtype</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">keys</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keywords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Callable</span></span></span><a class="headerlink" href="#zae_engine.utils.decorators._np2torch.np2torch" title="Link to this definition">#</a></dt>
 <dd><p>Convert numpy arrays to torch tensors with a specified dtype.
-All positional and keyword arguments are converted, unless <cite>keys</cite> or <cite>n</cite> are given.
+All positional arguments are converted, unless <cite>keys</cite> or <cite>n</cite> are given. With <cite>keywords=True</cite>, so are all keyword
+arguments.
 If n is specified, only the first n positional arguments are converted.
 If keys are specified, only the values corresponding to the keys in the dictionary are converted.
 If a key is missing, a KeyError is raised.</p>

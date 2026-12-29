@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>0.7.6에서 이전하기 &#8212; zae-engine 0.8.0 (dev)</title>
+    <title>업그레이드 &#8212; zae-engine 0.9.0 (dev)</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=9ad2157f"></script>
+    <script src="../_static/documentation_options.js?v=fe1dc53b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.8.0" />
+  <meta name="docsearch:version" content="0.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
     <!-- End Google Analytics -->
   
 
-  </head>
+  <script defer src="../../../versions/versions.js" data-zae-versions></script></head>
   <body data-default-mode="">
   
   
@@ -139,8 +139,9 @@
   
 </a></div>
     
-      <div class="navbar-item"><span class="zae-version" title="개발 문서 / 2de952c6f0ad">
-  0.8.0 / 개발
+      <div class="navbar-item">
+<span class="zae-version" title="개발 문서 / 4b1d88d90168">
+  0.9.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -401,7 +402,7 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">0.7.6에서 이전하기</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">업그레이드</a></li>
 <li class="toctree-l1"><a class="reference internal" href="models.html">모델 아키텍처와 빌더</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architectures.html">구성 요소의 계약과 논문 구조</a></li>
 <li class="toctree-l1"><a class="reference internal" href="data.html">데이터와 전처리</a></li>
@@ -450,7 +451,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">사용자 가이드</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">0.7.6에서 이전하기</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">업그레이드</span></li>
   </ul>
 </nav>
 </div>
@@ -468,11 +469,160 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="id1">
-<span id="076에서-이전하기"></span><h1>0.7.6에서 이전하기<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<span id="업그레이드"></span><h1>업그레이드<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>버전마다 코드에서 달라지는 점을 최신 버전부터 정리합니다. 여러 버전을 건너뛴다면 사용하던 버전부터 아래에서 위로 모든 절을 확인하세요. 한 버전의 문서를 보려면 위쪽 메뉴에서 선택합니다.</p>
+<section id="id2">
+<span id="080에서-090으로"></span><h2>0.8.0에서 0.9.0으로<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>사용법은 그대로이므로 기존 코드는 계속 동작합니다. 다만 잘못된 계산 여러 개를 바로잡아 결과가 달라집니다. 표에서 다시 학습하거나 점수를 다시 계산해야 하는 항목을 확인하세요.</p>
+<section id="id3">
+<span id="090의-새-기능"></span><h3>0.9.0의 새 기능<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="models.html"><span class="std std-doc">DimConverter</span></a>가 기존 가중치로 새 가중치를 만들고, 변환할 수 없는 레이어를 알려 줌</p></li>
+<li><p>논문 구조를 따르는 <code class="docutils literal notranslate"><span class="pre">u2net</span></code></p></li>
+<li><p>SE-ResNet과 CBAM-ResNet의 <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, CBAM의 <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code></p></li>
+<li><p>AutoEncoder와 VAE의 출력에 쓰는 <code class="docutils literal notranslate"><span class="pre">act_layer</span></code></p></li>
+<li><p>top-5 정확도를 위한 <code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code></p></li>
+<li><p><a class="reference internal" href="architectures.html"><span class="std std-doc">구성 요소의 규약과 논문 구조</span></a> 페이지</p></li>
+<li><p>PrecisionMixerAddon이 원하는 정밀도 대신 다른 정밀도를 쓰면 경고</p></li>
+</ul>
+</section>
+<section id="id4">
+<span id="달라지는-점"></span><h3>달라지는 점<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>0.8.0</p></th>
+<th class="head"><p>0.9.0</p></th>
+<th class="head"><p>해야 할 일</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code>를 주지 않은 EncoderBase와 DecoderBase가 배치 안의 서로 다른 샘플 사이에서 attention을 계산. TimeSeriesBert와 <code class="docutils literal notranslate"><span class="pre">bert_base</span></code>도 해당</p></td>
+<td><p>문서대로 첫 번째 축이 배치</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code> 없이 학습한 모델은 다시 학습. 이전 동작을 유지하려면 <code class="docutils literal notranslate"><span class="pre">batch_first=False</span></code> 지정</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bert_base(pretrained=True)</span></code>의 결과가 BERT와 다름: head가 12개가 아닌 8개, GELU가 아닌 ReLU, 무작위 pooler</p></td>
+<td><p>Hugging Face transformers와 같은 결과</p></td>
+<td><p>미세 조정을 다시 실행</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unet_brain(pretrained=True)</span></code>에 무작위 bias가 남음</p></td>
+<td><p>원본 모델과 같은 결과</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>TransformerBase가 <code class="docutils literal notranslate"><span class="pre">src_mask</span></code>를 디코더의 인코더 출력에도 적용</p></td>
+<td><p>인코더에만 적용</p></td>
+<td><p>필요하면 <code class="docutils literal notranslate"><span class="pre">memory_mask</span></code> 전달</p></td>
+</tr>
+<tr class="row-even"><td><p>ConvBlock이 <code class="docutils literal notranslate"><span class="pre">kernel_size</span></code>를 무시</p></td>
+<td><p>지정한 값을 사용</p></td>
+<td><p>이전 크기가 필요하면 3 지정</p></td>
+</tr>
+<tr class="row-odd"><td><p>SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패</p></td>
+<td><p>정상 동작</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p>CBAM1d가 입력 텐서를 변경</p></td>
+<td><p>변경하지 않음</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>CBAM1d와 <code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>~<code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>가 attention을 적용하기 전에 특징을 제곱해 부호가 사라짐</p></td>
+<td><p>attention만 곱함</p></td>
+<td><p>다시 학습. 저장된 가중치는 불러올 수 있지만 이전 계산에 맞춰 학습된 값임</p></td>
+</tr>
+<tr class="row-even"><td><p>DimConverter가 <code class="docutils literal notranslate"><span class="pre">bias=False</span></code>와 <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> 같은 단계를 무시</p></td>
+<td><p>그대로 따름</p></td>
+<td><p>변환된 모델의 이전 체크포인트는 <a class="reference internal" href="models.html"><span class="std std-doc">모델</span></a> 참고</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용</p></td>
+<td><p>정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함</p></td>
+<td><p>기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code>와 <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환</p></td>
+<td><p>나타난 모든 클래스를 평균</p></td>
+<td><p>기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>가 float을 반환하고, <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code>는 정수만 허용</p></td>
+<td><p>기울기가 있는 텐서를 반환</p></td>
+<td><p>float이 필요하면 <code class="docutils literal notranslate"><span class="pre">.item()</span></code> 호출</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code>에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산</p></td>
+<td><p>가장 높은 점수와 비교. <code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code>는 top-5</p></td>
+<td><p>기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-odd"><td><p>CollateBase가 샘플이 하나인 배치에서 <code class="docutils literal notranslate"><span class="pre">y</span></code>의 배치 축을 제거</p></td>
+<td><p>배치 축을 유지</p></td>
+<td><p>직접 넣은 우회 코드를 제거</p></td>
+</tr>
+<tr class="row-even"><td><p>UnifiedChunker가 반환하는 <code class="docutils literal notranslate"><span class="pre">y</span></code>와 <code class="docutils literal notranslate"><span class="pre">fn</span></code>의 개수가 틀리고, 신호 하나의 라벨을 잘라 나누며, overlap보다 길지 않은 신호를 버림</p></td>
+<td><p>청크마다 하나씩 반환하고, 짧은 신호도 채워서 청크를 하나 이상 만듦</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>SignalScaler가 배치 전체에서 시점별로 값을 조정하고, (1, 길이) 모양의 신호는 모두 0이 됨</p></td>
+<td><p>신호마다 0~1로 조정</p></td>
+<td><p>다시 학습</p></td>
+</tr>
+<tr class="row-even"><td><p>SignalFilter가 배치에 축을 하나 더 붙여 반환하고, 신호 하나일 때와 다르게 필터링</p></td>
+<td><p>모양을 유지하고 신호마다 따로 필터링</p></td>
+<td><p>직접 넣은 <code class="docutils literal notranslate"><span class="pre">squeeze(0)</span></code> 제거</p></td>
+</tr>
+<tr class="row-odd"><td><p>HotEncoder와 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>가 라벨 -1을 마지막 클래스로 계산. <code class="docutils literal notranslate"><span class="pre">f_beta</span></code>도 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>를 사용</p></td>
+<td><p>경고를 띄우고, 음수 라벨을 HotEncoder는 0으로 채우며 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>는 제외</p></td>
+<td><p>라벨에 -1이 있었다면 기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-even"><td><p>BijectiveMetrix가 이웃한 서로 다른 클래스의 구간을 합치고, 시작점이 가장 가까운 구간끼리 짝지음</p></td>
+<td><p>같은 클래스의 구간만 합치고, IoU가 0.5보다 큰 구간끼리 짝지음</p></td>
+<td><p>기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code>, <code class="docutils literal notranslate"><span class="pre">giou</span></code>가 uint8 같은 일부 정수 입력에서 틀린 값을 반환하거나 오류를 냄</p></td>
+<td><p>올바르게 계산</p></td>
+<td><p>이런 자료형을 썼다면 기록한 점수를 다시 계산</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metrics.accuracy</span></code>가 2차원 라벨에서 열마다 값을 반환</p></td>
+<td><p>값 하나를 반환</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code>와 <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code>가 반정밀도에서 nan이나 무한대 기울기를 낼 수 있음</p></td>
+<td><p>float32로 계산</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model.half()</span></code> 뒤에 RotaryPositionalEncoding이 먼 위치를 구분하지 못함</p></td>
+<td><p>위치를 float32로 계산</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>SE1d와 CBAM1d가 모르는 인자를 무시</p></td>
+<td><p>경고를 표시</p></td>
+<td><p>인자 이름 수정</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CNNBase.zero_initializer</span></code>가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음</p></td>
+<td><p>지름길 연결이 없는 블록은 제외</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code>에 출력 등 단계의 모든 값이 포함</p></td>
+<td><p>손실만 포함</p></td>
+<td><p>다른 값은 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>과 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 읽기</p></td>
+</tr>
+<tr class="row-even"><td><p>로더가 <code class="docutils literal notranslate"><span class="pre">spawn</span></code>이나 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code>로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈추거나 오류를 냄</p></td>
+<td><p>워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료</p></td>
+<td><p>종료 전에 잠시 기다려 이를 방지</p></td>
+<td><p>없음</p></td>
+</tr>
+<tr class="row-even"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
+<td><p>학습과 샘플링이 동작</p></td>
+<td><p>다시 학습</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="id5">
+<span id="076에서-080으로"></span><h2>0.7.6에서 0.8.0으로<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>릴리스 0.7.6에 맞춰 작성한 코드를 0.8.0으로 업그레이드할 때 달라지는 점을 정리합니다.</p>
 <p><code class="docutils literal notranslate"><span class="pre">train_step</span></code>과 <code class="docutils literal notranslate"><span class="pre">test_step</span></code>을 구현한 하위 클래스, <code class="docutils literal notranslate"><span class="pre">Trainer.add_on(...)</span></code>, 직접 만든 AddOnBase 클래스는 그대로 동작합니다. 아래 표의 기능을 쓰지 않는 학습 스크립트를 CPU에서 두 버전으로 실행해 비교했을 때 가중치, 최고 모델, 학습률이 모두 같았습니다.</p>
-<section id="id2">
-<span id="바꿔야-할-수-있는-부분"></span><h2>바꿔야 할 수 있는 부분<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id6">
+<span id="바꿔야-할-수-있는-부분"></span><h3>바꿔야 할 수 있는 부분<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>0.7.6</p></th>
@@ -599,12 +749,12 @@
 <p>직접 만들지 않은 파일에는 <code class="docutils literal notranslate"><span class="pre">allow_legacy_pickle=True</span></code>를 절대 사용하지 마세요. 읽는 과정에서 코드가 실행될 수 있습니다.</p>
 </section>
 <section id="run-batch">
-<span id="run_batch를-재정의한-경우"></span><h2>run_batch를 재정의한 경우<a class="headerlink" href="#run-batch" title="Link to this heading">#</a></h2>
+<span id="run_batch를-재정의한-경우"></span><h3>run_batch를 재정의한 경우<a class="headerlink" href="#run-batch" title="Link to this heading">#</a></h3>
 <p>PrecisionMixerAddon은 이제 <code class="docutils literal notranslate"><span class="pre">run_batch</span></code>를 대체하지 않고 그 안에서 동작합니다. <code class="docutils literal notranslate"><span class="pre">super().run_batch(...)</span></code>를 호출하지 않고 <code class="docutils literal notranslate"><span class="pre">run_batch</span></code>를 재정의하면 혼합 정밀도가 적용되지 않으며, 단계 수도 직접 세어야 합니다.</p>
 <p>가능하면 직접 작성한 부분을 <code class="docutils literal notranslate"><span class="pre">train_step</span></code>으로 옮기세요.</p>
 </section>
-<section id="id3">
-<span id="직접-만든-애드온"></span><h2>직접 만든 애드온<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id7">
+<span id="직접-만든-애드온"></span><h3>직접 만든 애드온<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <p>기존 애드온은 수정 없이 동작합니다. 다만 <a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a>을 선언하기 전에는 충돌 검사를 받지 않습니다.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyAddon</span><span class="p">(</span><span class="n">AddOnBase</span><span class="p">):</span>
     <span class="n">addon_spec</span> <span class="o">=</span> <span class="n">AddOnSpec</span><span class="p">(</span><span class="s2">"my_project.my_addon"</span><span class="p">)</span>
@@ -633,8 +783,8 @@
 </div>
 <p>사용할 수 있는 이벤트는 <a class="reference internal" href="addons.html"><span class="std std-doc">애드온 안내</span></a>를 참고하세요.</p>
 </section>
-<section id="id4">
-<span id="새-기능"></span><h2>새 기능<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id8">
+<span id="080의-새-기능"></span><h3>0.8.0의 새 기능<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code>와 <code class="docutils literal notranslate"><span class="pre">load_checkpoint</span></code>로 이어서 학습</p></li>
 <li><p>SignalHandlerAddon으로 Ctrl+C와 SIGTERM에서 안전하게 중단</p></li>
@@ -698,135 +848,6 @@
 </pre></div>
 </div>
 </section>
-<section id="id5">
-<span id="080에서-090으로"></span><h2>0.8.0에서 0.9.0으로<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>0.8.0</p></th>
-<th class="head"><p>0.9.0</p></th>
-<th class="head"><p>해야 할 일</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code>를 주지 않은 EncoderBase와 DecoderBase가 배치 안의 서로 다른 샘플 사이에서 attention을 계산. TimeSeriesBert와 <code class="docutils literal notranslate"><span class="pre">bert_base</span></code>도 해당</p></td>
-<td><p>문서대로 첫 번째 축이 배치</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">batch_first=True</span></code> 없이 학습한 모델은 다시 학습. 이전 동작을 유지하려면 <code class="docutils literal notranslate"><span class="pre">batch_first=False</span></code> 지정</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bert_base(pretrained=True)</span></code>의 결과가 BERT와 다름: head가 12개가 아닌 8개, GELU가 아닌 ReLU, 무작위 pooler</p></td>
-<td><p>Hugging Face transformers와 같은 결과</p></td>
-<td><p>미세 조정을 다시 실행</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unet_brain(pretrained=True)</span></code>에 무작위 bias가 남음</p></td>
-<td><p>원본 모델과 같은 결과</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p>TransformerBase가 <code class="docutils literal notranslate"><span class="pre">src_mask</span></code>를 디코더의 인코더 출력에도 적용</p></td>
-<td><p>인코더에만 적용</p></td>
-<td><p>필요하면 <code class="docutils literal notranslate"><span class="pre">memory_mask</span></code> 전달</p></td>
-</tr>
-<tr class="row-even"><td><p>ConvBlock이 <code class="docutils literal notranslate"><span class="pre">kernel_size</span></code>를 무시</p></td>
-<td><p>지정한 값을 사용</p></td>
-<td><p>이전 크기가 필요하면 3 지정</p></td>
-</tr>
-<tr class="row-odd"><td><p>SinusoidalPositionalEncoding, RotaryPositionalEncoding, BertBase가 CUDA에서 실패</p></td>
-<td><p>정상 동작</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-even"><td><p>CBAM1d가 입력 텐서를 변경</p></td>
-<td><p>변경하지 않음</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p>CBAM1d와 <code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>~<code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>가 attention을 적용하기 전에 특징을 제곱해 부호가 사라짐</p></td>
-<td><p>attention만 곱함</p></td>
-<td><p>다시 학습. 저장된 가중치는 불러올 수 있지만 이전 계산에 맞춰 학습된 값임</p></td>
-</tr>
-<tr class="row-even"><td><p>DimConverter가 <code class="docutils literal notranslate"><span class="pre">bias=False</span></code>와 <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> 같은 단계를 무시</p></td>
-<td><p>그대로 따름</p></td>
-<td><p>변환된 모델의 이전 체크포인트는 <a class="reference internal" href="models.html"><span class="std std-doc">모델</span></a> 참고</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">giou</span></code>, <code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>가 떨어져 있거나 서로 포함하는 구간에서 틀린 값을 반환. BijectiveMetrix도 사용</p></td>
-<td><p>정의대로 계산. BijectiveMetrix는 구간의 마지막 샘플까지 포함</p></td>
-<td><p>기록한 점수를 다시 계산</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">miou</span></code>와 <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>가 가장 높은 번호의 클래스를 제외하고, 라벨이 모두 0이면 nan을 반환</p></td>
-<td><p>나타난 모든 클래스를 평균</p></td>
-<td><p>기록한 점수를 다시 계산</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>가 float을 반환하고, <code class="docutils literal notranslate"><span class="pre">loss.GIoU</span></code>는 정수만 허용</p></td>
-<td><p>기울기가 있는 텐서를 반환</p></td>
-<td><p>float이 필요하면 <code class="docutils literal notranslate"><span class="pre">.item()</span></code> 호출</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Acc</span></code>에 점수를 넣으면 라벨이 유효한 클래스인 한 항상 정답으로 계산</p></td>
-<td><p>가장 높은 점수와 비교. <code class="docutils literal notranslate"><span class="pre">Acc(k=5)</span></code>는 top-5</p></td>
-<td><p>기록한 점수를 다시 계산</p></td>
-</tr>
-<tr class="row-odd"><td><p>CollateBase가 샘플이 하나인 배치에서 <code class="docutils literal notranslate"><span class="pre">y</span></code>의 배치 축을 제거</p></td>
-<td><p>배치 축을 유지</p></td>
-<td><p>직접 넣은 우회 코드를 제거</p></td>
-</tr>
-<tr class="row-even"><td><p>UnifiedChunker가 반환하는 <code class="docutils literal notranslate"><span class="pre">y</span></code>와 <code class="docutils literal notranslate"><span class="pre">fn</span></code>의 개수가 틀리고, 신호 하나의 라벨을 잘라 나누며, overlap보다 길지 않은 신호를 버림</p></td>
-<td><p>청크마다 하나씩 반환하고, 짧은 신호도 채워서 청크를 하나 이상 만듦</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p>SignalScaler가 배치 전체에서 시점별로 값을 조정하고, (1, 길이) 모양의 신호는 모두 0이 됨</p></td>
-<td><p>신호마다 0~1로 조정</p></td>
-<td><p>다시 학습</p></td>
-</tr>
-<tr class="row-even"><td><p>SignalFilter가 배치에 축을 하나 더 붙여 반환하고, 신호 하나일 때와 다르게 필터링</p></td>
-<td><p>모양을 유지하고 신호마다 따로 필터링</p></td>
-<td><p>직접 넣은 <code class="docutils literal notranslate"><span class="pre">squeeze(0)</span></code> 제거</p></td>
-</tr>
-<tr class="row-odd"><td><p>HotEncoder와 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>가 라벨 -1을 마지막 클래스로 계산. <code class="docutils literal notranslate"><span class="pre">f_beta</span></code>도 <code class="docutils literal notranslate"><span class="pre">confusion_matrix</span></code>를 사용</p></td>
-<td><p>오류 발생</p></td>
-<td><p>무시할 라벨은 호출 전에 제거</p></td>
-</tr>
-<tr class="row-even"><td><p>BijectiveMetrix가 이웃한 서로 다른 클래스의 구간을 합치고, 시작점이 가장 가까운 구간끼리 짝지음</p></td>
-<td><p>같은 클래스의 구간만 합치고, IoU가 0.5보다 큰 구간끼리 짝지음</p></td>
-<td><p>기록한 점수를 다시 계산</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loss.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code>, <code class="docutils literal notranslate"><span class="pre">rms</span></code>, <code class="docutils literal notranslate"><span class="pre">giou</span></code>가 uint8 같은 작은 정수형에서 범위를 넘어 틀린 값을 반환</p></td>
-<td><p>올바르게 계산</p></td>
-<td><p>이런 자료형을 썼다면 기록한 점수를 다시 계산</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metrics.accuracy</span></code>가 2차원 라벨에서 열마다 값을 반환</p></td>
-<td><p>값 하나를 반환</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code>와 <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code>가 반정밀도에서 nan이나 무한대 기울기를 낼 수 있음</p></td>
-<td><p>float32로 계산</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model.half()</span></code> 뒤에 RotaryPositionalEncoding이 먼 위치를 구분하지 못함</p></td>
-<td><p>위치를 float32로 계산. <code class="docutils literal notranslate"><span class="pre">inv_freq</span></code> 버퍼는 없어짐</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p>SE1d와 CBAM1d가 모르는 인자를 무시</p></td>
-<td><p>TypeError 발생</p></td>
-<td><p>인자 이름 수정</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CNNBase.zero_initializer</span></code>가 UNetBlock의 출력을 0으로 만들어 거의 학습되지 않음</p></td>
-<td><p>지름길 연결이 없는 블록은 제외</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Trainer.get_loss_history</span></code>에 출력 등 단계의 모든 값이 포함</p></td>
-<td><p>손실만 포함</p></td>
-<td><p>다른 값은 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>과 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 읽기</p></td>
-</tr>
-<tr class="row-even"><td><p>로더가 <code class="docutils literal notranslate"><span class="pre">spawn</span></code>이나 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code>로 워커를 시작하면, SignalHandlerAddon을 쓴 학습(MultiGPUAddon과 함께 쓴 경우 포함)이 Ctrl+C 뒤에 드물게 멈춤</p></td>
-<td><p>워커는 Ctrl+C를 무시하고 메인 프로세스가 워커를 종료</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-odd"><td><p>torchrun으로 CPU에서 MultiGPUAddon을 쓰면, 학습을 마친 프로세스가 드물게 비정상 종료</p></td>
-<td><p>정상 종료</p></td>
-<td><p>없음</p></td>
-</tr>
-<tr class="row-even"><td><p>DDPM 예제가 학습되지 않고, 예측 노이즈가 0~1로 제한되며, 첫 예측만으로 샘플링</p></td>
-<td><p>학습과 샘플링이 동작</p></td>
-<td><p>다시 학습</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 </section>
 </section>
 
@@ -877,11 +898,18 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">바꿔야 할 수 있는 부분</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-batch">run_batch를 재정의한 경우</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">직접 만든 애드온</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">새 기능</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.8.0에서 0.9.0으로</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.8.0에서 0.9.0으로</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">0.9.0의 새 기능</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">달라지는 점</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.7.6에서 0.8.0으로</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">바꿔야 할 수 있는 부분</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run-batch">run_batch를 재정의한 경우</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">직접 만든 애드온</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">0.8.0의 새 기능</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
