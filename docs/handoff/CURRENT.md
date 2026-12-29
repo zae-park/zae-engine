@@ -6,6 +6,8 @@ Branch: feat/torch-compile-0.10.0, started from fix/release-0.9.0-record (dev `7
 - Changed behavior: a file of a compiled model no longer loads directly into the compiled model without Trainer. The upgrade page says so. weight_buffer keeps the names of the live model.
 - MultiGPUAddon warns if the model was compiled in place, because pickling drops that in PyTorch 2.13 and 2.16.
 - Not checked: CUDA, and the default backend on Windows, which needs a C++ compiler.
+- Checks at `d26d1445`: installed wheel 1194 passed, 83 skipped, 1 deselected, 87% coverage. PyTorch 2.16: the 16 single-process tests passed. CI passed.
+- Merged to dev on 2026-12-29.
 
 Next: scaled dot product attention.
 
