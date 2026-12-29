@@ -88,7 +88,27 @@ Every process that torchrun started must begin with the same progress, best loss
 - Loss histories and the `consumed_batches` counter cover rank 0 only. The logs and metrics of an epoch cover all processes.
 - Optimizer hooks must be defined at the top level of a module, because they are sent to the processes.
 
-Check your computer first:
+### Models that do not fit on one GPU
+
+By default, every GPU holds the whole model. With `strategy="fsdp"`, each GPU holds only its part of the parameters, gradients and optimizer states (FSDP2 of PyTorch). Layers are completed one after another when they are needed. This saves memory, but takes more communication, so keep the default if the model fits.
+
+```python
+trainer = MyTrainer(model, devices, "train", optimizer, strategy="fsdp", save_path="./checkpoints")
+```
+
+Create the model on the CPU. Results equal those of the default up to rounding, and all files contain the whole model. You can resume with either strategy, or on one device.
+
+- By default, the elements of `ModuleList` and `Sequential` that contain further modules are completed one by one. This fits the models of this package. For others, name the classes, such as `fsdp_layers=[MyBlock]`. If the model has no such layers, it is completed at once, and only the optimizer states and gradients save memory.
+- Call `self.model(x)` in your steps, not other methods of the model. There is no `.module`.
+- Every process keeps the whole model and its optimizer state in CPU memory. After training, the model is on the CPU, and `inference` runs there. To evaluate on the GPUs, call `run` with the mode `test`.
+- Call `save_model` on every process if you use it in a hook. Models from `torch.compile` train without compilation.
+- CUDA needs NCCL, so this does not work on Windows with GPUs. It is tested with two CPU processes, but not on GPUs yet.
+
+```{versionadded} 0.10.0
+`strategy`, `fsdp_layers` and `fsdp_options`.
+```
+
+### Check your computer
 
 ```bash
 zae doctor --distributed

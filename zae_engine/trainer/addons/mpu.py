@@ -2,8 +2,9 @@ import atexit
 import os
 import time
 import warnings
+from contextlib import contextmanager
 from datetime import timedelta
-from typing import Any, Dict, Optional, Type
+from typing import Any, Dict, Optional, Sequence, Type
 
 import torch
 import torch.distributed as dist
@@ -40,7 +41,7 @@ def _close_process_group() -> None:
 
 class MultiGPUAddon(AddOnBase):
     """
-    Add-on for training with one process per device, using Distributed Data Parallel (DDP).
+    Add-on for training with one process per device, using Distributed Data Parallel (DDP) or FSDP2.
 
     There are two ways to start the processes.
 
@@ -60,6 +61,15 @@ class MultiGPUAddon(AddOnBase):
         Seconds that a process waits for the others before it fails. Default is 1800.
     ddp_options : dict, optional
         Further arguments of DistributedDataParallel, such as find_unused_parameters.
+    strategy : str, optional
+        'ddp', the default, keeps the whole model on every device. 'fsdp' divides parameters, gradients and optimizer
+        states between the devices, for models that do not fit on one. Results are the same up to rounding.
+    fsdp_layers : sequence of module classes, optional
+        Only for 'fsdp'. Layers that are loaded onto the device one after another, such as
+        ``[torch.nn.TransformerEncoderLayer]``. Their forward method has to be called as ``layer(x)``. The default is
+        every element of a ModuleList or Sequential that contains further modules.
+    fsdp_options : dict, optional
+        Further arguments of torch.distributed.fsdp.fully_shard, such as reshard_after_forward.
 
     Notes
     -----
@@ -79,6 +89,12 @@ class MultiGPUAddon(AddOnBase):
     - A model from torch.compile works. One compiled in place with model.compile() only stays compiled with
       torchrun, because PyTorch does not send the result to processes started by run.
     - A single device runs in this process.
+    - With 'fsdp', trainer.model is a copy of your model while training, without a wrapper. Its state_dict and
+      parameters show the part of this process. Call self.model(x) in the steps, not other methods of the model.
+    - With 'fsdp', the trainer keeps the whole model and optimizer state in the CPU memory of every process, also after
+      training. inference then runs on the CPU. Use run in test mode to evaluate on all devices.
+    - With 'fsdp', save_model and other methods that write files have to be called on every process during a run.
+      Models from torch.compile train without compilation. CUDA needs NCCL, which does not exist on Windows.
 
     Examples
     --------
@@ -105,8 +121,17 @@ class MultiGPUAddon(AddOnBase):
                 backend: Optional[str] = None,
                 timeout: float = 1800.0,
                 ddp_options: Optional[Dict[str, Any]] = None,
+                strategy: str = "ddp",
+                fsdp_layers: Optional[Sequence[Type[torch.nn.Module]]] = None,
+                fsdp_options: Optional[Dict[str, Any]] = None,
                 **kwargs,
             ):
+                if strategy not in ("ddp", "fsdp"):
+                    raise ValueError(f"strategy must be 'ddp' or 'fsdp', got {strategy!r}.")
+                if ddp_options if strategy == "fsdp" else fsdp_layers or fsdp_options:
+                    raise ValueError(f"These options do not belong to strategy={strategy!r}.")
+                self.strategy, self.fsdp_options = strategy, dict(fsdp_options or {})
+                self.fsdp_layers = None if fsdp_layers is None else tuple(fsdp_layers)
                 self.init_method, self.backend = init_method, backend
                 self.timeout, self.ddp_options = timeout, dict(ddp_options or {})
                 if timeout <= 0:
@@ -119,7 +144,32 @@ class MultiGPUAddon(AddOnBase):
                     raise ValueError(f"Every process needs its own CUDA device, got {[str(d) for d in devices]}.")
                 if self._launched():
                     devices = [self._local_device(devices)]
+                self._divides_model = strategy == "fsdp" and (len(devices) > 1 or self._launched())
+                self._shards = None
                 super().__init__(model, devices if len(devices) > 1 else devices[0], *args, **kwargs)
+
+            def _to_device(self, *args, **kwargs):
+                if not self._divides_model or self._distributed is not None:
+                    return super()._to_device(*args, **kwargs)
+                # The whole model may not fit on a device.
+                device, self.device = self.device, [torch.device("cpu")] * len(self.device)
+                try:
+                    return super()._to_device(*args, **kwargs)
+                finally:
+                    self.device = device
+
+            @contextmanager
+            def _whole_state(self, optimizer: bool = True):
+                shards = self._shards
+                if shards is None:
+                    yield
+                    return
+                with shards.whole(optimizer):
+                    current, self.model = self.model, shards.original
+                    try:
+                        yield
+                    finally:
+                        self.model = current
 
             @staticmethod
             def _launched() -> bool:
@@ -219,7 +269,8 @@ class MultiGPUAddon(AddOnBase):
                 """Entry point of a process started by run."""
                 device = torch.device(self.device[rank])
                 devices, self.device = self.device, [device]
-                self.model.to(device)
+                if not self._divides_model:
+                    self.model.to(device)
                 if self.optimizer is not None:
                     vars(self.optimizer).update(self.__dict__.pop("_optimizer_extras"))
                     self.optimizer.load_state_dict(self.optimizer.state_dict())  # moves its state to the device
@@ -311,7 +362,10 @@ class MultiGPUAddon(AddOnBase):
                 try:
                     self._distributed, self._silent = coordinator, rank != 0
                     self.log_bar, log_bar = self.log_bar and rank == 0, self.log_bar
-                    if self.mode == "train":
+                    if self._divides_model:
+                        self._shards = self._divide(coordinator, device, module, same_weights=launch is not None)
+                        self.model = self._shards.model
+                    elif self.mode == "train":
                         through_cpu = distributed.gloo_crashes(device, dist.get_backend())
                         if through_cpu:
                             distributed.check_reducible(module, self.ddp_options)
@@ -321,11 +375,27 @@ class MultiGPUAddon(AddOnBase):
                             self.model.register_comm_hook(world_size, distributed.reduce_on_cpu)
                     super().run(n_epoch, loader, valid_loader, **kwargs)
                     self._sync_buffers()
+                    if self._shards is not None:
+                        self._shards.finish()
                     # The next run or a checkpoint continues the random numbers of every rank.
                     rng = snapshot(rng_state([device]), "rng")
                     self._other_rng, self._other_rng_loaded = coordinator.all_gather(rng)[1:], False
                 finally:
+                    if self._shards is not None:
+                        self._shards.discard()
+                    self._shards = None
                     self.model, self._distributed, self._silent, self.log_bar = module, None, silent, log_bar
+
+            def _divide(self, coordinator, device, module, same_weights: bool):
+                from .. import _sharding as sharding  # slow to import
+
+                sharding.check_device(device, dist.get_backend())
+                if any(m._compiled_call_impl is not None or hasattr(m, "_orig_mod") for m in module.modules()):
+                    warnings.warn('With strategy="fsdp", the model trains without compilation.')
+                if not same_weights:
+                    sharding.share_weights(module, coordinator.group)
+                optimizer = self.optimizer if self.mode == "train" else None
+                return sharding.ShardedModel(module, optimizer, device, self.fsdp_layers, self.fsdp_options)
 
             def _check_agreement(self, coordinator, n_epoch) -> None:
                 """DDP copies only the model from rank 0. Everything else has to be the same already."""
@@ -403,6 +473,9 @@ class MultiGPUAddon(AddOnBase):
                     return
                 distributed.renew_order(loader, coordinator, self.progress_checker.completed_epochs)
                 iterator, count, size = self._start_iterator(loader), 0, len(loader)
+                # Every rank takes part in each forward pass of a divided model, also without a batch of its own.
+                together = self._shards is not None and self.mode != "train"
+                spare, provided = None, [False] * coordinator.world_size
                 while True:
                     batch = None
                     if count >= size:
@@ -432,8 +505,25 @@ class MultiGPUAddon(AddOnBase):
                             "Training batches differ between ranks: some are empty or missing. Every rank needs the "
                             "same number of nonempty batches."
                         )
+                    if together and distributed.BATCH in statuses:
+                        provided = [seen or s == distributed.BATCH for seen, s in zip(provided, statuses)]
+                        if not all(provided):
+                            source = statuses.index(distributed.BATCH)
+                            shared = coordinator.all_gather(batch if coordinator.rank == source else None)[source]
+                            spare = shared if spare is None else spare
+                            provided = [True] * coordinator.world_size
+                        if status == distributed.BATCH:
+                            spare = batch
+                        else:
+                            self._join_forward(spare)
                     if status == distributed.BATCH:
                         yield count, batch
+
+            def _join_forward(self, batch) -> None:
+                """Load the parameters that other ranks need for their batch. The result does not count."""
+                self.model.eval()
+                with torch.no_grad():
+                    self._forward_loss(self._transfer_batch(batch))
 
             def _stop_agreed(self, state) -> bool:
                 if self._distributed is None:

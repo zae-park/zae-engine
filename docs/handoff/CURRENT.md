@@ -1,3 +1,18 @@
+# FSDP2 (2026-12-29)
+
+Branch: feat/fsdp2-0.10.0, started from dev `99388961`, which has the merged dependency and attention work.
+
+- Decision: FSDP2 is an option of MultiGPUAddon, strategy="fsdp", and not another add-on. Starting processes, dividing data, stopping, logs and files are the same.
+- zae_engine/trainer/_sharding.py makes a working copy whose parameters are divided. The original model stays whole on the CPU. Trainer._whole_state makes the original and the optimizer complete before files or the best weights are written, so files equal those of DDP.
+- In evaluation, ranks without a batch repeat one and discard the result, because every forward pass needs all ranks.
+- Checked with two CPU processes: ResNet18, unet_brain and an encoder-decoder with a shared weight gave the same weights as DDP after three updates. Also training against one process, resuming in both directions, shared and frozen parameters, three optimizers, bf16, torchrun, PyTorch 2.16.
+- Not checked: CUDA. tests/trainer/addons/test_fsdp.py::test_cuda runs on two GPUs, and the Kaggle workflow selects it. Memory use and speed on GPUs are not measured.
+- Limits: NCCL only for CUDA, no compilation, only forward of the model may be called, whole state in CPU memory of every process.
+
+Next: Phase 3, model artifact and ONNX export.
+
+---
+
 # Scaled dot product attention (2026-12-29)
 
 Branch: feat/sdpa-0.10.0, on top of fix/security-dependencies-0.10.0. Code: zae_engine/models/builds/transformer.py.

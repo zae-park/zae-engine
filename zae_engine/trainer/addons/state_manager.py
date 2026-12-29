@@ -141,7 +141,8 @@ class StateManagerAddon(AddOnBase):
             def check_better(self, cur_epoch: int, cur_loss: float) -> bool:
                 is_better = super().check_better(cur_epoch, cur_loss)
                 if is_better:
-                    self._on_main(self.save_state)
+                    with self._whole_state():
+                        self._on_main(self.save_state)
                 return is_better
 
             def _run_epochs(self, *args, **kwargs):
@@ -180,6 +181,10 @@ class StateManagerAddon(AddOnBase):
 
             def _checkpoint_state(self) -> dict:
                 """Copy of everything that load_checkpoint restores."""
+                with self._whole_state():
+                    return self._whole_checkpoint_state()
+
+            def _whole_checkpoint_state(self) -> dict:
                 scaler = self._amp_scaler()
                 rng = snapshot(rng_state(self._rng_devices()), "rng")
                 others = self._other_rng if self._distributed is None else self._distributed.all_gather(rng)[1:]
@@ -331,6 +336,10 @@ class StateManagerAddon(AddOnBase):
                 self._other_rng_loaded = True
 
             def save_model(self, filename: str) -> None:
+                with self._whole_state(optimizer=False):
+                    self._write_model(filename)
+
+            def _write_model(self, filename: str) -> None:
                 if not hasattr(filename, "write") and not self._writes_files():
                     return
                 if self.save_format == "safetensor":
@@ -343,9 +352,10 @@ class StateManagerAddon(AddOnBase):
                         torch.save(model_state(self._own_model()), temporary)
 
             def save_optimizer(self) -> None:
-                if self.optimizer is not None and self._writes_files():
-                    with atomic_path(os.path.join(self.save_path, "optimizer.zae")) as temporary:
-                        torch.save(self.optimizer.state_dict(), temporary)
+                with self._whole_state():
+                    if self.optimizer is not None and self._writes_files():
+                        with atomic_path(os.path.join(self.save_path, "optimizer.zae")) as temporary:
+                            torch.save(self.optimizer.state_dict(), temporary)
 
             def save_scheduler(self) -> None:
                 if self.scheduler is not None and self._writes_files():

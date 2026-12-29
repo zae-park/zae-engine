@@ -422,6 +422,14 @@ class Trainer(ABC):
         """The model as given by the user, without a wrapper added for distributed training."""
         return self.model
 
+    def _whole_state(self, optimizer: bool = True):
+        """
+        Context in which the model, and the optimizer if requested, are complete on this process.
+
+        If the model is divided between processes, all of them have to enter it. It may be nested.
+        """
+        return nullcontext()
+
     def _run_epochs(self, state: RunState, n_epoch, loader, valid_loader, /, **kwargs) -> None:
         self.loader, self.valid_loader = loader, valid_loader
         self._check_batch_size()
@@ -791,10 +799,12 @@ class Trainer(ABC):
         if not cur_loss < self.loss_buffer:  # NaN is never better
             return False
         self.weight_buffer["epoch"].append(cur_epoch)
-        weights = self._own_model().state_dict()
-        for key, value in weights.items():
-            # state_dict refers to live parameters, which later updates would overwrite.
-            weights[key] = value.detach().to("cpu", copy=True) if isinstance(value, torch.Tensor) else deepcopy(value)
+        with self._whole_state(optimizer=False):
+            weights = self._own_model().state_dict()
+            for key, value in weights.items():
+                # state_dict refers to live parameters, which later updates would overwrite.
+                tensor = isinstance(value, torch.Tensor)
+                weights[key] = value.detach().to("cpu", copy=True) if tensor else deepcopy(value)
         self.weight_buffer["weight"] = [weights]
         self.loss_buffer = cur_loss
         return True
@@ -866,8 +876,9 @@ class Trainer(ABC):
         filename : str
             The name of the file to save the model's state dictionary.
         """
-        if hasattr(filename, "write") or self._writes_files():
-            torch.save(model_state(self._own_model()), filename)
+        with self._whole_state(optimizer=False):
+            if hasattr(filename, "write") or self._writes_files():
+                torch.save(model_state(self._own_model()), filename)
 
     def apply_weights(self, filename: str = None, strict: bool = True) -> None:
         """

@@ -50,7 +50,7 @@ Gate: representative model construction, forward and customization tests; no imp
 The package already requires PyTorch 2 (>=2.13,<3). These features of PyTorch 2 have no official support yet.
 - [x] torch.compile: files use the names of the original model, and training resumes with or without compilation. Tested on CPU with add-ons, two processes and the default backend. Not tested on CUDA.
 - [x] Scaled dot product attention in the transformer models, for training and for inference with a mask, and a causal option that permits flash attention. Same results up to rounding, same weights. Not tested on CUDA.
-- [ ] Evaluate FSDP2 as an add-on for models that do not fit on one GPU.
+- [x] FSDP2 for models that do not fit on one GPU, as strategy="fsdp" of MultiGPUAddon. Same results as DDP up to rounding, same files. Tested with two CPU processes. Not tested on CUDA.
 Gate: same results as without the feature within a documented tolerance, and checkpoints that load both ways.
 
 ## Phase 3 — Deployment bridge

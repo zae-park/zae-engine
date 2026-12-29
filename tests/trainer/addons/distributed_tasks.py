@@ -160,15 +160,56 @@ class Slow(TensorDataset):
         return super().__getitem__(index)
 
 
-def make(*addons, devices=(CPU, CPU), dropout=0.0, norm=False, seed=0, **options):
+class Blocks(torch.nn.Module):
+    """Layers of odd sizes, a shared and a frozen parameter, and buffers."""
+
+    def __init__(self, dropout=0.0):
+        super().__init__()
+        self.first = torch.nn.Linear(3, 7)
+        self.blocks = torch.nn.ModuleList(
+            [torch.nn.Sequential(torch.nn.Linear(7, 7), torch.nn.BatchNorm1d(7), torch.nn.GELU()) for _ in range(3)]
+        )
+        self.dropout = torch.nn.Dropout(dropout)
+        self.last = torch.nn.Linear(7, 1)
+        self.last.bias.requires_grad_(False)
+        self.blocks[2][0].weight = self.blocks[0][0].weight
+
+    def forward(self, x):
+        x = self.first(x)
+        for block in self.blocks:
+            x = x + block(x)
+        return self.last(self.dropout(x))
+
+
+class Uneven(torch.optim.Optimizer):
+    """One state in the shape of the parameter, one value per parameter, a plain number and an empty entry."""
+
+    def __init__(self, parameters, lr):
+        super().__init__(parameters, dict(lr=lr))
+
+    @torch.no_grad()
+    def step(self, closure=None):
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None:
+                    continue
+                state = self.state[p]
+                if not state:
+                    state.update(mean=torch.zeros_like(p), scale=torch.ones(3), count=0, empty=None)
+                state["count"] += 1
+                state["mean"].mul_(0.5).add_(p.grad)
+                p.sub_(state["mean"], alpha=group["lr"] / state["count"])
+
+
+def make(*addons, devices=(CPU, CPU), dropout=0.0, norm=False, seed=0, blocks=False, optimizer=None, **options):
     torch.manual_seed(seed)
     layers = [
         torch.nn.Linear(3, 8),
         torch.nn.BatchNorm1d(8) if norm else torch.nn.Identity(),
         torch.nn.Dropout(dropout),
     ]
-    model = torch.nn.Sequential(*layers, torch.nn.Linear(8, 1))
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.02)
+    model = Blocks(dropout) if blocks else torch.nn.Sequential(*layers, torch.nn.Linear(8, 1))
+    optimizer = (optimizer or torch.optim.AdamW)(model.parameters(), lr=0.02)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, 2, 0.5)
     addons = addons if len(devices) == 1 else (MultiGPUAddon, *addons)
     device = devices[0] if len(devices) == 1 else list(devices)
@@ -200,7 +241,24 @@ def outcome(trainer):
     }
 
 
-def launched(path):
+class Parts(LifecycleAddon):
+    """Reports what each process holds, and saves a file by hand."""
+
+    addon_spec = AddOnSpec("test.parts")
+
+    def __init__(self, *, parts):
+        self.parts = parts
+
+    def on_epoch_commit(self, trainer, context):
+        held = sum(p.to_local().numel() if hasattr(p, "to_local") else p.numel() for p in trainer.model.parameters())
+        states = trainer.optimizer.state.values()
+        moments = sum(v.to_local().numel() for s in states for v in s.values() if hasattr(v, "to_local"))
+        with open(f"{self.parts}{context.rank}", "w") as stream:
+            json.dump([held, moments, [type(b).__name__.startswith("FSDP") for b in trainer.model.modules()]], stream)
+        trainer.save_model(f"{self.parts}.ckpt")
+
+
+def launched(path, strategy="ddp"):
     """Run by torchrun. The local class shows that nothing is sent between processes."""
 
     class Local(Task):
@@ -211,7 +269,7 @@ def launched(path):
         model = torch.nn.Sequential(torch.nn.Linear(3, 4), torch.nn.Dropout(0.3), torch.nn.Linear(4, 1))
         # DDP starts from the weights of rank 0.
         optimizer = torch.optim.AdamW(model.parameters(), lr=0.02)
-        options = {"save_path": os.path.join(path, name), "checkpoint_every": 1}
+        options = {"save_path": os.path.join(path, name), "checkpoint_every": 1, "strategy": strategy}
         cls = Local.add_on(MultiGPUAddon, StateManagerAddon)
         return cls(model, CPU, "train", optimizer, log_bar=False, **options)
 
@@ -280,4 +338,4 @@ def interrupted(path):
 
 
 if __name__ == "__main__":
-    {"launched": launched, "interrupted": interrupted}[sys.argv[1]](sys.argv[2])
+    {"launched": launched, "interrupted": interrupted}[sys.argv[1]](*sys.argv[2:])

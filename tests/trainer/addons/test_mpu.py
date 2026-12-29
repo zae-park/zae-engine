@@ -567,9 +567,10 @@ def test_script_without_main_guard_fails_with_the_explanation_of_python(tmp_path
 
 # torchrun of PyTorch 2.13 does not start on Windows. It creates its store with libuv, which that build lacks, and
 # ignores USE_LIBUV=0. Processes started with the same environment variables cover the code of this package there.
+@pytest.mark.parametrize("strategy", ["ddp", "fsdp"])
 @pytest.mark.parametrize("launcher", ["processes"] if os.name == "nt" else ["processes", "torchrun"])
-def test_processes_started_outside(tmp_path, launcher):
-    script = [HERE / "distributed_tasks.py", "launched", tmp_path]
+def test_processes_started_outside(tmp_path, launcher, strategy):
+    script = [HERE / "distributed_tasks.py", "launched", tmp_path, strategy]
     if launcher == "torchrun":
         done = [run_script(["-m", "torch.distributed.run", "--standalone", "--nproc-per-node=2", *script])]
     else:
