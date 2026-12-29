@@ -1,14 +1,14 @@
 # zae-engine
 
 <div class="zae-hero"><div>
-<p class="zae-tagline">PyTorch research code from parts you can swap</p>
-<p>Use a published architecture as it is, or replace its blocks. Write only the step of your task. The trainer does the rest, on one device or several.</p>
+<p class="zae-tagline">PyTorch research tools for trying out new blocks</p>
+<p>Use a published architecture as it is, or replace its blocks. Write the training step, and Trainer runs the loop, validation and logging.</p>
 <p class="zae-home-actions"><a class="zae-primary" href="getting-started/quickstart.html">Run your first experiment</a> <a href="tutorials/index.html">See the tutorials</a></p>
 </div><img class="only-light" src="_static/home.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."><img class="only-dark" src="_static/home-dark.svg" width="640" height="455" alt="An encoder and decoder made of feature maps. One block is replaced by your own."></div>
 
 :::::{container} zae-install
 ````{only} dev
-Version @VERSION@ is under development and not on PyPI yet.
+Version @VERSION@ is under development and not on PyPI yet. Install it from GitHub.
 
 ```bash
 python -m pip install "zae-engine @ git+https://github.com/zae-park/zae-engine@dev"
@@ -21,20 +21,20 @@ python -m pip install "zae-engine==@VERSION@"
 ```
 ````
 
-This documentation describes version @VERSION@. Select the version that you have installed in the menu at the top. See [installation and versions](getting-started/install).
+This documentation is for version @VERSION@. If you have another version, change it in the menu at the top. See [installation and versions](getting-started/install).
 :::::
 
-## One class for your task
+## This is all the training code you need
 
 :::::{container} zae-split
 ::::{container} zae-points
-**The model is yours.** [CNNBase](api/models/CNNBase) builds a CNN from any [block](guide/models). An ordinary `nn.Module` works too.
+**Choose a model** Give [CNNBase](api/models/CNNBase) the [block](guide/models) you want. Your own `nn.Module` works too.
 
-**The step is yours.** Return a loss. [Trainer](guide/trainer) moves data, updates weights, validates and logs.
+**Write the training step** Compute the loss of one batch and return it. [Trainer](guide/trainer) updates the weights, validates and logs.
 
-**Add what you need.** [Add-ons](guide/addons) bring mixed precision, several GPUs, checkpoints, logging and a safe stop.
+**Add features** Use [add-ons](guide/addons) for mixed precision, training on several GPUs, checkpoints and more.
 
-The example runs as it is, on a CPU, without a download.
+You can run this example on a CPU right away. It downloads no data.
 ::::
 
 ```{literalinclude} /examples/home.py
@@ -42,7 +42,7 @@ The example runs as it is, on a CPU, without a download.
 ```
 :::::
 
-## Start from a task
+## Learn from examples
 
 ::::{grid} 1 2 3 3
 :gutter: 3
@@ -57,13 +57,13 @@ The example runs as it is, on a CPU, without a download.
 Train and validate a classifier with Trainer.
 :::
 
-:::{grid-item-card} Independent components
+:::{grid-item-card} Components on their own
 :link: tutorials/components
 :link-type: doc
 :img-top: /images/components.svg
 :img-alt:
 
-Combine a collator, a CNN and a metric without Trainer.
+Use a collator, a CNN and a metric without Trainer.
 :::
 
 :::{grid-item-card} Signal classification
@@ -81,7 +81,7 @@ Tell two frequencies apart with a 1D CNN.
 :img-top: /images/segmentation.svg
 :img-alt:
 
-Find the foreground of an image, pixel by pixel.
+Find the area of an object, pixel by pixel.
 :::
 
 :::{grid-item-card} Reconstruction
@@ -99,11 +99,11 @@ Remove noise with an AutoEncoder.
 :img-top: /images/conditional-vae.svg
 :img-alt:
 
-Bring your own objective to a VAE.
+Train a VAE with a loss that you define.
 :::
 ::::
 
-## Find a component
+## Browse by feature
 
 <div class="zae-links">
 <a href="api/trainer/index.html"><strong>Trainer</strong><span>Training loop, progress, add-ons</span></a>
@@ -119,7 +119,7 @@ Bring your own objective to a VAE.
 ## Go deeper
 
 <div class="zae-links">
-<a href="guide/index.html"><strong>User guide</strong><span>How the parts work together, and their limits</span></a>
+<a href="guide/index.html"><strong>User guide</strong><span>How to use the components together, and what to watch for</span></a>
 <a href="guide/architectures.html"><strong>Differences from papers</strong><span>What the models are checked against, and where they differ</span></a>
 <a href="guide/migration.html"><strong>Upgrading</strong><span>New in each version, and what to change</span></a>
 <a href="development/index.html"><strong>Development</strong><span>Versions, roadmap and contributions</span></a>

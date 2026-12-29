@@ -10,6 +10,6 @@
 :language: python
 ```
 
-`python conditional_vae.py`로 실행하세요. 출력 계약, 잠재 변수 계산의 gradient, 옵티마이저 갱신 1회, 조건 누락 오류를 검증합니다. Reparameterization은 확률적 연산이며 갱신에 성공했다고 생성 모델의 품질까지 확인한 것은 아닙니다.
+`python conditional_vae.py`로 실행하세요. 출력 형태, 잠재 변수 계산의 gradient, 옵티마이저 갱신 1회, 조건 누락 오류를 검증합니다. Reparameterization은 확률적 연산이며 갱신에 성공했다고 생성 모델의 품질까지 확인한 것은 아닙니다.
 
 조건 인코딩, 잠재 공간 크기, 손실을 연구 목적에 맞게 변경하세요. 단계 수나 블록을 바꾸면 `encoder_output_shape`도 맞춰야 합니다. 일반 모델 변환 개선은 Phase 2, 배포 및 diffusion/contrastive 학습 검증은 Phase 3~4 작업입니다.

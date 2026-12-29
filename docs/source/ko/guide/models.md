@@ -33,7 +33,7 @@ class Shifted(AutoEncoder):
         return self.decode(self.bottleneck(feature) + shift, skips)
 ```
 
-[AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 [구성 요소의 계약과 논문 구조](architectures.md)에 있습니다.
+[AutoEncoder](../api/models/AutoEncoder), [VAE](../api/models/VAE), [TransformerBase](../api/models/TransformerBase)도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 [입출력 형태와 논문 구조](architectures.md)에 있습니다.
 
 [독립 컴포넌트 튜토리얼](../tutorials/components)에서는 Trainer 없이 CPU CNN을 생성합니다.
 
@@ -94,4 +94,4 @@ derived = converter.convert("2d -> 1d", weights="sum")  # 2D 커널에서 만든
 - [1D CNN 분류](../tutorials/signal-classification): 구조적 차원 변환 및 학습.
 - [U-Net 분할](../tutorials/segmentation): 픽셀 단위 확률을 반환하는 Foundation.
 - [AutoEncoder 복원](../tutorials/reconstruction): 4단계 Builder와 쌍으로 구성된 정답.
-- [조건부 VAE](../tutorials/conditional-vae): 연구자가 정의한 목표와 잠재 텐서 계약.
+- [조건부 VAE](../tutorials/conditional-vae): 연구자가 정의한 목표와 잠재 텐서의 형태.

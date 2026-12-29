@@ -1,18 +1,18 @@
 # Tutorials
 
-These CPU examples use generated data and assert behavior, not benchmark quality. No credentials, pretrained weights or external datasets are required. Start with [classification training](../getting-started/quickstart).
+Every example generates its own data and runs on a CPU. You need no account, pretrained weights or external dataset. The examples show how to use the package. They do not measure model quality. Start with [classification training](../getting-started/quickstart).
 
 ::::{grid} 1 2 2 2
 :gutter: 3
 :class-container: zae-cards
 
-:::{grid-item-card} Independent components
+:::{grid-item-card} Components on their own
 :link: components
 :link-type: doc
 :img-top: /images/components.svg
 :img-alt:
 
-Combine a collator, a CNN and a metric without Trainer.
+Use a collator, a CNN and a metric without Trainer.
 :::
 
 :::{grid-item-card} Signal classification
@@ -30,7 +30,7 @@ Tell two frequencies apart with a 1D CNN.
 :img-top: /images/segmentation.svg
 :img-alt:
 
-Find the foreground of an image, pixel by pixel.
+Find the area of an object, pixel by pixel.
 :::
 
 :::{grid-item-card} Reconstruction
@@ -48,7 +48,7 @@ Remove noise with an AutoEncoder.
 :img-top: /images/conditional-vae.svg
 :img-alt:
 
-Bring your own objective to a VAE.
+Train a VAE with a loss that you define.
 :::
 ::::
 

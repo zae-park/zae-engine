@@ -1,6 +1,6 @@
 # User guide
 
-Choose the components needed for a research task. The training loop, data pipeline and model construction are independent concerns, all using ordinary PyTorch tensors and modules.
+Read only the parts you need. The training loop, data tools and models work separately, and all use ordinary PyTorch tensors and modules.
 
 ## Train
 
@@ -12,7 +12,7 @@ Choose the components needed for a research task. The training loop, data pipeli
 :link: trainer
 :link-type: doc
 
-Write the step of your task. How progress and scheduling work.
+How to write the training step, and how progress and scheduling work.
 :::
 
 :::{grid-item-card} Add-ons
@@ -36,7 +36,7 @@ Checkpoints, mixed precision, several GPUs, logging, and your own.
 Foundations, builders, your own blocks, and conversion between dimensions.
 :::
 
-:::{grid-item-card} Contracts and papers
+:::{grid-item-card} Inputs, outputs and published architectures
 :link: architectures
 :link-type: doc
 
@@ -47,7 +47,7 @@ Shapes, checks against other implementations, and differences from papers.
 :link: components
 :link-type: doc
 
-Smaller parts for your own code.
+Small tools for your own code.
 :::
 ::::
 

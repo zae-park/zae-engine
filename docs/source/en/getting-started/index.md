@@ -1,6 +1,6 @@
 # Getting started
 
-Select your environment and confirm installation, then run a self-contained CPU example. You can also use the individual modules without a training framework.
+Install the package and run your first experiment on a CPU. You can also use single modules without Trainer.
 
 ::::{grid} 1 1 2 2
 :gutter: 3

@@ -143,11 +143,10 @@ def write_api(source: Path, language: str, inventory) -> None:
     api = source / "api"
     api.mkdir()
     intro = (
-        "Find curated APIs by task, or browse the complete source module index with signatures, "
-        "parameters, return values and methods where specified in the source."
+        "The main APIs, grouped by use. The module index lists the parameters, return values and methods "
+        "of every function and class."
         if language == "en" else
-        "용도별 주요 API를 찾거나 전체 소스 모듈 인덱스에서 시그니처, 매개변수, 반환값, 메서드를 확인하세요. "
-        "기존 Docstring의 명세 범위를 그대로 표시합니다."
+        "용도별로 주요 API를 모았습니다. 전체 모듈 인덱스에서는 모든 함수와 클래스의 매개변수, 반환값, 메서드를 볼 수 있습니다."
     )
     (api / "index.rst").write_text(
         title("API reference" if language == "en" else "API 레퍼런스") + intro + "\n\n"

@@ -1,18 +1,18 @@
 # 튜토리얼
 
-합성 데이터로 CPU에서 실행하며 성능이 아니라 동작 계약을 검증합니다. 인증 정보, 사전학습 가중치, 외부 데이터셋이 필요하지 않습니다. [첫 분류 실험](../getting-started/quickstart)으로 시작하세요.
+모든 예제는 직접 생성한 데이터를 사용하며 CPU에서 바로 실행됩니다. 로그인이나 사전학습 가중치, 외부 데이터셋이 필요하지 않습니다. 사용법을 보여 주는 예제이므로 모델 성능을 평가하는 용도는 아닙니다. [첫 분류 실험](../getting-started/quickstart)부터 시작하세요.
 
 ::::{grid} 1 2 2 2
 :gutter: 3
 :class-container: zae-cards
 
-:::{grid-item-card} 독립 컴포넌트
+:::{grid-item-card} 구성 요소만 따로 쓰기
 :link: components
 :link-type: doc
 :img-top: /images/components.svg
 :img-alt:
 
-Trainer 없이 collator, CNN, 지표를 조합합니다.
+Trainer 없이 collator, CNN, 지표를 함께 씁니다.
 :::
 
 :::{grid-item-card} 신호 분류
@@ -30,7 +30,7 @@ Trainer 없이 collator, CNN, 지표를 조합합니다.
 :img-top: /images/segmentation.svg
 :img-alt:
 
-이미지의 전경을 픽셀 단위로 찾습니다.
+이미지에서 물체의 영역을 픽셀 단위로 찾습니다.
 :::
 
 :::{grid-item-card} 복원
@@ -48,7 +48,7 @@ AutoEncoder로 노이즈를 제거합니다.
 :img-top: /images/conditional-vae.svg
 :img-alt:
 
-VAE에 직접 정의한 학습 목표를 적용합니다.
+직접 정의한 손실 함수로 VAE를 학습합니다.
 :::
 ::::
 
