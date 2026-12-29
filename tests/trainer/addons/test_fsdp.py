@@ -40,7 +40,7 @@ def test_chosen_layers(tasks):
 
 
 def test_same_results_as_one_process_and_ddp(tasks, tmp_path):
-    one, ddp = tasks.make(devices=(CPU,)), tasks.make(norm=True)
+    one = tasks.make(devices=(CPU,))
     fsdp = tasks.make(tasks.Parts, strategy="fsdp", parts=str(tmp_path / "parts"), **LINEAR)
     model = fsdp.model
     # A second run continues optimizer states. The validation batches cannot be divided evenly.
@@ -60,17 +60,13 @@ def test_same_results_as_one_process_and_ddp(tasks, tmp_path):
     one.apply_weights()
     close(tasks.outcome(fsdp), tasks.outcome(one))
     assert len(torch.cat(fsdp.inference(tasks.loader(23, 5)))) == 23
-    # Batch statistics of each process
-    other = tasks.make(norm=True, strategy="fsdp")
-    for trainer in (ddp, other):
-        trainer.run(2, tasks.loader(shuffle=False), tasks.loader(23, 5))
-    close(tasks.outcome(other), tasks.outcome(ddp))
 
 
 @pytest.mark.parametrize("optimizer", ["AdamW", "Uneven", "SGD"])
 def test_shared_and_frozen_parameters_and_optimizers(tasks, optimizer):
     cls = {"AdamW": None, "Uneven": tasks.Uneven, "SGD": tasks.Momentum}[optimizer]
-    ddp, fsdp = (tasks.make(blocks=True, strategy=s, optimizer=cls) for s in ("ddp", "fsdp"))
+    norm = optimizer != "AdamW"  # see tasks.Blocks
+    ddp, fsdp = (tasks.make(blocks=True, norm=norm, strategy=s, optimizer=cls) for s in ("ddp", "fsdp"))
     for _ in range(2):
         for trainer in (ddp, fsdp):
             trainer.run(1, tasks.loader(), tasks.loader(3, 4))  # one validation batch for two processes
@@ -110,7 +106,7 @@ def test_checkpoints_load_with_either_strategy(tasks, tmp_path):
 def test_dropout_resumes_exactly(tasks, tmp_path):
     def make(name, **options):
         path = {"save_path": str(tmp_path / name), "checkpoint_every": 1}
-        return tasks.make(StateManagerAddon, blocks=True, dropout=0.3, strategy="fsdp", **path, **options)
+        return tasks.make(StateManagerAddon, blocks=True, norm=True, dropout=0.3, strategy="fsdp", **path, **options)
 
     full = make("full")
     full.run(2, tasks.loader(shuffle=True), tasks.loader(23, 5))
@@ -122,7 +118,7 @@ def test_dropout_resumes_exactly(tasks, tmp_path):
 
 
 def test_test_mode(tasks):
-    trainer = tasks.make(blocks=True, strategy="fsdp")
+    trainer = tasks.make(blocks=True, norm=True, strategy="fsdp")
     trainer.run(1, tasks.loader(), tasks.loader(23, 5))
     after, metrics = tasks.outcome(trainer)["weights"], dict(trainer.test_metrics)
     trainer.toggle("test")

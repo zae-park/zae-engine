@@ -161,13 +161,23 @@ class Slow(TensorDataset):
 
 
 class Blocks(torch.nn.Module):
-    """Layers of odd sizes, a shared and a frozen parameter, and buffers."""
+    """
+    Layers of odd sizes, a shared and a frozen parameter, and buffers.
 
-    def __init__(self, dropout=0.0):
+    Do not compare results of AdamW with BatchNorm. Some gradients before it are zero up to rounding, which AdamW
+    turns into full updates. Rounding differs between processors, so results do as well.
+    """
+
+    def __init__(self, dropout=0.0, norm=False):
         super().__init__()
         self.first = torch.nn.Linear(3, 7)
         self.blocks = torch.nn.ModuleList(
-            [torch.nn.Sequential(torch.nn.Linear(7, 7), torch.nn.BatchNorm1d(7), torch.nn.GELU()) for _ in range(3)]
+            [
+                torch.nn.Sequential(
+                    torch.nn.Linear(7, 7), torch.nn.BatchNorm1d(7) if norm else torch.nn.Identity(), torch.nn.GELU()
+                )
+                for _ in range(3)
+            ]
         )
         self.dropout = torch.nn.Dropout(dropout)
         self.last = torch.nn.Linear(7, 1)
@@ -213,7 +223,7 @@ def make(*addons, devices=(CPU, CPU), dropout=0.0, norm=False, seed=0, blocks=Fa
         torch.nn.BatchNorm1d(8) if norm else torch.nn.Identity(),
         torch.nn.Dropout(dropout),
     ]
-    model = Blocks(dropout) if blocks else torch.nn.Sequential(*layers, torch.nn.Linear(8, 1))
+    model = Blocks(dropout, norm) if blocks else torch.nn.Sequential(*layers, torch.nn.Linear(8, 1))
     optimizer = (optimizer or torch.optim.AdamW)(model.parameters(), lr=0.02)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, 2, 0.5)
     addons = addons if len(devices) == 1 else (MultiGPUAddon, *addons)
