@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 435aeef1989a">
+<span class="zae-version" title="개발 문서 / 993889614024">
   0.10.0 / 개발
 </span></div>
     
@@ -546,6 +546,7 @@
 <li><p>인코더와 디코더 레이어는 <code class="docutils literal notranslate"><span class="pre">layer_factory(d_model=...,</span> <span class="pre">nhead=...,</span> <span class="pre">dim_feedforward=...,</span> <span class="pre">dropout=...)</span></code>에 추가 인자를 더해 호출합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">src_key_padding_mask</span></code>는 패딩 위치가 True입니다. Hugging Face 토크나이저의 <code class="docutils literal notranslate"><span class="pre">attention_mask</span></code>와 반대입니다.</p></li>
 <li><p>TransformerBase의 임베딩은 직접 만든 모듈입니다. 위치 정보도 그 안에 포함해야 합니다.</p></li>
+<li><p>언어 모델처럼 뒤쪽 위치를 가려야 하는 모델은 마스크를 직접 만들지 말고 EncoderBase에 <code class="docutils literal notranslate"><span class="pre">is_causal=True</span></code>, DecoderBase에 <code class="docutils literal notranslate"><span class="pre">tgt_is_causal=True</span></code>, TransformerBase에 <code class="docutils literal notranslate"><span class="pre">src_is_causal</span></code>이나 <code class="docutils literal notranslate"><span class="pre">tgt_is_causal</span></code>을 전달하세요. 다른 마스크가 없으면 이를 지원하는 GPU에서 PyTorch가 flash attention을 사용할 수 있습니다. 다른 마스크를 함께 전달하면 둘 다 적용됩니다.</p></li>
 </ul>
 </section>
 <section id="id3">

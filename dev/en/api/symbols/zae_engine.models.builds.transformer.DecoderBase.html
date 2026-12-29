@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 435aeef1989a">
+<span class="zae-version" title="dev / 993889614024">
   0.10.0 / dev
 </span></div>
     
@@ -663,7 +663,7 @@ here or in a <cite>functools.partial</cite>, if the factory has this parameter.<
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.builds.transformer.DecoderBase.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tgt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.builds.transformer.DecoderBase.forward" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tgt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tgt_is_causal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.builds.transformer.DecoderBase.forward" title="Link to this definition">#</a></dt>
 <dd><p>Forward pass through the decoder.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -674,6 +674,8 @@ here or in a <cite>functools.partial</cite>, if the factory has this parameter.<
 <li><p><strong>memory_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – A mask tensor to prevent attention to certain positions in the memory sequence (from the encoder).</p></li>
 <li><p><strong>tgt_key_padding_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – A mask tensor to prevent attention to padding tokens in the target sequence.</p></li>
 <li><p><strong>memory_key_padding_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – A mask tensor to prevent attention to padding tokens in the memory sequence.</p></li>
+<li><p><strong>tgt_is_causal</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, no position of the target sees later ones, in addition to the given masks. Without other masks
+of the target, PyTorch can then use flash attention. Default is False.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

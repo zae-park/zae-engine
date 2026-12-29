@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 435aeef1989a">
+<span class="zae-version" title="dev / 993889614024">
   0.10.0 / dev
 </span></div>
     
@@ -474,7 +474,7 @@
 <p>This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.</p>
 <section id="from-0-9-0-to-0-10-0">
 <span id="from-090-to-0100"></span><h2>From 0.9.0 to 0.10.0<a class="headerlink" href="#from-0-9-0-to-0-10-0" title="Link to this heading">#</a></h2>
-<p>Only models that use <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> are affected.</p>
+<p>NumPy 2, pandas 3, Rich 15 and newer W&amp;B clients can be installed. NumPy 1.26 and pandas 2 still work. pip may choose the new versions when you upgrade, so check your own code with them, or keep the former ones with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;numpy&lt;2&quot;</span> <span class="pre">&quot;pandas&lt;3&quot;</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>0.9.0</p></th>
@@ -490,6 +490,10 @@
 <tr class="row-odd"><td><p>MultiGPUAddon silently trains a model without compilation if it was compiled with <code class="docutils literal notranslate"><span class="pre">model.compile()</span></code></p></td>
 <td><p>It warns</p></td>
 <td><p>Use <code class="docutils literal notranslate"><span class="pre">torch.compile(model)</span></code> or torchrun</p></td>
+</tr>
+<tr class="row-even"><td><p>Inference with a mask in EncoderBase uses the inference path of PyTorch, which returns NaN for samples that are padding only</p></td>
+<td><p>It uses scaled dot product attention, as training does. Such samples give finite values. Other results differ by rounding, up to about 1e-6</p></td>
+<td><p>Nothing</p></td>
 </tr>
 </tbody>
 </table>

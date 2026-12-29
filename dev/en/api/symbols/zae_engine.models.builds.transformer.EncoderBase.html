@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 435aeef1989a">
+<span class="zae-version" title="dev / 993889614024">
   0.10.0 / dev
 </span></div>
     
@@ -664,7 +664,7 @@ here or in a <cite>functools.partial</cite>, if the factory has this parameter.<
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.builds.transformer.EncoderBase.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.builds.transformer.EncoderBase.forward" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_key_padding_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_causal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.models.builds.transformer.EncoderBase.forward" title="Link to this definition">#</a></dt>
 <dd><p>Forward pass through the encoder.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -672,6 +672,8 @@ here or in a <cite>functools.partial</cite>, if the factory has this parameter.<
 <li><p><strong>src</strong> (<em>torch.Tensor</em>) – The input tensor representing the source sequence. Shape: (batch_size, seq_len, d_model).</p></li>
 <li><p><strong>src_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – A mask tensor to prevent attention to certain positions in the source sequence.</p></li>
 <li><p><strong>src_key_padding_mask</strong> (<em>torch.Tensor</em><em>, </em><em>optional</em>) – A mask tensor to prevent attention to padding tokens in the source sequence.</p></li>
+<li><p><strong>is_causal</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, no position sees later ones, in addition to the given masks. Without other masks, PyTorch can
+then use flash attention. Default is False.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
