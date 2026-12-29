@@ -7,7 +7,9 @@ Branch: feat/docs-home-0.9.0, started from dev `4b1d88d9`, whose CI and publicat
 - The illustrations are SVG files in docs/source/images and docs/source/_static. They show no measured results. At the request of the maintainer, pages, pictures and code use gray and one blue only.
 - Checks: strict build, publication tests and browser checks in light, dark and small screens. The package did not change.
 
-Next: merge to dev after approval. Then release 0.9.0, before the Pillow exception ends on 2027-01-25.
+Merged to dev on 2026-12-29. The user asked to release 0.9.0 from this state.
+
+Next: after the release, PyTorch 2 features in TODO.md, starting with torch.compile checkpoints.
 
 Open: DynOPool does not work as in the paper, groups of residual blocks are not those of ResNeXt, bf16 on two GPUs is not tested, 8 Dependabot pull requests are open (numpy 2 and pandas 3 are major versions), and issues #181 and #100 look complete. Phase 3 (ONNX) has not started.
 
