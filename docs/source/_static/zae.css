@@ -44,14 +44,14 @@ html[lang="ko"] .bd-article p { word-break: keep-all; overflow-wrap: anywhere; }
 .bd-main .bd-content .bd-article-container:has(.zae-hero) { max-width: 75rem; margin-inline: auto; padding-top: 0; overflow: visible; }
 .bd-article-container:has(.zae-hero) .bd-header-article { display: none; }
 .bd-article-container:has(.zae-hero) .prev-next-footer { display: none; }
-.bd-main .bd-content .bd-article-container .bd-article:has(.zae-hero) { padding-top: 0; overflow: visible; }
+.bd-main .bd-content .bd-article-container .bd-article:has(.zae-hero) { padding-top: 0; padding-left: 0; overflow: visible; }
 section:has(> .zae-hero) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .zae-hero {
   position: relative; isolation: isolate; color: #fff;
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2rem; align-items: center;
   padding: clamp(2rem, 4vw, 3.75rem) 0 0;
 }
-.zae-hero::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: #1539b8; }
+.zae-hero::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; background: #1539b8; }
 .zae-hero > div { padding-bottom: clamp(1.5rem, 4vw, 3.75rem); }
 .zae-hero p { font-size: 1.125rem; max-width: 34rem; margin: 0 0 1.5rem; }
 .zae-hero .zae-tagline { font-size: clamp(2rem, 4.2vw, 3.25rem); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
