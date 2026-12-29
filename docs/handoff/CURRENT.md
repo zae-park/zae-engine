@@ -6,6 +6,8 @@ Branch: feat/sdpa-0.10.0, on top of fix/security-dependencies-0.10.0. Code: zae_
 - New options that hide later positions: is_causal, tgt_is_causal, src_is_causal. Without other masks PyTorch gets no mask tensor, which flash attention requires.
 - Inference on 4 CPU threads, one layer, width 256, length 512, batch 4: 53 to 23 ms with a mask. Two layers of BERT size: 369 to 300 ms at length 512, within -15 to +6 % at lengths 16 to 128. Very short inputs of small models are slower, 0.3 to 0.5 ms per layer at length 8.
 - Tests: tests/models/builds/test_scaled_dot_product.py. Its CUDA test runs only with a GPU, so speed and flash attention on CUDA are not checked.
+- Checked: wheel suite 1226 passed, 85 skipped, 1 deselected with the former pins, CI with both sets of pins, documentation build and browser checks, all examples with numpy 2 and pandas 3.
+- Release 0.9.0: the Kaggle run 52541107560 finished on two Tesla T4, 227 passed, 19 skipped (native BF16 and others). It does not include this branch.
 
 Next: evaluate FSDP2.
 
