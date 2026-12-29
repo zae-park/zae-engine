@@ -1,6 +1,6 @@
 # Documentation per version (2026-12-29)
 
-Branch: feat/versioned-docs-0.9.0, started from fix/review-followup-0.9.0 at `641e0223`, which is not merged to dev yet.
+Branch: feat/versioned-docs-0.9.0, started from fix/review-followup-0.9.0 at `641e0223`. Both are merged to dev on 2026-12-29. CI of `632abd58` passed.
 
 - The version in pyproject.toml is 0.9.0 now, because the documentation of dev described 0.9.0 but showed 0.8.0. Nothing is released by this: only a push to main does that.
 - Every published page has a menu with one entry per version, now 0.9.0 (dev), 0.8.0 (stable) and 0.7.6. It keeps the page if the other version has it. The pages of 0.8.0 and 0.7.6 get one script tag. `publish_docs.py --check-dev-changes` makes sure that a dev publication changes nothing else in them.
@@ -8,13 +8,13 @@ Branch: feat/versioned-docs-0.9.0, started from fix/review-followup-0.9.0 at `64
 - Checks: 8 publication tests, both channels built, browser checks in three widths. The publication of 0.9.0 to dev and then to stable was rehearsed on a copy of the docs branch with the real archives.
 - Not checked: the public site. The workflow does this after the merge to dev.
 
-Next: merge fix/review-followup-0.9.0 and this branch to dev after approval, then check the public menu. Then release 0.9.0.
+Next: check the public menu, then release 0.9.0.
 
 ---
 
 # Follow-up of the review fixes for 0.9.0 (2026-12-29)
 
-Branch: fix/review-followup-0.9.0, started from dev `2de952c6`. Two independent reviewers read the fixes below and found defects that they had introduced or left. All are fixed.
+Branch: fix/review-followup-0.9.0, started from dev `2de952c6`. Merged to dev on 2026-12-29. CI of `641e0223` passed. Two independent reviewers read the fixes below and found defects that they had introduced or left. All are fixed.
 
 - Rule for this branch, set by the user: nothing that ran in 0.8.0 may raise an error now. Negative labels and unknown arguments of SE1d and CBAM1d therefore give warnings instead of the errors that the fixes below introduced.
 - Regressions of the fixes below: full backward hooks in DimConverter, NaN, columns and empty signals in SignalScaler and SignalFilter, complex, uint16 and reversed inputs, integers and doubles in RotaryPositionalEncoding, memory of BijectiveMetrix, false warnings about batch_first. np2torch and torch2np only convert keyword arguments with `keywords=True`, so that functions of users do not change.
@@ -26,7 +26,7 @@ Branch: fix/review-followup-0.9.0, started from dev `2de952c6`. Two independent 
 - Not shown: a benefit of the pause for a process group of the user. A reviewer saw 4 aborts in 90 runs before. Here, neither dev (92 runs) nor this branch (80 runs) aborted.
 - Not covered: GPU, and inputs outside of this comparison.
 
-Next: merge to dev after approval. Then version and release of 0.9.0, or DynOPool.
+Next: see above.
 
 ---
 
