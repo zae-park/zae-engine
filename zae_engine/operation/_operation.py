@@ -132,9 +132,10 @@ def arg_nearest(
     --------
     >>> import numpy as np
     >>> from zae_engine.operation import arg_nearest
-    >>> arg_nearest(np.array([1, 3, 5, 7, 9]), 6)  # the array must be sorted
-    (2, 5)
-    >>> arg_nearest(np.array([1, 3, 5, 7, 9]), 6, return_value=False)
+    >>> index, value = arg_nearest(np.array([1, 3, 5, 7, 9]), 6)  # the array must be sorted
+    >>> print(index, value)
+    2 5
+    >>> print(arg_nearest(np.array([1, 3, 5, 7, 9]), 6, return_value=False))
     2
     """
     # Check if the input array is a PyTorch tensor and convert it to a NumPy array
