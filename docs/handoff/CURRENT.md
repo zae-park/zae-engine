@@ -6,7 +6,8 @@ Branch: feat/fsdp2-0.10.0, started from dev `99388961`, which has the merged dep
 - zae_engine/trainer/_sharding.py makes a working copy whose parameters are divided. The original model stays whole on the CPU. Trainer._whole_state makes the original and the optimizer complete before files or the best weights are written, so files equal those of DDP.
 - In evaluation, ranks without a batch repeat one and discard the result, because every forward pass needs all ranks.
 - Checked with two CPU processes: ResNet18, unet_brain and an encoder-decoder with a shared weight gave the same weights as DDP after three updates. Also training against one process, resuming in both directions, shared and frozen parameters, three optimizers, bf16, torchrun, PyTorch 2.16.
-- Not checked: CUDA. tests/trainer/addons/test_fsdp.py::test_cuda runs on two GPUs, and the Kaggle workflow selects it. Memory use and speed on GPUs are not measured.
+- Checked on two Tesla T4 with NCCL (2026-12-30): Kaggle run 52644889585 of commit `73d01a78`, 233 passed, 19 skipped because these GPUs have no native bf16. It includes both cases of tests/trainer/addons/test_fsdp.py::test_cuda.
+- Not checked: native bf16 on GPUs, and memory use and speed on GPUs.
 - Limits: NCCL only for CUDA, no compilation, only forward of the model may be called, whole state in CPU memory of every process.
 - Fixed as well: the DDP check of zae doctor --distributed sometimes reported a failure (about 1 of 60 runs, and once in the CI of dev), because a thread of Gloo aborted the process while Python ended. The check now leaves without that phase. 168 repetitions passed.
 
