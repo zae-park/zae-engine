@@ -1,3 +1,15 @@
+# Release 0.10.0 (2026-12-30)
+
+Released from `7a2e9ee3`, a fast-forward of main to dev: PyPI, tag v0.10.0 and the stable documentation. The user approved that the push bypassed the rule of main that asks for a reviewed pull request.
+
+- All gates of the release passed. The Release workflow does not wait for the GPU tests, so they ran on dev before the push: 295 passed, 19 skipped (two T4, no native bf16), run 52780657004. The run on main, 52794686427, had the same counts.
+- The release job waited from 16:57 to 18:53 UTC for a runner of GitHub. It was cancelled and queued again once at 17:15, before it had started. Another job of the repository did not get a runner either. The cause is not known.
+- A new environment with zae-engine[onnx] 0.10.0 from PyPI (Python 3.12, PyTorch 2.16.0, NumPy 2.6.0) passed all four zae commands, all 11 examples of the documentation and the ONNX export of resnet18 on the CPU.
+
+Next: the first change on dev raises the version. Phase 5 prepares 1.0.0. The Pillow exception ends on 2027-01-25. Without a fixed Pillow release, later releases are blocked from then on.
+
+---
+
 # Review of 0.10.0 (2026-12-30)
 
 Branch: fix/review-0.10.0, started from dev `3459a3d7`. Reviewed: everything since v0.9.0.
@@ -15,7 +27,7 @@ Branch: fix/review-0.10.0, started from dev `3459a3d7`. Reviewed: everything sin
 
 **Passed in the review.** 1178 tests of v0.9.0 on the new code. 4 BERT tests failed because huggingface.co is blocked here. Checkpoints of 0.9.0, with and without torch.compile. Wheel with the extra onnx in a new environment (PyTorch 2.16, NumPy 2.6, pandas 3.1): training, export, ONNX Runtime. Export after FSDP2 training with two processes. Not checked: the real download of MNIST in the example, because openml.org is blocked here.
 
-Next: merge into dev, then the release of 0.10.0. The Pillow exception ends on 2027-01-25.
+Merged to dev and released, see above.
 
 ---
 
