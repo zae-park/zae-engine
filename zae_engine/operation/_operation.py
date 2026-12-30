@@ -24,6 +24,14 @@ class MorphologicalLayer(nn.Module):
     ----------
     post : nn.Sequential
         The sequence of morphological operations.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.operation import MorphologicalLayer
+    >>> labels = torch.tensor([[[0.0, 0, 1, 1, 0, 1, 1, 0, 0, 0]]])
+    >>> MorphologicalLayer("c", [3])(labels)  # closing fills the gap
+    tensor([[[0., 0., 1., 1., 1., 1., 1., 0., 0., 0.]]])
     """
 
     def __init__(self, ops: str, window_size: List[int]):
@@ -123,19 +131,10 @@ def arg_nearest(
     Examples
     --------
     >>> import numpy as np
-    >>> arr = np.array([1, 3, 5, 7, 9])
-    >>> arg_nearest(arr, 6)
+    >>> from zae_engine.operation import arg_nearest
+    >>> arg_nearest(np.array([1, 3, 5, 7, 9]), 6)  # the array must be sorted
     (2, 5)
-
-    >>> arg_nearest(arr, 6, return_value=False)
-    2
-
-    >>> import torch
-    >>> arr_tensor = torch.tensor([2, 4, 6, 8, 10])
-    >>> arg_nearest(arr_tensor, 7)
-    (2, 6)
-
-    >>> arg_nearest(arr_tensor, 7, return_value=False)
+    >>> arg_nearest(np.array([1, 3, 5, 7, 9]), 6, return_value=False)
     2
     """
     # Check if the input array is a PyTorch tensor and convert it to a NumPy array

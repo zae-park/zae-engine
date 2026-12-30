@@ -2,6 +2,12 @@
 
 This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.
 
+## From 0.10.0 to 1.0.0
+
+| 0.10.0 | 1.0.0 | What to do |
+| --- | --- | --- |
+| `DynOPool` is deprecated | Removed. The import fails | Replace the name with `DynOPool1d`. Arguments and weights are the same |
+
 ## From 0.9.0 to 0.10.0
 
 NumPy 2, pandas 3, Rich 15 and newer W&B clients can be installed. NumPy 1.26 and pandas 2 still work. pip may choose the new versions when you upgrade, so check your own code with them, or keep the former ones with `pip install "numpy<2" "pandas<3"`.

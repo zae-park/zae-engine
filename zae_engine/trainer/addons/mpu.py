@@ -98,11 +98,17 @@ class MultiGPUAddon(AddOnBase):
 
     Examples
     --------
-    >>> MyTrainer = Task.add_on(MultiGPUAddon)
-    >>> if __name__ == "__main__":
-    >>>     devices = [torch.device("cuda:0"), torch.device("cuda:1")]
-    >>>     trainer = MyTrainer(model, devices, "train", optimizer)
-    >>>     trainer.run(n_epoch=10, loader=train_loader)
+    As a script, because every process imports the file again:
+
+    >>> import torch  # doctest: +SKIP
+    >>> from my_project import Task, model, train_loader  # doctest: +SKIP
+    >>> from zae_engine.trainer.addons import MultiGPUAddon  # doctest: +SKIP
+    >>> if __name__ == "__main__":  # doctest: +SKIP
+    ...     devices = [torch.device("cuda:0"), torch.device("cuda:1")]
+    ...     optimizer = torch.optim.Adam(model.parameters())
+    ...     trainer = Task.add_on(MultiGPUAddon)(model, devices, "train", optimizer)
+    ...     trainer.run(n_epoch=10, loader=train_loader)
+    ...
     """
 
     addon_spec = AddOnSpec("zae.multi_gpu", exclusive={"execution_strategy"})

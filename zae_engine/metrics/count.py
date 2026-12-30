@@ -33,13 +33,12 @@ def accuracy(
 
     Examples
     --------
-    >>> true = np.array([1, 2, 3, 4])
-    >>> predict = np.array([1, 2, 2, 4])
-    >>> accuracy(true, predict)
+    >>> import numpy as np
+    >>> import torch
+    >>> from zae_engine.metrics import accuracy
+    >>> accuracy(np.array([1, 2, 3, 4]), np.array([1, 2, 2, 4]))
     tensor(0.7500)
-    >>> true = torch.tensor([1, 2, 3, 4])
-    >>> predict = torch.tensor([1, 2, 2, 4])
-    >>> accuracy(true, predict)
+    >>> accuracy(torch.tensor([1, 2, 3, 4]), torch.tensor([1, 2, 2, 4]))
     tensor(0.7500)
     """
     correct = torch.eq(true, predict)
@@ -222,14 +221,13 @@ def f_beta(
 
     Examples
     --------
-    >>> pred = np.array([1, 2, 3, 4])
-    >>> true = np.array([1, 2, 2, 4])
-    >>> f_beta(pred, true, beta=1.0, num_classes=5, average='micro')
-    tensor(0.8000)
-    >>> pred = torch.tensor([1, 2, 3, 4])
-    >>> true = torch.tensor([1, 2, 2, 4])
-    >>> f_beta(pred, true, beta=1.0, num_classes=5, average='micro')
-    tensor(0.8000)
+    >>> import numpy as np
+    >>> from zae_engine.metrics import f_beta
+    >>> pred, true = np.array([1, 2, 3, 4]), np.array([1, 2, 2, 4])  # or tensors
+    >>> f_beta(pred, true, beta=1.0, num_classes=5, average="micro")
+    tensor(0.7500)
+    >>> f_beta(pred, true, beta=1.0, num_classes=5, average="macro")
+    tensor(0.5333)
     """
 
     conf = confusion.confusion_matrix(pred, true, num_classes=num_classes)

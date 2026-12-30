@@ -60,9 +60,13 @@ class DimConverter:
 
     Examples
     --------
+    >>> import torch
+    >>> from zae_engine.models.converter import DimConverter
     >>> from zae_engine.models.foundations import resnet18
     >>> converter = DimConverter(resnet18())
-    >>> new = converter.convert("2d -> 1d")                    # new random weights
+    >>> model = converter.convert("2d -> 1d")  # new random weights
+    >>> model(torch.randn(2, 3, 256)).shape
+    torch.Size([2, 1000])
     >>> summed = converter.convert("2d -> 1d", weights="sum")  # derived from the original weights
     """
 

@@ -27,7 +27,7 @@
 ```python
 import torch
 import torch.nn as nn
-from nn_night.blocks import BasicBlock, SE1d, UNetBlock
+from zae_engine.nn_night.blocks import BasicBlock, SE1d, UNetBlock
 
 # BasicBlock 사용 예시
 basic_block = BasicBlock(ch_in=64, ch_out=64)

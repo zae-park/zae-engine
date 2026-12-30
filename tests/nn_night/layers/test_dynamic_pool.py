@@ -4,7 +4,7 @@ import math
 import pytest
 import torch
 
-from zae_engine.nn_night import DynOPool, DynOPool1d, DynOPool2d
+from zae_engine.nn_night import DynOPool1d, DynOPool2d
 
 
 def interpolate(image, row, column):
@@ -148,13 +148,3 @@ def test_wrong_values_are_described():
         torch.nn.init.constant_(layer.alpha, value)
         with pytest.raises(ValueError, match="lower learning rate"):
             layer(torch.randn(2, 3, 8))
-
-
-def test_former_name_warns_and_works():
-    with pytest.warns(FutureWarning, match="removed in zae-engine 1.0.0. Use DynOPool1d") as caught:
-        former = DynOPool(0.7)
-    assert caught[0].filename == __file__ and isinstance(former, DynOPool1d)
-    layer = DynOPool1d()
-    layer.load_state_dict(former.state_dict())
-    x = torch.randn(2, 3, 20)
-    assert layer(x).equal(former(x)) and layer(x).shape[-1] == 14

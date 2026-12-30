@@ -26,6 +26,23 @@ class ParquetDataset(data.Dataset):
             Columns to read from the Parquet files. Defaults to None, which reads all columns.
         shuffle (bool, optional):
             Whether to shuffle the dataset indices. Defaults to False.
+
+    Examples
+    --------
+    >>> import os, tempfile
+    >>> import fsspec
+    >>> import pandas as pd
+    >>> from zae_engine.data import ParquetDataset
+    >>> folder, paths = tempfile.mkdtemp(), []
+    >>> for i in range(2):
+    ...     paths.append(os.path.join(folder, f"{i}.parquet"))
+    ...     pd.DataFrame({"age": [30 + i, 40 + i], "label": [0, 1]}).to_parquet(paths[-1], engine="fastparquet")
+    ...
+    >>> dataset = ParquetDataset(paths, fsspec.filesystem("file"), columns=["age", "label"])
+    >>> len(dataset)
+    4
+    >>> {key: int(value) for key, value in dataset[3].items()}
+    {'age': 41, 'label': 1}
     """
 
     def __init__(

@@ -54,6 +54,26 @@ class Trainer(ABC):
     - The method `metric_on_epoch_end` is expected to return a dictionary where keys are metric
       names and values are the corresponding computed values. These metrics will be displayed in
       the progress bar if `log_bar` is enabled.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from torch import nn
+    >>> from zae_engine.trainer import Trainer
+    >>> class Regression(Trainer):
+    ...     def train_step(self, batch):
+    ...         x, y = batch
+    ...         return {"loss": nn.functional.mse_loss(self.model(x), y)}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model = nn.Linear(3, 1)
+    >>> batches = [(torch.randn(8, 3), torch.randn(8, 1)) for _ in range(4)]
+    >>> trainer = Regression(model, "cpu", "train", torch.optim.Adam(model.parameters()))
+    >>> trainer.run(n_epoch=2, loader=batches, valid_loader=batches)
+    >>> trainer.progress_checker.completed_epochs
+    2
     """
 
     # Class defaults keep subclasses working that do not call every base initializer.
@@ -948,6 +968,20 @@ class ProgressChecker:
         The current step count.
     __epoch : int
         The current epoch count.
+
+    Examples
+    --------
+    A trainer has one as ``trainer.progress_checker``.
+
+    >>> from zae_engine.trainer import ProgressChecker
+    >>> progress = ProgressChecker()
+    >>> progress.update_step()
+    >>> progress.update_step()
+    >>> progress.update_epoch()
+    >>> progress.consumed_batches, progress.completed_epochs
+    (2, 1)
+    >>> progress.get_step(), progress.get_epoch()  # the current ones, counted from 1
+    (3, 2)
     """
 
     def __init__(self):

@@ -16,6 +16,13 @@ class Run:
         The ending index of the run.
     value : int
         The value of the run.
+
+    Examples
+    --------
+    >>> from zae_engine.operation import Run
+    >>> run = Run(start_index=2, end_index=5, value=1)
+    >>> run.end_index - run.start_index + 1  # the length, because end_index is part of the run
+    4
     """
 
     start_index: int
@@ -40,6 +47,13 @@ class RunList:
         The minimum length of runs to be considered in filtering.
     original_length : int
         The length of the original list that was encoded.
+
+    Examples
+    --------
+    >>> from zae_engine.operation import Run, RunList
+    >>> runs = RunList([Run(0, 0, 1), Run(3, 6, 2)], sense=3, original_length=8)
+    >>> runs.filtered()
+    [Run(start_index=3, end_index=6, value=2)]
     """
 
     def __init__(self, all_runs: List[Run], sense: int, original_length: int):
@@ -111,6 +125,18 @@ class RunLengthCodec:
         Cleans and merges runs based on the codec's parameters.
     __call__(data: Union[List[int], List[List[int]], RunList, List[RunList]], sense: Optional[int] = None) -> Union[RunList, List[RunList], List[int], List[List[int]]]:
         Encodes or decodes data based on the input type.
+
+    Examples
+    --------
+    >>> from zae_engine.operation import RunLengthCodec
+    >>> codec = RunLengthCodec()  # 0 is the background
+    >>> runs = codec.encode([0, 1, 1, 1, 0, 2, 0], sense=2)
+    >>> runs.raw()
+    [Run(start_index=1, end_index=3, value=1), Run(start_index=5, end_index=5, value=2)]
+    >>> runs.filtered()  # only runs of 2 and more
+    [Run(start_index=1, end_index=3, value=1)]
+    >>> codec.decode(runs)
+    [0, 1, 1, 1, 0, 2, 0]
     """
 
     def __init__(

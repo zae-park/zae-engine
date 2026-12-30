@@ -29,11 +29,11 @@ def miou(img1: np.ndarray | torch.Tensor, img2: np.ndarray | torch.Tensor) -> to
 
     Examples
     --------
-    >>> img1 = np.array([0, 1, 1, 2, 2])
-    >>> img2 = np.array([0, 1, 1, 2, 1])
-    >>> miou(img1, img2)
+    >>> import numpy as np
+    >>> from zae_engine.metrics import miou
+    >>> miou(np.array([0, 1, 1, 2, 2]), np.array([0, 1, 1, 2, 1]))
     tensor([0.7222])
-    >>> miou(torch.tensor([[0, 1], [0, 1]]), torch.tensor([[0, 1], [1, 0]]))
+    >>> miou(np.array([[0, 1], [0, 1]]), np.array([[0, 1], [1, 0]]))  # one score for each sample
     tensor([1., 0.])
     """
     if img1.dim() == 1:

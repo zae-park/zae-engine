@@ -76,14 +76,14 @@ After installation, the `zae` command can be used in the terminal to access the 
 ```bash
 pip install zae-engine
 # or
-git+https://github.com/zae-park/zae-engine.git
+pip install git+https://github.com/zae-park/zae-engine.git
 ```
 
 ### Poetry
 ```bash
 poetry add zae-engine
 # or
-git+https://github.com/zae-park/zae-engine.git
+poetry add git+https://github.com/zae-park/zae-engine.git
 ```
 
 ## LICENSE

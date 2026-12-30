@@ -33,7 +33,10 @@ class AddOnSpec:
 
     Examples
     --------
-    >>> AddOnSpec("my_project.notifier", requires={"checkpoint"}, after={"zae.state_manager"})
+    >>> from zae_engine.trainer.addons import AddOnSpec
+    >>> spec = AddOnSpec("my_project.notifier", requires={"checkpoint"}, after={"zae.state_manager"})
+    >>> spec.id
+    'my_project.notifier'
     """
 
     id: str
@@ -102,6 +105,16 @@ class HookResult:
         None keeps the previous payload.
     stop : str, optional
         Reason for asking the current run to stop at the next safe batch boundary.
+
+    Examples
+    --------
+    >>> from zae_engine.trainer.addons import HookResult
+    >>> def on_batch_end(trainer, context):  # a hook of a lifecycle add-on
+    ...     if context.optimizer_updates >= 1000:
+    ...         return HookResult(stop="1000 updates done")
+    ...
+    >>> HookResult(payload={"best": 0.1})  # a value for later add-ons
+    HookResult(payload={'best': 0.1}, stop=None)
     """
 
     payload: Any = None
@@ -131,6 +144,33 @@ class TrainingContext:
         Other events carry none.
     stop_reason : str or None
         First stop reason of this run.
+
+    Examples
+    --------
+    A hook of a lifecycle add-on receives it:
+
+    >>> import torch
+    >>> from zae_engine.trainer import Trainer
+    >>> from zae_engine.trainer.addons import AddOnSpec, LifecycleAddon
+    >>> class Report(LifecycleAddon):
+    ...     addon_spec = AddOnSpec("my_project.report")
+    ...
+    ...     def on_epoch_commit(self, trainer, context):
+    ...         print(context.completed_epochs, context.optimizer_updates, sorted(context.metrics))
+    ...
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         return {"loss": self.model(batch).square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model = torch.nn.Linear(2, 1)
+    >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    >>> trainer = Task.add_on(Report)(model, "cpu", "train", optimizer)
+    >>> trainer.run(n_epoch=2, loader=[torch.ones(4, 2)] * 3)
+    1 3 ['loss']
+    2 6 ['loss']
     """
 
     mode: str

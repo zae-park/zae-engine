@@ -135,7 +135,8 @@ class DynOPool1d(_DynOPool):
     Examples
     --------
     >>> import torch
-    >>> DynOPool1d()(torch.randn(4, 16, 100)).shape
+    >>> from zae_engine.nn_night import DynOPool1d
+    >>> DynOPool1d(ratio=0.5)(torch.randn(4, 16, 100)).shape
     torch.Size([4, 16, 50])
 
     References
@@ -152,25 +153,6 @@ class DynOPool1d(_DynOPool):
             state_dict.setdefault(prefix + "alpha", self.alpha.detach().clone())
             warnings.warn("DynOPool computed something else before 0.10.0. Train this model again.")
         super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
-
-
-class DynOPool(DynOPool1d):
-    """
-    The former name of DynOPool1d.
-
-    .. deprecated:: 0.10.0
-       Use DynOPool1d, which has the same arguments and weights. This name will be removed in 1.0.0.
-
-    .. versionchanged:: 0.10.0
-       Computes the method of the paper. Before, it returned a single value per channel and learned nothing.
-       The learned parameter is `alpha`, and `ratio` is ``1 / alpha``.
-    """
-
-    def __init__(self, ratio: Union[float, Sequence[float]] = 0.5):
-        # FutureWarning, because Python hides DeprecationWarning from most users.
-        message = "DynOPool is deprecated and will be removed in zae-engine 1.0.0. Use DynOPool1d instead."
-        warnings.warn(message, FutureWarning, stacklevel=2)
-        super().__init__(ratio)
 
 
 class DynOPool2d(_DynOPool):
@@ -198,7 +180,8 @@ class DynOPool2d(_DynOPool):
     Examples
     --------
     >>> import torch
-    >>> DynOPool2d((0.5, 0.75))(torch.randn(4, 16, 32, 32)).shape
+    >>> from zae_engine.nn_night import DynOPool2d
+    >>> DynOPool2d(ratio=(0.5, 0.75))(torch.randn(4, 16, 32, 32)).shape
     torch.Size([4, 16, 16, 24])
 
     References

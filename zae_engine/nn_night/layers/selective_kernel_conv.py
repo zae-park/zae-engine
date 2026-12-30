@@ -25,6 +25,13 @@ class SKConv1D(nn.Module):
     stride : int, optional
         Stride size for the convolution layers. Default is 1.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import SKConv1D
+    >>> SKConv1D(16, 32, kernels=[3, 5, 7])(torch.randn(2, 16, 100)).shape
+    torch.Size([2, 32, 100])
+
     References
     ----------
     .. [1] Li, X., Wang, W., Hu, X., & Yang, J. (2019). Selective kernel networks. 
@@ -60,11 +67,7 @@ class SKConv1D(nn.Module):
             assert k % 2 == 1, "Kernel sizes should be odd for 'same' padding to be applicable."
 
     def fuse(self, ch_in: int, ch_out: int) -> nn.Sequential:
-        return nn.Sequential(
-            nn.Conv1d(ch_in, ch_out, kernel_size=1),
-            nn.BatchNorm1d(ch_out),
-            nn.ReLU()
-        )
+        return nn.Sequential(nn.Conv1d(ch_in, ch_out, kernel_size=1), nn.BatchNorm1d(ch_out), nn.ReLU())
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         feats = [conv(x) for conv in self.convs]

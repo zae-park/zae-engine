@@ -56,11 +56,30 @@ class SignalHandlerAddon(LifecycleAddon):
 
     Examples
     --------
-    >>> MyTrainer = Trainer.add_on(SignalHandlerAddon, StateManagerAddon)
-    >>> trainer = MyTrainer(model, device, "train", optimizer, save_path="./checkpoints", checkpoint_every=1)
-    >>> trainer.run(n_epoch=10, loader=train_loader)
-    >>> if trainer.stop_reason:
-    >>>     sys.exit(1)
+    >>> import signal, tempfile
+    >>> import torch
+    >>> from zae_engine.trainer import Trainer
+    >>> from zae_engine.trainer.addons import SignalHandlerAddon, StateManagerAddon
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         signal.raise_signal(signal.SIGINT)  # as if Ctrl+C was pressed
+    ...         return {"loss": self.model(batch).square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model = torch.nn.Linear(2, 1)
+    >>> trainer = Task.add_on(SignalHandlerAddon, StateManagerAddon)(
+    ...     model,
+    ...     "cpu",
+    ...     "train",
+    ...     torch.optim.Adam(model.parameters()),
+    ...     save_path=tempfile.mkdtemp(),
+    ...     checkpoint_every=1,
+    ... )
+    >>> trainer.run(n_epoch=10, loader=[torch.ones(4, 2)] * 3)
+    >>> trainer.stop_reason
+    'received SIGINT'
     """
 
     addon_spec = AddOnSpec("zae.signal_handler")

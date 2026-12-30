@@ -37,15 +37,10 @@ def confusion_matrix(
 
     Examples
     --------
-    >>> y_true = np.array([0, 1, 2, 2, 1])
-    >>> y_hat = np.array([0, 2, 2, 2, 0])
-    >>> confusion_matrix(y_hat, y_true, 3)
-    tensor([[1., 0., 0.],
-            [1., 0., 1.],
-            [0., 0., 2.]])
-    >>> y_true = torch.tensor([0, 1, 2, 2, 1])
-    >>> y_hat = torch.tensor([0, 2, 2, 2, 0])
-    >>> confusion_matrix(y_hat, y_true, 3)
+    >>> import numpy as np
+    >>> from zae_engine.metrics import confusion_matrix
+    >>> y_hat, y_true = np.array([0, 2, 2, 2, 0]), np.array([0, 1, 2, 2, 1])  # or tensors
+    >>> confusion_matrix(y_hat, y_true, num_classes=3)
     tensor([[1., 0., 0.],
             [1., 0., 1.],
             [0., 0., 2.]])

@@ -25,6 +25,13 @@ def mIoU(pred: torch.Tensor, true: torch.Tensor):
     -------
     torch.Tensor
         The mean of the scores of all samples. See `zae_engine.metrics.miou`.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import mIoU
+    >>> mIoU(torch.tensor([[0, 1, 1, 1]]), torch.tensor([[0, 0, 1, 1]]))
+    tensor(0.5833)
     """
     score = _miou(img1=pred, img2=true)
     return torch.mean(score)
@@ -46,6 +53,17 @@ def soft_miou(prob: torch.Tensor, true: torch.Tensor) -> torch.Tensor:
     torch.Tensor
         1 - IoU, averaged over the classes that occur in the labels of a sample, and then over the samples.
         0 is a perfect prediction.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import soft_miou
+    >>> true = torch.tensor([[0, 0, 1, 1]])
+    >>> logits = torch.tensor([[[3.0, 3.0, -3.0, -3.0], [-3.0, -3.0, 3.0, 3.0]]], requires_grad=True)
+    >>> loss = soft_miou(logits.softmax(1), true)
+    >>> loss.backward()
+    >>> round(loss.item(), 3)
+    0.005
     """
     if prob.dim() < 2 or true.shape != prob.shape[:1] + prob.shape[2:]:
         raise ValueError(
@@ -81,6 +99,14 @@ def IoU(pred: Union[np.ndarray, torch.Tensor], true: Union[np.ndarray, torch.Ten
     -------
     torch.Tensor
         The mean of 1 - IoU. 0 is a perfect prediction.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import IoU
+    >>> pred, true = torch.tensor([[0.0, 10.0]]), torch.tensor([[5.0, 15.0]])  # one start and end for each sample
+    >>> IoU(pred, true)
+    tensor(0.6667)
     """
     _, iou = _giou(img1=pred, img2=true, iou=True)
     return torch.mean(1 - iou)
@@ -104,5 +130,16 @@ def GIoU(true_onoff: Union[np.ndarray, torch.Tensor], pred_onoff: Union[np.ndarr
     -------
     torch.Tensor
         The mean of 1 - GIoU, between 0 and 2. 0 is a perfect prediction.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import GIoU
+    >>> true = torch.tensor([[0.0, 10.0]])
+    >>> pred = torch.tensor([[20.0, 30.0]], requires_grad=True)
+    >>> loss = GIoU(true, pred).mean()
+    >>> loss.backward()
+    >>> pred.grad.abs().sum() > 0  # also without an overlap
+    tensor(True)
     """
     return torch.mean(1 - _giou(img1=true_onoff, img2=pred_onoff))

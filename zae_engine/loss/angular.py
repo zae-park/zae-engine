@@ -27,6 +27,17 @@ class ArcFaceLoss(nn.Module):
     forward(features, labels):
         Forward pass to compute the logits.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import ArcFaceLoss
+    >>> head = ArcFaceLoss(in_features=16, out_features=10)
+    >>> features, labels = torch.randn(4, 16), torch.tensor([0, 3, 3, 9])
+    >>> logits = head(features, labels)
+    >>> logits.shape
+    torch.Size([4, 10])
+    >>> loss = torch.nn.functional.cross_entropy(logits, labels)
+
     References
     ----------
     .. [1] Deng, Jiankang, et al. "ArcFace: Additive Angular Margin Loss for Deep Face Recognition."

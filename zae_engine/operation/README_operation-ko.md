@@ -13,6 +13,7 @@
   - `window_size`: 각 연산에 대한 윈도우 크기 리스트입니다.
 - **사용 예시**
   ```python
+  from zae_engine.operation import MorphologicalLayer
   morph_layer = MorphologicalLayer(ops='co', window_size=[5, 3])
   output = morph_layer(input_tensor)
   ```
@@ -28,6 +29,7 @@
 - **사용 예시**
   ```python
   import numpy as np
+  from zae_engine.operation import arg_nearest
   arr = np.array([1, 3, 5, 7, 9])
   index, nearest_value = arg_nearest(arr, 6)
   ```
@@ -43,6 +45,7 @@
   - `base_class`: 런에서 제외할 기본 클래스 값(기본값은 0).
 - **사용 예시**
   ```python
+  from zae_engine.operation import RunLengthCodec
   codec = RunLengthCodec(tol_merge=10)
   encoded_runs = codec.encode([1, 1, 0, 0, 2, 2, 2], sense=2)
   decoded_data = codec.decode(encoded_runs)

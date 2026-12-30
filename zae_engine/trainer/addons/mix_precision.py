@@ -72,33 +72,27 @@ class PrecisionMixerAddon(AddOnBase):
 
     Examples
     --------
-    Using PrecisionMixerAddon with auto precision:
-
+    >>> import torch
     >>> from zae_engine.trainer import Trainer
     >>> from zae_engine.trainer.addons import PrecisionMixerAddon
-
-    >>> MyTrainer = Trainer.add_on(PrecisionMixerAddon)
-    >>> trainer = MyTrainer(
-    >>>     model=my_model,
-    >>>     device=torch.device('cuda'),
-    >>>     mode='train',
-    >>>     optimizer=my_optimizer,
-    >>>     scheduler=my_scheduler,
-    >>>     precision='auto'  # Automatically selects best precision
-    >>> )
-    >>> trainer.run(n_epoch=10, loader=train_loader, valid_loader=valid_loader)
-
-    Using a priority list for precision:
-
-    >>> trainer = MyTrainer(
-    >>>     model=my_model,
-    >>>     device=torch.device('cuda'),
-    >>>     mode='train',
-    >>>     optimizer=my_optimizer,
-    >>>     scheduler=my_scheduler,
-    >>>     precision=["bf16", "fp16"]  # Uses bf16 if supported, otherwise fp16
-    >>> )
-    >>> trainer.run(n_epoch=10, loader=train_loader)
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         output = self.model(batch)
+    ...         print(output.dtype)
+    ...         return {"loss": output.float().square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model = torch.nn.Linear(2, 1)
+    >>> optimizer = torch.optim.Adam(model.parameters())
+    >>> trainer = Task.add_on(PrecisionMixerAddon)(
+    ...     model, "cpu", "train", optimizer, precision="bf16"  # or "auto", or ["bf16", "fp16"]
+    ... )
+    >>> trainer.run(n_epoch=1, loader=[torch.ones(4, 2)])
+    torch.bfloat16
+    >>> model.weight.dtype  # the weights stay in full precision
+    torch.float32
     """
 
     addon_spec = AddOnSpec("zae.precision", exclusive={"precision"})

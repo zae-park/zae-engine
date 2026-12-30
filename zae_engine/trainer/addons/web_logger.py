@@ -26,19 +26,16 @@ class WandBLoggerAddon(LifecycleAddon):
 
     Examples
     --------
-    >>> from zae_engine.trainer import Trainer
-    >>> from zae_engine.trainer.addons import WandBLoggerAddon
+    Needs the web_log extra and an account of Weights & Biases:
 
-    >>> MyTrainer = Trainer.add_on(WandBLoggerAddon)
-    >>> trainer = MyTrainer(
-    >>>     model=my_model,
-    >>>     device=torch.device('cuda'),
-    >>>     mode='train',
-    >>>     optimizer=my_optimizer,
-    >>>     scheduler=my_scheduler,
-    >>>     web_logger={"wandb": {"project": "my_project"}}
-    >>> )
-    >>> trainer.run(n_epoch=10, loader=train_loader)
+    >>> import torch  # doctest: +SKIP
+    >>> from my_project import Task, model, train_loader  # doctest: +SKIP
+    >>> from zae_engine.trainer.addons import WandBLoggerAddon  # doctest: +SKIP
+    >>> optimizer = torch.optim.Adam(model.parameters())  # doctest: +SKIP
+    >>> trainer = Task.add_on(WandBLoggerAddon)(  # doctest: +SKIP
+    ...     model, "cuda", "train", optimizer, web_logger={"wandb": {"project": "my_project"}}
+    ... )
+    >>> trainer.run(n_epoch=10, loader=train_loader)  # doctest: +SKIP
     """
 
     addon_spec = AddOnSpec("zae.wandb_logger")

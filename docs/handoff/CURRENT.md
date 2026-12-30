@@ -1,3 +1,19 @@
+# Phase 5, preparation of 1.0.0 (2026-12-30)
+
+Branch: feat/phase-5-1.0.0, started from dev `450086be`, which has the record of release 0.10.0.
+
+- Issue 100 asks for examples like those of confusion_matrix on every page. Of the 86 public API pages, about 60 had none, and only one of the other examples ran as shown. Now all 85 have one with its imports and real output.
+- tests/test_docstring_examples.py runs them, and fails for a new page without an example. Three are not run, with the reason in the test: MultiGPUAddon, WandBLoggerAddon and bert_base. export_onnx needs the onnx extra. The same file checks the imports of all READMEs.
+- Wrong documentation that this showed: f_beta (0.75 instead of 0.80), the return values of example_ecg, two schedulers with the text of their base class, wrong imports or arguments in the READMEs of nn_night, data, operation and utils, and pip and poetry commands without "pip install" and "poetry add".
+- Breaking: DynOPool is removed. Files with its weights still load into DynOPool1d. The version is 1.0.0.
+- Installation to deployment was checked with release 0.10.0, see below.
+
+Not changed, but seen: CollateBase needs `aux_key=[]` if the samples have no "aux". It removes axes of size 1 from y_key, so noise with one channel belongs into x_key. Both are in the examples now. wfdb announces that rdsamp and rdann end in its next major version, which the requirement excludes.
+
+Next: merge into dev, an independent review, then the release of 1.0.0. The Pillow exception ends on 2027-01-25.
+
+---
+
 # Release 0.10.0 (2026-12-30)
 
 Released from `7a2e9ee3`, a fast-forward of main to dev: PyPI, tag v0.10.0 and the stable documentation. The user approved that the push bypassed the rule of main that asks for a reviewed pull request.

@@ -30,6 +30,13 @@ class SE1d(nn.Module):
         If True, the same fully connected layers also process the maximum of each channel, and both results are added
         before the sigmoid, as in the channel attention of CBAM. It has no parameters. Default is False.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import SE1d
+    >>> SE1d(16)(torch.randn(2, 16, 100)).shape
+    torch.Size([2, 16, 100])
+
     References
     ----------
     .. [1] Hu, J., Shen, L., & Sun, G. (2018). Squeeze-and-Excitation Networks.
@@ -89,6 +96,13 @@ class CBAM1d(nn.Module):
     spatial_norm : bool, optional
         If True, batch normalization follows the convolution of the spatial attention, which then has no bias, as in
         the code of the authors. Default is False.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import CBAM1d
+    >>> CBAM1d(16, max_pool=True, spatial_norm=True)(torch.randn(2, 16, 100)).shape  # as in the paper
+    torch.Size([2, 16, 100])
 
     References
     ----------

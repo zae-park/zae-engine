@@ -21,6 +21,13 @@ def cross_entropy(logit: torch.Tensor, y_hot: torch.Tensor, class_weights: Union
     -------
     torch.Tensor
         The computed binary cross-entropy loss.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import cross_entropy
+    >>> round(cross_entropy(torch.tensor([[2.0, -2.0]]), torch.tensor([[1, 0]])).item(), 4)
+    0.1269
     """
     loss = F.binary_cross_entropy_with_logits(logit, y_hot.float(), weight=class_weights)
     return loss

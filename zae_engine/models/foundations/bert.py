@@ -116,6 +116,16 @@ def bert_base(pretrained=False) -> tuple:
         The tokenizer, and a BertBase that returns the pooled output of shape (batch_size, 768).
         ``src_key_padding_mask`` is True for padding, the opposite of ``attention_mask`` of the tokenizer.
 
+    Examples
+    --------
+    Downloads the tokenizer, and with ``pretrained=True`` the weights:
+
+    >>> from zae_engine.models.foundations import bert_base  # doctest: +SKIP
+    >>> tokenizer, model = bert_base(pretrained=True)  # doctest: +SKIP
+    >>> tokens = tokenizer("Hello world", return_tensors="pt")["input_ids"]  # doctest: +SKIP
+    >>> model(tokens).shape  # doctest: +SKIP
+    torch.Size([1, 768])
+
     References
     ----------
     Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019).

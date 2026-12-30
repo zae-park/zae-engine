@@ -14,18 +14,19 @@ The `data` subpackage primarily consists of:
 ### 1. ParquetDataset
 The `ParquetDataset` class is a custom extension of PyTorch's `Dataset` to handle Parquet files, a common format for large-scale data processing. This dataset provides features such as:
 
-- **Caching**: Supports loading multiple Parquet files into memory for efficient access, with customizable cache size.
+- **Caching**: Keeps the file that was read last in memory. Samples of the same file are therefore fast in sequence.
 - **Shuffling**: Provides shuffling options for indices to facilitate randomized data access.
 - **Column Selection**: Allows selection of specific columns to be loaded from the Parquet files, making it possible to work with only the necessary data.
 
 #### Example Usage
 ```python
+import fsspec
 from torch.utils.data import DataLoader
 from zae_engine.data.dataset import ParquetDataset
 
 # Example initialization of ParquetDataset
 parquet_paths = ["data/file1.parquet", "data/file2.parquet"]
-dataset = ParquetDataset(parquet_path=parquet_paths, fs=None, columns=("col1", "col2"))
+dataset = ParquetDataset(parquet_paths, fs=fsspec.filesystem("file"), columns=["col1", "col2"])
 
 # DataLoader with ParquetDataset
 loader = DataLoader(dataset, batch_size=32, shuffle=True)

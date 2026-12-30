@@ -49,6 +49,13 @@ class NoiseScheduler:
         Variance used in the posterior distribution, for the timesteps from 1. It has timesteps - 1 entries.
     timesteps : int
         Total number of diffusion steps.
+
+    Examples
+    --------
+    >>> from zae_engine.diffusion import NoiseScheduler
+    >>> schedule = NoiseScheduler(timesteps=1000, schedule="linear")
+    >>> round(schedule.alpha_bar[0].item(), 4), round(schedule.alpha_bar[-1].item(), 4)
+    (0.9999, 0.0)
     """
 
     def __init__(self, timesteps=1000, schedule="linear", beta_start=1e-4, beta_end=0.02):
@@ -149,6 +156,17 @@ class ForwardDiffusion:
         Instance of NoiseScheduler managing the noise levels.
     key : str, optional
         Key of the original data in the batch. Default is 'pixel_values'.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.diffusion import ForwardDiffusion, NoiseScheduler
+    >>> diffuse = ForwardDiffusion(NoiseScheduler(1000), key="signal")
+    >>> sample = diffuse({"signal": torch.randn(1, 64)})
+    >>> sorted(sample)
+    ['noise', 'signal', 't', 'x0', 'x_t']
+    >>> sample["x_t"].shape
+    torch.Size([1, 64])
     """
 
     def __init__(self, noise_scheduler: NoiseScheduler, key: str = "pixel_values"):
@@ -239,6 +257,15 @@ def sample(
     Tuple[Tensor, List[Tensor]]
         Samples of `shape` and the intermediate samples, both on the CPU.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.diffusion import NoiseScheduler, sample
+    >>> model = torch.nn.Conv1d(1, 1, 3, padding=1)  # any network that finds the noise of x at the timesteps t
+    >>> result, saved = sample(lambda x, t: model(x), NoiseScheduler(1000), (2, 1, 64), ddim=True, steps=10, intermediate=2)
+    >>> result.shape, len(saved)
+    (torch.Size([2, 1, 64]), 2)
+
     References
     ----------
     .. [1] Song, Jiaming, et al. "Denoising Diffusion Implicit Models." ICLR 2021. https://arxiv.org/abs/2010.02502
@@ -313,6 +340,13 @@ class TimestepEmbedding(nn.Module):
     ----------
     embed_dim : int
         Dimension of the embedding vector.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.diffusion import TimestepEmbedding
+    >>> TimestepEmbedding(32)(torch.tensor([0, 10, 999])).shape
+    torch.Size([3, 32])
     """
 
     def __init__(self, embed_dim):
@@ -385,6 +419,15 @@ class DDPM(AutoEncoder):
         Module for generating timestep embeddings.
     t_embed_proj : nn.Linear
         Linear layer to project timestep embeddings to match the bottleneck dimensions.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.diffusion import DDPM
+    >>> from zae_engine.nn_night.blocks import UNetBlock
+    >>> model = DDPM(UNetBlock, ch_in=1, ch_out=1, width=8, layers=[1, 1, 1, 1], skip_connect=True)
+    >>> model(torch.randn(2, 1, 32, 32), torch.tensor([10, 500])).shape
+    torch.Size([2, 1, 32, 32])
     """
 
     def __init__(
@@ -448,6 +491,25 @@ class DDPMTrainer(Trainer):
 
     It trains any model that takes `(x_t, t)` and predicts the noise. The batches come from `ForwardDiffusion`.
     Set the schedule with `noise_scheduling` before `generate`.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from torch.utils.data import DataLoader
+    >>> from zae_engine.data import CollateBase
+    >>> from zae_engine.diffusion import DDPM, DDPMTrainer, ForwardDiffusion, NoiseScheduler
+    >>> from zae_engine.nn_night.blocks import UNetBlock
+    >>> schedule = NoiseScheduler(100)
+    >>> # All in x_key, because the collator removes axes of size 1 from y_key.
+    >>> collate = CollateBase(x_key=["x_t", "t", "noise"], y_key=[], aux_key=[], functions=[ForwardDiffusion(schedule)])
+    >>> images = [{"pixel_values": torch.rand(1, 16, 16) * 2 - 1} for _ in range(8)]
+    >>> model = DDPM(UNetBlock, ch_in=1, ch_out=1, width=8, layers=[1, 1, 1, 1], skip_connect=True)
+    >>> trainer = DDPMTrainer(model, "cpu", "train", torch.optim.Adam(model.parameters()))
+    >>> trainer.noise_scheduling(schedule)
+    >>> trainer.run(n_epoch=1, loader=DataLoader(images, batch_size=4, collate_fn=collate))
+    >>> samples, _ = trainer.generate(2, channels=1, height=16, width=16, ddim=True, steps=5)
+    >>> samples.shape
+    torch.Size([2, 1, 16, 16])
     """
 
     def train_step(self, batch: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:

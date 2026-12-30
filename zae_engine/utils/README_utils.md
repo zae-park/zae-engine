@@ -44,6 +44,7 @@ Below is an example showcasing how to use the utilities and decorators provided 
 ```python
 from zae_engine.utils import image_from_url, example_ecg, example_mri
 from zae_engine.utils.decorators import np2torch, tictoc
+import time
 import torch
 import numpy as np
 

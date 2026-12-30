@@ -50,7 +50,7 @@ import torch
 @tictoc
 def process_data(data):
     # numpy 배열이 PyTorch 텐서로 변환되어 처리됩니다.
-    return data * 2
+    return data['data'] * 2
 
 # 사용 예시
 data = np.array([1, 2, 3])

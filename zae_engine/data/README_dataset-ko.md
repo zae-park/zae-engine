@@ -14,18 +14,19 @@
 ### 1. ParquetDataset
 `ParquetDataset` 클래스는 PyTorch의 `Dataset`을 확장하여 Parquet 파일을 처리할 수 있도록 한 커스텀 데이터셋입니다. 이 데이터셋은 다음과 같은 기능을 제공합니다:
 
-- **캐싱**: 여러 Parquet 파일을 메모리에 로드하여 효율적인 접근을 지원하며, 캐시 크기를 사용자가 설정할 수 있습니다.
+- **캐싱**: 마지막으로 읽은 파일을 메모리에 유지합니다. 그래서 같은 파일의 샘플은 순서대로 읽을 때 빠릅니다.
 - **셔플링**: 인덱스를 무작위로 셔플링할 수 있는 옵션을 제공하여 랜덤화된 데이터 접근을 지원합니다.
 - **컬럼 선택**: Parquet 파일에서 특정 컬럼만 선택해서 로드할 수 있어 필요한 데이터만 사용할 수 있습니다.
 
 #### 사용 예시
 ```python
+import fsspec
 from torch.utils.data import DataLoader
 from zae_engine.data.dataset import ParquetDataset
 
 # ParquetDataset 초기화 예시
 parquet_paths = ["data/file1.parquet", "data/file2.parquet"]
-dataset = ParquetDataset(parquet_path=parquet_paths, fs=None, columns=("col1", "col2"))
+dataset = ParquetDataset(parquet_paths, fs=fsspec.filesystem("file"), columns=["col1", "col2"])
 
 # DataLoader와 함께 사용
 loader = DataLoader(dataset, batch_size=32, shuffle=True)

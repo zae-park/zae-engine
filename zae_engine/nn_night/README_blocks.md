@@ -57,7 +57,7 @@ The blocks in `nn_night.blocks` can be easily integrated into any PyTorch model 
 ```python
 import torch
 import torch.nn as nn
-from nn_night.blocks.resblock import BasicBlock
+from zae_engine.nn_night.blocks import BasicBlock
 
 class CustomModel(nn.Module):
     def __init__(self):

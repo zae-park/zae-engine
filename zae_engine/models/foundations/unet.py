@@ -99,6 +99,14 @@ def unet_brain(pretrained: bool = False) -> autoencoder.AutoEncoder:
 
     The U-Net model is a type of convolutional neural network developed for biomedical image segmentation.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import unet_brain
+    >>> model = unet_brain()  # pretrained=True downloads weights for brain MRI
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1, 64, 64])
+
     References
     ----------
     .. [1] Olaf Ronneberger, Philipp Fischer, and Thomas Brox, "U-Net: Convolutional Networks for Biomedical Image Segmentation,"
@@ -143,6 +151,15 @@ def u2net(ch_in: int = 3, ch_out: int = 1) -> NestedUNet:
         A model that returns the fused output and six side outputs, from the first decoder layer to the bottleneck. All
         have the resolution of the input. They are logits: apply a sigmoid for the probabilities of the paper. Train it
         with the sum of ``binary_cross_entropy_with_logits`` over all seven outputs.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import u2net
+    >>> model = u2net(ch_in=3, ch_out=1)
+    >>> outputs = model(torch.randn(1, 3, 64, 64))
+    >>> len(outputs), outputs[0].shape  # the final prediction comes first
+    (7, torch.Size([1, 1, 64, 64]))
 
     References
     ----------

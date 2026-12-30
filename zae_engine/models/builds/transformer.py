@@ -75,6 +75,21 @@ class TransformerBase(nn.Module):
     forward(src, tgt=None, src_mask=None, tgt_mask=None, src_key_padding_mask=None, tgt_key_padding_mask=None)
         Forward pass through the model. If `tgt` and `decoder` are provided, both encoder and decoder are used. Otherwise, only the encoder is applied.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from torch import nn
+    >>> from zae_engine.models import TransformerBase
+    >>> from zae_engine.models.builds.transformer import EncoderBase
+    >>> encoder = EncoderBase(d_model=32, num_layers=2, num_heads=4, dim_feedforward=64)
+    >>> model = TransformerBase(nn.Embedding(100, 32), encoder=encoder)
+    >>> tokens = torch.randint(1, 100, (2, 10))
+    >>> model(tokens).shape
+    torch.Size([2, 10, 32])
+    >>> padding = torch.zeros(2, 10, dtype=torch.bool)
+    >>> padding[0, 7:] = True  # ignore the last three tokens of the first sample
+    >>> model(tokens, src_key_padding_mask=padding).shape
+    torch.Size([2, 10, 32])
     """
 
     def __init__(
@@ -197,6 +212,18 @@ class BertBase(nn.Module):
     forward(input_sequence, src_mask=None, src_key_padding_mask=None)
         Performs the forward pass. If a hidden dimension (dim_hidden) is provided, the pooler is applied to the
         [CLS] token. Otherwise, it returns the encoder output as-is.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models import BertBase
+    >>> from zae_engine.models.builds.transformer import EncoderBase
+    >>> from zae_engine.models.foundations.bert import BertEmbedding
+    >>> embedding = BertEmbedding(vocab_size=100, max_len=64, dim_embedding=32)
+    >>> encoder = EncoderBase(d_model=32, num_layers=2, num_heads=4, dim_feedforward=64)
+    >>> model = BertBase(embedding, encoder, sep_token_id=2, dim_hidden=32)
+    >>> model(torch.randint(3, 100, (2, 10))).shape
+    torch.Size([2, 32])
     """
 
     def __init__(self, encoder_embedding: nn.Module, encoder: nn.Module, sep_token_id: int = 102, **kwargs):

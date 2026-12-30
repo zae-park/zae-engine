@@ -6,7 +6,22 @@ from ._lifecycle import AddOnSpec, describe_addon
 
 
 class AddOnError(ValueError):
-    """Raised before anything is applied when add-ons cannot be combined."""
+    """Raised before anything is applied when add-ons cannot be combined.
+
+    Examples
+    --------
+    >>> from zae_engine.trainer import Trainer
+    >>> from zae_engine.trainer.addons import AddOnError, AddOnSpec, LifecycleAddon
+    >>> class Uploader(LifecycleAddon):
+    ...     addon_spec = AddOnSpec("my_project.uploader", requires={"storage"})
+    ...
+    >>> try:
+    ...     Trainer.add_on(Uploader)
+    ... except AddOnError as error:
+    ...     print("Cannot be combined:", "storage" in str(error))
+    ...
+    Cannot be combined: True
+    """
 
 
 class AddOnMerger:
@@ -30,7 +45,13 @@ class AddOnMerger:
 
     Examples
     --------
-    >>> AddOnMerger(MyTrainer).resolve(Notifier, StateManagerAddon)
+    >>> from zae_engine.trainer import Trainer
+    >>> from zae_engine.trainer.addons import AddOnMerger, AddOnSpec, LifecycleAddon, StateManagerAddon
+    >>> class Notifier(LifecycleAddon):
+    ...     addon_spec = AddOnSpec("my_project.notifier", after={"zae.state_manager"})
+    ...
+    >>> [addon.__name__ for addon in AddOnMerger(Trainer).resolve(Notifier, StateManagerAddon)]
+    ['StateManagerAddon', 'Notifier']
     """
 
     def __init__(self, trainer_cls: type = None):

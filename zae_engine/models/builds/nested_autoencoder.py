@@ -44,6 +44,15 @@ class NestedUNet(nn.Module):
     deepest decoder layer, and have its resolution. With `original` they start at the first layer, as in the paper, and
     end with the bottleneck. For deep supervision, add up the losses of all of them.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models import NestedUNet
+    >>> model = NestedUNet(in_ch=3, out_ch=1, width=8, middle_width=(4, 4, 8, 8, 8))
+    >>> outputs = model(torch.randn(2, 3, 128, 128))
+    >>> len(outputs), outputs[0].shape
+    (6, torch.Size([2, 1, 128, 128]))
+
     References
     ----------
     .. [1] Qin, X., Zhang, Z., Huang, C., Dehghan, M., Zaiane, O. R., & Jagersand, M. (2020).

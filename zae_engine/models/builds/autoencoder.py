@@ -74,6 +74,15 @@ class AutoEncoder(nn.Module):
     The classifier `encoder.fc` does not affect the output, so its parameters do not require gradients.
 
     To change what happens between encoder and decoder, override forward and use `encode` and `decode`.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models import AutoEncoder
+    >>> from zae_engine.nn_night.blocks import UNetBlock
+    >>> unet = AutoEncoder(UNetBlock, ch_in=1, ch_out=1, width=8, layers=[1, 1, 1, 1], skip_connect=True)
+    >>> unet(torch.randn(2, 1, 64, 64)).shape
+    torch.Size([2, 1, 64, 64])
     """
 
     def __init__(
@@ -299,6 +308,24 @@ class VAE(AutoEncoder):
         Total number of features after flattening the encoder's output.
     condition_dim : int or None
         Dimension of the condition vector. If None, operates as standard VAE.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models import VAE
+    >>> from zae_engine.nn_night.blocks import UNetBlock
+    >>> vae = VAE(
+    ...     UNetBlock,
+    ...     ch_in=1,
+    ...     ch_out=1,
+    ...     width=8,
+    ...     layers=[1, 1, 1, 1],
+    ...     encoder_output_shape=[64, 2, 2],  # width * 2 ** 3 channels, height and width / 16
+    ...     latent_dim=16,
+    ... )
+    >>> output, mu, logvar = vae(torch.rand(4, 1, 32, 32))
+    >>> output.shape, mu.shape
+    (torch.Size([4, 1, 32, 32]), torch.Size([4, 16]))
     """
 
     def __init__(

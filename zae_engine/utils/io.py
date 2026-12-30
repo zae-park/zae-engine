@@ -141,21 +141,27 @@ def example_ecg(beat_idx: int = None) -> Tuple[np.ndarray, ...]:
     Returns
     -------
     signal : np.ndarray
-        The 10-second ECG recording.
-        If 'beat_idx' is specified, this is the segment of the recording around the specified beat.
+        The 10-second ECG recording, or its segment around the beat if 'beat_idx' is specified.
     label : np.ndarray or int
-        If 'beat_idx' is None, this is the label sequence for the 10-second data.
-        If 'beat_idx' is specified, this is the type of the specified beat.
-    loc : None or int
-        The location of the specified beat if 'beat_idx' is specified.
-        Otherwise, this is None.
+        The label of each sample of the recording. If 'beat_idx' is specified, the location of the beat in the segment.
+    symbol : str
+        The type of the beat, such as 'N'. Only returned if 'beat_idx' is specified.
+
+    Examples
+    --------
+    >>> from zae_engine.utils import example_ecg
+    >>> signal, label = example_ecg()
+    >>> signal.shape, label.shape
+    ((2500,), (2500,))
+    >>> segment, location, symbol = example_ecg(beat_idx=0)
+    >>> symbol
+    'N'
 
     References
     ----------
     .. [1]  Kalyakulina, A., Yusipov, I., Moskalenko, V., et al.
             Lobachevsky University Electrocardiography Database (version 1.0.0). PhysioNet. (2020).
             https://doi.org/10.13026/qweb-sr17.
-
     """
     lookup = {"N": 1, "A": 2}
 
@@ -216,9 +222,9 @@ def example_mri() -> nibabel.arrayproxy.ArrayProxy:
 
     Examples
     --------
-    >>> mri_data = example_mri()
-    >>> print(mri_data.shape)
-    (128, 96, 24, 2)  # Example output, actual dimensions may vary
+    >>> from zae_engine.utils import example_mri
+    >>> example_mri().shape
+    (128, 96, 24, 2)
 
     References
     ----------

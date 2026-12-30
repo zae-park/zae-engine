@@ -19,6 +19,14 @@ class Residual(nn.Sequential):
     forward(x)
         Applies the sequence of modules to the input tensor and returns the sum of the input tensor
         and the output tensor.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import Residual
+    >>> double = Residual(torch.nn.Identity())
+    >>> double(torch.tensor([1.0, 2.0]))
+    tensor([2., 4.])
     """
 
     def __init__(self, *args):

@@ -105,6 +105,14 @@ def resnet18(pretrained=False) -> cnn.CNNBase:
     cnn.CNNBase
         An instance of the ResNet-18 model.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import resnet18
+    >>> model = resnet18()  # pretrained=True downloads weights for ImageNet
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
+
     References
     ----------
     He, K., Zhang, X., Ren, S., & Sun, J. (2016).
@@ -131,6 +139,14 @@ def resnet34(pretrained=False) -> cnn.CNNBase:
     cnn.CNNBase
         An instance of the ResNet-34 model.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import resnet34
+    >>> model = resnet34()  # pretrained=True downloads weights for ImageNet
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
+
     References
     ----------
     He, K., Zhang, X., Ren, S., & Sun, J. (2016).
@@ -156,6 +172,14 @@ def resnet50(pretrained=False) -> cnn.CNNBase:
     -------
     cnn.CNNBase
         An instance of the ResNet-50 model.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import resnet50
+    >>> model = resnet50()  # pretrained=True downloads weights for ImageNet
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
 
     References
     ----------
@@ -184,6 +208,14 @@ def resnet101(pretrained=False) -> cnn.CNNBase:
     cnn.CNNBase
         An instance of the ResNet-50 model.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import resnet101
+    >>> model = resnet101()  # pretrained=True downloads weights for ImageNet
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
+
     References
     ----------
     He, K., Zhang, X., Ren, S., & Sun, J. (2016).
@@ -210,6 +242,14 @@ def resnet152(pretrained=False) -> cnn.CNNBase:
     -------
     cnn.CNNBase
         An instance of the ResNet-50 model.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import resnet152
+    >>> model = resnet152()  # pretrained=True downloads weights for ImageNet
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
 
     References
     ----------
@@ -377,6 +417,14 @@ def seresnet50(pretrained=False, reduction: int = 8, placement: str = "block") -
     -------
     cnn.CNNBase
         An instance of the SE-ResNet-50 model.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import seresnet50
+    >>> model = seresnet50(reduction=16, placement="residual")  # as in the paper
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
 
     References
     ----------
@@ -560,6 +608,14 @@ def cbamresnet50(
     -------
     cnn.CNNBase
         An instance of the CBAM-ResNet-50 model.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models.foundations import cbamresnet50
+    >>> model = cbamresnet50(reduction=16, placement="residual", max_pool=True, spatial_norm=True)  # as in the paper
+    >>> model(torch.randn(1, 3, 64, 64)).shape
+    torch.Size([1, 1000])
 
     References
     ----------

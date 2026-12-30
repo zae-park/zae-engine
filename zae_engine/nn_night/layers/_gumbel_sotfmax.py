@@ -24,11 +24,14 @@ class GumbelSoftMax(torch.autograd.Function):
     Examples
     --------
     >>> import torch
-    >>> tmp = torch.rand(10, dtype=torch.float64).clone().detach().requires_grad_(True)
-    >>> rounded = torch.round(tmp)
-    >>> stopped = tmp.detach()
-    >>> output = GumbelSoftMax.apply(tmp)
-    >>> output.backward(torch.ones_like(tmp))
+    >>> from zae_engine.nn_night import GumbelSoftMax
+    >>> x = torch.tensor([0.0, 0.0], requires_grad=True)
+    >>> output = GumbelSoftMax.apply(x)
+    >>> output.detach()
+    tensor([0.5000, 0.5000])
+    >>> output.backward(torch.tensor([1.0, 2.0]))
+    >>> x.grad
+    tensor([1., 2.])
 
     References
     ----------

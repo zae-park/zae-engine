@@ -44,6 +44,15 @@ class CNNBase(nn.Module):
     A block of your own is called as ``block(ch_in, ch_out, stride=..., groups=..., norm_layer=...)``. It returns
     ``ch_out * expansion`` channels and divides the resolution by stride. Set the class attribute ``expansion`` if it
     is not 1. ``dilation=...`` is only passed if it is not 1, so a block without this parameter then raises TypeError.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.models import CNNBase
+    >>> from zae_engine.nn_night import BasicBlock
+    >>> model = CNNBase(BasicBlock, ch_in=1, ch_out=10, width=16, layers=[1, 1, 1, 1])
+    >>> model(torch.randn(2, 1, 64, 64)).shape
+    torch.Size([2, 10])
     """
 
     def __init__(

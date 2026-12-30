@@ -17,7 +17,35 @@ FIELDS = {"model", "optimizer", "scheduler", "scaler", "progress", "best_loss", 
 
 
 class CheckpointError(ValueError):
-    """Raised when a checkpoint cannot be read or does not fit the trainer."""
+    """Raised when a checkpoint cannot be read or does not fit the trainer.
+
+    Examples
+    --------
+    >>> import os, tempfile
+    >>> import torch
+    >>> from zae_engine.trainer import Trainer
+    >>> from zae_engine.trainer.addons import CheckpointError, StateManagerAddon
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         return {"loss": self.model(batch).square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model, folder = torch.nn.Linear(2, 1), tempfile.mkdtemp()
+    >>> trainer = Task.add_on(StateManagerAddon)(
+    ...     model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=0.1), save_path=folder
+    ... )
+    >>> path = os.path.join(folder, "broken.ckpt")
+    >>> with open(path, "wb") as file:
+    ...     _ = file.write(b"not a checkpoint")
+    >>> try:
+    ...     trainer.load_checkpoint(path)
+    ... except CheckpointError:
+    ...     print("Start from the beginning.")
+    ...
+    Start from the beginning.
+    """
 
 
 @contextmanager

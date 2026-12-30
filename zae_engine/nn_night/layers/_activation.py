@@ -22,11 +22,9 @@ class ClippedReLU(nn.Module):
     Examples
     --------
     >>> import torch
-    >>> from clipped_relu import ClippedReLU
-    >>> x = torch.tensor([-2.0, -1.0, 0.0, 0.5, 1.0, 1.5, 2.0])
-    >>> clipped_relu = ClippedReLU(upper=1.0, lower=0.0)
-    >>> clipped_relu(x)
-    tensor([0.0000, 0.0000, 0.0000, 0.5000, 1.0000, 1.0000, 1.0000])
+    >>> from zae_engine.nn_night import ClippedReLU
+    >>> ClippedReLU(upper=1.0)(torch.tensor([-2.0, 0.5, 1.0, 2.0]))
+    tensor([0.0000, 0.5000, 1.0000, 1.0000])
     """
 
     def __init__(self, upper: float = 1.0, lower: float = 0.0):

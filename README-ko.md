@@ -77,14 +77,14 @@ AI 프로젝트의 모든 단계를 표준화하여 반복적인 코드를 줄�
 ```bash
 pip install zae-engine
 # 또는
-git+https://github.com/zae-park/zae-engine.git
+pip install git+https://github.com/zae-park/zae-engine.git
 ```
 
 ### Poetry
 ```bash
 poetry add zae-engine
 # 또는
-git+https://github.com/zae-park/zae-engine.git
+poetry add git+https://github.com/zae-park/zae-engine.git
 ```
 
 

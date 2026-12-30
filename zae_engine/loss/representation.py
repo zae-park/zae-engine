@@ -31,6 +31,14 @@ def nt_xent(first: torch.Tensor, second: torch.Tensor, temperature: float = 0.5)
     torch.Tensor
         The mean loss, in float32 at least.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import nt_xent
+    >>> first = torch.eye(4)  # the encoder's output for one view of 4 samples
+    >>> nt_xent(first, first) < nt_xent(first, first.roll(1, 0))  # matching views have the smaller loss
+    tensor(True)
+
     References
     ----------
     .. [1] Chen, Ting, et al. "A Simple Framework for Contrastive Learning of Visual Representations." ICML 2020.
@@ -70,6 +78,16 @@ def distillation(student: torch.Tensor, teacher: torch.Tensor, temperature: floa
     -------
     torch.Tensor
         The mean over the samples and further axes, in float32 at least.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.loss import distillation
+    >>> teacher = torch.tensor([[4.0, 1.0, 0.0]])
+    >>> round(distillation(teacher.clone(), teacher).item(), 4)
+    0.0
+    >>> round(distillation(torch.zeros(1, 3), teacher).item(), 4)
+    1.5406
 
     References
     ----------

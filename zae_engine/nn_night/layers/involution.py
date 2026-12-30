@@ -30,6 +30,13 @@ class Inv1d(nn.Module):
 
         .. versionadded:: 0.10.0
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import Inv1d
+    >>> Inv1d(32, num_groups=2, kernel_size=7, stride=2, reduction_ratio=4)(torch.randn(4, 32, 100)).shape
+    torch.Size([4, 32, 50])
+
     References
     ----------
     .. [1]  Li, Duo, et al.
@@ -110,6 +117,7 @@ class Inv2d(nn.Module):
     Examples
     --------
     >>> import torch
+    >>> from zae_engine.nn_night import Inv2d
     >>> Inv2d(32, num_groups=2, stride=2)(torch.randn(4, 32, 16, 16)).shape
     torch.Size([4, 32, 8, 8])
 

@@ -36,6 +36,27 @@ class SchedulerBase(lr_scheduler.LRScheduler, ABC):
         The index of the last epoch.
     _step_count : int
         The step count for the scheduler.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.schedulers import SchedulerBase
+    >>> class Linear(SchedulerBase):
+    ...     def get_lr(self):
+    ...         rest = max(0, 1 - self._step_count / self.total_iters)
+    ...         return [self.eta_min + (lr - self.eta_min) * rest for lr in self.base_lrs]
+    ...
+    >>> optimizer = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1.0)
+    >>> scheduler = Linear(optimizer, total_iters=4, eta_min=0.0)
+    >>> for _ in range(4):
+    ...     print(scheduler.get_last_lr())
+    ...     optimizer.step()
+    ...     scheduler.step()
+    ...
+    [0.75]
+    [0.5]
+    [0.25]
+    [0.0]
     """
 
     def __init__(self, optimizer: Optimizer, total_iters: int, eta_min: float, last_epoch: int = -1):
@@ -89,6 +110,24 @@ class SchedulerChain(SchedulerBase):
         The total number of iterations for the entire chain of schedulers.
     i_scheduler : int
         The index of the current scheduler in the chain.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.schedulers import CosineAnnealingScheduler, SchedulerChain, WarmUpScheduler
+    >>> optimizer = torch.optim.SGD([torch.nn.Parameter(torch.zeros(1))], lr=1.0)
+    >>> scheduler = SchedulerChain(WarmUpScheduler(optimizer, 2), CosineAnnealingScheduler(optimizer, 4))
+    >>> for _ in range(6):
+    ...     print(round(scheduler.get_last_lr()[0], 3))
+    ...     optimizer.step()
+    ...     scheduler.step()
+    ...
+    0.5
+    1.0
+    0.854
+    0.5
+    0.146
+    0.0
     """
 
     # Only these fields are restored. Other fields belong to torch internals that

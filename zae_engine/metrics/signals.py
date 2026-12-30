@@ -27,12 +27,10 @@ def rms(signal: Union[np.ndarray, torch.Tensor]) -> float:
 
     Examples
     --------
-    >>> signal = np.array([1, 2, 3, 4, 5])
-    >>> rms(signal)
-    3.3166247903554
-    >>> signal = torch.tensor([1, 2, 3, 4, 5], dtype=torch.float)
-    >>> rms(signal)
-    3.3166247901916504
+    >>> import torch
+    >>> from zae_engine.metrics import rms
+    >>> round(rms(torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0])), 4)  # or a NumPy array
+    3.3166
     """
     floating = (
         signal.is_floating_point() or signal.is_complex()
@@ -65,14 +63,10 @@ def mse(signal1: Union[np.ndarray, torch.Tensor], signal2: Union[np.ndarray, tor
 
     Examples
     --------
-    >>> signal1 = np.array([1, 2, 3, 4, 5])
-    >>> signal2 = np.array([1, 2, 3, 4, 6])
-    >>> mse(signal1, signal2)
-    0.20000000298023224
-    >>> signal1 = torch.tensor([1, 2, 3, 4, 5], dtype=torch.float)
-    >>> signal2 = torch.tensor([1, 2, 3, 4, 6], dtype=torch.float)
-    >>> mse(signal1, signal2)
-    0.20000000298023224
+    >>> import torch
+    >>> from zae_engine.metrics import mse
+    >>> round(mse(torch.tensor([1.0, 2.0, 3.0]), torch.tensor([1.0, 2.0, 6.0])), 4)  # or NumPy arrays
+    3.0
     """
     if not any(s.is_floating_point() or s.is_complex() for s in (signal1, signal2)):
         # Unsigned types cannot hold negative differences.
@@ -101,13 +95,10 @@ def signal_to_noise(signal: Union[torch.Tensor, np.ndarray], noise: Union[torch.
 
     Examples
     --------
-    >>> signal = np.array([1, 2, 3, 4, 5])
-    >>> noise = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
-    >>> signal_to_noise(signal, noise)
-    20.0
-    >>> signal = torch.tensor([1, 2, 3, 4, 5], dtype=torch.float)
-    >>> noise = torch.tensor([0.1, 0.2, 0.3, 0.4, 0.5], dtype=torch.float)
-    >>> signal_to_noise(signal, noise)
+    >>> import torch
+    >>> from zae_engine.metrics import signal_to_noise
+    >>> signal = torch.tensor([1.0, 2.0, 3.0, 4.0, 5.0])  # or a NumPy array
+    >>> round(signal_to_noise(signal, noise=signal / 10), 4)  # in decibels
     20.0
     """
     signal_eff, noise_eff = rms(signal=signal), rms(signal=noise)

@@ -22,7 +22,7 @@
 
 4. **DynOPool1d, DynOPool2d**
 
-   - 출력 크기를 학습하는 신호와 이미지용 풀링 레이어입니다. 출력 위치마다 해당 칸에서 보간한 점들의 최댓값을 구합니다. 둘 다 논문의 계산을 따릅니다. `DynOPool`은 `DynOPool1d`의 이전 이름이며 1.0.0부터 사용할 수 없습니다.
+   - 출력 크기를 학습하는 신호와 이미지용 풀링 레이어입니다. 출력 위치마다 해당 칸에서 보간한 점들의 최댓값을 구합니다. 둘 다 논문의 계산을 따릅니다.
 
 5. **Inv1d, Inv2d (Involution Layer)**
 
@@ -47,7 +47,7 @@
 ```python
 import torch
 import torch.nn as nn
-from nn_night import ClippedReLU, DynOPool1d
+from zae_engine.nn_night import ClippedReLU, DynOPool1d
 
 class CustomModel(nn.Module):
     def __init__(self):

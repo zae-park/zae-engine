@@ -93,27 +93,36 @@ class StateManagerAddon(AddOnBase):
 
     Examples
     --------
-    Adding StateManagerAddon to a Trainer:
+    Continue an interrupted training of 5 epochs:
 
+    >>> import os, tempfile
+    >>> import torch
     >>> from zae_engine.trainer import Trainer
     >>> from zae_engine.trainer.addons import StateManagerAddon
-
-    >>> MyTrainer = Trainer.add_on(StateManagerAddon)
-    >>> trainer = MyTrainer(
-    >>>     model=my_model,
-    >>>     device='cuda',
-    >>>     optimizer=my_optimizer,
-    >>>     scheduler=my_scheduler,
-    >>>     save_path='./checkpoints'
-    >>> )
-    >>> trainer.run(n_epoch=10, loader=train_loader)
-
-    Continuing an interrupted training of 10 epochs, with the trainer built as before:
-
-    >>> trainer = MyTrainer(..., save_path='./checkpoints', checkpoint_every=1)
-    >>> if os.path.exists('./checkpoints/resume.ckpt'):
-    >>>     trainer.load_checkpoint()
-    >>> trainer.run(n_epoch=10 - trainer.progress_checker.completed_epochs, loader=train_loader)
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         return {"loss": self.model(batch).square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> folder = tempfile.mkdtemp()  # for example "./checkpoints"
+    >>> def train(until):
+    ...     model = torch.nn.Linear(2, 1)
+    ...     optimizer = torch.optim.Adam(model.parameters())
+    ...     trainer = Task.add_on(StateManagerAddon)(
+    ...         model, "cpu", "train", optimizer, save_path=folder, checkpoint_every=1
+    ...     )
+    ...     if os.path.exists(os.path.join(folder, "resume.ckpt")):
+    ...         trainer.load_checkpoint()
+    ...     done = trainer.progress_checker.completed_epochs
+    ...     trainer.run(n_epoch=until - done, loader=[torch.ones(4, 2)] * 3)
+    ...     return done, trainer.progress_checker.completed_epochs
+    ...
+    >>> train(until=2)  # interrupted here
+    (0, 2)
+    >>> train(until=5)
+    (2, 5)
     """
 
     addon_spec = AddOnSpec("zae.state_manager", provides={"checkpoint"})

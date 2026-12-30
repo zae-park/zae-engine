@@ -33,34 +33,37 @@ class AddOnBase(ABC):
 
     Examples
     --------
-    Creating a custom add-on:
-
-    >>> from zae_engine.trainer.addons import AddOnBase
-
-    >>> class CustomLoggerAddon(AddOnBase):
-    >>>     @classmethod
-    >>>     def apply(cls, base_cls):
-    >>>         class TrainerWithCustomLogger(base_cls):
-    >>>             def __init__(self, *args, custom_param=None, **kwargs):
-    >>>                 super().__init__(*args, **kwargs)
-    >>>                 self.custom_param = custom_param
-    >>>             def logging(self, step_dict):
-    >>>                 super().logging(step_dict)
-    >>>                 print(f"Custom logging: {step_dict}")
-    >>>         return TrainerWithCustomLogger
-
-    Applying the custom add-on to a Trainer:
-
+    >>> import torch
     >>> from zae_engine.trainer import Trainer
-    >>> MyTrainer = Trainer.add_on(CustomLoggerAddon)
-    >>> trainer = MyTrainer(
-    >>>     model=my_model,
-    >>>     device='cuda',
-    >>>     optimizer=my_optimizer,
-    >>>     scheduler=my_scheduler,
-    >>>     custom_param="Log everything"
-    >>> )
-    >>> trainer.run(n_epoch=10, loader=train_loader)
+    >>> from zae_engine.trainer.addons import AddOnBase
+    >>> class PrintLoss(AddOnBase):
+    ...     @classmethod
+    ...     def apply(cls, base_cls):
+    ...         class TrainerWithPrintLoss(base_cls):
+    ...             def __init__(self, *args, digits=2, **kwargs):
+    ...                 super().__init__(*args, **kwargs)
+    ...                 self.digits = digits
+    ...
+    ...             def logging(self, step_dict):
+    ...                 super().logging(step_dict)
+    ...                 print(f"loss {step_dict['loss'].item():.{self.digits}f}")
+    ...
+    ...         return TrainerWithPrintLoss
+    ...
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         return {"loss": self.model(batch).square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model = torch.nn.Linear(2, 1, bias=False)
+    >>> _ = torch.nn.init.ones_(model.weight)
+    >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    >>> trainer = Task.add_on(PrintLoss)(model, "cpu", "train", optimizer, digits=3)
+    >>> trainer.run(n_epoch=1, loader=[torch.ones(4, 2), torch.ones(4, 2)])
+    loss 4.000
+    loss 1.440
     """
 
     addon_spec: Optional[AddOnSpec] = None
@@ -149,14 +152,32 @@ class LifecycleAddon(AddOnBase):
 
     Examples
     --------
+    >>> import torch
+    >>> from zae_engine.trainer import Trainer
+    >>> from zae_engine.trainer.addons import AddOnSpec, HookResult, LifecycleAddon
     >>> class LossLimit(LifecycleAddon):
-    >>>     addon_spec = AddOnSpec("my_project.loss_limit")
-    >>>     def __init__(self, *, max_loss=10.0):
-    >>>         self.max_loss = max_loss
-    >>>     def on_batch_end(self, trainer, context):
-    >>>         if context.metrics.get("loss", 0.0) > self.max_loss:
-    >>>             return HookResult(stop="loss limit exceeded")
-    >>> trainer = MyTrainer.add_on(LossLimit)(model, device, "train", optimizer, max_loss=5.0)
+    ...     addon_spec = AddOnSpec("my_project.loss_limit")
+    ...
+    ...     def __init__(self, *, max_loss=10.0):
+    ...         self.max_loss = max_loss
+    ...
+    ...     def on_batch_end(self, trainer, context):
+    ...         if context.metrics.get("loss", 0.0) > self.max_loss:
+    ...             return HookResult(stop="loss limit exceeded")
+    ...
+    >>> class Task(Trainer):
+    ...     def train_step(self, batch):
+    ...         return {"loss": self.model(batch).square().mean()}
+    ...
+    ...     def test_step(self, batch):
+    ...         return self.train_step(batch)
+    ...
+    >>> model = torch.nn.Linear(2, 1)
+    >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
+    >>> trainer = Task.add_on(LossLimit)(model, "cpu", "train", optimizer, max_loss=5.0)
+    >>> trainer.run(n_epoch=3, loader=[torch.full((4, 2), 1000.0)])
+    >>> trainer.stop_reason
+    'loss limit exceeded'
     """
 
     payload_type: Optional[type] = None

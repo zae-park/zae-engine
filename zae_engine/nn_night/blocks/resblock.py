@@ -29,6 +29,13 @@ class BasicBlock(nn.Module):
         Module that is applied to the residual before the shortcut is added, such as squeeze-and-excitation. Assign it
         after the construction. Default is None.
 
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import BasicBlock
+    >>> BasicBlock(16, 32, stride=2)(torch.randn(2, 16, 32, 32)).shape
+    torch.Size([2, 32, 16, 16])
+
     References
     ----------
     He, K., Zhang, X., Ren, S., & Sun, J. (2016).
@@ -120,6 +127,13 @@ class Bottleneck(nn.Module):
     attention : nn.Module or None
         Module that is applied to the residual before the shortcut is added, such as squeeze-and-excitation. Assign it
         after the construction. Default is None.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.nn_night import Bottleneck
+    >>> Bottleneck(16, 32, stride=2)(torch.randn(2, 16, 32, 32)).shape  # 4 times ch_out
+    torch.Size([2, 128, 16, 16])
 
     References
     ----------

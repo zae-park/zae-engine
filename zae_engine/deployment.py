@@ -171,7 +171,12 @@ def export_onnx(
 
     Examples
     --------
-    >>> difference = export_onnx(model, torch.randn(1, 3, 224, 224), "model.onnx")  # doctest: +SKIP
+    >>> import torch
+    >>> from zae_engine.deployment import export_onnx
+    >>> model = torch.nn.Sequential(torch.nn.Linear(4, 2), torch.nn.ReLU())
+    >>> difference = export_onnx(model, torch.randn(1, 4), "model.onnx")
+    >>> difference < 1e-4
+    True
     """
     missing = [name for name in ("onnx", "onnxscript", "onnxruntime") if find_spec(name) is None]
     if missing:

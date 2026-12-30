@@ -45,29 +45,22 @@ class CollateBase:
     accumulate(batches: Union[Tuple, List]) -> Dict:
         Convert a list of dictionaries per data to a batch dictionary with list-type values.
 
-    Usage
-    -----
-    Example 1: Initialization with a list of functions
-    >>> def fn1(batch):
-    >>>     # Function to process batch
-    >>>     return batch
-    >>> def fn2(batch):
-    >>>     # Another function to process batch
-    >>>     return batch
-    >>> collator = CollateBase(x_key=['x'], y_key=['y'], aux_key=['aux'], functions=[fn1, fn2])
-    >>> batch = {'x': [1, 2, 3], 'y': [1], 'aux': [0.5], 'filename': 'sample.txt'}
-    >>> processed_batch = collator([batch, batch])
-
-    Example 2: Initialization with an OrderedDict
-    >>> from collections import OrderedDict
-    >>> functions = OrderedDict([('fn1', fn1), ('fn2', fn2)])
-    >>> collator = CollateBase(x_key=['x'], y_key=['y'], aux_key=['aux'], functions=functions)
-    >>> processed_batch = collator([batch, batch])
-
-    Example 3: Checking input-output consistency
-    >>> sample_data = {'x': [1, 2, 3], 'y': [1], 'aux': [0.5], 'filename': 'sample.txt'}
-    >>> collator.set_batch(sample_data)
-    >>> collator.add_fn('fn3', fn3)  # This will check if fn3 maintains the structure of sample_data
+    Examples
+    --------
+    >>> import torch
+    >>> from torch.utils.data import DataLoader
+    >>> from zae_engine.data import CollateBase, HotEncoder
+    >>> def scale(batch):
+    ...     batch["x"] = batch["x"] / 255
+    ...     return batch
+    ...
+    >>> samples = [{"x": torch.full((1, 8), 51.0 * i), "y": torch.tensor(i), "name": f"{i}.png"} for i in range(4)]
+    >>> collate = CollateBase(x_key=["x"], y_key=["y", "y_hot"], aux_key=[], functions=[scale, HotEncoder(n_cls=4)])
+    >>> batch = next(iter(DataLoader(samples, batch_size=4, collate_fn=collate)))
+    >>> batch["x"].shape, batch["y_hot"].shape, batch["name"]
+    (torch.Size([4, 1, 8]), torch.Size([4, 4]), ['0.png', '1.png', '2.png', '3.png'])
+    >>> batch["x"][:, 0, 0]
+    tensor([0.0000, 0.2000, 0.4000, 0.6000])
     """
 
     _fn: OrderedDict[str, Callable]

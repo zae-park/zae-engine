@@ -81,9 +81,9 @@ Specification and verification: [documentation overhaul handoff](docs/handoff/do
 This track does not block or replace P1-02 and must not claim planned Trainer features as implemented. Main release remains approval-gated.
 
 ## Phase 5 — Developer experience
-- [ ] Resolve #100; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
-- [ ] Verify installation-to-deployment example and wheel publishing.
-- [ ] Remove in 1.0.0: DynOPool, the former name of DynOPool1d.
+- [x] Resolve #100: every page of the public API has an example that the tests run; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
+- [x] Verify installation-to-deployment example and wheel publishing.
+- [x] Remove in 1.0.0: DynOPool, the former name of DynOPool1d.
 Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
 
 ## Branch audit (before roadmap commit)

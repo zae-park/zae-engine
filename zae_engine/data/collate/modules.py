@@ -20,6 +20,19 @@ class UnifiedChunker:
         The size of each chunk.
     overlap : int, optional
         The overlap size between consecutive chunks. Default is 0.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.data import UnifiedChunker
+    >>> chunker = UnifiedChunker(chunk_size=4, overlap=2)
+    >>> batch = chunker({"x": torch.arange(8.0), "y": torch.tensor([1])})
+    >>> batch["x"]
+    tensor([[0., 1., 2., 3.],
+            [2., 3., 4., 5.],
+            [4., 5., 6., 7.]])
+    >>> batch["y"]
+    tensor([1, 1, 1])
     """
 
     def __init__(self, chunk_size: int, overlap: int = 0):
@@ -235,6 +248,14 @@ class Chunk:
     -------
     __call__(batch: Dict[str, Any]) -> Dict[str, Any]:
         Reshapes the 'x' tensor in the batch.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.data import Chunk
+    >>> Chunk(n=4)({"x": torch.arange(10).reshape(1, 10)})["x"]
+    tensor([[0, 1, 2, 3],
+            [4, 5, 6, 7]])
     """
 
     def __init__(self, n: int):
@@ -283,6 +304,14 @@ class HotEncoder:
     -------
     __call__(batch: Dict[str, Any]) -> Dict[str, Any]:
         Applies one-hot encoding to the labels in the batch.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.data import HotEncoder
+    >>> HotEncoder(n_cls=3)({"y": torch.tensor([0, 2])})["y_hot"]
+    tensor([[1., 0., 0.],
+            [0., 0., 1.]])
     """
 
     def __init__(self, n_cls: int):
@@ -336,6 +365,18 @@ class SignalFilter:
     -------
     __call__(batch: Dict[str, Any]) -> Dict[str, Any]:
         Applies the specified filter to the signals in the batch.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.data import SignalFilter
+    >>> time = torch.arange(1000) / 250  # 4 seconds, 250 samples per second
+    >>> slow, fast = torch.sin(2 * torch.pi * 2 * time), torch.sin(2 * torch.pi * 60 * time)
+    >>> smooth = SignalFilter(fs=250, method="lowpass", cutoff=20)({"x": slow + fast})["x"]
+    >>> smooth.shape
+    torch.Size([1, 1000])
+    >>> bool((smooth[0] - slow)[100:-100].abs().max() < 0.05)
+    True
     """
 
     def __init__(self, fs: float, method: str, lowcut: float = None, highcut: float = None, cutoff: float = None):
@@ -424,6 +465,16 @@ class Spliter:
     -------
     __call__(batch: Dict[str, Any]) -> Dict[str, Any]:
         Splits the signal in the batch with the specified overlap.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.data import Spliter
+    >>> batch = {"x": torch.arange(10.0).reshape(1, 10), "y": torch.zeros(1, 10), "fn": "a.wav"}
+    >>> Spliter(chunk_size=4, overlapped=1)(batch)["x"]
+    tensor([[0., 1., 2., 3.],
+            [3., 4., 5., 6.],
+            [6., 7., 8., 9.]])
     """
 
     def __init__(self, chunk_size: int = 2560, overlapped: int = 0):
@@ -488,6 +539,14 @@ class SignalScaler:
     -------
     __call__(batch: Dict[str, Any]) -> Dict[str, Any]:
         Applies MinMax scaling to the signals in the batch.
+
+    Examples
+    --------
+    >>> import torch
+    >>> from zae_engine.data import SignalScaler
+    >>> SignalScaler()({"x": torch.tensor([[0.0, 5.0, 10.0], [-1.0, 1.0, 3.0]])})["x"]
+    tensor([[0.0000, 0.5000, 1.0000],
+            [0.0000, 0.5000, 1.0000]])
     """
 
     def __init__(self):
