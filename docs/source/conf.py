@@ -65,7 +65,12 @@ def _normalize_reference_markup(app, what, name, obj, options, lines):
                     items = "; ".join(item.strip()[2:].rstrip(".") for item in lines[i + 1:end])
                     lines[i:end] = [indent + "Contains: " + items + "."]
                 break
+    in_example = False
     for i, line in enumerate(lines):
+        # Leave examples and their output as they are.
+        in_example = line.lstrip().startswith(">>>") or (in_example and bool(line.strip()))
+        if in_example:
+            continue
         line = re.sub(r"^(\s*)\.\. \[(\d+)\]\s*", r"\1\2. ", line)
         line = re.sub(r"\[(\d+)\]_", r"[\1]", line)
         # Preserve method synopsis text literally, including *args / **kwargs.

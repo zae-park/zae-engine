@@ -81,6 +81,10 @@ def verify(root: Path) -> None:
                 path = root / lang / "api" / group / f"{page_name(name)}.html"
                 if path not in pages or not pages[path].select_one(f'dt[id="{module}.{name}"]'):
                     failures.append(f"Missing API signature: {lang} {module}.{name}")
+                    continue
+                examples_shown = [t for t in (pre.get_text() for pre in pages[path].select("pre")) if ">>> " in t]
+                if not examples_shown or any("``" in text for text in examples_shown):
+                    failures.append(f"Missing or altered API example: {lang} {module}.{name}")
         # Every source module and public-name class/function declaration has a reachable target;
         # aliases and declared methods must have both legacy-fragment and signature anchors.
         for name, module in modules.items():
