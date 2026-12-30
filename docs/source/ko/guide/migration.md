@@ -11,6 +11,7 @@ NumPy 2, pandas 3, Rich 15와 새 W&B 클라이언트를 설치할 수 있습니
 | `torch.compile(model)`로 만든 모델의 파일은 이름이 `_orig_mod.`로 시작해 원래 모델에 맞지 않음 | 원래 모델의 이름으로 저장. Trainer는 컴파일 여부와 상관없이 이전 파일과 새 파일을 모두 읽음 | Trainer 없이 새 파일을 불러온다면 컴파일한 모델이 아닌 원래 모델에 불러오기 |
 | `model.compile()`로 컴파일한 모델을 MultiGPUAddon이 알림 없이 컴파일하지 않고 학습 | 경고를 표시 | `torch.compile(model)`이나 torchrun 사용 |
 | EncoderBase에 마스크를 주고 추론하면 PyTorch의 추론 전용 경로를 사용. 전체가 패딩인 샘플의 결과가 NaN | 학습할 때처럼 scaled dot product attention을 사용. 이런 샘플의 결과도 유한한 값. 다른 결과는 1e-6 정도까지 반올림 차이 발생 | 없음 |
+| DynOPool이 채널마다 값 하나만 반환하고 아무것도 학습하지 않음. 파라미터는 `ratio` | 논문의 계산을 따르며 처음에는 길이를 절반으로 줄임. 파라미터는 `alpha`이고 `ratio`는 `1 / alpha`. 이전 파일은 경고와 함께 읽음 | 뒤따르는 레이어가 새 길이를 받을 수 있는지 확인하고 다시 학습 |
 
 ## 0.8.0에서 0.9.0으로
 

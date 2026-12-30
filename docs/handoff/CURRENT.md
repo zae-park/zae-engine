@@ -1,3 +1,18 @@
+# DynOPool (2026-12-30)
+
+Branch: feat/dynopool-0.10.0, on top of feat/involution-0.10.0.
+
+- DynOPool (signals) and the new DynOPool2d (images) follow arXiv 2205.15254v2: equations 1 to 6, the lower limit of 1.5 before rounding, and max as aggregation. As in figure 3, only the distance of the query points from the cell centers has a gradient.
+- positions() gives the GMACs loss of equation 7 if it is multiplied by the operations per position. The gradient reaches the pooling layer directly before, not earlier ones, because input sizes are plain numbers. The paper does not say which is meant.
+- The former DynOPool returned one value per channel and learned nothing. DynOPool() still works, returns another length, and reads old files with a warning.
+- Tests write the equations out in loops and compare output, gradient of alpha (finite differences) and complexity. No code of the authors was found, and no result of the paper was reproduced.
+- The environment now allows arxiv.org, openaccess.thecvf.com and s-space.snu.ac.kr, approved by the maintainer.
+- Not checked: CUDA. test_dynamic_pool.py::test_cuda is not in the folders that the Kaggle workflow runs.
+
+Next: Phase 3, model artifact and ONNX export.
+
+---
+
 # Involution (2026-12-30)
 
 Branch: feat/involution-0.10.0, started from dev `99388961`. It does not contain feat/fsdp2-0.10.0, so this file conflicts at the top when both are merged. Keep both sections.

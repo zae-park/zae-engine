@@ -11,6 +11,7 @@ NumPy 2, pandas 3, Rich 15 and newer W&B clients can be installed. NumPy 1.26 an
 | Files of a model from `torch.compile(model)` have names that start with `_orig_mod.` and do not fit the original model | Files have the names of the original model. Trainer reads the old and the new files, with or without compilation | If you load a new file without Trainer, load it into the original model, not into the compiled one |
 | MultiGPUAddon silently trains a model without compilation if it was compiled with `model.compile()` | It warns | Use `torch.compile(model)` or torchrun |
 | Inference with a mask in EncoderBase uses the inference path of PyTorch, which returns NaN for samples that are padding only | It uses scaled dot product attention, as training does. Such samples give finite values. Other results differ by rounding, up to about 1e-6 | Nothing |
+| DynOPool returns a single value per channel and learns nothing. Its parameter is `ratio` | It computes the method of the paper and returns half the length at first. Its parameter is `alpha`, and `ratio` is `1 / alpha`. Old files load with a warning | Check that the following layers accept the new length, and train again |
 
 ## From 0.8.0 to 0.9.0
 

@@ -56,6 +56,39 @@ result, *sides = u2net()(images)  # logits of the fused output and six side outp
 `act_layer`, `reduction`, `placement`, `max_pool`, `spatial_norm` and `u2net`.
 ```
 
+## Learning the size of feature maps
+
+[DynOPool2d](../api/components/DynOPool2d) replaces a pooling layer and learns its output height and width. [DynOPool](../api/components/DynOPool) does the same for signals. Without a limit the sizes may grow, so the paper adds the number of operations to the loss:
+
+```python
+from zae_engine.nn_night import DynOPool2d
+
+first, second = DynOPool2d(), DynOPool2d()  # both start with half the size
+model = nn.Sequential(
+    nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), first,
+    nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), second,
+    nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(),
+    nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(64, 10),
+)
+sizes = [first.alpha, second.alpha]
+weights = [p for name, p in model.named_parameters() if not name.endswith("alpha")]
+optimizer = torch.optim.SGD([{"params": weights}, {"params": sizes, "lr": 0.01}], lr=0.1)
+
+loss = nn.functional.cross_entropy(model(images), labels)
+# Multiplications of each following convolution: kernel size * channels in * channels out * positions
+gmacs = (3 * 3 * 16 * 32 * first.positions() + 3 * 3 * 32 * 64 * second.positions()) / 1e9
+loss = loss + 0.1 * gmacs
+```
+
+- The output size may change after any update. Use layers that accept any size after it, such as convolutions and global pooling.
+- Give `alpha` a lower learning rate than the weights. If it is no longer positive, the layer raises an error.
+- To replace a convolution with a stride, use a convolution without stride, then the activation, then DynOPool2d. Branches that are added later must share one DynOPool2d.
+- `print(model)` shows the current ratios.
+
+```{versionadded} 0.10.0
+DynOPool2d. DynOPool follows the paper.
+```
+
 ## Converting between 1D, 2D and 3D
 
 [DimConverter](../api/models/DimConverter) returns a copy of a model whose layers have another number of spatial dimensions. A converted model is not equivalent to the original one, whatever its weights are. Validate or train it for its new task.

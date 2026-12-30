@@ -23,6 +23,8 @@
 | DecoderBase | target과 memory, 둘 다 (배치, 길이, `d_model`) | target과 같은 형태 |
 | SE1d, CBAM1d, Inv1d, SKConv1D | (배치, 채널, 길이) | (배치, 채널, 길이), `stride`를 쓰면 길이가 줄어듦 |
 | Inv2d | (배치, 채널, 높이, 너비), 크기는 `stride`의 배수 | (배치, 채널, 높이, 너비), `stride`를 쓰면 크기가 줄어듦 |
+| DynOPool | (배치, 채널, 길이) | (배치, 채널, 새 길이). 길이를 학습 |
+| DynOPool2d | (배치, 채널, 높이, 너비) | (배치, 채널, 새 높이, 새 너비). 둘 다 학습 |
 
 - 인코더와 디코더 레이어는 `layer_factory(d_model=..., nhead=..., dim_feedforward=..., dropout=...)`에 추가 인자를 더해 호출합니다.
 - `src_key_padding_mask`는 패딩 위치가 True입니다. Hugging Face 토크나이저의 `attention_mask`와 반대입니다.
@@ -41,6 +43,7 @@
 | 논문 값을 쓴 `seresnet18`, `seresnet50` | SqueezeExcitation을 넣은 torchvision |
 | `u2net` | 테스트 안에 작성한 계층 표의 구현 |
 | `Inv2d`, 논문 값을 쓴 `Inv1d` | 테스트 안에 풀어 쓴 논문의 수식 |
+| `DynOPool`, `DynOPool2d` | 테스트 안에 풀어 쓴 논문의 식. 출력, 기울기, GMACs 손실을 비교 |
 
 ## 논문과 다른 점
 
@@ -58,4 +61,3 @@
 | RotaryPositionalEncoding | 레이어마다 query와 key를 회전하지 않고 입력을 한 번만 회전 |
 | RelativePositionalEncoding | LearnablePositionalEncoding처럼 위치별 학습 벡터를 더함. 토큰 사이의 거리를 표현하지 않음 |
 | GumbelSoftMax | 노이즈와 temperature가 없는 straight-through 기울기의 softmax |
-| DynOPool | 논문대로 동작하지 않음. 채널마다 값 하나만 반환하고 비율에 기울기가 전달되지 않음. 사용하지 마세요 |
