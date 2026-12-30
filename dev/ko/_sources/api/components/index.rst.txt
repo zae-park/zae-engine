@@ -13,7 +13,6 @@
    Residual
    DynOPool1d
    DynOPool2d
-   DynOPool
    SKConv1D
    ClippedReLU
    GumbelSoftMax

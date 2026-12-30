@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>GIoU &#8212; zae-engine 0.10.0 (dev)</title>
+    <title>GIoU &#8212; zae-engine 1.0.0 (dev)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=2863e88e"></script>
+    <script src="../../_static/documentation_options.js?v=1888a7c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 450086be86c3">
-  0.10.0 / 개발
+<span class="zae-version" title="개발 문서 / 3e288fb9d3c5">
+  1.0.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -551,7 +551,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/GumbelSoftMax.html">GumbelSoftMax</a></li>
@@ -673,6 +672,17 @@
 <dd class="field-odd"><p>torch.Tensor</p>
 </dd>
 </dl>
+<p class="rubric">예제</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.loss</span><span class="w"> </span><span class="kn">import</span> <span class="n">GIoU</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">true</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">]],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loss</span> <span class="o">=</span> <span class="n">GIoU</span><span class="p">(</span><span class="n">true</span><span class="p">,</span> <span class="n">pred</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pred</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span>  <span class="c1"># also without an overlap</span>
+<span class="go">tensor(True)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 </section>

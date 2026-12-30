@@ -35,7 +35,7 @@ The main APIs, grouped by use. The module index lists the parameters, return val
       :link: components/index
       :link-type: doc
 
-      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` and 7 more
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` and 6 more
 
    .. grid-item-card:: Schedulers
       :link: schedulers/index
