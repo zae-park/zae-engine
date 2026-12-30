@@ -46,8 +46,8 @@ class TestCLI(unittest.TestCase):
         self.assertTrue(os.path.isfile(default_path))
         os.remove(default_path)  # Clean up
 
-    @patch("zae_cli.modules.check_nvidia_smi")
-    @patch("zae_cli.modules.check_torch_info")
+    @patch("zae_cli.modules.doctor.check_nvidia_smi")
+    @patch("zae_cli.modules.doctor.check_torch_info")
     def test_doctor_command(self, mock_check_torch_info, mock_check_nvidia_smi):
         """Test the 'doctor' command without --verbose."""
         # Mock responses
@@ -60,8 +60,8 @@ class TestCLI(unittest.TestCase):
         self.assertIn("[✗] PyTorch is not installed.", result.output)
         self.assertIn("NVIDIA SMI: Not found. Please ensure NVIDIA drivers are installed.", result.output)
 
-    @patch("zae_cli.modules.check_nvidia_smi")
-    @patch("zae_cli.modules.check_torch_info")
+    @patch("zae_cli.modules.doctor.check_nvidia_smi")
+    @patch("zae_cli.modules.doctor.check_torch_info")
     def test_doctor_command_with_verbose(self, mock_check_torch_info, mock_check_nvidia_smi):
         """Test the 'doctor' command with --verbose."""
         # Mock responses

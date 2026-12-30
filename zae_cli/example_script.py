@@ -1,4 +1,3 @@
-import ssl
 import datetime
 from collections import namedtuple
 
@@ -9,18 +8,16 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
 
-from zae_engine import trainer, models, metrics
+from zae_engine import trainer, metrics
 from zae_engine.models.builds import CNNBase
 from zae_engine.nn_night.blocks import BasicBlock
 from zae_engine.schedulers import CosineAnnealingScheduler
 from zae_engine.metrics.confusion import confusion_matrix, print_confusion_matrix
 
-ssl._create_default_https_context = ssl._create_unverified_context
-
 
 class ExDataset(Dataset):
     def __init__(self, x, y, _type: type = tuple):
-        self.x = torch.tensor(x.to_numpy().reshape(-1, 28, 28), dtype=torch.float32).unsqueeze(1)
+        self.x = torch.tensor(x.to_numpy().reshape(-1, 28, 28), dtype=torch.float32).unsqueeze(1) / 255
         self.y = torch.tensor(y.to_numpy(), dtype=torch.float32).unsqueeze(1)
         self.eye = np.eye(len(y.unique()))
         self._type = _type
@@ -47,9 +44,9 @@ class ExTrainer(trainer.Trainer):
 
     def train_step(self, batch):
         x, y = batch
-        proba = self.model(x).softmax(1)
-        predict = proba.argmax(1)
-        loss = F.cross_entropy(proba, y)
+        logits = self.model(x)
+        predict = logits.argmax(1)
+        loss = F.cross_entropy(logits, y)  # includes the softmax
 
         acc = metrics.accuracy(self._to_cpu(y.argmax(1)), self._to_cpu(predict))
         return {"loss": loss, "output": predict, "acc": acc}
@@ -65,7 +62,7 @@ def main():
     learning_rate = 1e-4
     device = torch.device(f"cuda:{0}" if torch.cuda.is_available() else "cpu")
 
-    mnist = fetch_openml("mnist_784")
+    mnist = fetch_openml("mnist_784", version=1)
     x, y = mnist.data, mnist.target.astype(int)
 
     x_train, x, y_train, y = train_test_split(x, y, test_size=0.2, random_state=1111, stratify=y)
@@ -82,11 +79,11 @@ def main():
 
     extrainer.run(n_epoch=epochs, loader=train_loader, valid_loader=valid_loader)
 
-    test_result = np.stack(extrainer.inference(loader=test_loader))
-    confusion_mat = confusion_matrix(y_test, test_result, num_classes=10)
+    test_result = np.concatenate(extrainer.inference(loader=test_loader))  # one array per batch
+    confusion_mat = confusion_matrix(y_test.to_numpy(), test_result, num_classes=10)
     print_confusion_matrix(confusion_mat)
 
-    elapsed_time = datetime.datetime.now() - kickoff_time
+    print(f"Elapsed time: {datetime.datetime.now() - kickoff_time}")
 
 
 if __name__ == "__main__":

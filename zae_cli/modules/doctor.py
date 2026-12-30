@@ -1,15 +1,17 @@
-import time
-import click
-import platform
-import psutil
-import subprocess
 import locale
-import importlib
+import os
+import platform
+import subprocess
+import sys
+import threading
+
+import click
+import psutil
 
 
 def check_os_info():
     os_info = platform.uname()
-    return f"Operating System: {os_info.system} {os_info.release} {os_info.version} {os_info.machine}\nLocale: {locale.getdefaultlocale()}"
+    return f"Operating System: {os_info.system} {os_info.release} {os_info.version} {os_info.machine}\nLocale: {locale.getlocale()}"
 
 
 def check_cpu_info():
@@ -25,7 +27,6 @@ def check_cpu_info():
 def check_torch_info():
     try:
         import torch
-        from torch.utils.cpp_extension import CUDA_HOME
 
         torch_version = torch.__version__
         details = [f"[✓] PyTorch is installed. Version: {torch_version}"]
@@ -47,6 +48,10 @@ def check_torch_info():
             details.append("GPUs: No GPU available")
 
         # Additional check for CUDA_HOME
+        try:
+            from torch.utils.cpp_extension import CUDA_HOME
+        except ImportError:  # needs setuptools, which PyTorch itself does not
+            CUDA_HOME = os.environ.get("CUDA_HOME")
         if CUDA_HOME:
             details.append(f"CUDA_HOME: {CUDA_HOME}")
         else:
@@ -76,44 +81,40 @@ def check_nvidia_smi(verbose=False):
 
 
 def spinner_function(stop_event):
-    spinner = ["-", "/", "|", "\\"]
-    while not stop_event.is_set():
-        for symbol in spinner:
-            if stop_event.is_set():
-                break
-            click.echo(f"\r{symbol}", nl=False, flush=True)
-            time.sleep(0.1)
+    while True:
+        for symbol in "-/|\\":
+            click.echo(f"\r{symbol}", nl=False)
+            if stop_event.wait(0.1):
+                click.echo("\r", nl=False)
+                return
+
+
+def _with_spinner(check, **kwargs):
+    """Return the result of a check. Show that it is running, unless the output goes to a file."""
+    if not sys.stdout.isatty():
+        return check(**kwargs)
+    stop_event = threading.Event()
+    spinner_thread = threading.Thread(target=spinner_function, args=(stop_event,), daemon=True)
+    spinner_thread.start()
+    try:
+        return check(**kwargs)
+    finally:
+        stop_event.set()
+        spinner_thread.join()
+
+
+def _print_check(title, result):
+    first, *others = result.splitlines()
+    click.echo(f"{title}{first}")
+    for line in others:
+        click.echo(f"    {line}")
 
 
 def run_doctor(verbose=None):
     click.echo("Running zae doctor...\n")
-
-    # Start spinner in a separate thread
-    stop_event = threading.Event()
-    spinner_thread = threading.Thread(target=spinner_function, args=(stop_event,))
-    spinner_thread.start()
-
-    # Perform checks
-    os_info = check_os_info()
-    click.echo(f"[✓] OS Info : {os_info.splitlines()[0]}")
-    click.echo(f"    - {os_info.splitlines()[1]}")
-
-    cpu_info = check_cpu_info()
-    click.echo(f"[✓] CPU Info : {cpu_info.splitlines()[0]}")
-    for line in cpu_info.splitlines()[1:]:
-        click.echo(f"    {line}")
-
-    torch_info = check_torch_info()
-    click.echo(f"[✓] GPU Info : {torch_info.splitlines()[0]}")
-    for line in torch_info.splitlines()[1:]:
-        click.echo(f"    {line}")
-
-    nvidia_smi_info = check_nvidia_smi(verbose=verbose)
-    click.echo(f"[✓] PyTorch is installed.")
-    click.echo(nvidia_smi_info)
-
-    # Stop spinner
-    stop_event.set()
-    spinner_thread.join()
-
+    _print_check("[✓] ", _with_spinner(check_os_info))
+    _print_check("[✓] ", _with_spinner(check_cpu_info))
+    # These results contain their own mark.
+    _print_check("", _with_spinner(check_torch_info))
+    click.echo(_with_spinner(check_nvidia_smi, verbose=verbose))
     click.echo("\nzae doctor check complete.")

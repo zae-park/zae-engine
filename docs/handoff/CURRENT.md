@@ -1,3 +1,24 @@
+# Review of 0.10.0 (2026-12-30)
+
+Branch: fix/review-0.10.0, started from dev `3459a3d7`. Reviewed: everything since v0.9.0.
+
+| Found | Fix |
+| --- | --- |
+| `zae doctor` always failed: a missing import and an option that click.echo does not have. Also in 0.8.0 and 0.9.0 | Works, also without setuptools, in files and in pipes with cp949 |
+| The script of `zae example` failed after training, turned off the check of HTTPS certificates and applied softmax twice | All three fixed. Pixels are scaled to 0 to 1. The unused zae_cli/example_mpu_script.py, which did not start and had the same line, is removed |
+| DDIM with few steps of the cosine schedule diverges | New option clip in sample and DDPMTrainer.generate, and a warning. Results without clip are unchanged |
+| export_onnx lost the keys of dictionaries, and showed raw errors for float64 and bfloat16 | Keys are the default names, a mixed-up order fails, errors tell to export model.float() |
+
+**Why the tests missed the commands.** tests/cli/main.py, modules/doctor.py and modules/tree_builder.py did not have names that pytest collects. They are renamed to test_*.py and corrected where they expected wrong things. tests/cli/test_commands.py runs every command in a process of its own, and the generated script with stand-in data.
+
+**Clip, with a small network trained on sine waves, cosine, 1000 timesteps.** Mean distance to the nearest sine without and with clip: 14.2 and 0.015 (DDIM, 10 steps), 2.2 and 0.016 (50 steps), 0.16 and 0.021 (all steps), 0.024 and 0.021 (DDPM). The noise is computed again from the limited estimate. Without this, all steps of DDIM gave NaN.
+
+**Passed in the review.** 1178 tests of v0.9.0 on the new code. 4 BERT tests failed because huggingface.co is blocked here. Checkpoints of 0.9.0, with and without torch.compile. Wheel with the extra onnx in a new environment (PyTorch 2.16, NumPy 2.6, pandas 3.1): training, export, ONNX Runtime. Export after FSDP2 training with two processes. Not checked: the real download of MNIST in the example, because openml.org is blocked here.
+
+Next: merge into dev, then the release of 0.10.0. The Pillow exception ends on 2027-01-25.
+
+---
+
 # Research methods (2026-12-30)
 
 Branch: feat/research-methods-0.10.0, started from dev `3ee95657`, which has the TFLite recipe.

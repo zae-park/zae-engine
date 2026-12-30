@@ -1,5 +1,7 @@
 import os
 import shutil
+import sys
+
 import click
 from .modules import TreeBuilder
 from .modules import run_doctor
@@ -16,7 +18,10 @@ from .modules import run_doctor
 @click.group()
 def cli():
     """Main entry point for the CLI."""
-    pass
+    for stream in (sys.stdout, sys.stderr):
+        # Files and pipes on Windows may not have the symbols of the output. Replace these instead of failing.
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
 
 
 @click.command()

@@ -19,6 +19,7 @@ The example trains two models with the same data and method: a U-Net converted t
 Run `python diffusion.py`. The data has a single frequency. The example checks that the generated signals have it too, but not whether they are as good as those of other models.
 
 - The training uses 100 timesteps, and the sampling 10. `steps` needs `ddim=True`, because DDPM visits every timestep.
+- With the `cosine` schedule and few steps, set `clip` to the largest absolute value of your data, for example `sample(..., clip=1.0)`. Otherwise small errors of the model grow without limit. A warning tells you when this can happen.
 - Scale your data to about -1..1. The sampling starts from noise with a standard deviation of 1.
 - To train with your own loss, inherit from DDPMTrainer and replace `train_step`.
 

@@ -52,6 +52,24 @@ def _outputs(result: Any) -> List[Tensor]:
     return [leaf for leaf in tree_leaves(result) if isinstance(leaf, Tensor)]
 
 
+def _default_names(result: Any, inputs: Dict[str, Tensor]) -> List[str]:
+    """Return the keys of a dictionary of tensors, or numbered names."""
+    if isinstance(result, Mapping):
+        tensors = [str(key) for key, value in result.items() if isinstance(value, Tensor)]
+        if tensors and len(tensors) == len(_outputs(result)):
+            return [f"output_{name}" if name in inputs else name for name in tensors]
+    count = len(_outputs(result))
+    return ["output"] if count == 1 else [f"output_{i}" for i in range(count)]
+
+
+def _precision_hint(model: nn.Module, tensors: Sequence[Tensor]) -> str:
+    kinds = {v.dtype for v in (*model.parameters(), *model.buffers(), *tensors) if v.is_floating_point()}
+    others = sorted(str(kind) for kind in kinds - {torch.float32})
+    if not others:
+        return ""
+    return f" The model uses {', '.join(others)}, which ONNX Runtime supports only in part. Export model.float()."
+
+
 def _other_batch_sizes(inputs: Dict[str, Tensor], axes: Dict[str, Dict[int, str]]) -> List[Dict[str, Tensor]]:
     """Return the inputs with one sample, and with one sample more, if the batch size may change."""
     batch = next((names[0] for names in axes.values() if 0 in names), None)
@@ -67,7 +85,11 @@ def _compare(model: nn.Module, path: Path, cases: List[Dict[str, Tensor]], names
     """Run the file and the model with the same inputs. Return the largest difference."""
     import onnxruntime
 
-    session = onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    try:
+        session = onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    except Exception as e:
+        hint = _precision_hint(model, list(cases[0].values()))
+        raise RuntimeError(f"ONNX Runtime cannot run the exported model.{hint} Its message: {e}") from e
     # An input that does not change the result is not part of the file.
     used = {value.name for value in session.get_inputs()}
     largest = 0.0
@@ -131,7 +153,8 @@ def export_onnx(
         Axes that may have another size than in the example, as ``{input: {axis: name}}``. Axes with the same name
         always have the same size. Default: only the batch size, axis 0 of every input
     output_names : sequence of str, optional
-        Names of the outputs. Default: "output", or "output_0", "output_1" and so on
+        Names of the outputs, in the order in which the model returns them. Default: the keys if the model returns a
+        dictionary, otherwise "output", or "output_0", "output_1" and so on
     metadata : mapping, optional
         What a user of the file has to know, such as preprocessing or class names. Every value is stored as JSON.
     check_inputs : sequence, optional
@@ -176,10 +199,15 @@ def export_onnx(
         named = _other_batch_sizes(named, axes)[1]
 
     with torch.no_grad():
-        count = len(_outputs(model(**named)))
-    names = list(output_names or (["output"] if count == 1 else [f"output_{i}" for i in range(count)]))
+        result = model(**named)
+    count, own_names = len(_outputs(result)), _default_names(result, named)
+    names = list(output_names or own_names)
     if len(names) != count:
         raise ValueError(f"The model has {count} outputs, but output_names has {len(names)}.")
+    if names != own_names and set(names) == set(own_names):
+        raise ValueError(f"The model returns {own_names} in this order, but output_names is {names}.")
+    if any(value.dtype == torch.bfloat16 for value in (*named.values(), *_outputs(result))):
+        raise ValueError("ONNX Runtime has no inputs and outputs in bfloat16. Export model.float() with float inputs.")
 
     loggers = [logging.getLogger(name) for name in ("onnxscript", "onnx_ir")]
     levels = [logger.level for logger in loggers]

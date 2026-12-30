@@ -14,8 +14,7 @@ class TestTreeBuilder(unittest.TestCase):
         self.test_dir = tempfile.TemporaryDirectory()
         self.file_path = pathlib.Path(self.test_dir.name) / "test_script.py"
         with open(self.file_path, "w") as f:
-            f.write(
-                """\
+            f.write("""\
 class TestClass:
     def method_one(self):
         pass
@@ -26,8 +25,7 @@ class TestClass:
 def standalone_function():
     pass
 
-"""
-            )
+""")
 
     def tearDown(self):
         # Cleanup temporary directory

@@ -1,6 +1,7 @@
 """Diffusion with separate parts: noise schedule, noised batches, model, training and sampling."""
 
 import math
+import warnings
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Type, Union
 
 import torch
@@ -204,6 +205,7 @@ def sample(
     ddim: bool = False,
     steps: Optional[int] = None,
     intermediate: int = 0,
+    clip: Optional[float] = None,
 ) -> Tuple[Tensor, List[Tensor]]:
     """
     Generate samples from noise with DDPM or DDIM, without a gradient.
@@ -226,6 +228,11 @@ def sample(
         By default all timesteps.
     intermediate : int, optional
         Number of evenly spaced intermediate samples to save, at most the number of steps. Default is 0.
+    clip : float, optional
+        Keep the data that is estimated in every step between ``-clip`` and ``clip``. Use the largest absolute value
+        of the training data, such as 1.0 for data between -1 and 1. The cosine schedule needs it with few steps,
+        because it starts so close to pure noise that small errors of the model grow without limit. By default the
+        data is not limited, and a warning tells if this is a problem.
 
     Returns
     -------
@@ -246,12 +253,22 @@ def sample(
         raise ValueError("Fewer steps than timesteps need ddim=True.")
     if intermediate > steps:
         raise ValueError(f"intermediate must be at most {steps}, but received {intermediate}.")
+    if clip is not None and clip <= 0:
+        raise ValueError(f"clip must be positive, but received {clip}.")
     beta, alpha, alpha_bar = noise_scheduler.beta, noise_scheduler.alpha, noise_scheduler.alpha_bar
     sigma, posterior_variance = noise_scheduler.sqrt_one_minus_alpha_bar, noise_scheduler.posterior_variance
 
     # Ends at the last timestep, where the training data is noise.
     visited = [timesteps * (i + 1) // steps - 1 for i in range(steps)]
     save_steps = {steps * (i + 1) // intermediate - 1 for i in range(intermediate)}
+    if ddim and clip is None and steps > 1:
+        # How much of an error of the first prediction remains after the first step.
+        growth = float(torch.sqrt(alpha_bar[visited[-2]] / alpha_bar[visited[-1]]))
+        if growth > 100:
+            warnings.warn(
+                f"The first of {steps} steps enlarges errors of the model {growth:.0f} times, so the samples may be far "
+                "outside the range of the data. Set clip to the largest absolute value of the data, or use more steps."
+            )
     module = model if isinstance(model, nn.Module) else None
     parameter = next(module.parameters(), None) if module else None
     device = torch.device("cpu") if parameter is None else parameter.device
@@ -265,6 +282,10 @@ def sample(
             t = visited[i]
             with torch.no_grad():
                 predict = model(x.to(device), torch.full((len(x),), t, dtype=torch.long, device=device)).cpu()
+            if clip is not None:
+                # Limit the estimate of the data, and use the noise that belongs to it. Otherwise both contradict.
+                limited = ((x - sigma[t] * predict) / torch.sqrt(alpha_bar[t])).clamp(-clip, clip)
+                predict = (x - torch.sqrt(alpha_bar[t]) * limited) / sigma[t]
             if ddim:
                 # Estimate x_0, then add the noise of the next timestep to visit.
                 x = (x - sigma[t] * predict) / torch.sqrt(alpha_bar[t])
@@ -488,6 +509,7 @@ class DDPMTrainer(Trainer):
         intermediate: int = 0,
         ddim: bool = False,
         steps: Optional[int] = None,
+        clip: Optional[float] = None,
     ) -> Tuple[Tensor, List[Tensor]]:
         """
         Generate new samples using the trained diffusion model. The model stays in evaluation mode.
@@ -508,6 +530,8 @@ class DDPMTrainer(Trainer):
             Whether to use DDIM sampling. If True, uses DDIM; otherwise, uses DDPM.
         steps : int, optional
             Number of denoising steps, only for DDIM. See `sample`.
+        clip : float, optional
+            Largest absolute value of the data. See `sample`.
 
         Returns
         -------
@@ -518,5 +542,11 @@ class DDPMTrainer(Trainer):
         self.model.eval()
         shape = (n_samples, channels, height) if width is None else (n_samples, channels, height, width)
         return sample(
-            lambda x, t: self.model(*self._to_device(x, t)), self.noise_scheduler, shape, ddim, steps, intermediate
+            lambda x, t: self.model(*self._to_device(x, t)),
+            self.noise_scheduler,
+            shape,
+            ddim,
+            steps,
+            intermediate,
+            clip,
         )

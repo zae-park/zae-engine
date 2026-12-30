@@ -1,5 +1,7 @@
 """Diffusion with parts that can be exchanged. The example in tests/examples uses the same parts for images."""
 
+import warnings
+
 import pytest
 import torch
 from torch import nn
@@ -120,3 +122,51 @@ def test_old_names_are_the_same_classes():
     for name in ("NoiseScheduler", "ForwardDiffusion", "TimestepEmbedding", "DDPM"):
         assert getattr(ddpm_mnist, name).__module__ == "zae_engine.diffusion"
     assert issubclass(ddpm_mnist.DDPMTrainer, DDPMTrainer)
+
+
+class Underestimate(torch.nn.Module):
+    """Finds slightly too little noise, as trained models do."""
+
+    def forward(self, x, t):
+        return 0.95 * x
+
+
+class Exaggeration(torch.nn.Module):
+    """Finds too much noise, which adds up over many steps."""
+
+    def forward(self, x, t):
+        return 1.05 * x
+
+
+def test_clip_keeps_many_steps_stable():
+    result, _ = sample(Exaggeration(), NoiseScheduler(1000, "cosine"), (4, 1, 8), ddim=True, clip=1.0)
+    assert result.abs().max() < 1.2
+
+
+def test_clip_keeps_errors_of_the_model_small():
+    torch.manual_seed(0)
+    model, schedule, shape = Underestimate(), NoiseScheduler(1000, "cosine"), (8, 1, 16)
+    with pytest.warns(UserWarning, match="Set clip"):
+        result, _ = sample(model, schedule, shape, ddim=True, steps=10)
+    assert result.abs().max() > 10
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for arguments in ({"ddim": True, "steps": 10}, {"ddim": True, "steps": 1}, {"ddim": True}, {}):
+            result, _ = sample(model, schedule, shape, clip=1.0, **arguments)
+            assert result.abs().max() < 1.2
+        sample(model, schedule, shape, ddim=True)  # all timesteps
+        sample(model, NoiseScheduler(1000), shape, ddim=True, steps=10)
+        sample(model, schedule, shape, ddim=True, steps=1)
+    with pytest.raises(ValueError, match="positive"):
+        sample(model, schedule, shape, clip=0)
+
+
+@pytest.mark.parametrize("ddim", [False, True])
+def test_clip_changes_nothing_within_the_limit(ddim):
+    schedule, data = NoiseScheduler(50, "linear", 1e-3, 0.1), torch.rand(2, 1, 8)
+    model = Oracle(data, schedule).eval()
+    results = []
+    for clip in (None, 10.0):
+        torch.manual_seed(0)
+        results.append(sample(model, schedule, data.shape, ddim, clip=clip)[0])
+    torch.testing.assert_close(*results, atol=1e-4, rtol=0)

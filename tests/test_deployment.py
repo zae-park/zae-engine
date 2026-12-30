@@ -147,3 +147,31 @@ def test_failures_keep_the_former_file(tmp_path):
     with pytest.raises(TypeError, match="JSON"):
         export_onnx(nn.Linear(4, 2), x, path, metadata={"mean": x})
     assert path.read_text() == "former" and [file.name for file in tmp_path.iterdir()] == ["model.onnx"]
+
+
+class Named(nn.Module):
+    """Returns a dictionary, whose keys are not in alphabetical order and repeat the name of the input."""
+
+    def forward(self, x):
+        return {"score": x.sum(1), "label": x.argmax(1), "x": x * 2}
+
+
+def test_dictionary_keys_name_the_outputs(tmp_path):
+    x = torch.randn(2, 5)
+    path = tmp_path / "model.onnx"
+    export_onnx(Named(), x, path)
+    session = onnxruntime.InferenceSession(path)
+    assert [output.name for output in session.get_outputs()] == ["score", "label", "output_x"]
+    for name, expected in zip(("score", "label", "output_x"), Named()(x).values()):
+        torch.testing.assert_close(torch.from_numpy(session.run([name], {"x": x.numpy()})[0]), expected)
+    export_onnx(Named(), x, path, output_names=["a", "b", "c"])
+    with pytest.raises(ValueError, match="in this order"):
+        export_onnx(Named(), x, path, output_names=["label", "score", "output_x"])
+
+
+@pytest.mark.parametrize("dtype, message", [(torch.bfloat16, "float inputs"), (torch.float64, "torch.float64")])
+def test_unsupported_precision_is_explained(tmp_path, dtype, message):
+    model = nn.Conv1d(1, 2, 3).to(dtype)
+    with pytest.raises((ValueError, RuntimeError), match=message) as error:
+        export_onnx(model, torch.randn(2, 1, 8, dtype=dtype), tmp_path / "model.onnx")
+    assert "model.float()" in str(error.value) and not list(tmp_path.iterdir())
