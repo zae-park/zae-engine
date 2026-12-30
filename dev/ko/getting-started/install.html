@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 8705416f3304">
+<span class="zae-version" title="개발 문서 / 3bf3ec73b4c7">
   0.10.0 / 개발
 </span></div>
     
@@ -520,16 +520,16 @@
 </section>
 <section id="id5">
 <span id="소스에서-설치"></span><h2>소스에서 설치<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>이 페이지는 커밋 <code class="docutils literal notranslate"><span class="pre">8705416f33048f37d8c00cf1da3f12127888ccec</span></code>에서 만들었습니다. 문서와 똑같은 코드를 실행하려면 이 커밋을 체크아웃해 설치합니다.</p>
+<p>이 페이지는 커밋 <code class="docutils literal notranslate"><span class="pre">3bf3ec73b4c713b19c81b63f6546f1847d8bf38a</span></code>에서 만들었습니다. 문서와 똑같은 코드를 실행하려면 이 커밋을 체크아웃해 설치합니다.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/zae-park/zae-engine
 <span class="nb">cd</span><span class="w"> </span>zae-engine
-git<span class="w"> </span>checkout<span class="w"> </span>8705416f33048f37d8c00cf1da3f12127888ccec
+git<span class="w"> </span>checkout<span class="w"> </span>3bf3ec73b4c713b19c81b63f6546f1847d8bf38a
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
 zae<span class="w"> </span>hello
 </pre></div>
 </div>
-<p>재현 가능한 개발 환경은 <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/8705416f33048f37d8c00cf1da3f12127888ccec/docs/handoff/CURRENT.md">저장소 CPU 테스트 절차</a>와 <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code>를 참고합니다.</p>
+<p>재현 가능한 개발 환경은 <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/3bf3ec73b4c713b19c81b63f6546f1847d8bf38a/docs/handoff/CURRENT.md">저장소 CPU 테스트 절차</a>와 <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code>를 참고합니다.</p>
 </section>
 <section id="id6">
 <span id="선택-의존성"></span><h2>선택 의존성<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
@@ -537,6 +537,7 @@ zae<span class="w"> </span>hello
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">bert</span></code>: Transformers를 설치합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">web_log</span></code>: 웹 로거 클라이언트를 설치합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code>: 모델을 ONNX 파일로 내보냅니다.</p></li>
 <li><p>torchvision의 사전 학습 가중치를 사용하려면 호환되는 torchvision과 다운로드가 필요합니다.</p></li>
 <li><p>CUDA 및 분산 학습은 별도 검증 대상입니다. CPU 테스트 통과가 모든 GPU 조합의 동작을 보장하지 않습니다.</p></li>
 </ul>

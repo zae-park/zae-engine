@@ -72,6 +72,20 @@ collator와 라벨의 형태를 설명합니다.
 :::
 ::::
 
+## 배포
+
+::::{grid} 1 1 2 2
+:gutter: 3
+:class-container: zae-cards
+
+:::{grid-item-card} ONNX로 내보내기
+:link: deployment
+:link-type: doc
+
+학습한 모델을 PyTorch 없이 실행하고 결과를 비교하는 방법을 설명합니다.
+:::
+::::
+
 ## 버전 올리기
 
 ::::{grid} 1 1 2 2
@@ -97,4 +111,5 @@ architectures
 data
 objectives
 components
+deployment
 ```

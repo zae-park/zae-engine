@@ -49,6 +49,12 @@ API 레퍼런스
 
       ``RunLengthCodec``, ``Run``, ``RunList``, ``arg_nearest``, ``MorphologicalLayer``, ``example_ecg`` 외 1개
 
+   .. grid-item-card:: 배포
+      :link: deployment/index
+      :link-type: doc
+
+      ``export_onnx``
+
    .. grid-item-card:: 전체 모듈 인덱스
       :link: modules/index
       :link-type: doc
@@ -67,3 +73,4 @@ API 레퍼런스
    components/index
    schedulers/index
    operations/index
+   deployment/index

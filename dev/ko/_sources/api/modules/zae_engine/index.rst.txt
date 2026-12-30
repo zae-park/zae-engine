@@ -12,6 +12,7 @@ zae_engine
    :maxdepth: 1
 
    data </api/modules/zae_engine/data/index>
+   deployment </api/modules/zae_engine/deployment/index>
    examples </api/modules/zae_engine/examples/index>
    loss </api/modules/zae_engine/loss/index>
    metrics </api/modules/zae_engine/metrics/index>

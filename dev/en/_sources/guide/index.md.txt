@@ -72,6 +72,20 @@ Which function fits which task.
 :::
 ::::
 
+## Deploy
+
+::::{grid} 1 1 2 2
+:gutter: 3
+:class-container: zae-cards
+
+:::{grid-item-card} Export to ONNX
+:link: deployment
+:link-type: doc
+
+Run a trained model without PyTorch, with checked results.
+:::
+::::
+
 ## Change versions
 
 ::::{grid} 1 1 2 2
@@ -97,4 +111,5 @@ architectures
 data
 objectives
 components
+deployment
 ```

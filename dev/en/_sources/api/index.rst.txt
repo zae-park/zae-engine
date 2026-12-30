@@ -49,6 +49,12 @@ The main APIs, grouped by use. The module index lists the parameters, return val
 
       ``RunLengthCodec``, ``Run``, ``RunList``, ``arg_nearest``, ``MorphologicalLayer``, ``example_ecg`` and 1 more
 
+   .. grid-item-card:: Deployment
+      :link: deployment/index
+      :link-type: doc
+
+      ``export_onnx``
+
    .. grid-item-card:: Module index
       :link: modules/index
       :link-type: doc
@@ -67,3 +73,4 @@ The main APIs, grouped by use. The module index lists the parameters, return val
    components/index
    schedulers/index
    operations/index
+   deployment/index

@@ -67,6 +67,7 @@ Add the name of an extra in brackets to the package in the command above, for ex
 
 - `bert`: Transformers.
 - `web_log`: clients of web loggers.
+- `onnx`: export of models to ONNX files.
 - Pretrained torchvision weights require a compatible torchvision installation and downloads.
 - CUDA and distributed execution are separate validation targets; a CPU pass is not evidence of GPU support for every combination.
 
