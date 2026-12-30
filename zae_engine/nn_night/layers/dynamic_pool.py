@@ -64,21 +64,31 @@ class _DynOPool(nn.Module):
         if x.ndim != self.dims + 2:
             raise ValueError(f"Expected an input with {self.dims + 2} axes, not {x.ndim}.")
         self.input_size = tuple(x.shape[2:])
-        axes = []
-        for size in self.output_size(self.input_size):
-            # Two points per cell at a quarter of its size from the center. Only this distance has a gradient.
-            fixed = size.detach()
-            center = (2 * torch.arange(int(fixed), device=x.device, dtype=size.dtype) + 1) / fixed - 1
-            axes.append((center[:, None] + torch.stack((-0.5 / size, 0.5 / size))).flatten())
-        if self.dims == 1:
-            x = x.unsqueeze(2)
-            axes.insert(0, axes[0].new_zeros(1))
-        rows, columns = torch.meshgrid(*axes, indexing="ij")
-        grid = torch.stack((columns, rows), -1).expand(len(x), -1, -1, -1)
-        dtype = torch.promote_types(x.dtype, grid.dtype)
-        points = F.grid_sample(x.to(dtype), grid.to(dtype), padding_mode="border", align_corners=False).to(x.dtype)
-        out = F.max_pool2d(points, (1, 2) if self.dims == 1 else 2)
-        return out.squeeze(2) if self.dims == 1 else out
+        out = x
+        for axis, size in enumerate(self.output_size(self.input_size), 2):
+            out = self._sample(out, axis, size)
+        pool = F.max_pool1d if self.dims == 1 else F.max_pool2d
+        return pool(out, 2).to(x.dtype)
+
+    @staticmethod
+    def _sample(x: torch.Tensor, axis: int, size: torch.Tensor) -> torch.Tensor:
+        """Interpolate two points per output cell, at a quarter of its size from the center."""
+        length, count = x.shape[axis], int(size)
+        # Positions are fractions of integers. Points often lie exactly on a pixel, for example with a ratio of 0.5.
+        # With rounded positions, the device would decide between the slopes on both sides of the pixel.
+        sign = torch.tensor([-1, 1], device=x.device).repeat(count)
+        cell = torch.arange(count, device=x.device).repeat_interleave(2)
+        above, below = (4 * cell + 2 + sign) * length - 2 * count, 4 * count
+        inside = (above >= 0) & (above <= (length - 1) * below)
+        above = above.clamp(0, (length - 1) * below)
+        left = above // below
+        right = (left + 1).clamp(max=length - 1)
+        # Only the distance from the center has a gradient for the size, as in figure 3 of the paper.
+        distance = sign * inside * length / (4 * size)
+        weight = (above % below).to(size.dtype) / below + distance - distance.detach()
+        weight = weight.view(-1, *(1,) * (x.ndim - axis - 1))
+        start, end = x.index_select(axis, left), x.index_select(axis, right)
+        return start * (1 - weight) + end * weight
 
     def extra_repr(self) -> str:
         return f"ratio={[round(r, 4) for r in self.ratio.tolist()]}"

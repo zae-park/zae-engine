@@ -66,7 +66,8 @@ class Inv1d(nn.Module):
 
     def kernel_generator(self):
         hidden = self.ch // self.reduction_ratio
-        conv1 = nn.Conv1d(self.ch, hidden, kernel_size=(1,))
+        # BatchNorm directly after it would remove a bias.
+        conv1 = nn.Conv1d(self.ch, hidden, kernel_size=(1,), bias=not self.norm_first)
         conv2 = nn.Conv1d(hidden, self.kernel_size * self.num_groups, kernel_size=(1,))
         between = [nn.ReLU(), nn.BatchNorm1d(hidden)]
         if self.norm_first:

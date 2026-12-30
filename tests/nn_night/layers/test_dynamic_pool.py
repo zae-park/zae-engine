@@ -40,10 +40,10 @@ def test_equals_paper(ratio):
     layer = DynOPool2d(ratio).double()
     size = [round(max(n * r, 1.5)) for n, r in zip(x.shape[2:], ratio)]
     out = layer(x)
-    torch.testing.assert_close(out, published(x, size, [0.5 / n for n in size]), atol=1e-6, rtol=0)
+    torch.testing.assert_close(out, published(x, size, [0.5 / n for n in size]), atol=1e-12, rtol=0)
     signal = DynOPool(ratio[1]).double()(x[:, :, 0])
     torch.testing.assert_close(
-        signal, published(x[:, :, :1], (1, size[1]), (0, 0.5 / size[1]))[:, :, 0], atol=1e-6, rtol=0
+        signal, published(x[:, :, :1], (1, size[1]), (0, 0.5 / size[1]))[:, :, 0], atol=1e-12, rtol=0
     )
 
 
@@ -70,6 +70,19 @@ def test_gradient_of_alpha_equals_paper():
         by_size = by_delta * -0.5 / size[axis] ** 2
         expected = by_size * -x.shape[2 + axis] / layer.alpha[axis].item() ** 2
         assert layer.alpha.grad[axis].item() == pytest.approx(expected.item(), rel=1e-4) and expected.abs() > 1e-3
+
+
+@pytest.mark.parametrize("length", [24, 56, 224])
+def test_gradient_does_not_depend_on_rounding(length):
+    """With a ratio of 0.5, all points lie on pixels, where the slope changes."""
+    torch.manual_seed(0)
+    x = torch.randn(2, 4, length, length, dtype=torch.float64)
+    gradients = []
+    for dtype in (torch.float32, torch.float64):
+        layer = DynOPool2d().to(dtype)
+        layer(x.to(dtype)).sin().sum().backward()
+        gradients.append(layer.alpha.grad.double())
+    torch.testing.assert_close(*gradients, rtol=1e-4, atol=1e-3)
 
 
 def test_complexity_equals_paper():
@@ -135,15 +148,3 @@ def test_wrong_values_are_described():
         torch.nn.init.constant_(layer.alpha, value)
         with pytest.raises(ValueError, match="lower learning rate"):
             layer(torch.randn(2, 3, 8))
-
-
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires CUDA.")
-def test_cuda():
-    x = torch.randn(2, 3, 9, 14)
-    layer = DynOPool2d((0.43, 0.71))
-    expected = layer(x)
-    layer.cuda()
-    torch.testing.assert_close(layer(x.cuda()).cpu(), expected, atol=1e-5, rtol=0)
-    with torch.autocast("cuda", torch.float16):
-        layer(x.cuda()).sum().backward()
-    assert layer.alpha.grad.isfinite().all()

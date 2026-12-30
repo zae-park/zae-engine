@@ -7,7 +7,9 @@ Branch: feat/dynopool-0.10.0, on top of feat/involution-0.10.0.
 - The former DynOPool returned one value per channel and learned nothing. DynOPool() still works, returns another length, and reads old files with a warning.
 - Tests write the equations out in loops and compare output, gradient of alpha (finite differences) and complexity. No code of the authors was found, and no result of the paper was reproduced.
 - The environment now allows arxiv.org, openaccess.thecvf.com and s-space.snu.ac.kr, approved by the maintainer.
-- Not checked: CUDA. test_dynamic_pool.py::test_cuda is not in the folders that the Kaggle workflow runs.
+- Backward pass: with the default ratio 0.5 all query points lie exactly on pixels, where the slope changes. With grid_sample, rounding chose the slope, and float32 and float64 gave gradients of 41 and 104 for the same input. Positions are now fractions of integers, so every device uses the slope towards the next pixel.
+- tests/nn_night/layers/test_layers_on_cuda.py compares all gradients of DynOPool, DynOPool2d, Inv1d and Inv2d with the CPU, and trains them with fp32 and fp16.
+- The Kaggle workflow now runs the CUDA tests of tests/trainer, tests/models/builds and tests/nn_night. Before, five others were never run on a GPU, including those of scaled dot product attention.
 
 Next: Phase 3, model artifact and ONNX export.
 
