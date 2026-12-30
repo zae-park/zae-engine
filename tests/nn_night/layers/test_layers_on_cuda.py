@@ -38,7 +38,7 @@ def loss_of(model, x, y):
 
 
 def gradients(model, x, y, device):
-    model, x = copy.deepcopy(model).to(device), x.to(device).requires_grad_()
+    model, x = copy.deepcopy(model).to(device), x.detach().to(device).requires_grad_()
     loss = loss_of(model, x, y.to(device))
     loss.backward()
     found = {name: p.grad for name, p in model.named_parameters()}
