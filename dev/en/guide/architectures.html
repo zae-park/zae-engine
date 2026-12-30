@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 993889614024">
+<span class="zae-version" title="dev / 8705416f3304">
   0.10.0 / dev
 </span></div>
     
@@ -538,6 +538,18 @@
 <td><p>(batch, channels, length)</p></td>
 <td><p>(batch, channels, length), shorter with a <code class="docutils literal notranslate"><span class="pre">stride</span></code></p></td>
 </tr>
+<tr class="row-odd"><td><p>Inv2d</p></td>
+<td><p>(batch, channels, height, width), sizes divisible by <code class="docutils literal notranslate"><span class="pre">stride</span></code></p></td>
+<td><p>(batch, channels, height, width), smaller with a <code class="docutils literal notranslate"><span class="pre">stride</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>DynOPool1d</p></td>
+<td><p>(batch, channels, length)</p></td>
+<td><p>(batch, channels, new length). The length is learned</p></td>
+</tr>
+<tr class="row-odd"><td><p>DynOPool2d</p></td>
+<td><p>(batch, channels, height, width)</p></td>
+<td><p>(batch, channels, new height, new width). Both are learned</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -572,6 +584,12 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code></p></td>
 <td><p>An implementation of the layer tables in the tests</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Inv2d</span></code>, and <code class="docutils literal notranslate"><span class="pre">Inv1d</span></code> with the values of the paper</p></td>
+<td><p>The formula of the paper, written out in the tests</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code> and <code class="docutils literal notranslate"><span class="pre">DynOPool2d</span></code></p></td>
+<td><p>The equations of the paper, written out in the tests, for the output, the gradient and the GMACs loss</p></td>
 </tr>
 </tbody>
 </table>
@@ -611,7 +629,7 @@
 <td><p>Embeddings are not scaled by the square root of <code class="docutils literal notranslate"><span class="pre">d_model</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Inv1d</p></td>
-<td><p>Uses maximum instead of average pooling for strides, and normalizes after the ReLU</p></td>
+<td><p>By default, uses maximum instead of average pooling for strides, and normalizes after the ReLU. For the paper: <code class="docutils literal notranslate"><span class="pre">pool=&quot;avg&quot;,</span> <span class="pre">norm_first=True</span></code>. Inv2d follows the paper</p></td>
 </tr>
 <tr class="row-odd"><td><p>RotaryPositionalEncoding</p></td>
 <td><p>Rotates its input once instead of queries and keys in every layer</p></td>
@@ -621,9 +639,6 @@
 </tr>
 <tr class="row-odd"><td><p>GumbelSoftMax</p></td>
 <td><p>A softmax with a straight-through gradient, without noise and temperature</p></td>
-</tr>
-<tr class="row-even"><td><p>DynOPool</p></td>
-<td><p>Does not work as in the paper. It returns one value per channel, and its ratio gets no gradient. Do not use it</p></td>
 </tr>
 </tbody>
 </table>

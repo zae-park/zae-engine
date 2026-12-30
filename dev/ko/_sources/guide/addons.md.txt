@@ -88,7 +88,27 @@ torchrun으로 시작한 프로세스는 모두 같은 진행도, 최저 loss, �
 - loss 기록과 `consumed_batches`는 rank 0의 것만 담습니다. 에포크의 로그와 지표는 모든 프로세스를 포함합니다.
 - optimizer hook은 프로세스로 전달되므로 모듈 최상위에 정의해야 합니다.
 
-먼저 컴퓨터에서 동작하는지 검사해 보세요.
+### GPU 한 장에 들어가지 않는 모델
+
+기본 설정에서는 GPU마다 모델 전체를 올립니다. `strategy="fsdp"`를 주면 매개변수, 기울기, optimizer 상태를 GPU들이 나누어 가집니다(PyTorch의 FSDP2). 레이어는 필요할 때 하나씩 전체를 모아 계산합니다. 메모리는 줄지만 통신이 늘어나므로, 모델이 한 장에 들어간다면 기본 설정을 쓰세요.
+
+```python
+trainer = MyTrainer(model, devices, "train", optimizer, strategy="fsdp", save_path="./checkpoints")
+```
+
+모델은 CPU에서 만드세요. 결과는 반올림 차이를 빼면 기본 설정과 같고, 저장한 파일에는 모델 전체가 들어 있습니다. 어느 방식으로든, 장치 하나로도 이어서 학습할 수 있습니다.
+
+- 기본적으로 `ModuleList`와 `Sequential`의 원소 중 다른 모듈을 포함하는 것을 하나씩 모읍니다. 이 패키지의 모델에는 이 설정이 맞습니다. 다른 모델은 `fsdp_layers=[MyBlock]`처럼 클래스를 지정하세요. 해당하는 레이어가 없으면 모델 전체를 한 번에 모으므로 optimizer 상태와 기울기의 메모리만 줄어듭니다.
+- step에서는 `self.model(x)`만 호출하고 모델의 다른 메서드는 호출하지 마세요. `.module`은 없습니다.
+- 프로세스마다 모델과 optimizer 상태 전체를 CPU 메모리에 보관합니다. 학습이 끝나면 모델은 CPU에 있고 `inference`도 CPU에서 실행됩니다. GPU로 평가하려면 `test` 모드로 `run`을 호출하세요.
+- hook에서 `save_model`을 쓴다면 모든 프로세스에서 호출하세요. `torch.compile`로 만든 모델은 컴파일하지 않고 학습합니다.
+- CUDA에서는 NCCL이 필요하므로 Windows GPU에서는 쓸 수 없습니다. CPU 프로세스 두 개로 검증했고, GPU에서는 아직 검증하지 않았습니다.
+
+```{versionadded} 0.10.0
+`strategy`, `fsdp_layers`, `fsdp_options`
+```
+
+### 컴퓨터 검사
 
 ```bash
 zae doctor --distributed

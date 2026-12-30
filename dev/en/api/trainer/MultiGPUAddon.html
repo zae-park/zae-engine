@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 993889614024">
+<span class="zae-version" title="dev / 8705416f3304">
   0.10.0 / dev
 </span></div>
     
@@ -456,6 +456,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -540,7 +541,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/SE1d.html">SE1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/CBAM1d.html">CBAM1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Inv1d.html">Inv1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/Inv2d.html">Inv2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
@@ -634,7 +638,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.trainer.addons.MultiGPUAddon">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.trainer.addons.</span></span><span class="sig-name descname"><span class="pre">MultiGPUAddon</span></span><a class="headerlink" href="#zae_engine.trainer.addons.MultiGPUAddon" title="Link to this definition">#</a></dt>
-<dd><p>Add-on for training with one process per device, using Distributed Data Parallel (DDP).</p>
+<dd><p>Add-on for training with one process per device, using Distributed Data Parallel (DDP) or FSDP2.</p>
 <p>There are two ways to start the processes.</p>
 <ul class="simple">
 <li><p>Pass several devices. run starts one process per device and copies the result back into this trainer.</p></li>
@@ -650,6 +654,12 @@ trusted network. The default uses a temporary file instead. torchrun ignores ini
 An explicit ‘gloo’ lets several processes share one CUDA device, which is only useful for tests.</p></li>
 <li><p><strong>timeout</strong> (<em>float</em><em>, </em><em>optional</em>) – Seconds that a process waits for the others before it fails. Default is 1800.</p></li>
 <li><p><strong>ddp_options</strong> (<em>dict</em><em>, </em><em>optional</em>) – Further arguments of DistributedDataParallel, such as find_unused_parameters.</p></li>
+<li><p><strong>strategy</strong> (<em>str</em><em>, </em><em>optional</em>) – ‘ddp’, the default, keeps the whole model on every device. ‘fsdp’ divides parameters, gradients and optimizer
+states between the devices, for models that do not fit on one. Results are the same up to rounding.</p></li>
+<li><p><strong>fsdp_layers</strong> (<em>sequence</em><em> of </em><em>module classes</em><em>, </em><em>optional</em>) – Only for ‘fsdp’. Layers that are loaded onto the device one after another, such as
+<code class="docutils literal notranslate"><span class="pre">[torch.nn.TransformerEncoderLayer]</span></code>. Their forward method has to be called as <code class="docutils literal notranslate"><span class="pre">layer(x)</span></code>. The default is
+every element of a ModuleList or Sequential that contains further modules.</p></li>
+<li><p><strong>fsdp_options</strong> (<em>dict</em><em>, </em><em>optional</em>) – Further arguments of torch.distributed.fsdp.fully_shard, such as reshard_after_forward.</p></li>
 </ul>
 </dd>
 </dl>
@@ -671,6 +681,12 @@ slower, and find_unused_parameters, static_graph and SyncBatchNorm are rejected 
 <li><p>A model from torch.compile works. One compiled in place with model.compile() only stays compiled with
 torchrun, because PyTorch does not send the result to processes started by run.</p></li>
 <li><p>A single device runs in this process.</p></li>
+<li><p>With ‘fsdp’, trainer.model is a copy of your model while training, without a wrapper. Its state_dict and
+parameters show the part of this process. Call self.model(x) in the steps, not other methods of the model.</p></li>
+<li><p>With ‘fsdp’, the trainer keeps the whole model and optimizer state in the CPU memory of every process, also after
+training. inference then runs on the CPU. Use run in test mode to evaluate on all devices.</p></li>
+<li><p>With ‘fsdp’, save_model and other methods that write files have to be called on every process during a run.
+Models from torch.compile train without compilation. CUDA needs NCCL, which does not exist on Windows.</p></li>
 </ul>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MultiGPUAddon</span><span class="p">)</span>

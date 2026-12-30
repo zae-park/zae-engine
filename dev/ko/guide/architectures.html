@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 993889614024">
+<span class="zae-version" title="개발 문서 / 8705416f3304">
   0.10.0 / 개발
 </span></div>
     
@@ -539,6 +539,18 @@
 <td><p>(배치, 채널, 길이)</p></td>
 <td><p>(배치, 채널, 길이), <code class="docutils literal notranslate"><span class="pre">stride</span></code>를 쓰면 길이가 줄어듦</p></td>
 </tr>
+<tr class="row-odd"><td><p>Inv2d</p></td>
+<td><p>(배치, 채널, 높이, 너비), 크기는 <code class="docutils literal notranslate"><span class="pre">stride</span></code>의 배수</p></td>
+<td><p>(배치, 채널, 높이, 너비), <code class="docutils literal notranslate"><span class="pre">stride</span></code>를 쓰면 크기가 줄어듦</p></td>
+</tr>
+<tr class="row-even"><td><p>DynOPool1d</p></td>
+<td><p>(배치, 채널, 길이)</p></td>
+<td><p>(배치, 채널, 새 길이). 길이를 학습</p></td>
+</tr>
+<tr class="row-odd"><td><p>DynOPool2d</p></td>
+<td><p>(배치, 채널, 높이, 너비)</p></td>
+<td><p>(배치, 채널, 새 높이, 새 너비). 둘 다 학습</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -573,6 +585,12 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code></p></td>
 <td><p>테스트 안에 작성한 계층 표의 구현</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Inv2d</span></code>, 논문 값을 쓴 <code class="docutils literal notranslate"><span class="pre">Inv1d</span></code></p></td>
+<td><p>테스트 안에 풀어 쓴 논문의 수식</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>, <code class="docutils literal notranslate"><span class="pre">DynOPool2d</span></code></p></td>
+<td><p>테스트 안에 풀어 쓴 논문의 식. 출력, 기울기, GMACs 손실을 비교</p></td>
 </tr>
 </tbody>
 </table>
@@ -612,7 +630,7 @@
 <td><p>임베딩에 <code class="docutils literal notranslate"><span class="pre">d_model</span></code>의 제곱근을 곱하지 않음</p></td>
 </tr>
 <tr class="row-even"><td><p>Inv1d</p></td>
-<td><p>stride에 평균이 아닌 최대 풀링을 사용하고, ReLU 뒤에 정규화</p></td>
+<td><p>기본값은 stride에 평균이 아닌 최대 풀링을 사용하고, ReLU 뒤에 정규화. 논문의 계산: <code class="docutils literal notranslate"><span class="pre">pool=&quot;avg&quot;,</span> <span class="pre">norm_first=True</span></code>. Inv2d는 논문과 같음</p></td>
 </tr>
 <tr class="row-odd"><td><p>RotaryPositionalEncoding</p></td>
 <td><p>레이어마다 query와 key를 회전하지 않고 입력을 한 번만 회전</p></td>
@@ -622,9 +640,6 @@
 </tr>
 <tr class="row-odd"><td><p>GumbelSoftMax</p></td>
 <td><p>노이즈와 temperature가 없는 straight-through 기울기의 softmax</p></td>
-</tr>
-<tr class="row-even"><td><p>DynOPool</p></td>
-<td><p>논문대로 동작하지 않음. 채널마다 값 하나만 반환하고 비율에 기울기가 전달되지 않음. 사용하지 마세요</p></td>
 </tr>
 </tbody>
 </table>

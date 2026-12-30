@@ -14,5 +14,8 @@ zae_engine.nn_night.layers.involution
    <li id="zae_engine.nn_night.layers.involution.Inv1d"><a href="../../../../../components/Inv1d.html#zae_engine.nn_night.Inv1d"><code>Inv1d</code></a> <span class="zae-symbol-kind">class</span>
    <details><summary>메서드 (2)</summary><ul><li id="zae_engine.nn_night.layers.involution.Inv1d.kernel_generator"><a href="../../../../../components/Inv1d.html#zae_engine.nn_night.Inv1d.kernel_generator"><code>kernel_generator</code></a></li><li id="zae_engine.nn_night.layers.involution.Inv1d.forward"><a href="../../../../../components/Inv1d.html#zae_engine.nn_night.Inv1d.forward"><code>forward</code></a></li></ul></details>
    </li>
+   <li id="zae_engine.nn_night.layers.involution.Inv2d"><a href="../../../../../components/Inv2d.html#zae_engine.nn_night.Inv2d"><code>Inv2d</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.nn_night.layers.involution.Inv2d.forward"><a href="../../../../../components/Inv2d.html#zae_engine.nn_night.Inv2d.forward"><code>forward</code></a></li></ul></details>
+   </li>
    </ul>
 

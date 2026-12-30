@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 993889614024">
+<span class="zae-version" title="dev / 8705416f3304">
   0.10.0 / dev
 </span></div>
     
@@ -494,6 +494,14 @@
 <tr class="row-even"><td><p>Inference with a mask in EncoderBase uses the inference path of PyTorch, which returns NaN for samples that are padding only</p></td>
 <td><p>It uses scaled dot product attention, as training does. Such samples give finite values. Other results differ by rounding, up to about 1e-6</p></td>
 <td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>DynOPool returns a single value per channel and learns nothing. Its parameter is <code class="docutils literal notranslate"><span class="pre">ratio</span></code></p></td>
+<td><p>It computes the method of the paper and returns half the length at first. Its parameter is <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, and <code class="docutils literal notranslate"><span class="pre">ratio</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">alpha</span></code>. Old files load with a warning</p></td>
+<td><p>Check that the following layers accept the new length, and train again</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code></p></td>
+<td><p>Deprecated and warns when it is created. It will be removed in 1.0.0</p></td>
+<td><p>Replace the name with <code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>. Arguments and weights are the same</p></td>
 </tr>
 </tbody>
 </table>

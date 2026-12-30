@@ -139,7 +139,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 993889614024">
+<span class="zae-version" title="개발 문서 / 8705416f3304">
   0.10.0 / 개발
 </span></div>
     
@@ -554,8 +554,6 @@
 </li>
       <li><a href="api/symbols/zae_engine.metrics.bijective.BijectiveMetrix.html#zae_engine.metrics.bijective.BijectiveMetrix">BijectiveMetrix (zae_engine.metrics.bijective 클래스)</a>
 </li>
-      <li><a href="api/components/DynOPool.html#zae_engine.nn_night.DynOPool.bilinear_interpolation">bilinear_interpolation() (zae_engine.nn_night.DynOPool 메서드)</a>
-</li>
       <li><a href="api/components/Bottleneck.html#zae_engine.nn_night.Bottleneck">Bottleneck (zae_engine.nn_night 클래스)</a>
 </li>
       <li><a href="api/symbols/zae_engine.trainer._distributed.Coordinator.html#zae_engine.trainer._distributed.Coordinator.broadcast">broadcast() (zae_engine.trainer._distributed.Coordinator 메서드)</a>
@@ -586,6 +584,8 @@
 </li>
       <li><a href="api/trainer/Trainer.html#zae_engine.trainer.Trainer.check_better">check_better() (zae_engine.trainer.Trainer 메서드)</a>
 </li>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.check_device.html#zae_engine.trainer._sharding.check_device">check_device() (zae_engine.trainer._sharding 모듈)</a>
+</li>
       <li><a href="api/symbols/zae_engine.trainer._distributed.check_loader.html#zae_engine.trainer._distributed.check_loader">check_loader() (zae_engine.trainer._distributed 모듈)</a>
 </li>
       <li><a href="api/symbols/zae_engine.trainer._distributed.check_reducible.html#zae_engine.trainer._distributed.check_reducible">check_reducible() (zae_engine.trainer._distributed 모듈)</a>
@@ -604,10 +604,10 @@
         <li><a href="api/trainer/WandBLoggerAddon.html#zae_engine.trainer.addons.WandBLoggerAddon.cleanup">(zae_engine.trainer.addons.WandBLoggerAddon 메서드)</a>
 </li>
       </ul></li>
-      <li><a href="api/components/ClippedReLU.html#zae_engine.nn_night.ClippedReLU">ClippedReLU (zae_engine.nn_night 클래스)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/components/ClippedReLU.html#zae_engine.nn_night.ClippedReLU">ClippedReLU (zae_engine.nn_night 클래스)</a>
+</li>
       <li><a href="api/models/CNNBase.html#zae_engine.models.CNNBase">CNNBase (zae_engine.models 클래스)</a>
 </li>
       <li><a href="api/symbols/zae_engine.models.builds.transformer.CoderBase.html#zae_engine.models.builds.transformer.CoderBase">CoderBase (zae_engine.models.builds.transformer 클래스)</a>
@@ -666,11 +666,13 @@
 </li>
       <li><a href="api/symbols/zae_engine.trainer._lifecycle.describe_addon.html#zae_engine.trainer._lifecycle.describe_addon">describe_addon() (zae_engine.trainer._lifecycle 모듈)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/models/DimConverter.html#zae_engine.models.converter.DimConverter.dim_correction">dim_correction() (zae_engine.models.converter.DimConverter 메서드)</a>
 </li>
       <li><a href="api/models/DimConverter.html#zae_engine.models.converter.DimConverter">DimConverter (zae_engine.models.converter 클래스)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel.discard">discard() (zae_engine.trainer._sharding.ShardedModel 메서드)</a>
 </li>
       <li><a href="api/symbols/zae_engine.trainer._lifecycle.RunState.html#zae_engine.trainer._lifecycle.RunState.dispatch">dispatch() (zae_engine.trainer._lifecycle.RunState 메서드)</a>
 </li>
@@ -681,6 +683,10 @@
       <li><a href="api/symbols/zae_engine.models.builds.DummyModel.html#zae_engine.models.builds.DummyModel">DummyModel (zae_engine.models.builds 클래스)</a>
 </li>
       <li><a href="api/components/DynOPool.html#zae_engine.nn_night.DynOPool">DynOPool (zae_engine.nn_night 클래스)</a>
+</li>
+      <li><a href="api/components/DynOPool1d.html#zae_engine.nn_night.DynOPool1d">DynOPool1d (zae_engine.nn_night 클래스)</a>
+</li>
+      <li><a href="api/components/DynOPool2d.html#zae_engine.nn_night.DynOPool2d">DynOPool2d (zae_engine.nn_night 클래스)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -727,6 +733,8 @@
       <li><a href="api/operations/RunList.html#zae_engine.operation.RunList.filtered">filtered() (zae_engine.operation.RunList 메서드)</a>
 </li>
       <li><a href="api/models/DimConverter.html#zae_engine.models.converter.DimConverter.find_convertable">find_convertable() (zae_engine.models.converter.DimConverter 메서드)</a>
+</li>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel.finish">finish() (zae_engine.trainer._sharding.ShardedModel 메서드)</a>
 </li>
       <li><a href="api/symbols/zae_engine.examples.ddpm_mnist.DDPM.html#zae_engine.examples.ddpm_mnist.DDPM.forward">forward() (zae_engine.examples.ddpm_mnist.DDPM 메서드)</a>
 
@@ -775,11 +783,11 @@
 </li>
         <li><a href="api/components/ClippedReLU.html#zae_engine.nn_night.ClippedReLU.forward">(zae_engine.nn_night.ClippedReLU 메서드)</a>
 </li>
-        <li><a href="api/components/DynOPool.html#zae_engine.nn_night.DynOPool.forward">(zae_engine.nn_night.DynOPool 메서드)</a>
-</li>
         <li><a href="api/components/GumbelSoftMax.html#zae_engine.nn_night.GumbelSoftMax.forward">(zae_engine.nn_night.GumbelSoftMax의 정적 메서드)</a>
 </li>
         <li><a href="api/components/Inv1d.html#zae_engine.nn_night.Inv1d.forward">(zae_engine.nn_night.Inv1d 메서드)</a>
+</li>
+        <li><a href="api/components/Inv2d.html#zae_engine.nn_night.Inv2d.forward">(zae_engine.nn_night.Inv2d 메서드)</a>
 </li>
         <li><a href="api/symbols/zae_engine.nn_night.layers.additional.Additional.html#zae_engine.nn_night.layers.additional.Additional.forward">(zae_engine.nn_night.layers.additional.Additional 메서드)</a>
 </li>
@@ -886,10 +894,10 @@
         <li><a href="api/symbols/zae_engine.examples.segmentation1D.InferenceTrainer.html#zae_engine.examples.segmentation1D.InferenceTrainer">(zae_engine.examples.segmentation1D 클래스)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/trainer/ProgressChecker.html#zae_engine.trainer.ProgressChecker.init_state">init_state() (zae_engine.trainer.ProgressChecker 메서드)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/models/CNNBase.html#zae_engine.models.CNNBase.initializer">initializer() (zae_engine.models.CNNBase 메서드)</a>
 
       <ul>
@@ -899,6 +907,8 @@
       <li><a href="api/trainer/SignalHandlerAddon.html#zae_engine.trainer.addons.SignalHandlerAddon.install">install() (zae_engine.trainer.addons.SignalHandlerAddon 메서드)</a>
 </li>
       <li><a href="api/components/Inv1d.html#zae_engine.nn_night.Inv1d">Inv1d (zae_engine.nn_night 클래스)</a>
+</li>
+      <li><a href="api/components/Inv2d.html#zae_engine.nn_night.Inv2d">Inv2d (zae_engine.nn_night 클래스)</a>
 </li>
       <li><a href="api/data/CollateBase.html#zae_engine.data.CollateBase.io_check">io_check() (zae_engine.data.CollateBase 메서드)</a>
 </li>
@@ -925,6 +935,8 @@
       <li><a href="api/symbols/zae_engine.trainer._distributed.Launch.html#zae_engine.trainer._distributed.Launch">Launch (zae_engine.trainer._distributed 클래스)</a>
 </li>
       <li><a href="api/symbols/zae_engine.trainer._distributed.launch_workers.html#zae_engine.trainer._distributed.launch_workers">launch_workers() (zae_engine.trainer._distributed 모듈)</a>
+</li>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.layers_to_shard.html#zae_engine.trainer._sharding.layers_to_shard">layers_to_shard() (zae_engine.trainer._sharding 모듈)</a>
 </li>
       <li><a href="api/symbols/zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding.html#zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding">LearnablePositionalEncoding (zae_engine.nn_night.layers.position_encoding 클래스)</a>
 </li>
@@ -1101,6 +1113,8 @@
         <li><a href="api/modules/zae_engine/trainer/_lifecycle/index.html#module-zae_engine.trainer._lifecycle">zae_engine.trainer._lifecycle</a>
 </li>
         <li><a href="api/modules/zae_engine/trainer/_merger/index.html#module-zae_engine.trainer._merger">zae_engine.trainer._merger</a>
+</li>
+        <li><a href="api/modules/zae_engine/trainer/_sharding/index.html#module-zae_engine.trainer._sharding">zae_engine.trainer._sharding</a>
 </li>
         <li><a href="api/modules/zae_engine/trainer/_trainer/index.html#module-zae_engine.trainer._trainer">zae_engine.trainer._trainer</a>
 </li>
@@ -1365,9 +1379,13 @@
 </li>
       <li><a href="api/symbols/zae_engine.trainer._distributed.shard_loader.html#zae_engine.trainer._distributed.shard_loader">shard_loader() (zae_engine.trainer._distributed 모듈)</a>
 </li>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel">ShardedModel (zae_engine.trainer._sharding 클래스)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/symbols/zae_engine.trainer._distributed.ShardSampler.html#zae_engine.trainer._distributed.ShardSampler">ShardSampler (zae_engine.trainer._distributed 클래스)</a>
+</li>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.share_weights.html#zae_engine.trainer._sharding.share_weights">share_weights() (zae_engine.trainer._sharding 모듈)</a>
 </li>
       <li><a href="api/objectives/signal_to_noise.html#zae_engine.metrics.signal_to_noise">signal_to_noise() (zae_engine.metrics 모듈)</a>
 </li>
@@ -1503,10 +1521,12 @@
 </li>
       <li><a href="api/schedulers/WarmUpScheduler.html#zae_engine.schedulers.WarmUpScheduler">WarmUpScheduler (zae_engine.schedulers 클래스)</a>
 </li>
-      <li><a href="api/symbols/zae_engine.trainer._distributed.without_workers.html#zae_engine.trainer._distributed.without_workers">without_workers() (zae_engine.trainer._distributed 모듈)</a>
+      <li><a href="api/symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel.whole">whole() (zae_engine.trainer._sharding.ShardedModel 메서드)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/symbols/zae_engine.trainer._distributed.without_workers.html#zae_engine.trainer._distributed.without_workers">without_workers() (zae_engine.trainer._distributed 모듈)</a>
+</li>
       <li><a href="api/symbols/zae_engine.models.foundations.word_embedding.Word2VecEmbedding.html#zae_engine.models.foundations.word_embedding.Word2VecEmbedding">Word2VecEmbedding (zae_engine.models.foundations.word_embedding 클래스)</a>
 </li>
       <li><a href="api/data/CollateBase.html#zae_engine.data.CollateBase.wrap">wrap() (zae_engine.data.CollateBase 메서드)</a>
@@ -1792,8 +1812,6 @@
         <li><a href="api/modules/zae_engine/nn_night/blocks/index.html#module-zae_engine.nn_night.blocks">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     zae_engine.nn_night.blocks.conv_block
 
@@ -1801,6 +1819,8 @@
         <li><a href="api/modules/zae_engine/nn_night/blocks/conv_block/index.html#module-zae_engine.nn_night.blocks.conv_block">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     zae_engine.nn_night.blocks.resblock
 
@@ -1960,6 +1980,13 @@
 
       <ul>
         <li><a href="api/modules/zae_engine/trainer/_merger/index.html#module-zae_engine.trainer._merger">module</a>
+</li>
+      </ul></li>
+      <li>
+    zae_engine.trainer._sharding
+
+      <ul>
+        <li><a href="api/modules/zae_engine/trainer/_sharding/index.html#module-zae_engine.trainer._sharding">module</a>
 </li>
       </ul></li>
       <li>

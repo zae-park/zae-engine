@@ -35,7 +35,7 @@ API 레퍼런스
       :link: components/index
       :link-type: doc
 
-      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Residual`` 외 4개
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` 외 7개
 
    .. grid-item-card:: 스케줄러
       :link: schedulers/index

@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 993889614024">
+<span class="zae-version" title="개발 문서 / 8705416f3304">
   0.10.0 / 개발
 </span></div>
     
@@ -590,11 +590,31 @@
 <li><p>loss 기록과 <code class="docutils literal notranslate"><span class="pre">consumed_batches</span></code>는 rank 0의 것만 담습니다. 에포크의 로그와 지표는 모든 프로세스를 포함합니다.</p></li>
 <li><p>optimizer hook은 프로세스로 전달되므로 모듈 최상위에 정의해야 합니다.</p></li>
 </ul>
-<p>먼저 컴퓨터에서 동작하는지 검사해 보세요.</p>
+<section id="id3">
+<span id="gpu-한-장에-들어가지-않는-모델"></span><h3>GPU 한 장에 들어가지 않는 모델<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<p>기본 설정에서는 GPU마다 모델 전체를 올립니다. <code class="docutils literal notranslate"><span class="pre">strategy=&quot;fsdp&quot;</span></code>를 주면 매개변수, 기울기, optimizer 상태를 GPU들이 나누어 가집니다(PyTorch의 FSDP2). 레이어는 필요할 때 하나씩 전체를 모아 계산합니다. 메모리는 줄지만 통신이 늘어나므로, 모델이 한 장에 들어간다면 기본 설정을 쓰세요.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">devices</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="s2">"fsdp"</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>모델은 CPU에서 만드세요. 결과는 반올림 차이를 빼면 기본 설정과 같고, 저장한 파일에는 모델 전체가 들어 있습니다. 어느 방식으로든, 장치 하나로도 이어서 학습할 수 있습니다.</p>
+<ul class="simple">
+<li><p>기본적으로 <code class="docutils literal notranslate"><span class="pre">ModuleList</span></code>와 <code class="docutils literal notranslate"><span class="pre">Sequential</span></code>의 원소 중 다른 모듈을 포함하는 것을 하나씩 모읍니다. 이 패키지의 모델에는 이 설정이 맞습니다. 다른 모델은 <code class="docutils literal notranslate"><span class="pre">fsdp_layers=[MyBlock]</span></code>처럼 클래스를 지정하세요. 해당하는 레이어가 없으면 모델 전체를 한 번에 모으므로 optimizer 상태와 기울기의 메모리만 줄어듭니다.</p></li>
+<li><p>step에서는 <code class="docutils literal notranslate"><span class="pre">self.model(x)</span></code>만 호출하고 모델의 다른 메서드는 호출하지 마세요. <code class="docutils literal notranslate"><span class="pre">.module</span></code>은 없습니다.</p></li>
+<li><p>프로세스마다 모델과 optimizer 상태 전체를 CPU 메모리에 보관합니다. 학습이 끝나면 모델은 CPU에 있고 <code class="docutils literal notranslate"><span class="pre">inference</span></code>도 CPU에서 실행됩니다. GPU로 평가하려면 <code class="docutils literal notranslate"><span class="pre">test</span></code> 모드로 <code class="docutils literal notranslate"><span class="pre">run</span></code>을 호출하세요.</p></li>
+<li><p>hook에서 <code class="docutils literal notranslate"><span class="pre">save_model</span></code>을 쓴다면 모든 프로세스에서 호출하세요. <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>로 만든 모델은 컴파일하지 않고 학습합니다.</p></li>
+<li><p>CUDA에서는 NCCL이 필요하므로 Windows GPU에서는 쓸 수 없습니다. CPU 프로세스 두 개로 검증했고, GPU에서는 아직 검증하지 않았습니다.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span><code class="docutils literal notranslate"><span class="pre">strategy</span></code>, <code class="docutils literal notranslate"><span class="pre">fsdp_layers</span></code>, <code class="docutils literal notranslate"><span class="pre">fsdp_options</span></code></p>
+</div>
+</section>
+<section id="id4">
+<span id="컴퓨터-검사"></span><h3>컴퓨터 검사<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>doctor<span class="w"> </span>--distributed
 </pre></div>
 </div>
 <p>CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패하면 PyTorch와 zae-engine 중 어느 쪽 문제인지 알려 줍니다. GPU가 한 장이면 두 프로세스가 함께 쓰므로 GPU 간 통신은 검사하지 않습니다.</p>
+</section>
 </section>
 <section id="w-b">
 <span id="wb-로깅"></span><h2>W&amp;B 로깅<a class="headerlink" href="#w-b" title="Link to this heading">#</a></h2>
@@ -609,8 +629,8 @@
 <p><span class="versionmodified changed">버전 0.8.0에서 변경: </span>이전에는 trainer를 만들 때 <code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>도 함께 생성됐습니다.</p>
 </div>
 </section>
-<section id="id3">
-<span id="혼합-정밀도"></span><h2>혼합 정밀도<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id5">
+<span id="혼합-정밀도"></span><h2>혼합 정밀도<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>PrecisionMixerAddon은 <code class="docutils literal notranslate"><span class="pre">precision</span></code> 인자로 모드를 선택합니다.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -764,8 +784,8 @@
 </pre></div>
 </div>
 </section>
-<section id="id4">
-<span id="add-on-조합"></span><h2>Add-on 조합<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id6">
+<span id="add-on-조합"></span><h2>Add-on 조합<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a>은 다른 Add-on과의 관계를 선언합니다. <code class="docutils literal notranslate"><span class="pre">add_on</span></code>은 아무것도 적용하기 전에 선언을 검사하며, 다음 경우 <a class="reference internal" href="../api/trainer/AddOnError.html"><span class="doc std std-doc">AddOnError</span></a>가 발생합니다.</p>
 <ul class="simple">
 <li><p>같은 Add-on을 두 번 설치한 경우</p></li>
@@ -794,8 +814,8 @@
 </table>
 </div>
 </section>
-<section id="id5">
-<span id="현재-제약"></span><h2>현재 제약<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id7">
+<span id="현재-제약"></span><h2>현재 제약<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <p>AddOnSpec이 없는 Add-on이나 <code class="docutils literal notranslate"><span class="pre">super()</span></code>를 호출하지 않는 재정의는 오류 없이 서로 영향을 줄 수 있습니다.</p>
 <div class="versionremoved">
 <p><span class="versionmodified removed">Removed in version 0.8.0: </span>2026년 3월에 Neptune 서비스가 종료되어 NeptuneLoggerAddon을 제거했습니다. WandBLoggerAddon이나 직접 만든 LifecycleAddon을 사용하세요.</p>
@@ -852,12 +872,16 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">저장과 재개</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">안전하게 멈추기</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu">여러 GPU로 학습하기</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gpu">여러 GPU로 학습하기</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">GPU 한 장에 들어가지 않는 모델</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">컴퓨터 검사</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b">W&amp;B 로깅</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">혼합 정밀도</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">혼합 정밀도</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#add-on">생명주기 Add-on</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Add-on 조합</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">현재 제약</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Add-on 조합</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">현재 제약</a></li>
 </ul>
   </nav></div>
 

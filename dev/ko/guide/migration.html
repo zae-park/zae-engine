@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 993889614024">
+<span class="zae-version" title="개발 문서 / 8705416f3304">
   0.10.0 / 개발
 </span></div>
     
@@ -495,6 +495,14 @@
 <tr class="row-even"><td><p>EncoderBase에 마스크를 주고 추론하면 PyTorch의 추론 전용 경로를 사용. 전체가 패딩인 샘플의 결과가 NaN</p></td>
 <td><p>학습할 때처럼 scaled dot product attention을 사용. 이런 샘플의 결과도 유한한 값. 다른 결과는 1e-6 정도까지 반올림 차이 발생</p></td>
 <td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p>DynOPool이 채널마다 값 하나만 반환하고 아무것도 학습하지 않음. 파라미터는 <code class="docutils literal notranslate"><span class="pre">ratio</span></code></p></td>
+<td><p>논문의 계산을 따르며 처음에는 길이를 절반으로 줄임. 파라미터는 <code class="docutils literal notranslate"><span class="pre">alpha</span></code>이고 <code class="docutils literal notranslate"><span class="pre">ratio</span></code>는 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">alpha</span></code>. 이전 파일은 경고와 함께 읽음</p></td>
+<td><p>뒤따르는 레이어가 새 길이를 받을 수 있는지 확인하고 다시 학습</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code></p></td>
+<td><p>더 이상 권장하지 않으며, 생성할 때 경고를 표시. 1.0.0부터 사용할 수 없음</p></td>
+<td><p>이름을 <code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>로 변경. 인자와 가중치는 같음</p></td>
 </tr>
 </tbody>
 </table>
