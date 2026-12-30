@@ -13,11 +13,11 @@ The `GumbelSoftMax` layer implements the Gumbel-Softmax trick for categorical re
 ### 3. Additional
 The `Additional` module enables additional connections, allowing multiple input tensors to be passed through their respective sub-modules and summed together. It is a useful tool for designing network architectures that require residual or skip connections across multiple inputs.
 
-### 4. DynOPool
-`DynOPool` is a dynamic pooling layer that uses the Gumbel-Softmax trick to adaptively determine the pooling ratio. It allows the model to learn and adjust the pooling ratio during training, providing flexibility in feature extraction.
+### 4. DynOPool1d, DynOPool2d
+Pooling layers for signals and images that learn their output size. Every output position is the maximum of points interpolated from its cell. Both follow the paper. `DynOPool` is the former name of `DynOPool1d` and will be removed in 1.0.0.
 
-### 5. Inv1d
-`Inv1d` is an involution layer for 1D inputs. It inverts the traditional convolution operation by using spatial aggregation and channel-wise interactions, inspired by recent advances in computer vision.
+### 5. Inv1d, Inv2d
+Involution layers for signals and images. They compute a kernel for every position from the input, and the channels of a group share it. `Inv2d` follows the paper, and `Inv1d` does with `pool="avg", norm_first=True`.
 
 ### 6. Positional Encoding Layers
 The package includes several positional encoding layers for capturing positional information in sequence models:

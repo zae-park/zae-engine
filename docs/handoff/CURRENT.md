@@ -1,3 +1,36 @@
+# DynOPool (2026-12-30)
+
+Branch: feat/dynopool-0.10.0, on top of feat/involution-0.10.0.
+
+- DynOPool1d is the new name of DynOPool. The former name is a subclass that gives a FutureWarning, and will be removed in 1.0.0. TODO.md lists the removal.
+- DynOPool1d (signals) and DynOPool2d (images) follow arXiv 2205.15254v2: equations 1 to 6, the lower limit of 1.5 before rounding, and max as aggregation. As in figure 3, only the distance of the query points from the cell centers has a gradient.
+- positions() gives the GMACs loss of equation 7 if it is multiplied by the operations per position. The gradient reaches the pooling layer directly before, not earlier ones, because input sizes are plain numbers. The paper does not say which is meant.
+- The former DynOPool returned one value per channel and learned nothing. DynOPool() still works, returns another length, and reads old files with a warning.
+- Tests write the equations out in loops and compare output, gradient of alpha (finite differences) and complexity. No code of the authors was found, and no result of the paper was reproduced.
+- The environment now allows arxiv.org, openaccess.thecvf.com and s-space.snu.ac.kr, approved by the maintainer.
+- Backward pass: with the default ratio 0.5 all query points lie exactly on pixels, where the slope changes. With grid_sample, rounding chose the slope, and float32 and float64 gave gradients of 41 and 104 for the same input. Positions are now fractions of integers, so every device uses the slope towards the next pixel.
+- tests/nn_night/layers/test_layers_on_cuda.py compares all gradients of DynOPool1d, DynOPool2d, Inv1d and Inv2d with the CPU, and trains them with fp32 and fp16.
+- Checked on two Tesla T4 (2026-12-30): Kaggle run 52654003530 of commit `efbb8cdc`, 266 passed, 19 skipped because these GPUs have no native bf16. The run before it, 52652206736, failed only because the new test read the gradient of a tensor that was not a leaf.
+- The Kaggle workflow now runs the CUDA tests of tests/trainer, tests/models/builds and tests/nn_night. Before, five others were never run on a GPU, including those of scaled dot product attention.
+
+Next: Phase 3, model artifact and ONNX export.
+
+---
+
+# Involution (2026-12-30)
+
+Branch: feat/involution-0.10.0, started from dev `99388961`. Merged to dev together with feat/fsdp2-0.10.0.
+
+- New layer Inv2d for images. It follows the paper: average pooling for strides, and BatchNorm before the ReLU.
+- Inv1d has the options pool="avg" and norm_first=True for the same computation. Its defaults, results and weight names did not change, compared with the former code.
+- Tests compare both layers with the formula of the paper, written out position by position. The structure was read from the code of the authors (d-li14/involution), but that code was not run.
+- Checked with PyTorch 2.13 and 2.16 on the CPU, and on CUDA by the Kaggle run of the section above.
+- DynOPool is still open. The paper (arXiv 2205.15254) could not be opened here, because the network does not allow the host, and no code of the authors was found. Do not implement its sampling positions and gradients from memory.
+
+Next: DynOPool once the paper can be read, or Phase 3, model artifact and ONNX export.
+
+---
+
 # FSDP2 (2026-12-29)
 
 Branch: feat/fsdp2-0.10.0, started from dev `99388961`, which has the merged dependency and attention work.

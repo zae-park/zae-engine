@@ -20,13 +20,13 @@
 
    - 여러 입력 텐서를 합산하는 추가 연결 모듈입니다. 각 입력 텐서를 해당 모듈에 통과시켜, 그 출력값들을 더합니다.
 
-4. **DynOPool**
+4. **DynOPool1d, DynOPool2d**
 
-   - Gumbel-Softmax 트릭을 사용하여 이산적인 풀링 비율을 학습하는 동적 풀링 레이어입니다. 학습 과정에서 적응형 풀링을 통해 성능을 최적화합니다.
+   - 출력 크기를 학습하는 신호와 이미지용 풀링 레이어입니다. 출력 위치마다 해당 칸에서 보간한 점들의 최댓값을 구합니다. 둘 다 논문의 계산을 따릅니다. `DynOPool`은 `DynOPool1d`의 이전 이름이며 1.0.0부터 사용할 수 없습니다.
 
-5. **Inv1d (Involution Layer)**
+5. **Inv1d, Inv2d (Involution Layer)**
 
-   - Involution 기법을 사용한 1D 레이어로, 비전 인식 문제에 대한 새로운 접근 방식인 Involution을 구현하였습니다. 이는 입력 텐서의 특성을 효과적으로 반영하는 특수한 필터링 과정을 수행합니다.
+   - 신호와 이미지를 위한 Involution 레이어입니다. 입력으로부터 위치마다 다른 커널을 계산하고, 같은 그룹의 채널은 커널을 함께 사용합니다. `Inv2d`는 논문의 계산을 따르며, `Inv1d`는 `pool="avg", norm_first=True`일 때 논문과 같습니다.
 
 6. **SinusoidalPositionalEncoding, LearnablePositionalEncoding, RotaryPositionalEncoding, RelativePositionalEncoding, AdaptivePositionalEncoding**
 
@@ -42,19 +42,19 @@
 
 ## 사용 예시
 
-사용자는 nn\_night에서 제공하는 다양한 레이어들을 조합하여 자신만의 신경망 모델을 만들 수 있습니다. 예를 들어, **ClippedReLU**나 **DynOPool** 같은 레이어를 사용하여 기존의 모델에 추가적인 비선형성과 동적 학습 기능을 도입할 수 있습니다.
+사용자는 nn\_night에서 제공하는 다양한 레이어들을 조합하여 자신만의 신경망 모델을 만들 수 있습니다. 예를 들어, **ClippedReLU**나 **DynOPool1d** 같은 레이어를 사용하여 기존의 모델에 추가적인 비선형성과 동적 학습 기능을 도입할 수 있습니다.
 
 ```python
 import torch
 import torch.nn as nn
-from nn_night import ClippedReLU, DynOPool
+from nn_night import ClippedReLU, DynOPool1d
 
 class CustomModel(nn.Module):
     def __init__(self):
         super(CustomModel, self).__init__()
         self.conv1 = nn.Conv1d(16, 32, kernel_size=3, padding=1)
         self.act1 = ClippedReLU(upper=1.0, lower=0.0)
-        self.pool = DynOPool()
+        self.pool = DynOPool1d()
 
     def forward(self, x):
         x = self.conv1(x)
@@ -68,7 +68,7 @@ output = model(input_tensor)
 print(output.shape)
 ```
 
-위 예시는 **ClippedReLU**와 **DynOPool**을 사용하여 간단한 1D 컨볼루션 네트워크를 구축하는 예입니다. 이처럼 nn\_night에서 제공하는 레이어들을 사용하여 신경망을 손쉽게 확장하고 다양한 특성을 학습할 수 있습니다.
+위 예시는 **ClippedReLU**와 **DynOPool1d**를 사용하여 간단한 1D 컨볼루션 네트워크를 구축하는 예입니다. 이처럼 nn\_night에서 제공하는 레이어들을 사용하여 신경망을 손쉽게 확장하고 다양한 특성을 학습할 수 있습니다.
 
 ## 요약
 nn_night 서브패키지는 최근 딥러닝 연구의 발전에 영감을 받아 신경망 설계를 위한 강력하고 유연한 컴포넌트들을 제공합니다. 이 모듈들은 동적이고, 적응적이며, 정교한 메커니즘을 활용하는 복잡한 아키텍처를 구성하는 데 사용될 수 있으며, 현대 딥러닝 모델의 한계를 넓히기 위한 도구를 제공합니다.
