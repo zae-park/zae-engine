@@ -58,7 +58,7 @@ result, *sides = u2net()(images)  # 합쳐진 출력과 보조 출력 6개의 lo
 
 ## 특징 맵의 크기 학습하기
 
-[DynOPool2d](../api/components/DynOPool2d)는 풀링 레이어를 대신하며 출력의 높이와 너비를 학습합니다. 신호에는 [DynOPool](../api/components/DynOPool)을 사용하세요. 제한이 없으면 크기가 계속 커질 수 있어서 논문은 연산량을 손실에 더합니다.
+[DynOPool2d](../api/components/DynOPool2d)는 풀링 레이어를 대신하며 출력의 높이와 너비를 학습합니다. 신호에는 [DynOPool1d](../api/components/DynOPool1d)을 사용하세요. 제한이 없으면 크기가 계속 커질 수 있어서 논문은 연산량을 손실에 더합니다.
 
 ```python
 from zae_engine.nn_night import DynOPool2d
@@ -86,7 +86,7 @@ loss = loss + 0.1 * gmacs
 - `print(model)`로 현재 비율을 확인할 수 있습니다.
 
 ```{versionadded} 0.10.0
-DynOPool2d. DynOPool이 논문의 계산을 따릅니다.
+DynOPool1d와 DynOPool2d. [DynOPool](../api/components/DynOPool)은 더 이상 권장하지 않습니다. [마이그레이션 안내](migration.md)를 참고하세요.
 ```
 
 ## 1D, 2D, 3D 사이의 변환

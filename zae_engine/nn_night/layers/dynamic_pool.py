@@ -54,7 +54,7 @@ class _DynOPool(nn.Module):
         Parameters
         ----------
         x : torch.Tensor
-            Input of shape (batch, channels, length) for DynOPool or (batch, channels, height, width) for DynOPool2d.
+            Input of shape (batch, channels, length) for DynOPool1d or (batch, channels, height, width) for DynOPool2d.
 
         Returns
         -------
@@ -94,7 +94,7 @@ class _DynOPool(nn.Module):
         return f"ratio={[round(r, 4) for r in self.ratio.tolist()]}"
 
 
-class DynOPool(_DynOPool):
+class DynOPool1d(_DynOPool):
     """
     Pooling with a learned output size for signals, DynOPool [1]_.
 
@@ -102,9 +102,7 @@ class DynOPool(_DynOPool):
     input and output size is learned, so the layer can also enlarge its input. The output size may therefore change in
     training. Use layers after it that accept any size, such as convolutions and global pooling.
 
-    .. versionchanged:: 0.10.0
-       Computes the method of the paper. Before, it returned a single value per channel and learned nothing.
-       The learned parameter is `alpha`, and `ratio` is ``1 / alpha``.
+    .. versionadded:: 0.10.0
 
     Parameters
     ----------
@@ -120,7 +118,7 @@ class DynOPool(_DynOPool):
     Examples
     --------
     >>> import torch
-    >>> DynOPool()(torch.randn(4, 16, 100)).shape
+    >>> DynOPool1d()(torch.randn(4, 16, 100)).shape
     torch.Size([4, 16, 50])
 
     References
@@ -132,11 +130,30 @@ class DynOPool(_DynOPool):
     dims = 1
 
     def _load_from_state_dict(self, state_dict, prefix, *args, **kwargs):
-        # Files from before 0.10.0 hold `ratio`, which was never trained.
+        # Files of DynOPool from before 0.10.0 hold `ratio`, which was never trained.
         if state_dict.pop(prefix + "ratio", None) is not None:
             state_dict.setdefault(prefix + "alpha", self.alpha.detach().clone())
             warnings.warn("DynOPool computed something else before 0.10.0. Train this model again.")
         super()._load_from_state_dict(state_dict, prefix, *args, **kwargs)
+
+
+class DynOPool(DynOPool1d):
+    """
+    The former name of DynOPool1d.
+
+    .. deprecated:: 0.10.0
+       Use DynOPool1d, which has the same arguments and weights. This name will be removed in 1.0.0.
+
+    .. versionchanged:: 0.10.0
+       Computes the method of the paper. Before, it returned a single value per channel and learned nothing.
+       The learned parameter is `alpha`, and `ratio` is ``1 / alpha``.
+    """
+
+    def __init__(self, ratio: Union[float, Sequence[float]] = 0.5):
+        # FutureWarning, because Python hides DeprecationWarning from most users.
+        message = "DynOPool is deprecated and will be removed in zae-engine 1.0.0. Use DynOPool1d instead."
+        warnings.warn(message, FutureWarning, stacklevel=2)
+        super().__init__(ratio)
 
 
 class DynOPool2d(_DynOPool):

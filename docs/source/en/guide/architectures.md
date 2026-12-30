@@ -23,7 +23,7 @@ Input shapes:
 | DecoderBase | Target and memory, both (batch, length, `d_model`) | The shape of the target |
 | SE1d, CBAM1d, Inv1d, SKConv1D | (batch, channels, length) | (batch, channels, length), shorter with a `stride` |
 | Inv2d | (batch, channels, height, width), sizes divisible by `stride` | (batch, channels, height, width), smaller with a `stride` |
-| DynOPool | (batch, channels, length) | (batch, channels, new length). The length is learned |
+| DynOPool1d | (batch, channels, length) | (batch, channels, new length). The length is learned |
 | DynOPool2d | (batch, channels, height, width) | (batch, channels, new height, new width). Both are learned |
 
 - Encoder and decoder layers are called as `layer_factory(d_model=..., nhead=..., dim_feedforward=..., dropout=...)`, with your additional arguments.
@@ -43,7 +43,7 @@ With the same weights, these models give the same output as the reference. The t
 | `seresnet18` and `seresnet50` with the values of the paper | torchvision with SqueezeExcitation |
 | `u2net` | An implementation of the layer tables in the tests |
 | `Inv2d`, and `Inv1d` with the values of the paper | The formula of the paper, written out in the tests |
-| `DynOPool` and `DynOPool2d` | The equations of the paper, written out in the tests, for the output, the gradient and the GMACs loss |
+| `DynOPool1d` and `DynOPool2d` | The equations of the paper, written out in the tests, for the output, the gradient and the GMACs loss |
 
 ## Differences from the papers
 

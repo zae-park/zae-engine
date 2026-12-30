@@ -58,7 +58,7 @@ result, *sides = u2net()(images)  # logits of the fused output and six side outp
 
 ## Learning the size of feature maps
 
-[DynOPool2d](../api/components/DynOPool2d) replaces a pooling layer and learns its output height and width. [DynOPool](../api/components/DynOPool) does the same for signals. Without a limit the sizes may grow, so the paper adds the number of operations to the loss:
+[DynOPool2d](../api/components/DynOPool2d) replaces a pooling layer and learns its output height and width. [DynOPool1d](../api/components/DynOPool1d) does the same for signals. Without a limit the sizes may grow, so the paper adds the number of operations to the loss:
 
 ```python
 from zae_engine.nn_night import DynOPool2d
@@ -86,7 +86,7 @@ loss = loss + 0.1 * gmacs
 - `print(model)` shows the current ratios.
 
 ```{versionadded} 0.10.0
-DynOPool2d. DynOPool follows the paper.
+DynOPool1d and DynOPool2d. [DynOPool](../api/components/DynOPool) is deprecated. See the [migration guide](migration.md).
 ```
 
 ## Converting between 1D, 2D and 3D

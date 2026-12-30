@@ -83,6 +83,7 @@ This track does not block or replace P1-02 and must not claim planned Trainer fe
 ## Phase 5 — Developer experience
 - [ ] Resolve #100; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
 - [ ] Verify installation-to-deployment example and wheel publishing.
+- [ ] Remove in 1.0.0: DynOPool, the former name of DynOPool1d.
 Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
 
 ## Branch audit (before roadmap commit)

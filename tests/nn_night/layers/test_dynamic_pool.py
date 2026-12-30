@@ -4,7 +4,7 @@ import math
 import pytest
 import torch
 
-from zae_engine.nn_night import DynOPool, DynOPool2d
+from zae_engine.nn_night import DynOPool, DynOPool1d, DynOPool2d
 
 
 def interpolate(image, row, column):
@@ -41,7 +41,7 @@ def test_equals_paper(ratio):
     size = [round(max(n * r, 1.5)) for n, r in zip(x.shape[2:], ratio)]
     out = layer(x)
     torch.testing.assert_close(out, published(x, size, [0.5 / n for n in size]), atol=1e-12, rtol=0)
-    signal = DynOPool(ratio[1]).double()(x[:, :, 0])
+    signal = DynOPool1d(ratio[1]).double()(x[:, :, 0])
     torch.testing.assert_close(
         signal, published(x[:, :, :1], (1, size[1]), (0, 0.5 / size[1]))[:, :, 0], atol=1e-12, rtol=0
     )
@@ -50,7 +50,7 @@ def test_equals_paper(ratio):
 def test_half_of_an_even_size_is_max_pooling():
     x = torch.randn(2, 3, 8, 12)
     torch.testing.assert_close(DynOPool2d()(x), torch.nn.functional.max_pool2d(x, 2))
-    torch.testing.assert_close(DynOPool()(x[0]), torch.nn.functional.max_pool1d(x[0], 2))
+    torch.testing.assert_close(DynOPool1d()(x[0]), torch.nn.functional.max_pool1d(x[0], 2))
 
 
 def test_gradient_of_alpha_equals_paper():
@@ -118,15 +118,15 @@ def test_size_is_learned():
 @pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float16])
 def test_half_precision(dtype):
     x = torch.randn(1, 2, 3000)
-    out = DynOPool(0.71).to(dtype)(x.to(dtype))
+    out = DynOPool1d(0.71).to(dtype)(x.to(dtype))
     ratio = 1 / torch.tensor(1 / 0.71).to(dtype).item()
     assert out.dtype == dtype and out.shape[-1] == round(3000 * ratio)
     with torch.autocast("cpu", torch.bfloat16):
-        torch.testing.assert_close(DynOPool(0.71)(x), DynOPool(0.71)(x))
+        torch.testing.assert_close(DynOPool1d(0.71)(x), DynOPool1d(0.71)(x))
 
 
 def test_former_files_load():
-    model = torch.nn.Sequential(torch.nn.Conv1d(2, 2, 1), DynOPool(0.7))
+    model = torch.nn.Sequential(torch.nn.Conv1d(2, 2, 1), DynOPool1d(0.7))
     state = model.state_dict()
     del state["1.alpha"]
     state["1.ratio"] = torch.ones(1)
@@ -141,10 +141,20 @@ def test_wrong_values_are_described():
             DynOPool2d(ratio)
     with pytest.raises(ValueError, match="4 axes"):
         DynOPool2d()(torch.randn(2, 3, 8))
-    layer = DynOPool()
+    layer = DynOPool1d()
     with pytest.raises(RuntimeError, match="Call"):
         layer.positions()
     for value in (-0.1, 0.0, math.nan):
         torch.nn.init.constant_(layer.alpha, value)
         with pytest.raises(ValueError, match="lower learning rate"):
             layer(torch.randn(2, 3, 8))
+
+
+def test_former_name_warns_and_works():
+    with pytest.warns(FutureWarning, match="removed in zae-engine 1.0.0. Use DynOPool1d") as caught:
+        former = DynOPool(0.7)
+    assert caught[0].filename == __file__ and isinstance(former, DynOPool1d)
+    layer = DynOPool1d()
+    layer.load_state_dict(former.state_dict())
+    x = torch.randn(2, 3, 20)
+    assert layer(x).equal(former(x)) and layer(x).shape[-1] == 14

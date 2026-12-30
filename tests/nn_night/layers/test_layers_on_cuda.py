@@ -5,13 +5,13 @@ import copy
 import pytest
 import torch
 
-from zae_engine.nn_night import DynOPool, DynOPool2d, Inv1d, Inv2d
+from zae_engine.nn_night import DynOPool1d, DynOPool2d, Inv1d, Inv2d
 
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires CUDA.")
 
 LAYERS = {
-    "DynOPool": (lambda: DynOPool(), 1),
-    "DynOPool smaller": (lambda: DynOPool(0.43), 1),
+    "DynOPool1d": (lambda: DynOPool1d(), 1),
+    "DynOPool1d smaller": (lambda: DynOPool1d(0.43), 1),
     "DynOPool2d": (lambda: DynOPool2d(), 2),
     "DynOPool2d larger": (lambda: DynOPool2d((1.3, 0.71)), 2),
     "Inv1d": (lambda: Inv1d(8, 2, 5, 2, 4), 1),
