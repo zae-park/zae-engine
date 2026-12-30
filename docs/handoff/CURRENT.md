@@ -20,6 +20,8 @@ Branch: feat/research-methods-0.10.0, started from dev `3ee95657`, which has the
 
 **Gate, independent composition.** docs/examples/diffusion.py trains a converted U-Net and a network of its own with one method. docs/examples/representation.py trains one kind of CNN with two methods. With 8 labels, a random encoder reached 0.47 to 0.72 in 8 seeds, the pretrained encoder and the smaller student 1.0. The CI runs both.
 
+**GPU.** Kaggle, two T4, run 52741980104 on `14754908`: 295 passed, 19 skipped because a T4 has no native bf16. scripts/run_kaggle.py now includes tests/loss and tests/test_diffusion.py. The tests took 9 minutes, the whole run 41 with the wait for a machine and the installation.
+
 Not checked: FID or other quality scores, large images, contrastive training on several GPUs (each process compares its own samples).
 
 Next: Phase 5, or the release of 0.10.0. The Pillow exception ends on 2027-01-25.
