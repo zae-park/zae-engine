@@ -51,7 +51,7 @@
     <link rel="index" title="색인" href="../genindex.html" />
     <link rel="search" title="검색" href="../search.html" />
     <link rel="next" title="전체 모듈 인덱스" href="modules/index.html" />
-    <link rel="prev" title="조건부 Variational AutoEncoder 구성" href="../tutorials/conditional-vae.html" />
+    <link rel="prev" title="사전 학습과 증류" href="../tutorials/representation.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 3ee95657385c">
+<span class="zae-version" title="개발 문서 / 3459a3d777c5">
   0.10.0 / 개발
 </span></div>
     
@@ -406,6 +406,7 @@
 </ul>
 </details></li>
 <li class="toctree-l3"><a class="reference internal" href="modules/zae_engine/deployment/index.html">deployment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="modules/zae_engine/diffusion/index.html">diffusion</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="modules/zae_engine/examples/index.html">examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="modules/zae_engine/examples/classification1D/index.html">classification1D</a></li>
 <li class="toctree-l4"><a class="reference internal" href="modules/zae_engine/examples/ddpm_mnist/index.html">ddpm_mnist</a></li>
@@ -417,6 +418,7 @@
 <li class="toctree-l4"><a class="reference internal" href="modules/zae_engine/loss/angular/index.html">angular</a></li>
 <li class="toctree-l4"><a class="reference internal" href="modules/zae_engine/loss/iou/index.html">iou</a></li>
 <li class="toctree-l4"><a class="reference internal" href="modules/zae_engine/loss/norm/index.html">norm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="modules/zae_engine/loss/representation/index.html">representation</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="modules/zae_engine/metrics/index.html">metrics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -524,6 +526,8 @@
 <li class="toctree-l2"><a class="reference internal" href="objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectives/cross_entropy.html">cross_entropy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectives/nt_xent.html">nt_xent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectives/distillation.html">distillation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectives/accuracy.html">accuracy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectives/f_beta.html">f_beta</a></li>
 <li class="toctree-l2"><a class="reference internal" href="objectives/confusion_matrix.html">confusion_matrix</a></li>
@@ -564,6 +568,15 @@
 <li class="toctree-l2"><a class="reference internal" href="operations/MorphologicalLayer.html">MorphologicalLayer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="operations/example_ecg.html">example_ecg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="operations/example_mri.html">example_mri</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="diffusion/index.html">확산 모델</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="diffusion/NoiseScheduler.html">NoiseScheduler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion/ForwardDiffusion.html">ForwardDiffusion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion/DDPM.html">DDPM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion/TimestepEmbedding.html">TimestepEmbedding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion/DDPMTrainer.html">DDPMTrainer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffusion/sample.html">sample</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="deployment/index.html">배포</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -664,7 +677,7 @@
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 손실 함수 및 평가 지표</div>
-<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>, <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code>, <code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code>, <code class="docutils literal notranslate"><span class="pre">cross_entropy</span></code> 외 7개</p>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">IoU</span></code>, <code class="docutils literal notranslate"><span class="pre">mIoU</span></code>, <code class="docutils literal notranslate"><span class="pre">GIoU</span></code>, <code class="docutils literal notranslate"><span class="pre">soft_miou</span></code>, <code class="docutils literal notranslate"><span class="pre">ArcFaceLoss</span></code>, <code class="docutils literal notranslate"><span class="pre">cross_entropy</span></code> 외 9개</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="objectives/index.html"><span class="doc">손실 함수 및 평가 지표</span></a></div>
 </div>
@@ -694,6 +707,15 @@
 <p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">RunLengthCodec</span></code>, <code class="docutils literal notranslate"><span class="pre">Run</span></code>, <code class="docutils literal notranslate"><span class="pre">RunList</span></code>, <code class="docutils literal notranslate"><span class="pre">arg_nearest</span></code>, <code class="docutils literal notranslate"><span class="pre">MorphologicalLayer</span></code>, <code class="docutils literal notranslate"><span class="pre">example_ecg</span></code> 외 1개</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="operations/index.html"><span class="doc">연산 및 유틸리티</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+확산 모델</div>
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">NoiseScheduler</span></code>, <code class="docutils literal notranslate"><span class="pre">ForwardDiffusion</span></code>, <code class="docutils literal notranslate"><span class="pre">DDPM</span></code>, <code class="docutils literal notranslate"><span class="pre">TimestepEmbedding</span></code>, <code class="docutils literal notranslate"><span class="pre">DDPMTrainer</span></code>, <code class="docutils literal notranslate"><span class="pre">sample</span></code></p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="diffusion/index.html"><span class="doc">확산 모델</span></a></div>
 </div>
 <div class="sd-col sd-d-flex-row docutils">
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
@@ -730,12 +752,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../tutorials/conditional-vae.html"
+       href="../tutorials/representation.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">이전</p>
-        <p class="prev-next-title">조건부 Variational AutoEncoder 구성</p>
+        <p class="prev-next-title">사전 학습과 증류</p>
       </div>
     </a>
     <a class="right-next"

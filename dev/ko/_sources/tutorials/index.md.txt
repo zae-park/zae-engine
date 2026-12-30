@@ -50,6 +50,24 @@ AutoEncoder로 노이즈를 제거합니다.
 
 직접 정의한 손실 함수로 VAE를 학습합니다.
 :::
+
+:::{grid-item-card} 확산 모델
+:link: diffusion
+:link-type: doc
+:img-top: /images/diffusion.svg
+:img-alt:
+
+두 모델로 노이즈에서 신호를 생성합니다.
+:::
+
+:::{grid-item-card} 사전 학습과 증류
+:link: representation
+:link-type: doc
+:img-top: /images/representation.svg
+:img-alt:
+
+라벨 없이 학습하고 모델을 작게 만듭니다.
+:::
 ::::
 
 ```{toctree}
@@ -60,4 +78,6 @@ signal-classification
 segmentation
 reconstruction
 conditional-vae
+diffusion
+representation
 ```

@@ -1,0 +1,9 @@
+distillation
+========================
+
+공개 import: ``from zae_engine.loss import distillation``
+
+구현 모듈: ``zae_engine.loss.representation``.
+
+.. autoapifunction:: zae_engine.loss.distillation
+

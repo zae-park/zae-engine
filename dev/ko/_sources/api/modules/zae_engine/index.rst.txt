@@ -13,6 +13,7 @@ zae_engine
 
    data </api/modules/zae_engine/data/index>
    deployment </api/modules/zae_engine/deployment/index>
+   diffusion </api/modules/zae_engine/diffusion/index>
    examples </api/modules/zae_engine/examples/index>
    loss </api/modules/zae_engine/loss/index>
    metrics </api/modules/zae_engine/metrics/index>
@@ -71,6 +72,8 @@ zae_engine
    <li id="zae_engine.DecoderBase"><a href="../../symbols/zae_engine.models.builds.transformer.DecoderBase.html#zae_engine.models.builds.transformer.DecoderBase"><code>DecoderBase</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.transformer</small>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.DecoderBase.forward"><a href="../../symbols/zae_engine.models.builds.transformer.DecoderBase.html#zae_engine.models.builds.transformer.DecoderBase.forward"><code>forward</code></a></li></ul></details>
    </li>
+   <li id="zae_engine.distillation"><a href="../../objectives/distillation.html#zae_engine.loss.distillation"><code>distillation</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.representation</small>
+   </li>
    <li id="zae_engine.DummyModel"><a href="../../symbols/zae_engine.models.builds.DummyModel.html#zae_engine.models.builds.DummyModel"><code>DummyModel</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds</small> <small>Docstring 없음</small>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.DummyModel.forward"><a href="../../symbols/zae_engine.models.builds.DummyModel.html#zae_engine.models.builds.DummyModel.forward"><code>forward</code></a></li></ul></details>
    </li>
@@ -115,6 +118,8 @@ zae_engine
    </li>
    <li id="zae_engine.NestedUNet"><a href="../../models/NestedUNet.html#zae_engine.models.NestedUNet"><code>NestedUNet</code></a> <span class="zae-symbol-kind">class</span> <small>zae_engine.models.builds.nested_autoencoder</small>
    <details><summary>메서드 (1)</summary><ul><li id="zae_engine.NestedUNet.forward"><a href="../../models/NestedUNet.html#zae_engine.models.NestedUNet.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.nt_xent"><a href="../../objectives/nt_xent.html#zae_engine.loss.nt_xent"><code>nt_xent</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.representation</small>
    </li>
    <li id="zae_engine.peak_signal_to_noise"><a href="../../symbols/zae_engine.metrics.signals.peak_signal_to_noise.html#zae_engine.metrics.signals.peak_signal_to_noise"><code>peak_signal_to_noise</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.metrics.signals</small>
    </li>
