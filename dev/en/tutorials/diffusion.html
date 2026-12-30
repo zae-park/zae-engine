@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3459a3d777c5">
+<span class="zae-version" title="dev / 7a2e9ee3d548">
   0.10.0 / dev
 </span></div>
     
@@ -556,6 +556,7 @@
 <p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">diffusion.py</span></code>. The data has a single frequency. The example checks that the generated signals have it too, but not whether they are as good as those of other models.</p>
 <ul class="simple">
 <li><p>The training uses 100 timesteps, and the sampling 10. <code class="docutils literal notranslate"><span class="pre">steps</span></code> needs <code class="docutils literal notranslate"><span class="pre">ddim=True</span></code>, because DDPM visits every timestep.</p></li>
+<li><p>With the <code class="docutils literal notranslate"><span class="pre">cosine</span></code> schedule and few steps, set <code class="docutils literal notranslate"><span class="pre">clip</span></code> to the largest absolute value of your data, for example <code class="docutils literal notranslate"><span class="pre">sample(...,</span> <span class="pre">clip=1.0)</span></code>. Otherwise small errors of the model grow without limit. A warning tells you when this can happen.</p></li>
 <li><p>Scale your data to about -1..1. The sampling starts from noise with a standard deviation of 1.</p></li>
 <li><p>To train with your own loss, inherit from DDPMTrainer and replace <code class="docutils literal notranslate"><span class="pre">train_step</span></code>.</p></li>
 </ul>

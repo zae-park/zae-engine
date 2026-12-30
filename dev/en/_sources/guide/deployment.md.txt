@@ -33,7 +33,7 @@ result = session.run(["output"], {"x": images})[0]
 ```
 
 - Inputs have the names of the arguments of `forward`. `session.get_inputs()` lists them with shapes and types.
-- Outputs are called `output`, or `output_0`, `output_1` and so on. Choose other names with `output_names`.
+- Outputs are called `output`, or `output_0`, `output_1` and so on. If the model returns a dictionary, they have the names of its keys. Choose other names with `output_names`, in the order in which the model returns them.
 - `metadata` is only a description. To make a step part of the file, export it together with the model, for example `nn.Sequential(model, nn.Softmax(1))`.
 
 ## Other sizes
@@ -65,7 +65,7 @@ These models gave the same results as PyTorch on the CPU, with a difference belo
 
 - A model with random parts, such as VAE, cannot be checked. Export the part without them, for example the decoder.
 - Models above 1.8 GB get a second file, `model.onnx.data`. Keep both in the same folder.
-- ONNX Runtime was only tested on the CPU.
+- ONNX Runtime was only tested on the CPU. It does not support every operator in float64 or bfloat16. Export `model.float()` if this fails.
 
 ## TFLite for phones and small devices
 

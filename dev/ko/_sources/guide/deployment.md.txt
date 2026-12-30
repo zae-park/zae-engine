@@ -33,7 +33,7 @@ result = session.run(["output"], {"x": images})[0]
 ```
 
 - 입력 이름은 `forward`의 인자 이름과 같습니다. `session.get_inputs()`로 이름, 형태, 자료형을 확인할 수 있습니다.
-- 출력 이름은 `output`이며, 여러 개이면 `output_0`, `output_1` 순서입니다. `output_names`로 바꿀 수 있습니다.
+- 출력 이름은 `output`이며, 여러 개이면 `output_0`, `output_1` 순서입니다. 모델이 딕셔너리를 반환하면 그 키가 이름이 됩니다. `output_names`로 바꿀 수 있으며, 모델이 반환하는 순서대로 적습니다.
 - `metadata`는 설명일 뿐 계산에 쓰이지 않습니다. 처리 과정을 파일에 넣으려면 `nn.Sequential(model, nn.Softmax(1))`처럼 모델과 함께 내보내세요.
 
 ## 다른 크기의 입력
@@ -65,7 +65,7 @@ export_onnx(
 
 - VAE처럼 무작위 계산이 들어 있는 모델은 결과를 비교할 수 없습니다. 디코더처럼 무작위가 아닌 부분만 내보내세요.
 - 1.8GB보다 큰 모델은 `model.onnx.data` 파일이 하나 더 생깁니다. 두 파일을 같은 폴더에 두세요.
-- ONNX Runtime은 CPU에서만 시험했습니다.
+- ONNX Runtime은 CPU에서만 시험했습니다. ONNX Runtime은 float64와 bfloat16에서 일부 연산을 지원하지 않습니다. 이 때문에 실패하면 `model.float()`를 내보내세요.
 
 ## 휴대폰과 소형 기기를 위한 TFLite
 

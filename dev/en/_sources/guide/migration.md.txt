@@ -13,6 +13,7 @@ NumPy 2, pandas 3, Rich 15 and newer W&B clients can be installed. NumPy 1.26 an
 | Inference with a mask in EncoderBase uses the inference path of PyTorch, which returns NaN for samples that are padding only | It uses scaled dot product attention, as training does. Such samples give finite values. Other results differ by rounding, up to about 1e-6 | Nothing |
 | DynOPool returns a single value per channel and learns nothing. Its parameter is `ratio` | It computes the method of the paper and returns half the length at first. Its parameter is `alpha`, and `ratio` is `1 / alpha`. Old files load with a warning | Check that the following layers accept the new length, and train again |
 | `DynOPool` | Deprecated and warns when it is created. It will be removed in 1.0.0 | Replace the name with `DynOPool1d`. Arguments and weights are the same |
+| `zae doctor` ends with an error, and so does the script of `zae example` after training. The script also turns off the check of HTTPS certificates | Both work, and certificates are checked | Generate the script again. If you copied from it, remove the line with `ssl._create_unverified_context` from your own code |
 
 ## From 0.8.0 to 0.9.0
 

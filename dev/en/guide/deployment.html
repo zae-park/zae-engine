@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3459a3d777c5">
+<span class="zae-version" title="dev / 7a2e9ee3d548">
   0.10.0 / dev
 </span></div>
     
@@ -501,7 +501,7 @@
 </div>
 <ul class="simple">
 <li><p>Inputs have the names of the arguments of <code class="docutils literal notranslate"><span class="pre">forward</span></code>. <code class="docutils literal notranslate"><span class="pre">session.get_inputs()</span></code> lists them with shapes and types.</p></li>
-<li><p>Outputs are called <code class="docutils literal notranslate"><span class="pre">output</span></code>, or <code class="docutils literal notranslate"><span class="pre">output_0</span></code>, <code class="docutils literal notranslate"><span class="pre">output_1</span></code> and so on. Choose other names with <code class="docutils literal notranslate"><span class="pre">output_names</span></code>.</p></li>
+<li><p>Outputs are called <code class="docutils literal notranslate"><span class="pre">output</span></code>, or <code class="docutils literal notranslate"><span class="pre">output_0</span></code>, <code class="docutils literal notranslate"><span class="pre">output_1</span></code> and so on. If the model returns a dictionary, they have the names of its keys. Choose other names with <code class="docutils literal notranslate"><span class="pre">output_names</span></code>, in the order in which the model returns them.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code> is only a description. To make a step part of the file, export it together with the model, for example <code class="docutils literal notranslate"><span class="pre">nn.Sequential(model,</span> <span class="pre">nn.Softmax(1))</span></code>.</p></li>
 </ul>
 </section>
@@ -551,7 +551,7 @@
 <ul class="simple">
 <li><p>A model with random parts, such as VAE, cannot be checked. Export the part without them, for example the decoder.</p></li>
 <li><p>Models above 1.8 GB get a second file, <code class="docutils literal notranslate"><span class="pre">model.onnx.data</span></code>. Keep both in the same folder.</p></li>
-<li><p>ONNX Runtime was only tested on the CPU.</p></li>
+<li><p>ONNX Runtime was only tested on the CPU. It does not support every operator in float64 or bfloat16. Export <code class="docutils literal notranslate"><span class="pre">model.float()</span></code> if this fails.</p></li>
 </ul>
 </section>
 <section id="tflite-for-phones-and-small-devices">

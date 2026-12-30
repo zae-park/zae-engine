@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3459a3d777c5">
+<span class="zae-version" title="dev / 7a2e9ee3d548">
   0.10.0 / dev
 </span></div>
     
@@ -672,7 +672,8 @@ is exported in evaluation mode.</p>
 with the additional ending <code class="docutils literal notranslate"><span class="pre">.data</span></code>, which has to stay in the same folder.</p></li>
 <li><p><strong>dynamic_axes</strong> (<em>mapping</em><em>, </em><em>optional</em>) – Axes that may have another size than in the example, as <code class="docutils literal notranslate"><span class="pre">{input:</span> <span class="pre">{axis:</span> <span class="pre">name}}</span></code>. Axes with the same name
 always have the same size. Default: only the batch size, axis 0 of every input</p></li>
-<li><p><strong>output_names</strong> (<em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Names of the outputs. Default: “output”, or “output_0”, “output_1” and so on</p></li>
+<li><p><strong>output_names</strong> (<em>sequence</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Names of the outputs, in the order in which the model returns them. Default: the keys if the model returns a
+dictionary, otherwise “output”, or “output_0”, “output_1” and so on</p></li>
 <li><p><strong>metadata</strong> (<em>mapping</em><em>, </em><em>optional</em>) – What a user of the file has to know, such as preprocessing or class names. Every value is stored as JSON.</p></li>
 <li><p><strong>check_inputs</strong> (<em>sequence</em><em>, </em><em>optional</em>) – Further inputs to compare. Use them for all sizes that you allow with <cite>dynamic_axes</cite>.</p></li>
 <li><p><strong>atol</strong> (<em>float</em>) – Allowed absolute and relative difference between both results.</p></li>

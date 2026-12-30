@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 3459a3d777c5">
+<span class="zae-version" title="개발 문서 / 7a2e9ee3d548">
   0.10.0 / 개발
 </span></div>
     
@@ -557,6 +557,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">diffusion.py</span></code>로 실행하세요. 데이터에는 주파수가 하나만 있습니다. 예제는 생성한 신호에도 그 주파수가 있는지 확인하지만, 다른 모델만큼 좋은 결과인지는 확인하지 않습니다.</p>
 <ul class="simple">
 <li><p>학습에는 타임스텝 100개를, 샘플링에는 10단계를 사용합니다. DDPM은 모든 타임스텝을 거치므로 <code class="docutils literal notranslate"><span class="pre">steps</span></code>를 쓰려면 <code class="docutils literal notranslate"><span class="pre">ddim=True</span></code>가 필요합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cosine</span></code> 스케줄에서 단계 수를 줄이면 <code class="docutils literal notranslate"><span class="pre">clip</span></code>에 데이터의 최대 절댓값을 지정하세요. 예: <code class="docutils literal notranslate"><span class="pre">sample(...,</span> <span class="pre">clip=1.0)</span></code>. 지정하지 않으면 모델의 작은 오차가 끝없이 커집니다. 이런 경우에는 경고가 표시됩니다.</p></li>
 <li><p>데이터의 범위를 -1~1 정도로 맞추세요. 샘플링은 표준편차가 1인 노이즈에서 시작합니다.</p></li>
 <li><p>다른 손실로 학습하려면 DDPMTrainer를 상속해 <code class="docutils literal notranslate"><span class="pre">train_step</span></code>을 바꾸세요.</p></li>
 </ul>
