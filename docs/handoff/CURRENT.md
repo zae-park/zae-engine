@@ -9,6 +9,7 @@ Branch: feat/dynopool-0.10.0, on top of feat/involution-0.10.0.
 - The environment now allows arxiv.org, openaccess.thecvf.com and s-space.snu.ac.kr, approved by the maintainer.
 - Backward pass: with the default ratio 0.5 all query points lie exactly on pixels, where the slope changes. With grid_sample, rounding chose the slope, and float32 and float64 gave gradients of 41 and 104 for the same input. Positions are now fractions of integers, so every device uses the slope towards the next pixel.
 - tests/nn_night/layers/test_layers_on_cuda.py compares all gradients of DynOPool, DynOPool2d, Inv1d and Inv2d with the CPU, and trains them with fp32 and fp16.
+- Checked on two Tesla T4 (2026-12-30): Kaggle run 52654003530 of commit `efbb8cdc`, 266 passed, 19 skipped because these GPUs have no native bf16. The run before it, 52652206736, failed only because the new test read the gradient of a tensor that was not a leaf.
 - The Kaggle workflow now runs the CUDA tests of tests/trainer, tests/models/builds and tests/nn_night. Before, five others were never run on a GPU, including those of scaled dot product attention.
 
 Next: Phase 3, model artifact and ONNX export.
@@ -22,7 +23,7 @@ Branch: feat/involution-0.10.0, started from dev `99388961`. It does not contain
 - New layer Inv2d for images. It follows the paper: average pooling for strides, and BatchNorm before the ReLU.
 - Inv1d has the options pool="avg" and norm_first=True for the same computation. Its defaults, results and weight names did not change, compared with the former code.
 - Tests compare both layers with the formula of the paper, written out position by position. The structure was read from the code of the authors (d-li14/involution), but that code was not run.
-- Checked with PyTorch 2.13 and 2.16 on the CPU. Not checked on CUDA.
+- Checked with PyTorch 2.13 and 2.16 on the CPU, and on CUDA by the Kaggle run of the section above.
 - DynOPool is still open. The paper (arXiv 2205.15254) could not be opened here, because the network does not allow the host, and no code of the authors was found. Do not implement its sampling positions and gradients from memory.
 
 Next: DynOPool once the paper can be read, or Phase 3, model artifact and ONNX export.
