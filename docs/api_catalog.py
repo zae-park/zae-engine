@@ -94,6 +94,7 @@ GROUPS = [
             ("zae_engine.nn_night", "SE1d", "class"),
             ("zae_engine.nn_night", "CBAM1d", "class"),
             ("zae_engine.nn_night", "Inv1d", "class"),
+            ("zae_engine.nn_night", "Inv2d", "class"),
             ("zae_engine.nn_night", "Residual", "class"),
             ("zae_engine.nn_night", "DynOPool", "class"),
             ("zae_engine.nn_night", "SKConv1D", "class"),

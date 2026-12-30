@@ -16,8 +16,8 @@ The `Additional` module enables additional connections, allowing multiple input 
 ### 4. DynOPool
 `DynOPool` is a dynamic pooling layer that uses the Gumbel-Softmax trick to adaptively determine the pooling ratio. It allows the model to learn and adjust the pooling ratio during training, providing flexibility in feature extraction.
 
-### 5. Inv1d
-`Inv1d` is an involution layer for 1D inputs. It inverts the traditional convolution operation by using spatial aggregation and channel-wise interactions, inspired by recent advances in computer vision.
+### 5. Inv1d, Inv2d
+Involution layers for signals and images. They compute a kernel for every position from the input, and the channels of a group share it. `Inv2d` follows the paper, and `Inv1d` does with `pool="avg", norm_first=True`.
 
 ### 6. Positional Encoding Layers
 The package includes several positional encoding layers for capturing positional information in sequence models:

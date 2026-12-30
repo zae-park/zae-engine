@@ -1,3 +1,17 @@
+# Involution (2026-12-30)
+
+Branch: feat/involution-0.10.0, started from dev `99388961`. It does not contain feat/fsdp2-0.10.0, so this file conflicts at the top when both are merged. Keep both sections.
+
+- New layer Inv2d for images. It follows the paper: average pooling for strides, and BatchNorm before the ReLU.
+- Inv1d has the options pool="avg" and norm_first=True for the same computation. Its defaults, results and weight names did not change, compared with the former code.
+- Tests compare both layers with the formula of the paper, written out position by position. The structure was read from the code of the authors (d-li14/involution), but that code was not run.
+- Checked with PyTorch 2.13 and 2.16 on the CPU. Not checked on CUDA.
+- DynOPool is still open. The paper (arXiv 2205.15254) could not be opened here, because the network does not allow the host, and no code of the authors was found. Do not implement its sampling positions and gradients from memory.
+
+Next: DynOPool once the paper can be read, or Phase 3, model artifact and ONNX export.
+
+---
+
 # Scaled dot product attention (2026-12-29)
 
 Branch: feat/sdpa-0.10.0, on top of fix/security-dependencies-0.10.0. Code: zae_engine/models/builds/transformer.py.

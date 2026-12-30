@@ -22,6 +22,7 @@ Input shapes:
 | EncoderBase | (batch, length, `d_model`) | The same shape |
 | DecoderBase | Target and memory, both (batch, length, `d_model`) | The shape of the target |
 | SE1d, CBAM1d, Inv1d, SKConv1D | (batch, channels, length) | (batch, channels, length), shorter with a `stride` |
+| Inv2d | (batch, channels, height, width), sizes divisible by `stride` | (batch, channels, height, width), smaller with a `stride` |
 
 - Encoder and decoder layers are called as `layer_factory(d_model=..., nhead=..., dim_feedforward=..., dropout=...)`, with your additional arguments.
 - `src_key_padding_mask` is True for padding. This is the opposite of `attention_mask` of Hugging Face tokenizers.
@@ -39,6 +40,7 @@ With the same weights, these models give the same output as the reference. The t
 | `bert_base` | BertModel of Hugging Face transformers |
 | `seresnet18` and `seresnet50` with the values of the paper | torchvision with SqueezeExcitation |
 | `u2net` | An implementation of the layer tables in the tests |
+| `Inv2d`, and `Inv1d` with the values of the paper | The formula of the paper, written out in the tests |
 
 ## Differences from the papers
 
@@ -52,7 +54,7 @@ With the same weights, these models give the same output as the reference. The t
 | CBAM1d, CBAM-ResNet | By default, channel attention uses the average only. The paper adds the maximum: `max_pool=True`. The code of the authors also normalizes the spatial attention: `spatial_norm=True`. `cbamresnet50(reduction=16, placement="residual", max_pool=True, spatial_norm=True)` computes the same as this code. The initial weights may differ, because they were not compared |
 | NestedUNet with its defaults | 65.3 million parameters instead of 44.0 million, and other channels, dilation, pooling, upsampling and side outputs. For the model of the paper, use [u2net](../api/models/u2net) |
 | TransformerBase | Embeddings are not scaled by the square root of `d_model` |
-| Inv1d | Uses maximum instead of average pooling for strides, and normalizes after the ReLU |
+| Inv1d | By default, uses maximum instead of average pooling for strides, and normalizes after the ReLU. For the paper: `pool="avg", norm_first=True`. Inv2d follows the paper |
 | RotaryPositionalEncoding | Rotates its input once instead of queries and keys in every layer |
 | RelativePositionalEncoding | Adds learned vectors per position, like LearnablePositionalEncoding. It does not encode distances |
 | GumbelSoftMax | A softmax with a straight-through gradient, without noise and temperature |

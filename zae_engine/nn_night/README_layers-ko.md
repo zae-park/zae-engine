@@ -24,9 +24,9 @@
 
    - Gumbel-Softmax 트릭을 사용하여 이산적인 풀링 비율을 학습하는 동적 풀링 레이어입니다. 학습 과정에서 적응형 풀링을 통해 성능을 최적화합니다.
 
-5. **Inv1d (Involution Layer)**
+5. **Inv1d, Inv2d (Involution Layer)**
 
-   - Involution 기법을 사용한 1D 레이어로, 비전 인식 문제에 대한 새로운 접근 방식인 Involution을 구현하였습니다. 이는 입력 텐서의 특성을 효과적으로 반영하는 특수한 필터링 과정을 수행합니다.
+   - 신호와 이미지를 위한 Involution 레이어입니다. 입력으로부터 위치마다 다른 커널을 계산하고, 같은 그룹의 채널은 커널을 함께 사용합니다. `Inv2d`는 논문의 계산을 따르며, `Inv1d`는 `pool="avg", norm_first=True`일 때 논문과 같습니다.
 
 6. **SinusoidalPositionalEncoding, LearnablePositionalEncoding, RotaryPositionalEncoding, RelativePositionalEncoding, AdaptivePositionalEncoding**
 
