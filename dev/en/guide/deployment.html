@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3bf3ec73b4c7">
+<span class="zae-version" title="dev / 3ee95657385c">
   0.10.0 / dev
 </span></div>
     
@@ -509,7 +509,7 @@
 <h2>Other sizes<a class="headerlink" href="#other-sizes" title="Link to this heading">#</a></h2>
 <p>By default only the batch size may change. Name other axes with <code class="docutils literal notranslate"><span class="pre">dynamic_axes</span></code>, and pass further examples in <code class="docutils literal notranslate"><span class="pre">check_inputs</span></code>, because the first example does not show whether other sizes work:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">export_onnx</span><span class="p">(</span>
-    <span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="s2">"model.onnx"</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="s2">"any_size.onnx"</span><span class="p">,</span>
     <span class="n">dynamic_axes</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"batch"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"height"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"width"</span><span class="p">}},</span>
     <span class="n">check_inputs</span><span class="o">=</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">256</span><span class="p">)],</span>
 <span class="p">)</span>
@@ -552,6 +552,37 @@
 <li><p>A model with random parts, such as VAE, cannot be checked. Export the part without them, for example the decoder.</p></li>
 <li><p>Models above 1.8 GB get a second file, <code class="docutils literal notranslate"><span class="pre">model.onnx.data</span></code>. Keep both in the same folder.</p></li>
 <li><p>ONNX Runtime was only tested on the CPU.</p></li>
+</ul>
+</section>
+<section id="tflite-for-phones-and-small-devices">
+<h2>TFLite for phones and small devices<a class="headerlink" href="#tflite-for-phones-and-small-devices" title="Link to this heading">#</a></h2>
+<p>zae-engine has no TFLite export of its own. <a class="reference external" href="https://github.com/PINTO0309/onnx2tf">onnx2tf</a> converts the ONNX file. Install it in an environment of its own, because it requires exact versions of NumPy, ONNX and others, and Python 3.12:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>tflite-env
+tflite-env/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">onnx2tf</span><span class="o">==</span><span class="m">2</span>.6.9
+tflite-env/bin/onnx2tf<span class="w"> </span>-i<span class="w"> </span>model.onnx<span class="w"> </span>-o<span class="w"> </span>tflite<span class="w"> </span>-b<span class="w"> </span><span class="m">1</span><span class="w"> </span>-kat<span class="w"> </span>x
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">-b</span> <span class="pre">1</span></code> sets the batch size, which TFLite needs to be fixed. <code class="docutils literal notranslate"><span class="pre">-kat</span> <span class="pre">x</span></code> keeps the axis order of the input <code class="docutils literal notranslate"><span class="pre">x</span></code>. Without it, channels move to the end. Then compare the results in the same environment:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ai_edge_litert.interpreter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Interpreter</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+<span class="n">expected</span> <span class="o">=</span> <span class="n">onnxruntime</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x</span><span class="p">})[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">interpreter</span> <span class="o">=</span> <span class="n">Interpreter</span><span class="p">(</span><span class="s2">"tflite/model_float32.tflite"</span><span class="p">)</span>
+<span class="n">interpreter</span><span class="o">.</span><span class="n">allocate_tensors</span><span class="p">()</span>
+<span class="n">interpreter</span><span class="o">.</span><span class="n">set_tensor</span><span class="p">(</span><span class="n">interpreter</span><span class="o">.</span><span class="n">get_input_details</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"index"</span><span class="p">],</span> <span class="n">x</span><span class="p">)</span>
+<span class="n">interpreter</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+<span class="n">found</span> <span class="o">=</span> <span class="n">interpreter</span><span class="o">.</span><span class="n">get_tensor</span><span class="p">(</span><span class="n">interpreter</span><span class="o">.</span><span class="n">get_output_details</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"index"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">expected</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">found</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>All models of the table above were converted with fixed sizes, and differed from PyTorch by less than 1e-5 on the CPU. Phones and accelerators were not tested.</p></li>
+<li><p>Export the ONNX file with a fixed height, width and length. Only the batch size may be dynamic.</p></li>
+<li><p>Outputs with height and width may have the channels at the end. For example, <code class="docutils literal notranslate"><span class="pre">unet_brain</span></code> returns (1, height, width, 1).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code> is not copied. Keep it separately.</p></li>
+<li><p>Only convert your own files. onnx2tf installs an ONNX version with published vulnerabilities.</p></li>
 </ul>
 </section>
 </section>
@@ -606,6 +637,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-the-file">Use the file</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#other-sizes">Other sizes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-was-checked">What was checked</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tflite-for-phones-and-small-devices">TFLite for phones and small devices</a></li>
 </ul>
   </nav></div>
 

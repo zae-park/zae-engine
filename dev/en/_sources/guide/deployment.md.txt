@@ -42,7 +42,7 @@ By default only the batch size may change. Name other axes with `dynamic_axes`, 
 
 ```python
 export_onnx(
-    model, example, "model.onnx",
+    model, example, "any_size.onnx",
     dynamic_axes={"x": {0: "batch", 2: "height", 3: "width"}},
     check_inputs=[torch.randn(2, 3, 320, 256)],
 )
@@ -66,3 +66,36 @@ These models gave the same results as PyTorch on the CPU, with a difference belo
 - A model with random parts, such as VAE, cannot be checked. Export the part without them, for example the decoder.
 - Models above 1.8 GB get a second file, `model.onnx.data`. Keep both in the same folder.
 - ONNX Runtime was only tested on the CPU.
+
+## TFLite for phones and small devices
+
+zae-engine has no TFLite export of its own. [onnx2tf](https://github.com/PINTO0309/onnx2tf) converts the ONNX file. Install it in an environment of its own, because it requires exact versions of NumPy, ONNX and others, and Python 3.12:
+
+```bash
+python3.12 -m venv tflite-env
+tflite-env/bin/python -m pip install onnx2tf==2.6.9
+tflite-env/bin/onnx2tf -i model.onnx -o tflite -b 1 -kat x
+```
+
+`-b 1` sets the batch size, which TFLite needs to be fixed. `-kat x` keeps the axis order of the input `x`. Without it, channels move to the end. Then compare the results in the same environment:
+
+```python
+import numpy as np
+import onnxruntime
+from ai_edge_litert.interpreter import Interpreter
+
+x = np.random.rand(1, 3, 224, 224).astype("float32")
+expected = onnxruntime.InferenceSession("model.onnx").run(None, {"x": x})[0]
+interpreter = Interpreter("tflite/model_float32.tflite")
+interpreter.allocate_tensors()
+interpreter.set_tensor(interpreter.get_input_details()[0]["index"], x)
+interpreter.invoke()
+found = interpreter.get_tensor(interpreter.get_output_details()[0]["index"])
+print(found.shape, expected.shape, np.abs(found - expected).max())
+```
+
+- All models of the table above were converted with fixed sizes, and differed from PyTorch by less than 1e-5 on the CPU. Phones and accelerators were not tested.
+- Export the ONNX file with a fixed height, width and length. Only the batch size may be dynamic.
+- Outputs with height and width may have the channels at the end. For example, `unet_brain` returns (1, height, width, 1).
+- `metadata` is not copied. Keep it separately.
+- Only convert your own files. onnx2tf installs an ONNX version with published vulnerabilities.

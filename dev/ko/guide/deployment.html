@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 3bf3ec73b4c7">
+<span class="zae-version" title="개발 문서 / 3ee95657385c">
   0.10.0 / 개발
 </span></div>
     
@@ -510,7 +510,7 @@
 <span id="다른-크기의-입력"></span><h2>다른 크기의 입력<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>기본적으로 배치 크기만 바꿀 수 있습니다. 다른 축은 <code class="docutils literal notranslate"><span class="pre">dynamic_axes</span></code>에 이름을 지정하세요. 첫 번째 예시만으로는 다른 크기에서 동작하는지 알 수 없으므로 <code class="docutils literal notranslate"><span class="pre">check_inputs</span></code>에 다른 예시도 전달하세요.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">export_onnx</span><span class="p">(</span>
-    <span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="s2">"model.onnx"</span><span class="p">,</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="s2">"any_size.onnx"</span><span class="p">,</span>
     <span class="n">dynamic_axes</span><span class="o">=</span><span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"batch"</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="s2">"height"</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="s2">"width"</span><span class="p">}},</span>
     <span class="n">check_inputs</span><span class="o">=</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">256</span><span class="p">)],</span>
 <span class="p">)</span>
@@ -553,6 +553,37 @@
 <li><p>VAE처럼 무작위 계산이 들어 있는 모델은 결과를 비교할 수 없습니다. 디코더처럼 무작위가 아닌 부분만 내보내세요.</p></li>
 <li><p>1.8GB보다 큰 모델은 <code class="docutils literal notranslate"><span class="pre">model.onnx.data</span></code> 파일이 하나 더 생깁니다. 두 파일을 같은 폴더에 두세요.</p></li>
 <li><p>ONNX Runtime은 CPU에서만 시험했습니다.</p></li>
+</ul>
+</section>
+<section id="tflite">
+<span id="휴대폰과-소형-기기를-위한-tflite"></span><h2>휴대폰과 소형 기기를 위한 TFLite<a class="headerlink" href="#tflite" title="Link to this heading">#</a></h2>
+<p>zae-engine에는 TFLite로 직접 내보내는 기능이 없습니다. <a class="reference external" href="https://github.com/PINTO0309/onnx2tf">onnx2tf</a>로 ONNX 파일을 변환하세요. onnx2tf는 NumPy, ONNX 등의 버전을 하나로 고정하고 Python 3.12가 필요하므로 별도 환경에 설치해야 합니다.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>tflite-env
+tflite-env/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">onnx2tf</span><span class="o">==</span><span class="m">2</span>.6.9
+tflite-env/bin/onnx2tf<span class="w"> </span>-i<span class="w"> </span>model.onnx<span class="w"> </span>-o<span class="w"> </span>tflite<span class="w"> </span>-b<span class="w"> </span><span class="m">1</span><span class="w"> </span>-kat<span class="w"> </span>x
+</pre></div>
+</div>
+<p>TFLite에는 고정된 배치 크기가 필요하므로 <code class="docutils literal notranslate"><span class="pre">-b</span> <span class="pre">1</span></code>로 지정합니다. <code class="docutils literal notranslate"><span class="pre">-kat</span> <span class="pre">x</span></code>는 입력 <code class="docutils literal notranslate"><span class="pre">x</span></code>의 축 순서를 유지합니다. 지정하지 않으면 채널이 맨 뒤로 이동합니다. 변환한 뒤 같은 환경에서 결과를 비교하세요.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ai_edge_litert.interpreter</span><span class="w"> </span><span class="kn">import</span> <span class="n">Interpreter</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+<span class="n">expected</span> <span class="o">=</span> <span class="n">onnxruntime</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">x</span><span class="p">})[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">interpreter</span> <span class="o">=</span> <span class="n">Interpreter</span><span class="p">(</span><span class="s2">"tflite/model_float32.tflite"</span><span class="p">)</span>
+<span class="n">interpreter</span><span class="o">.</span><span class="n">allocate_tensors</span><span class="p">()</span>
+<span class="n">interpreter</span><span class="o">.</span><span class="n">set_tensor</span><span class="p">(</span><span class="n">interpreter</span><span class="o">.</span><span class="n">get_input_details</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"index"</span><span class="p">],</span> <span class="n">x</span><span class="p">)</span>
+<span class="n">interpreter</span><span class="o">.</span><span class="n">invoke</span><span class="p">()</span>
+<span class="n">found</span> <span class="o">=</span> <span class="n">interpreter</span><span class="o">.</span><span class="n">get_tensor</span><span class="p">(</span><span class="n">interpreter</span><span class="o">.</span><span class="n">get_output_details</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"index"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">expected</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">found</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>위 표의 모델은 모두 고정된 크기로 변환되었고, CPU에서 PyTorch와의 차이는 1e-5 미만입니다. 휴대폰이나 가속기에서는 시험하지 않았습니다.</p></li>
+<li><p>ONNX 파일은 높이, 너비, 길이를 고정해서 내보내세요. 배치 크기만 바꿀 수 있는 상태여야 합니다.</p></li>
+<li><p>높이와 너비가 있는 출력은 채널이 맨 뒤로 갈 수 있습니다. 예를 들어 <code class="docutils literal notranslate"><span class="pre">unet_brain</span></code>은 (1, 높이, 너비, 1)을 반환합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code>는 복사되지 않으므로 따로 보관하세요.</p></li>
+<li><p>직접 만든 파일만 변환하세요. onnx2tf는 알려진 취약점이 있는 버전의 ONNX를 설치합니다.</p></li>
 </ul>
 </section>
 </section>
@@ -607,6 +638,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">파일 사용하기</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">다른 크기의 입력</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">확인한 모델</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tflite">휴대폰과 소형 기기를 위한 TFLite</a></li>
 </ul>
   </nav></div>
 
