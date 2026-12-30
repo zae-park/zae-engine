@@ -60,9 +60,9 @@ Gate: same results as without the feature within a documented tolerance, and che
 Gate: actual exported artifacts, documented tolerances and runtime results.
 
 ## Phase 4 — Research methodology
-- [ ] Verify existing DDPM/U2-Net and other closed feature issues.
-- [ ] Modularize learning objectives, noise schedules, sampling, data/collation, loss and metrics where demonstrated reuse exists.
-- [ ] Evaluate contrastive, distillation and self-supervised components.
+- [x] Verify existing DDPM/U2-Net and other closed feature issues. DDPM generates digits and U2-Net segments them after short training; the results are in the handoff.
+- [x] Modularize learning objectives, noise schedules, sampling, data/collation, loss and metrics where demonstrated reuse exists. `zae_engine.diffusion` has the parts of the DDPM example, for data of any shape. Metrics needed no change.
+- [x] Evaluate contrastive, distillation and self-supervised components. Added the losses `nt_xent` and `distillation`. Views and masks are functions of the collator, so there are no classes for them.
 Gate: independent model/method composition demonstrated.
 
 ## Parallel documentation track (approved 2026-12-26)

@@ -24,6 +24,8 @@ def verify(root: Path) -> None:
         "segmentation.py": "tutorials/segmentation.html",
         "reconstruction.py": "tutorials/reconstruction.html",
         "conditional_vae.py": "tutorials/conditional-vae.html",
+        "diffusion.py": "tutorials/diffusion.html",
+        "representation.py": "tutorials/representation.html",
         "lifecycle_addon.py": "guide/addons.html",
         "resumable_training.py": "guide/migration.html",
     }

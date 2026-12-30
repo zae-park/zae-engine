@@ -75,6 +75,8 @@ GROUPS = [
             ("zae_engine.loss", "soft_miou", "function"),
             ("zae_engine.loss", "ArcFaceLoss", "class"),
             ("zae_engine.loss", "cross_entropy", "function"),
+            ("zae_engine.loss", "nt_xent", "function"),
+            ("zae_engine.loss", "distillation", "function"),
             ("zae_engine.metrics", "accuracy", "function"),
             ("zae_engine.metrics", "f_beta", "function"),
             ("zae_engine.metrics", "confusion_matrix", "function"),
@@ -130,6 +132,19 @@ GROUPS = [
         ],
     ),
     (
+        "diffusion",
+        "Diffusion",
+        "확산 모델",
+        [
+            ("zae_engine.diffusion", "NoiseScheduler", "class"),
+            ("zae_engine.diffusion", "ForwardDiffusion", "class"),
+            ("zae_engine.diffusion", "DDPM", "class"),
+            ("zae_engine.diffusion", "TimestepEmbedding", "class"),
+            ("zae_engine.diffusion", "DDPMTrainer", "class"),
+            ("zae_engine.diffusion", "sample", "function"),
+        ],
+    ),
+    (
         "deployment",
         "Deployment",
         "배포",
@@ -143,6 +158,9 @@ GROUPS = [
 # inherited PyTorch internals are not all expanded in this curated reference.
 MEMBERS = {
     "Trainer": "add_on, run, run_epoch, run_batch, train_step, test_step, metric_on_epoch_end, inference, toggle",
+    "NoiseScheduler": "get_sigma",
+    "ForwardDiffusion": "__call__",
+    "DDPMTrainer": "train_step, noise_scheduling, generate",
     "ProgressChecker": "get_epoch, get_step, set_epoch, update_epoch, update_step",
     "AddOnBase": "apply",
     "CollateBase": "add_fn, set_batch, io_check, accumulate, __call__",

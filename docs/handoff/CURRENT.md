@@ -1,3 +1,31 @@
+# Research methods (2026-12-30)
+
+Branch: feat/research-methods-0.10.0, started from dev `3ee95657`, which has the TFLite recipe.
+
+**Closed issues.** Short training on the CPU with the 1797 digits of scikit-learn:
+
+| Issue | Check | Result |
+| --- | --- | --- |
+| 152 DDPM | 39 epochs, 16x16 pixels, 200 timesteps | Loss 1.40 to 0.08. Mean distance to the nearest real image: 6.6 (DDPM), 8.2 (DDIM), 4.5 between real images, 20 for noise |
+| 151 U2-Net | 51 updates on 32 images, all 7 outputs | IoU 0.98 on the same images. Generalization was not checked |
+| 153 loss history | Losses of all epochs | 1131 values for 39 epochs of 29 batches |
+| 157 mixed precision | PrecisionMixerAddon, in the GPU tests of earlier sections | Nothing new |
+
+**Changes.**
+
+- zae_engine/diffusion.py has the parts of examples/ddpm_mnist.py: NoiseScheduler, ForwardDiffusion, TimestepEmbedding, DDPM and DDPMTrainer. The example still offers these names, and only keeps the data set and the figure. With the same seed, old and new code give the same samples except for rounding.
+- New: the function sample, which works without a trainer, for any model and shape, and with fewer steps for DDIM. ForwardDiffusion takes a key and any shape. DDPM can be converted to 1D. get_sigma works for timesteps on a GPU.
+- zae_engine/loss/representation.py: nt_xent and distillation, in float32 at least.
+- No classes for views, masks or a contrastive trainer: they are a few lines with CollateBase and train_step.
+
+**Gate, independent composition.** docs/examples/diffusion.py trains a converted U-Net and a network of its own with one method. docs/examples/representation.py trains one kind of CNN with two methods. With 8 labels, a random encoder reached 0.47 to 0.72 in 8 seeds, the pretrained encoder and the smaller student 1.0. The CI runs both.
+
+Not checked: FID or other quality scores, large images, contrastive training on several GPUs (each process compares its own samples).
+
+Next: Phase 5, or the release of 0.10.0. The Pillow exception ends on 2027-01-25.
+
+---
+
 # TFLite evaluation (2026-12-30)
 
 Branch: feat/tflite-0.10.0, started from dev `3bf3ec73`, which has export_onnx. Only documentation changed.

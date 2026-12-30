@@ -48,7 +48,7 @@ run(*uv, "pip", "install", "-q", "--python", python, "--torch-backend=auto", "."
 check = "import torch; print(torch.__version__, torch.cuda.device_count()); assert torch.cuda.device_count() == 2"
 run(python, "-c", check)
 run(python, "-m", "zae_cli.main", "doctor", "--distributed")
-tests = ("tests/trainer", "tests/models/builds", "tests/nn_night")
+tests = ("tests/trainer", "tests/models/builds", "tests/nn_night", "tests/loss", "tests/test_diffusion.py")
 run(python, "-m", "pytest", *tests, "-q", "-rs", "--tb=short", "-k", "cuda or test_mpu or integration")
 print("PASSED", commit)
 """
