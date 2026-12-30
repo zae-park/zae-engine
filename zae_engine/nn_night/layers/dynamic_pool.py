@@ -1,5 +1,5 @@
 import warnings
-from typing import Sequence, Tuple, Union
+from typing import Dict, Optional, Sequence, Tuple, Union
 
 import torch
 import torch.nn as nn
@@ -10,6 +10,8 @@ class _DynOPool(nn.Module):
     """Resize an input by a learned factor per axis. Subclasses set the number of axes."""
 
     dims: int
+    # Output sizes that export_onnx collects with a normal call. While a model is exported, `alpha` has no value.
+    _known_sizes: Optional[Dict[Tuple[int, ...], Tuple[int, ...]]] = None
 
     def __init__(self, ratio: Union[float, Sequence[float]] = 0.5):
         super().__init__()
@@ -63,17 +65,32 @@ class _DynOPool(nn.Module):
         """
         if x.ndim != self.dims + 2:
             raise ValueError(f"Expected an input with {self.dims + 2} axes, not {x.ndim}.")
-        self.input_size = tuple(x.shape[2:])
+        if torch.compiler.is_exporting():
+            counts = self._exported_size(tuple(x.shape[2:]))
+            sizes = torch.tensor(counts, dtype=torch.float32)
+        else:
+            self.input_size = tuple(x.shape[2:])
+            sizes = self.output_size(self.input_size)
+            counts = tuple(int(size) for size in sizes)
+            if self._known_sizes is not None:
+                self._known_sizes[self.input_size] = counts
         out = x
-        for axis, size in enumerate(self.output_size(self.input_size), 2):
-            out = self._sample(out, axis, size)
+        for axis, (count, size) in enumerate(zip(counts, sizes), 2):
+            out = self._sample(out, axis, count, size)
         pool = F.max_pool1d if self.dims == 1 else F.max_pool2d
         return pool(out, 2).to(x.dtype)
 
+    def _exported_size(self, input_size: Sequence[int]) -> Tuple[int, ...]:
+        if not all(type(size) is int for size in input_size):
+            raise ValueError(f"{type(self).__name__} can only be exported with a fixed input size.")
+        if input_size not in (self._known_sizes or {}):
+            raise RuntimeError(f"Use zae_engine.deployment.export_onnx to export {type(self).__name__}.")
+        return self._known_sizes[input_size]
+
     @staticmethod
-    def _sample(x: torch.Tensor, axis: int, size: torch.Tensor) -> torch.Tensor:
+    def _sample(x: torch.Tensor, axis: int, count: int, size: torch.Tensor) -> torch.Tensor:
         """Interpolate two points per output cell, at a quarter of its size from the center."""
-        length, count = x.shape[axis], int(size)
+        length = x.shape[axis]
         # Positions are fractions of integers. Points often lie exactly on a pixel, for example with a ratio of 0.5.
         # With rounded positions, the device would decide between the slopes on both sides of the pixel.
         sign = torch.tensor([-1, 1], device=x.device).repeat(count)

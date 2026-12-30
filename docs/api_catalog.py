@@ -129,6 +129,14 @@ GROUPS = [
             ("zae_engine.utils", "example_mri", "function"),
         ],
     ),
+    (
+        "deployment",
+        "Deployment",
+        "배포",
+        [
+            ("zae_engine.deployment", "export_onnx", "function"),
+        ],
+    ),
 ]
 
 # Public methods that express the main contract. Private/internal hooks and

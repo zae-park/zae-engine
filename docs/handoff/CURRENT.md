@@ -1,3 +1,18 @@
+# ONNX export (2026-12-30)
+
+Branch: feat/onnx-0.10.0, started from dev `8705416f`, which has FSDP2, involution and DynOPool.
+
+- zae_engine/deployment.py has one public function, export_onnx. It exports a copy on the CPU in evaluation mode, runs the file with ONNX Runtime for several batch sizes and further inputs of the user, and only then replaces the file at the target.
+- The ONNX file is the model artifact: inputs named like the arguments of forward, shapes, and preprocessing or class names as JSON metadata. There is no format of our own.
+- New extra: onnx. onnx starts at 1.22, because older versions have published vulnerabilities. With web_log, whose protobuf is below 6, pip chooses onnx 1.22, otherwise a newer one. Nothing imports these packages by default.
+- DynOPool computes its output size from a learned value, which has no value during export. export_onnx first runs the model once and stores the sizes, so these layers need a fixed input size.
+- Checked on the CPU with PyTorch 2.13 and 2.16, onnxruntime 1.32, and onnx 1.24 and 1.22: differences below 1e-5 for ResNet18, SE- and CBAM-ResNet18, unet_brain, u2net, 1D CNN, EncoderBase with a padding mask, and layers of nn_night. The CI has a step for tests/test_deployment.py, which the wheel suite skips.
+- Not checked: ONNX Runtime on GPUs, trained weights of real tasks, a real model above 2 GB (the second file was tested with a lower limit), BERT from Hugging Face.
+
+Next: evaluate the TFLite route, or Phase 4. The Pillow exception ends on 2027-01-25.
+
+---
+
 # DynOPool (2026-12-30)
 
 Branch: feat/dynopool-0.10.0, on top of feat/involution-0.10.0.

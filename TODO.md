@@ -54,8 +54,8 @@ The package already requires PyTorch 2 (>=2.13,<3). These features of PyTorch 2 
 Gate: same results as without the feature within a documented tolerance, and checkpoints that load both ways.
 
 ## Phase 3 — Deployment bridge
-- [ ] Model artifact and input/output/preprocessing contract.
-- [ ] ONNX export and runtime parity for ResNet, UNet and 1D CNN.
+- [x] Model artifact and input/output/preprocessing contract. The ONNX file is the artifact: named inputs and outputs with shapes, and preprocessing as metadata.
+- [x] ONNX export and runtime parity for ResNet, UNet and 1D CNN. `export_onnx` checks every file with ONNX Runtime; tolerances and results are in guide/deployment. CPU only.
 - [ ] Evaluate TFLite conversion route and operator coverage; validate output parity.
 Gate: actual exported artifacts, documented tolerances and runtime results.
 

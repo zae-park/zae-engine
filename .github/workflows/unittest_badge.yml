@@ -51,6 +51,14 @@ jobs:
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
           uv pip install --python "$py" -c requirements-cpu-py311.txt transformers==5.27.1
           "$py" -I -c "from transformers import AutoModel, BertConfig; print(AutoModel.from_config(BertConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32, num_hidden_layers=1)).__class__)"
+      - name: Test ONNX export
+        run: |
+          if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          # The older version is the one that fits the web_log extra.
+          if [ "${{ matrix.versions }}" = previous ]; then onnx="onnx==1.22.0 protobuf==5.29.6"; else onnx="onnx==1.24.0"; fi
+          uv pip install --python "$py" -c requirements-cpu-py311.txt $onnx onnxscript==0.7.2 onnxruntime==1.32.0
+          uv pip check --python "$py"
+          "$py" -I -m pytest tests/test_deployment.py -q -rs --import-mode=importlib --tb=short
       - uses: actions/upload-artifact@v7
         if: always()
         with:
