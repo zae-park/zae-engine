@@ -42,7 +42,7 @@ result = session.run(["output"], {"x": images})[0]
 
 ```python
 export_onnx(
-    model, example, "model.onnx",
+    model, example, "any_size.onnx",
     dynamic_axes={"x": {0: "batch", 2: "height", 3: "width"}},
     check_inputs=[torch.randn(2, 3, 320, 256)],
 )
@@ -66,3 +66,36 @@ export_onnx(
 - VAE처럼 무작위 계산이 들어 있는 모델은 결과를 비교할 수 없습니다. 디코더처럼 무작위가 아닌 부분만 내보내세요.
 - 1.8GB보다 큰 모델은 `model.onnx.data` 파일이 하나 더 생깁니다. 두 파일을 같은 폴더에 두세요.
 - ONNX Runtime은 CPU에서만 시험했습니다.
+
+## 휴대폰과 소형 기기를 위한 TFLite
+
+zae-engine에는 TFLite로 직접 내보내는 기능이 없습니다. [onnx2tf](https://github.com/PINTO0309/onnx2tf)로 ONNX 파일을 변환하세요. onnx2tf는 NumPy, ONNX 등의 버전을 하나로 고정하고 Python 3.12가 필요하므로 별도 환경에 설치해야 합니다.
+
+```bash
+python3.12 -m venv tflite-env
+tflite-env/bin/python -m pip install onnx2tf==2.6.9
+tflite-env/bin/onnx2tf -i model.onnx -o tflite -b 1 -kat x
+```
+
+TFLite에는 고정된 배치 크기가 필요하므로 `-b 1`로 지정합니다. `-kat x`는 입력 `x`의 축 순서를 유지합니다. 지정하지 않으면 채널이 맨 뒤로 이동합니다. 변환한 뒤 같은 환경에서 결과를 비교하세요.
+
+```python
+import numpy as np
+import onnxruntime
+from ai_edge_litert.interpreter import Interpreter
+
+x = np.random.rand(1, 3, 224, 224).astype("float32")
+expected = onnxruntime.InferenceSession("model.onnx").run(None, {"x": x})[0]
+interpreter = Interpreter("tflite/model_float32.tflite")
+interpreter.allocate_tensors()
+interpreter.set_tensor(interpreter.get_input_details()[0]["index"], x)
+interpreter.invoke()
+found = interpreter.get_tensor(interpreter.get_output_details()[0]["index"])
+print(found.shape, expected.shape, np.abs(found - expected).max())
+```
+
+- 위 표의 모델은 모두 고정된 크기로 변환되었고, CPU에서 PyTorch와의 차이는 1e-5 미만입니다. 휴대폰이나 가속기에서는 시험하지 않았습니다.
+- ONNX 파일은 높이, 너비, 길이를 고정해서 내보내세요. 배치 크기만 바꿀 수 있는 상태여야 합니다.
+- 높이와 너비가 있는 출력은 채널이 맨 뒤로 갈 수 있습니다. 예를 들어 `unet_brain`은 (1, 높이, 너비, 1)을 반환합니다.
+- `metadata`는 복사되지 않으므로 따로 보관하세요.
+- 직접 만든 파일만 변환하세요. onnx2tf는 알려진 취약점이 있는 버전의 ONNX를 설치합니다.

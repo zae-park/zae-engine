@@ -56,7 +56,7 @@ Gate: same results as without the feature within a documented tolerance, and che
 ## Phase 3 — Deployment bridge
 - [x] Model artifact and input/output/preprocessing contract. The ONNX file is the artifact: named inputs and outputs with shapes, and preprocessing as metadata.
 - [x] ONNX export and runtime parity for ResNet, UNet and 1D CNN. `export_onnx` checks every file with ONNX Runtime; tolerances and results are in guide/deployment. CPU only.
-- [ ] Evaluate TFLite conversion route and operator coverage; validate output parity.
+- [x] Evaluate TFLite conversion route and operator coverage; validate output parity. Decision: no dependency or function of our own. onnx2tf converts files of `export_onnx`; the recipe is in guide/deployment and the comparison in the handoff.
 Gate: actual exported artifacts, documented tolerances and runtime results.
 
 ## Phase 4 — Research methodology

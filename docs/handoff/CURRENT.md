@@ -1,3 +1,24 @@
+# TFLite evaluation (2026-12-30)
+
+Branch: feat/tflite-0.10.0, started from dev `3bf3ec73`, which has export_onnx. Only documentation changed.
+
+Thirteen models with random weights, on the CPU: ResNet18, SE- and CBAM-ResNet18, unet_brain, u2net, 1D CNN, EncoderBase with and without a padding mask, Inv1d, Inv2d, SKConv1D, DynOPool1d, DynOPool2d.
+
+| | litert-torch 0.12.0 (Google) | onnx2tf 2.6.9, from files of export_onnx |
+| --- | --- | --- |
+| Fixed size | 11 of 13. The 1D CNN fails because of padding="same" in Conv1d, Inv1d because of adaptive_max_pool1d | 13 of 13 |
+| Largest difference from PyTorch | 2e-6 | 2e-6 |
+| Dynamic batch size | None of 13 | 6 of 13 |
+| Installation | 5.6 GB with PyTorch for CUDA, more than 100 packages. Its converter has no Windows wheel | 0.5 GB. Python 3.12 or newer, exact versions of numpy, onnx 1.20.1 (published vulnerabilities), protobuf, psutil and pytest |
+
+- Decision: no extra and no function. The exact versions of onnx2tf conflict with ours, and litert-torch misses the 1D CNN. The guide has a recipe with a separate environment and a comparison of results.
+- Not checked: phones, GPU and NPU delegates, quantized files, trained weights, Windows and macOS.
+- Look again if litert-torch supports padding="same" for Conv1d, or if a user needs quantization.
+
+Phase 3 is complete on the CPU. Next: Phase 4. The Pillow exception ends on 2027-01-25.
+
+---
+
 # ONNX export (2026-12-30)
 
 Branch: feat/onnx-0.10.0, started from dev `8705416f`, which has FSDP2, involution and DynOPool.
