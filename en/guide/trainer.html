@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>Trainer &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -409,6 +409,7 @@
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
 </ul>
 </div>
 </nav></div>
@@ -488,6 +489,25 @@
 <p><span class="versionmodified changed">Changed in version 0.8.0: </span>ProgressChecker counts epochs, batches and updates separately.</p>
 </div>
 <p>A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. PrecisionMixerAddon uses the same hooks. MultiGPUAddon divides the data and coordinates the processes around them. See the <a class="reference internal" href="addons.html"><span class="std std-doc">add-on guide</span></a> for saving and resuming.</p>
+</section>
+<section id="compiling-the-model">
+<h2>Compiling the model<a class="headerlink" href="#compiling-the-model" title="Link to this heading">#</a></h2>
+<p>Compile the model with <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.compile.html">torch.compile</a> before you give it to the trainer.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Files from <code class="docutils literal notranslate"><span class="pre">save_model</span></code> and StateManagerAddon use the names of the original model. You can load them with or without compilation, and also continue a training that began the other way.</p>
+<ul class="simple">
+<li><p>The first batch takes longer, up to a minute or more. The default backend needs a C++ compiler on a CPU.</p></li>
+<li><p>Results can differ slightly in rounding. Dropout can draw other random numbers.</p></li>
+<li><p>With several GPUs, use <code class="docutils literal notranslate"><span class="pre">torch.compile(model)</span></code>. If a model was compiled in place with <code class="docutils literal notranslate"><span class="pre">model.compile()</span></code>, the processes that <code class="docutils literal notranslate"><span class="pre">run</span></code> starts train it without compilation, and MultiGPUAddon warns about it.</p></li>
+<li><p>To load a file without Trainer, load it into the original model, before <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span>Files of compiled models fit the original model.</p>
+</div>
 <p>See <a class="reference internal" href="../getting-started/quickstart.html"><span class="doc std std-doc">the runnable CPU quickstart</span></a> for the complete task subclass.</p>
 </section>
 </section>
@@ -541,6 +561,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-subclass">Why subclass?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#progress-and-scheduling">Progress and scheduling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compiling-the-model">Compiling the model</a></li>
 </ul>
   </nav></div>
 

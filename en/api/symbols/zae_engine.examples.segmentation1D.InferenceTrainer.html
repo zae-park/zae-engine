@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>InferenceTrainer &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>InferenceTrainer &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -408,6 +408,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/data/dataset/index.html">dataset</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="../modules/zae_engine/deployment/index.html">deployment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modules/zae_engine/diffusion/index.html">diffusion</a></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="../modules/zae_engine/examples/index.html">examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/examples/classification1D/index.html">classification1D</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/examples/ddpm_mnist/index.html">ddpm_mnist</a></li>
@@ -419,6 +421,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/angular/index.html">angular</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/iou/index.html">iou</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/norm/index.html">norm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/representation/index.html">representation</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/metrics/index.html">metrics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -456,6 +459,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -525,6 +529,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/nt_xent.html">nt_xent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/distillation.html">distillation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/f_beta.html">f_beta</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/confusion_matrix.html">confusion_matrix</a></li>
@@ -540,7 +546,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/SE1d.html">SE1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/CBAM1d.html">CBAM1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Inv1d.html">Inv1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/Inv2d.html">Inv2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
@@ -562,6 +571,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../operations/MorphologicalLayer.html">MorphologicalLayer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/example_ecg.html">example_ecg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/example_mri.html">example_mri</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../diffusion/index.html">Diffusion</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/NoiseScheduler.html">NoiseScheduler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/ForwardDiffusion.html">ForwardDiffusion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/DDPM.html">DDPM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/TimestepEmbedding.html">TimestepEmbedding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/DDPMTrainer.html">DDPMTrainer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/sample.html">sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../deployment/index.html">Deployment</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../deployment/export_onnx.html">export_onnx</a></li>
 </ul>
 </details></li>
 </ul>

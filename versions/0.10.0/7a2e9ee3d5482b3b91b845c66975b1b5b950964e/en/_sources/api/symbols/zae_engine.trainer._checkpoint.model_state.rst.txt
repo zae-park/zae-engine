@@ -1,0 +1,9 @@
+model_state
+======================
+
+Source import path: ``from zae_engine.trainer._checkpoint import model_state``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.model_state
+

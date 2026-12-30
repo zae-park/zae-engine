@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>DynOPool &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>DynOPool &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -50,12 +50,12 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="SKConv1D" href="SKConv1D.html" />
-    <link rel="prev" title="Residual" href="Residual.html" />
+    <link rel="prev" title="DynOPool2d" href="DynOPool2d.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -408,6 +408,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/data/dataset/index.html">dataset</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="../modules/zae_engine/deployment/index.html">deployment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modules/zae_engine/diffusion/index.html">diffusion</a></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/examples/index.html">examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/examples/classification1D/index.html">classification1D</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/examples/ddpm_mnist/index.html">ddpm_mnist</a></li>
@@ -419,6 +421,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/angular/index.html">angular</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/iou/index.html">iou</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/norm/index.html">norm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/representation/index.html">representation</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/metrics/index.html">metrics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -456,6 +459,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -525,6 +529,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/nt_xent.html">nt_xent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/distillation.html">distillation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/f_beta.html">f_beta</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/confusion_matrix.html">confusion_matrix</a></li>
@@ -540,7 +546,10 @@
 <li class="toctree-l2"><a class="reference internal" href="SE1d.html">SE1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="CBAM1d.html">CBAM1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Inv1d.html">Inv1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Inv2d.html">Inv2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Residual.html">Residual</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DynOPool1d.html">DynOPool1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DynOPool2d.html">DynOPool2d</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ClippedReLU.html">ClippedReLU</a></li>
@@ -562,6 +571,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../operations/MorphologicalLayer.html">MorphologicalLayer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/example_ecg.html">example_ecg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/example_mri.html">example_mri</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../diffusion/index.html">Diffusion</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/NoiseScheduler.html">NoiseScheduler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/ForwardDiffusion.html">ForwardDiffusion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/DDPM.html">DDPM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/TimestepEmbedding.html">TimestepEmbedding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/DDPMTrainer.html">DDPMTrainer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/sample.html">sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../deployment/index.html">Deployment</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../deployment/export_onnx.html">export_onnx</a></li>
 </ul>
 </details></li>
 </ul>
@@ -633,74 +655,15 @@
 <p>Defined in <code class="docutils literal notranslate"><span class="pre">zae_engine.nn_night.layers.dynamic_pool</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.nn_night.DynOPool">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.nn_night.</span></span><span class="sig-name descname"><span class="pre">DynOPool</span></span><a class="headerlink" href="#zae_engine.nn_night.DynOPool" title="Link to this definition">#</a></dt>
-<dd><p>Dynamic Pooling Layer using Gumbel Softmax trick for discrete pooling ratios.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>This layer does not work as in the paper. It always returns a single value per channel, and <cite>ratio</cite> gets no
-gradient. Do not use it for new models.</p>
-<p>This layer dynamically adjusts the pooling ratio using a learnable parameter,
-allowing for adaptive pooling during training. The Gumbel Softmax trick is
-applied to ensure the ratio remains discrete.</p>
-<dl class="simple">
-<dt>Reference:</dt><dd><ul class="simple">
-<li><p>DynOPool: Dynamic Optimization Pooling, <a class="reference external" href="https://arxiv.org/abs/2205.15254">https://arxiv.org/abs/2205.15254</a></p></li>
-</ul>
-</dd>
-</dl>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.nn_night.</span></span><span class="sig-name descname"><span class="pre">DynOPool</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ratio</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.nn_night.DynOPool" title="Link to this definition">#</a></dt>
+<dd><p>The former name of DynOPool1d.</p>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version 0.10.0: </span>Use DynOPool1d, which has the same arguments and weights. This name will be removed in 1.0.0.</p>
 </div>
-<dl class="field-list simple">
-<dt class="field-odd">Variables<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>ratio</strong> (<em>nn.Parameter</em>) – Learnable parameter representing the pooling ratio.</p></li>
-<li><p><strong>trick</strong> (<em>function</em>) – Function to apply the Gumbel Softmax trick.</p></li>
-</ul>
-</dd>
-</dl>
-<p class="rubric">Methods</p>
-<dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">bilinear_interpolation(x,</span> <span class="pre">to_dim)</span></code></dt><dd><p>Performs bilinear interpolation on the input tensor to the specified dimension.</p>
-</dd>
-<dt><code class="docutils literal notranslate"><span class="pre">forward(x)</span></code></dt><dd><p>Forward pass for the DynOPool layer.</p>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.nn_night.DynOPool.bilinear_interpolation">
-<span class="sig-name descname"><span class="pre">bilinear_interpolation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_dim</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.nn_night.DynOPool.bilinear_interpolation" title="Link to this definition">#</a></dt>
-<dd><p>Perform bilinear interpolation on the input tensor to the specified dimension.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>x</strong> (<em>torch.Tensor</em>) – Input tensor of shape (batch_size, channels, depth).</p></li>
-<li><p><strong>to_dim</strong> (<em>torch.Tensor</em>) – Target dimension after interpolation.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Interpolated tensor.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>torch.Tensor</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.nn_night.DynOPool.forward">
-<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.nn_night.DynOPool.forward" title="Link to this definition">#</a></dt>
-<dd><p>Forward pass for the DynOPool layer.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> (<em>torch.Tensor</em>) – Input tensor of shape (batch_size, channels, depth).</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Pooled tensor.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>torch.Tensor</p>
-</dd>
-</dl>
-</dd></dl>
-
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.10.0: </span>Computes the method of the paper. Before, it returned a single value per channel and learned nothing.
+The learned parameter is <cite>alpha</cite>, and <cite>ratio</cite> is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">alpha</span></code>.</p>
+</div>
 </dd></dl>
 
 </section>
@@ -716,12 +679,12 @@ applied to ensure the ratio remains discrete.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="Residual.html"
+       href="DynOPool2d.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Residual</p>
+        <p class="prev-next-title">DynOPool2d</p>
       </div>
     </a>
     <a class="right-next"
@@ -752,11 +715,7 @@ applied to ensure the ratio remains discrete.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.nn_night.DynOPool"><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.nn_night.DynOPool.bilinear_interpolation"><code class="docutils literal notranslate"><span class="pre">DynOPool.bilinear_interpolation()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.nn_night.DynOPool.forward"><code class="docutils literal notranslate"><span class="pre">DynOPool.forward()</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.nn_night.DynOPool"><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code></a></li>
 </ul>
   </nav></div>
 

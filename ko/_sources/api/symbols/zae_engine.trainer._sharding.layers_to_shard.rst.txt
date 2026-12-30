@@ -1,0 +1,7 @@
+layers_to_shard
+==============================
+
+소스 import 경로: ``from zae_engine.trainer._sharding import layers_to_shard``
+
+.. autoapifunction:: zae_engine.trainer._sharding.layers_to_shard
+

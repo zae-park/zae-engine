@@ -1,0 +1,9 @@
+distillation
+========================
+
+Public import: ``from zae_engine.loss import distillation``
+
+Defined in ``zae_engine.loss.representation``.
+
+.. autoapifunction:: zae_engine.loss.distillation
+

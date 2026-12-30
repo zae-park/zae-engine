@@ -1,0 +1,7 @@
+load_model_state
+================================
+
+Source import path: ``from zae_engine.trainer._checkpoint import load_model_state``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.load_model_state
+

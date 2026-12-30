@@ -1,0 +1,10 @@
+DummyModel
+====================
+
+Source import path: ``from zae_engine.models.builds import DummyModel``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapiclass:: zae_engine.models.builds.DummyModel
+   :members: forward
+

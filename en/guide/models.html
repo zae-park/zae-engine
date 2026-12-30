@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Model architecture and builders &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>Model architecture and builders &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -409,6 +409,7 @@
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
 </ul>
 </div>
 </nav></div>
@@ -534,6 +535,38 @@
 <p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> and <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
 </div>
 </section>
+<section id="learning-the-size-of-feature-maps">
+<h2>Learning the size of feature maps<a class="headerlink" href="#learning-the-size-of-feature-maps" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/components/DynOPool2d.html"><span class="doc std std-doc">DynOPool2d</span></a> replaces a pooling layer and learns its output height and width. <a class="reference internal" href="../api/components/DynOPool1d.html"><span class="doc std std-doc">DynOPool1d</span></a> does the same for signals. Without a limit the sizes may grow, so the paper adds the number of operations to the loss:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.nn_night</span><span class="w"> </span><span class="kn">import</span> <span class="n">DynOPool2d</span>
+
+<span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">DynOPool2d</span><span class="p">(),</span> <span class="n">DynOPool2d</span><span class="p">()</span>  <span class="c1"># both start with half the size</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">first</span><span class="p">,</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">second</span><span class="p">,</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">AdaptiveAvgPool2d</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="n">first</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">alpha</span><span class="p">]</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">)]</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">([{</span><span class="s2">"params"</span><span class="p">:</span> <span class="n">weights</span><span class="p">},</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="n">sizes</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">}],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">images</span><span class="p">),</span> <span class="n">labels</span><span class="p">)</span>
+<span class="c1"># Multiplications of each following convolution: kernel size * channels in * channels out * positions</span>
+<span class="n">gmacs</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">*</span> <span class="mi">32</span> <span class="o">*</span> <span class="n">first</span><span class="o">.</span><span class="n">positions</span><span class="p">()</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">64</span> <span class="o">*</span> <span class="n">second</span><span class="o">.</span><span class="n">positions</span><span class="p">())</span> <span class="o">/</span> <span class="mf">1e9</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">loss</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">gmacs</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The output size may change after any update. Use layers that accept any size after it, such as convolutions and global pooling.</p></li>
+<li><p>Give <code class="docutils literal notranslate"><span class="pre">alpha</span></code> a lower learning rate than the weights. If it is no longer positive, the layer raises an error.</p></li>
+<li><p>To replace a convolution with a stride, use a convolution without stride, then the activation, then DynOPool2d. Branches that are added later must share one DynOPool2d.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">print(model)</span></code> shows the current ratios.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span>DynOPool1d and DynOPool2d. <a class="reference internal" href="../api/components/DynOPool.html"><span class="doc std std-doc">DynOPool</span></a> is deprecated. See the <a class="reference internal" href="migration.html"><span class="std std-doc">migration guide</span></a>.</p>
+</div>
+</section>
 <section id="converting-between-1d-2d-and-3d">
 <h2>Converting between 1D, 2D and 3D<a class="headerlink" href="#converting-between-1d-2d-and-3d" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> returns a copy of a model whose layers have another number of spatial dimensions. A converted model is not equivalent to the original one, whatever its weights are. Validate or train it for its new task.</p>
@@ -650,6 +683,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-and-u-net">AutoEncoder and U-Net</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#options-that-follow-a-paper">Options that follow a paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-the-size-of-feature-maps">Learning the size of feature maps</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-between-1d-2d-and-3d">Converting between 1D, 2D and 3D</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
 </ul>

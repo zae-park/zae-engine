@@ -1,0 +1,8 @@
+Word2VecEmbedding
+==================================
+
+소스 import 경로: ``from zae_engine.models.foundations.word_embedding import Word2VecEmbedding``
+
+.. autoapiclass:: zae_engine.models.foundations.word_embedding.Word2VecEmbedding
+   :members: forward
+

@@ -1,0 +1,7 @@
+tensor_to_numpy
+==============================
+
+소스 import 경로: ``from zae_engine.utils.decorators._torch2np import tensor_to_numpy``
+
+.. autoapifunction:: zae_engine.utils.decorators._torch2np.tensor_to_numpy
+

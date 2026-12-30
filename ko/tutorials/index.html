@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>튜토리얼 &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>튜토리얼 &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=fe1dc53b"></script>
+    <script src="../_static/documentation_options.js?v=2863e88e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -51,12 +51,12 @@
     <link rel="index" title="색인" href="../genindex.html" />
     <link rel="search" title="검색" href="../search.html" />
     <link rel="next" title="독립 컴포넌트 조합하기" href="components.html" />
-    <link rel="prev" title="레이어, 스케줄러 및 연산" href="../guide/components.html" />
+    <link rel="prev" title="ONNX로 내보내기" href="../guide/deployment.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / 안정
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -403,6 +403,8 @@
 <li class="toctree-l1"><a class="reference internal" href="segmentation.html">이진 전경 분할</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reconstruction.html">손상된 입력 복원</a></li>
 <li class="toctree-l1"><a class="reference internal" href="conditional-vae.html">조건부 Variational AutoEncoder 구성</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diffusion.html">확산 모델</a></li>
+<li class="toctree-l1"><a class="reference internal" href="representation.html">사전 학습과 증류</a></li>
 </ul>
 </div>
 </nav></div>
@@ -515,6 +517,26 @@
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="conditional-vae.html"><span class="doc">조건부 Variational AutoEncoder 구성</span></a></div>
 </div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/diffusion.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+확산 모델</div>
+<p class="sd-card-text">두 모델로 노이즈에서 신호를 생성합니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="diffusion.html"><span class="doc">확산 모델</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<img alt="" class="sd-card-img-top" src="../_images/representation.svg" />
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+사전 학습과 증류</div>
+<p class="sd-card-text">라벨 없이 학습하고 모델을 작게 만듭니다.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="representation.html"><span class="doc">사전 학습과 증류</span></a></div>
+</div>
 </div>
 </div>
 <div class="toctree-wrapper compound">
@@ -532,12 +554,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../guide/components.html"
+       href="../guide/deployment.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">이전</p>
-        <p class="prev-next-title">레이어, 스케줄러 및 연산</p>
+        <p class="prev-next-title">ONNX로 내보내기</p>
       </div>
     </a>
     <a class="right-next"

@@ -1,0 +1,9 @@
+nt_xent
+==============
+
+공개 import: ``from zae_engine.loss import nt_xent``
+
+구현 모듈: ``zae_engine.loss.representation``.
+
+.. autoapifunction:: zae_engine.loss.nt_xent
+

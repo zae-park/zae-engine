@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Model architecture and builders &#8212; zae-engine 0.10.0 (stable)</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guide/models';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/zaevicon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Inputs, outputs and published architectures" href="architectures.html" />
+    <link rel="prev" title="Upgrading" href="migration.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-324PGHPRLJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-324PGHPRLJ');
+    </script>
+    <!-- End Google Analytics -->
+  
+
+  <script defer src="../../../../versions.js" data-zae-versions></script></head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">zae-engine</p>
+  
+</a></div>
+    
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
+</span></div>
+    
+      <div class="navbar-item">
+<a class="nav-link zae-language" lang="ko"
+   href="../../ko/guide/models.html"
+   aria-label="한국어 문서">
+  KO
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting-started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/zae-park/zae-engine" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/zae-engine/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting-started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/zae-park/zae-engine" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/zae-engine/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Model architecture and builders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">Inputs, outputs and published architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">User guide</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Model architecture and builders</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="model-architecture-and-builders">
+<h1>Model architecture and builders<a class="headerlink" href="#model-architecture-and-builders" title="Link to this heading">#</a></h1>
+<p>A model can be selected at different levels of abstraction:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>What you control</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Foundation</p></td>
+<td><p>A known architecture and its configuration</p></td>
+<td><p><a class="reference internal" href="../api/models/resnet18.html"><span class="doc std std-doc">resnet18</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Builder</p></td>
+<td><p>Channels, widths, block types, and stage depths</p></td>
+<td><p><a class="reference internal" href="../api/models/CNNBase.html"><span class="doc std std-doc">CNNBase</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Block / layer</p></td>
+<td><p>A smaller reusable computation</p></td>
+<td><p><a class="reference internal" href="../api/components/BasicBlock.html"><span class="doc std std-doc">BasicBlock</span></a>, <a class="reference internal" href="../api/components/Inv1d.html"><span class="doc std std-doc">Inv1d</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A foundation provides a starting configuration. A builder lets researchers replace architectural elements without copying the whole model. Blocks and layers can be used in ordinary torch.nn.Module code.</p>
+<section id="your-own-block">
+<h2>Your own block<a class="headerlink" href="#your-own-block" title="Link to this heading">#</a></h2>
+<p>CNNBase accepts any block that is called as <code class="docutils literal notranslate"><span class="pre">block(ch_in,</span> <span class="pre">ch_out,</span> <span class="pre">stride=...,</span> <span class="pre">groups=...,</span> <span class="pre">norm_layer=...)</span></code>, returns <code class="docutils literal notranslate"><span class="pre">ch_out</span> <span class="pre">*</span> <span class="pre">expansion</span></code> channels and divides the resolution by <code class="docutils literal notranslate"><span class="pre">stride</span></code>. Set the class attribute <code class="docutils literal notranslate"><span class="pre">expansion</span></code> if it is not 1.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dilation</span></code> widens the receptive field of every block without changing output shapes or the number of parameters. It is only passed to blocks if it is not 1. A block without this parameter then raises TypeError.</p>
+</section>
+<section id="autoencoder-and-u-net">
+<h2>AutoEncoder and U-Net<a class="headerlink" href="#autoencoder-and-u-net" title="Link to this heading">#</a></h2>
+<p>AutoEncoder uses the same blocks. <code class="docutils literal notranslate"><span class="pre">layers</span></code> sets the number of stages and the blocks in each. Every stage halves the resolution, so the input size should be divisible by <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>, each decoder stage also receives a feature of the encoder with the same resolution. For UNetBlock this is the output of the first block of a stage before pooling, as in U-Net. For other blocks it is the input of the stage. Your own block uses the first variant if it has a layer named <code class="docutils literal notranslate"><span class="pre">relu2</span></code>, which must come before downsampling. Otherwise the second is used.</p>
+<p>The output passes a sigmoid. Choose another activation with <code class="docutils literal notranslate"><span class="pre">act_layer</span></code>: <code class="docutils literal notranslate"><span class="pre">nn.Identity</span></code> for logits, noise or signals without limits, and <code class="docutils literal notranslate"><span class="pre">functools.partial(nn.Softmax,</span> <span class="pre">dim=1)</span></code> for class probabilities. VAE has the same option.</p>
+<p>To change what happens between encoder and decoder, use <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">decode</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
+        <span class="n">feature</span><span class="p">,</span> <span class="n">skips</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Other implemented builders include <a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, and <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>. Their input and output shapes, and differences from the papers, are listed in <a class="reference internal" href="architectures.html"><span class="std std-doc">inputs, outputs and published architectures</span></a>.</p>
+<p>Use the <a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">independent component tutorial</span></a> for a CPU CNN example with no Trainer.</p>
+</section>
+<section id="options-that-follow-a-paper">
+<h2>Options that follow a paper<a class="headerlink" href="#options-that-follow-a-paper" title="Link to this heading">#</a></h2>
+<p>The defaults of older models stay the same, so that saved weights remain valid. Ask for the published variant explicitly:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">seresnet50</span><span class="p">,</span> <span class="n">u2net</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">seresnet50</span><span class="p">(</span><span class="n">reduction</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="s2">"residual"</span><span class="p">)</span>  <span class="c1"># attention before the shortcut</span>
+<span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="n">sides</span> <span class="o">=</span> <span class="n">u2net</span><span class="p">()(</span><span class="n">images</span><span class="p">)</span>  <span class="c1"># logits of the fused output and six side outputs</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code> to <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code> and <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code> have the same options. CBAM also has <code class="docutils literal notranslate"><span class="pre">max_pool</span></code> for the channel attention of the paper, and <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> for the normalization in the code of the authors. Weights of one placement do not load into the other.</p></li>
+<li><p>In your own model, assign any module to <code class="docutils literal notranslate"><span class="pre">block.attention</span></code> of BasicBlock or Bottleneck. It is applied before the shortcut is added.</p></li>
+<li><p>Train <code class="docutils literal notranslate"><span class="pre">u2net</span></code> with the sum of <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code> over all seven outputs. There are no pretrained weights.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code> and <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+</div>
+</section>
+<section id="learning-the-size-of-feature-maps">
+<h2>Learning the size of feature maps<a class="headerlink" href="#learning-the-size-of-feature-maps" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/components/DynOPool2d.html"><span class="doc std std-doc">DynOPool2d</span></a> replaces a pooling layer and learns its output height and width. <a class="reference internal" href="../api/components/DynOPool1d.html"><span class="doc std std-doc">DynOPool1d</span></a> does the same for signals. Without a limit the sizes may grow, so the paper adds the number of operations to the loss:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.nn_night</span><span class="w"> </span><span class="kn">import</span> <span class="n">DynOPool2d</span>
+
+<span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">DynOPool2d</span><span class="p">(),</span> <span class="n">DynOPool2d</span><span class="p">()</span>  <span class="c1"># both start with half the size</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">first</span><span class="p">,</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">second</span><span class="p">,</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">AdaptiveAvgPool2d</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="n">first</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">alpha</span><span class="p">]</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">)]</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">([{</span><span class="s2">"params"</span><span class="p">:</span> <span class="n">weights</span><span class="p">},</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="n">sizes</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">}],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">images</span><span class="p">),</span> <span class="n">labels</span><span class="p">)</span>
+<span class="c1"># Multiplications of each following convolution: kernel size * channels in * channels out * positions</span>
+<span class="n">gmacs</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">*</span> <span class="mi">32</span> <span class="o">*</span> <span class="n">first</span><span class="o">.</span><span class="n">positions</span><span class="p">()</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">64</span> <span class="o">*</span> <span class="n">second</span><span class="o">.</span><span class="n">positions</span><span class="p">())</span> <span class="o">/</span> <span class="mf">1e9</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">loss</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">gmacs</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The output size may change after any update. Use layers that accept any size after it, such as convolutions and global pooling.</p></li>
+<li><p>Give <code class="docutils literal notranslate"><span class="pre">alpha</span></code> a lower learning rate than the weights. If it is no longer positive, the layer raises an error.</p></li>
+<li><p>To replace a convolution with a stride, use a convolution without stride, then the activation, then DynOPool2d. Branches that are added later must share one DynOPool2d.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">print(model)</span></code> shows the current ratios.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span>DynOPool1d and DynOPool2d. <a class="reference internal" href="../api/components/DynOPool.html"><span class="doc std std-doc">DynOPool</span></a> is deprecated. See the <a class="reference internal" href="migration.html"><span class="std std-doc">migration guide</span></a>.</p>
+</div>
+</section>
+<section id="converting-between-1d-2d-and-3d">
+<h2>Converting between 1D, 2D and 3D<a class="headerlink" href="#converting-between-1d-2d-and-3d" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a> returns a copy of a model whose layers have another number of spatial dimensions. A converted model is not equivalent to the original one, whatever its weights are. Validate or train it for its new task.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DimConverter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+
+<span class="n">converter</span> <span class="o">=</span> <span class="n">DimConverter</span><span class="p">(</span><span class="n">resnet18</span><span class="p">())</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">)</span>                    <span class="c1"># structure only</span>
+<span class="n">derived</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># weights from the 2D kernels</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>weights</p></th>
+<th class="head"><p>Direction</p></th>
+<th class="head"><p>Kernels of converted layers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>None (default)</p></td>
+<td><p>Both</p></td>
+<td><p>New random weights</p></td>
+</tr>
+<tr class="row-odd"><td><p>“sum”</p></td>
+<td><p>Fewer dimensions</p></td>
+<td><p>Sum over the removed axis</p></td>
+</tr>
+<tr class="row-even"><td><p>“inflate”</p></td>
+<td><p>More dimensions</p></td>
+<td><p>Repeated along the new axis, divided by its size</p></td>
+</tr>
+<tr class="row-odd"><td><p>“center”</p></td>
+<td><p>Both</p></td>
+<td><p>Middle of the removed axis, or zeros except in the middle of the new one</p></td>
+</tr>
+<tr class="row-even"><td><p>Function</p></td>
+<td><p>Both</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code> returns a tensor of the new shape</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>The policies also copy biases and normalization values. Layers that need no conversion, such as Linear, always keep their weights.</p></li>
+<li><p>The type of a layer decides, not its input. A BatchNorm1d after a Linear layer stays as it is with <code class="docutils literal notranslate"><span class="pre">2d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>, but <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">2d</span></code> replaces it with BatchNorm2d, which then fails. Restore such layers after the conversion.</p></li>
+<li><p>Operations in <code class="docutils literal notranslate"><span class="pre">forward</span></code> stay as they are. <code class="docutils literal notranslate"><span class="pre">u2net</span></code> and NestedUNet with <code class="docutils literal notranslate"><span class="pre">original=True</span></code> resize feature maps with bilinear interpolation, so they cannot run in 1d.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code> selects the spatial axis that is removed or added. The default is the last one. Use <code class="docutils literal notranslate"><span class="pre">axis=0</span></code> to add time before height and width.</p></li>
+<li><p>Layers that depend on the number of dimensions but cannot be converted stay unchanged. A warning names them, and <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code> holds the reasons. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> raises an error instead.</p></li>
+<li><p>Operations inside of <code class="docutils literal notranslate"><span class="pre">forward</span></code>, such as <code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>, cannot be detected. Run the converted model once.</p></li>
+<li><p>Create the optimizer after the conversion.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.9.0: </span>Weight policies, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">strict</span></code> and the warning are new. Convolutions without bias stay without bias, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code> and <code class="docutils literal notranslate"><span class="pre">3d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code> convert both steps, and only layers of the first dimension in the pattern change. Before, a converted CNNBase had an additional <code class="docutils literal notranslate"><span class="pre">stem.0.bias</span></code>. To load such a checkpoint, first set <code class="docutils literal notranslate"><span class="pre">model.stem[0].bias</span> <span class="pre">=</span> <span class="pre">torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))</span></code>.</p>
+</div>
+</section>
+<section id="verified-research-recipes">
+<h2>Verified research recipes<a class="headerlink" href="#verified-research-recipes" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../tutorials/signal-classification.html"><span class="doc std std-doc">1D CNN classification</span></a>: structural dimension conversion and training.</p></li>
+<li><p><a class="reference internal" href="../tutorials/segmentation.html"><span class="doc std std-doc">U-Net segmentation</span></a>: a foundation with pixel-level probabilities.</p></li>
+<li><p><a class="reference internal" href="../tutorials/reconstruction.html"><span class="doc std std-doc">AutoEncoder reconstruction</span></a>: a four-stage custom builder and paired targets.</p></li>
+<li><p><a class="reference internal" href="../tutorials/conditional-vae.html"><span class="doc std std-doc">Conditional VAE</span></a>: research-defined objective and latent tensor contract.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="migration.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Upgrading</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="architectures.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Inputs, outputs and published architectures</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#your-own-block">Your own block</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-and-u-net">AutoEncoder and U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#options-that-follow-a-paper">Options that follow a paper</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#learning-the-size-of-feature-maps">Learning the size of feature maps</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-between-1d-2d-and-3d">Converting between 1D, 2D and 3D</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-research-recipes">Verified research recipes</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024–2026, zae-park.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

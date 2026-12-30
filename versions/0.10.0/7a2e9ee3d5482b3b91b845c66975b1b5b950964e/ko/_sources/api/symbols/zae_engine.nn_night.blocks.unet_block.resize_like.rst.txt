@@ -1,0 +1,7 @@
+resize_like
+======================
+
+소스 import 경로: ``from zae_engine.nn_night.blocks.unet_block import resize_like``
+
+.. autoapifunction:: zae_engine.nn_night.blocks.unet_block.resize_like
+

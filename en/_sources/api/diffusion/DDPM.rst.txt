@@ -1,0 +1,8 @@
+DDPM
+========
+
+Public import: ``from zae_engine.diffusion import DDPM``
+
+.. autoapiclass:: zae_engine.diffusion.DDPM
+   :members: forward
+

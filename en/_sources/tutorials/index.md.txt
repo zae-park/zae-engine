@@ -50,6 +50,24 @@ Remove noise with an AutoEncoder.
 
 Train a VAE with a loss that you define.
 :::
+
+:::{grid-item-card} Diffusion
+:link: diffusion
+:link-type: doc
+:img-top: /images/diffusion.svg
+:img-alt:
+
+Generate signals from noise, with two models.
+:::
+
+:::{grid-item-card} Pretraining and distillation
+:link: representation
+:link-type: doc
+:img-top: /images/representation.svg
+:img-alt:
+
+Learn without labels, then make the model smaller.
+:::
 ::::
 
 ```{toctree}
@@ -60,4 +78,6 @@ signal-classification
 segmentation
 reconstruction
 conditional-vae
+diffusion
+representation
 ```

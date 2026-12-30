@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Losses and metrics &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>Losses and metrics &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -405,6 +405,7 @@
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
 </ul>
 </div>
 </nav></div>
@@ -472,6 +473,7 @@
 <li><p>Classification: use a task-appropriate differentiable loss and evaluate <a class="reference internal" href="../api/objectives/accuracy.html"><span class="doc std std-doc">accuracy</span></a> or <a class="reference internal" href="../api/objectives/f_beta.html"><span class="doc std std-doc">f_beta</span></a> on predicted labels.</p></li>
 <li><p>Segmentation: evaluate labels with <a class="reference internal" href="../api/objectives/miou.html"><span class="doc std std-doc">miou</span></a>. It averages the classes that occur in the prediction or the target of a sample, including class 0. Train with <a class="reference internal" href="../api/objectives/soft_miou.html"><span class="doc std std-doc">soft_miou</span></a>, which takes probabilities.</p></li>
 <li><p>Intervals: train with <a class="reference internal" href="../api/objectives/GIoU.html"><span class="doc std std-doc">GIoU</span></a>. Pass pairs of start and end, and add 1 if the end is the index of the last sample. The loss IoU has no gradient for intervals that do not overlap.</p></li>
+<li><p>Learning without labels, or from another model: train with <a class="reference internal" href="../api/objectives/nt_xent.html"><span class="doc std std-doc">nt_xent</span></a> or <a class="reference internal" href="../api/objectives/distillation.html"><span class="doc std std-doc">distillation</span></a>. See <a class="reference internal" href="../tutorials/representation.html"><span class="std std-doc">the tutorial</span></a>.</p></li>
 <li><p>Signals and reconstruction: inspect <a class="reference internal" href="../api/objectives/rms.html"><span class="doc std std-doc">rms</span></a>, <a class="reference internal" href="../api/objectives/signal_to_noise.html"><span class="doc std std-doc">signal_to_noise</span></a>, and <a class="reference internal" href="../api/objectives/mse.html"><span class="doc std std-doc">mse</span></a>, including their axes and units. <code class="docutils literal notranslate"><span class="pre">metrics.mse</span></code> returns a float, and <code class="docutils literal notranslate"><span class="pre">loss.mse</span></code> a tensor with a gradient.</p></li>
 </ul>
 <p>The functions are independent of Trainer. Avoid averaging already-averaged batch metrics when batch sizes differ. For evaluation across a dataset, accumulate the needed predictions/targets or counts before aggregating.</p>

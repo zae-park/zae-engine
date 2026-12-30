@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Upgrading &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>Upgrading &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -409,6 +409,7 @@
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
 </ul>
 </div>
 </nav></div>
@@ -472,6 +473,45 @@
   <section class="tex2jax_ignore mathjax_ignore" id="upgrading">
 <h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
 <p>This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.</p>
+<section id="from-0-9-0-to-0-10-0">
+<span id="from-090-to-0100"></span><h2>From 0.9.0 to 0.10.0<a class="headerlink" href="#from-0-9-0-to-0-10-0" title="Link to this heading">#</a></h2>
+<p>NumPy 2, pandas 3, Rich 15 and newer W&amp;B clients can be installed. NumPy 1.26 and pandas 2 still work. pip may choose the new versions when you upgrade, so check your own code with them, or keep the former ones with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;numpy&lt;2&quot;</span> <span class="pre">&quot;pandas&lt;3&quot;</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>0.9.0</p></th>
+<th class="head"><p>0.10.0</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Files of a model from <code class="docutils literal notranslate"><span class="pre">torch.compile(model)</span></code> have names that start with <code class="docutils literal notranslate"><span class="pre">_orig_mod.</span></code> and do not fit the original model</p></td>
+<td><p>Files have the names of the original model. Trainer reads the old and the new files, with or without compilation</p></td>
+<td><p>If you load a new file without Trainer, load it into the original model, not into the compiled one</p></td>
+</tr>
+<tr class="row-odd"><td><p>MultiGPUAddon silently trains a model without compilation if it was compiled with <code class="docutils literal notranslate"><span class="pre">model.compile()</span></code></p></td>
+<td><p>It warns</p></td>
+<td><p>Use <code class="docutils literal notranslate"><span class="pre">torch.compile(model)</span></code> or torchrun</p></td>
+</tr>
+<tr class="row-even"><td><p>Inference with a mask in EncoderBase uses the inference path of PyTorch, which returns NaN for samples that are padding only</p></td>
+<td><p>It uses scaled dot product attention, as training does. Such samples give finite values. Other results differ by rounding, up to about 1e-6</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p>DynOPool returns a single value per channel and learns nothing. Its parameter is <code class="docutils literal notranslate"><span class="pre">ratio</span></code></p></td>
+<td><p>It computes the method of the paper and returns half the length at first. Its parameter is <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, and <code class="docutils literal notranslate"><span class="pre">ratio</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">alpha</span></code>. Old files load with a warning</p></td>
+<td><p>Check that the following layers accept the new length, and train again</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code></p></td>
+<td><p>Deprecated and warns when it is created. It will be removed in 1.0.0</p></td>
+<td><p>Replace the name with <code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>. Arguments and weights are the same</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">doctor</span></code> ends with an error, and so does the script of <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">example</span></code> after training. The script also turns off the check of HTTPS certificates</p></td>
+<td><p>Both work, and certificates are checked</p></td>
+<td><p>Generate the script again. If you copied from it, remove the line with <code class="docutils literal notranslate"><span class="pre">ssl._create_unverified_context</span></code> from your own code</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="from-0-8-0-to-0-9-0">
 <span id="from-080-to-090"></span><h2>From 0.8.0 to 0.9.0<a class="headerlink" href="#from-0-8-0-to-0-9-0" title="Link to this heading">#</a></h2>
 <p>Your code keeps working: the calls stay the same. Several calculations were wrong, though, and now give other results. Look for “Train again” and “Calculate recorded scores again” in the table.</p>
@@ -899,6 +939,7 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-9-0-to-0-10-0">From 0.9.0 to 0.10.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-8-0-to-0-9-0">From 0.8.0 to 0.9.0</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-in-0-9-0">New in 0.9.0</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-changes">What changes</a></li>

@@ -1,0 +1,7 @@
+plain_names
+======================
+
+소스 import 경로: ``from zae_engine.trainer._checkpoint import plain_names``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.plain_names
+

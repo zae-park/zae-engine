@@ -1,0 +1,11 @@
+InferenceDataset
+================================
+
+소스 import 경로: ``from zae_engine.examples.segmentation1D import InferenceDataset``
+
+소스에 시그니처는 있으나 Docstring이 없습니다. 사용법 및 반환 동작은 별도로 검증되지 않았습니다.
+
+기존 연구 예제로, 검증된 6개 튜토리얼에 포함되지 않습니다. 외부 데이터나 선택 의존성이 필요할 수 있습니다.
+
+.. autoapiclass:: zae_engine.examples.segmentation1D.InferenceDataset
+

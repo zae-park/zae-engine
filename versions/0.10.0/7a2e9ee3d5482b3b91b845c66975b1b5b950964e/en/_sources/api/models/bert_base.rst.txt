@@ -1,0 +1,9 @@
+bert_base
+==================
+
+Public import: ``from zae_engine.models.foundations import bert_base``
+
+Defined in ``zae_engine.models.foundations.bert``.
+
+.. autoapifunction:: zae_engine.models.foundations.bert_base
+

@@ -15,6 +15,7 @@ Submodules
    angular </api/modules/zae_engine/loss/angular/index>
    iou </api/modules/zae_engine/loss/iou/index>
    norm </api/modules/zae_engine/loss/norm/index>
+   representation </api/modules/zae_engine/loss/representation/index>
 
 Classes and functions
 ---------------------
@@ -29,6 +30,8 @@ Classes and functions
    </li>
    <li id="zae_engine.loss.cross_entropy"><a href="../../../objectives/cross_entropy.html#zae_engine.loss.cross_entropy"><code>cross_entropy</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss._loss</small>
    </li>
+   <li id="zae_engine.loss.distillation"><a href="../../../objectives/distillation.html#zae_engine.loss.distillation"><code>distillation</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.representation</small>
+   </li>
    <li id="zae_engine.loss.GIoU"><a href="../../../objectives/GIoU.html#zae_engine.loss.GIoU"><code>GIoU</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.iou</small>
    </li>
    <li id="zae_engine.loss.IoU"><a href="../../../objectives/IoU.html#zae_engine.loss.IoU"><code>IoU</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.iou</small>
@@ -36,6 +39,8 @@ Classes and functions
    <li id="zae_engine.loss.mIoU"><a href="../../../objectives/loss-miou.html#zae_engine.loss.mIoU"><code>mIoU</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.iou</small>
    </li>
    <li id="zae_engine.loss.mse"><a href="../../../symbols/zae_engine.loss.norm.mse.html#zae_engine.loss.norm.mse"><code>mse</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.norm</small>
+   </li>
+   <li id="zae_engine.loss.nt_xent"><a href="../../../objectives/nt_xent.html#zae_engine.loss.nt_xent"><code>nt_xent</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.representation</small>
    </li>
    <li id="zae_engine.loss.soft_miou"><a href="../../../objectives/soft_miou.html#zae_engine.loss.soft_miou"><code>soft_miou</code></a> <span class="zae-symbol-kind">function</span> <small>zae_engine.loss.iou</small>
    </li>

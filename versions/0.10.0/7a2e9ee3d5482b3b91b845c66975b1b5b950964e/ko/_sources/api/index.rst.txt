@@ -1,0 +1,83 @@
+API 레퍼런스
+================
+
+용도별로 주요 API를 모았습니다. 전체 모듈 인덱스에서는 모든 함수와 클래스의 매개변수, 반환값, 메서드를 볼 수 있습니다.
+
+.. grid:: 1 1 2 2
+   :gutter: 3
+   :class-container: zae-cards
+
+   .. grid-item-card:: 학습 및 Add-on
+      :link: trainer/index
+      :link-type: doc
+
+      ``Trainer``, ``ProgressChecker``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec``, ``TrainingContext`` 외 9개
+
+   .. grid-item-card:: 데이터 및 전처리
+      :link: data/index
+      :link-type: doc
+
+      ``CollateBase``, ``ParquetDataset``, ``UnifiedChunker``, ``Chunk``, ``HotEncoder``, ``SignalFilter`` 외 2개
+
+   .. grid-item-card:: 모델 및 빌더
+      :link: models/index
+      :link-type: doc
+
+      ``CNNBase``, ``AutoEncoder``, ``VAE``, ``NestedUNet``, ``TransformerBase``, ``BertBase`` 외 11개
+
+   .. grid-item-card:: 손실 함수 및 평가 지표
+      :link: objectives/index
+      :link-type: doc
+
+      ``IoU``, ``mIoU``, ``GIoU``, ``soft_miou``, ``ArcFaceLoss``, ``cross_entropy`` 외 9개
+
+   .. grid-item-card:: 신경망 구성 요소
+      :link: components/index
+      :link-type: doc
+
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` 외 7개
+
+   .. grid-item-card:: 스케줄러
+      :link: schedulers/index
+      :link-type: doc
+
+      ``SchedulerBase``, ``SchedulerChain``, ``WarmUpScheduler``, ``CosineAnnealingScheduler``
+
+   .. grid-item-card:: 연산 및 유틸리티
+      :link: operations/index
+      :link-type: doc
+
+      ``RunLengthCodec``, ``Run``, ``RunList``, ``arg_nearest``, ``MorphologicalLayer``, ``example_ecg`` 외 1개
+
+   .. grid-item-card:: 확산 모델
+      :link: diffusion/index
+      :link-type: doc
+
+      ``NoiseScheduler``, ``ForwardDiffusion``, ``DDPM``, ``TimestepEmbedding``, ``DDPMTrainer``, ``sample``
+
+   .. grid-item-card:: 배포
+      :link: deployment/index
+      :link-type: doc
+
+      ``export_onnx``
+
+   .. grid-item-card:: 전체 모듈 인덱스
+      :link: modules/index
+      :link-type: doc
+
+      패키지의 모든 모듈, 클래스, 함수
+
+.. toctree::
+   :maxdepth: 1
+   :hidden:
+
+   modules/index
+   trainer/index
+   data/index
+   models/index
+   objectives/index
+   components/index
+   schedulers/index
+   operations/index
+   diffusion/index
+   deployment/index

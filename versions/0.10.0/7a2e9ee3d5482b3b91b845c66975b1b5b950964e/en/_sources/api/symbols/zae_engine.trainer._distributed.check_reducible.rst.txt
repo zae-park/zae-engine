@@ -1,0 +1,7 @@
+check_reducible
+==============================
+
+Source import path: ``from zae_engine.trainer._distributed import check_reducible``
+
+.. autoapifunction:: zae_engine.trainer._distributed.check_reducible
+

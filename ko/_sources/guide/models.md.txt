@@ -56,6 +56,39 @@ result, *sides = u2net()(images)  # 합쳐진 출력과 보조 출력 6개의 lo
 `act_layer`, `reduction`, `placement`, `max_pool`, `spatial_norm`, `u2net`.
 ```
 
+## 특징 맵의 크기 학습하기
+
+[DynOPool2d](../api/components/DynOPool2d)는 풀링 레이어를 대신하며 출력의 높이와 너비를 학습합니다. 신호에는 [DynOPool1d](../api/components/DynOPool1d)을 사용하세요. 제한이 없으면 크기가 계속 커질 수 있어서 논문은 연산량을 손실에 더합니다.
+
+```python
+from zae_engine.nn_night import DynOPool2d
+
+first, second = DynOPool2d(), DynOPool2d()  # both start with half the size
+model = nn.Sequential(
+    nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), first,
+    nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), second,
+    nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(),
+    nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(64, 10),
+)
+sizes = [first.alpha, second.alpha]
+weights = [p for name, p in model.named_parameters() if not name.endswith("alpha")]
+optimizer = torch.optim.SGD([{"params": weights}, {"params": sizes, "lr": 0.01}], lr=0.1)
+
+loss = nn.functional.cross_entropy(model(images), labels)
+# 뒤따르는 합성곱의 곱셈 수: 커널 크기 * 입력 채널 * 출력 채널 * 위치 수
+gmacs = (3 * 3 * 16 * 32 * first.positions() + 3 * 3 * 32 * 64 * second.positions()) / 1e9
+loss = loss + 0.1 * gmacs
+```
+
+- 가중치를 갱신할 때마다 출력 크기가 바뀔 수 있습니다. 뒤에는 합성곱이나 전역 풀링처럼 크기에 제한이 없는 레이어를 사용하세요.
+- `alpha`의 학습률은 가중치보다 낮게 설정하세요. 값이 양수가 아니게 되면 오류가 발생합니다.
+- stride가 있는 합성곱을 바꾸려면 stride가 없는 합성곱, 활성화 함수, DynOPool2d 순서로 배치하세요. 나중에 더해지는 분기들은 DynOPool2d 하나를 함께 써야 합니다.
+- `print(model)`로 현재 비율을 확인할 수 있습니다.
+
+```{versionadded} 0.10.0
+DynOPool1d와 DynOPool2d. [DynOPool](../api/components/DynOPool)은 더 이상 권장하지 않습니다. [마이그레이션 안내](migration.md)를 참고하세요.
+```
+
 ## 1D, 2D, 3D 사이의 변환
 
 [DimConverter](../api/models/DimConverter)는 레이어의 공간 차원 수를 바꾼 모델 사본을 반환합니다. 어떤 가중치를 쓰더라도 변환된 모델은 원본과 동등하지 않습니다. 새 문제에 맞게 검증하거나 학습하세요.

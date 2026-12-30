@@ -1,0 +1,9 @@
+soft_miou
+==================
+
+공개 import: ``from zae_engine.loss import soft_miou``
+
+구현 모듈: ``zae_engine.loss.iou``.
+
+.. autoapifunction:: zae_engine.loss.soft_miou
+

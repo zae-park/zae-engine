@@ -29,13 +29,13 @@ The main APIs, grouped by use. The module index lists the parameters, return val
       :link: objectives/index
       :link-type: doc
 
-      ``IoU``, ``mIoU``, ``GIoU``, ``soft_miou``, ``ArcFaceLoss``, ``cross_entropy`` and 7 more
+      ``IoU``, ``mIoU``, ``GIoU``, ``soft_miou``, ``ArcFaceLoss``, ``cross_entropy`` and 9 more
 
    .. grid-item-card:: Neural network components
       :link: components/index
       :link-type: doc
 
-      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Residual`` and 4 more
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` and 7 more
 
    .. grid-item-card:: Schedulers
       :link: schedulers/index
@@ -48,6 +48,18 @@ The main APIs, grouped by use. The module index lists the parameters, return val
       :link-type: doc
 
       ``RunLengthCodec``, ``Run``, ``RunList``, ``arg_nearest``, ``MorphologicalLayer``, ``example_ecg`` and 1 more
+
+   .. grid-item-card:: Diffusion
+      :link: diffusion/index
+      :link-type: doc
+
+      ``NoiseScheduler``, ``ForwardDiffusion``, ``DDPM``, ``TimestepEmbedding``, ``DDPMTrainer``, ``sample``
+
+   .. grid-item-card:: Deployment
+      :link: deployment/index
+      :link-type: doc
+
+      ``export_onnx``
 
    .. grid-item-card:: Module index
       :link: modules/index
@@ -67,3 +79,5 @@ The main APIs, grouped by use. The module index lists the parameters, return val
    components/index
    schedulers/index
    operations/index
+   diffusion/index
+   deployment/index

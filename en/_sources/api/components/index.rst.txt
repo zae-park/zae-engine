@@ -9,7 +9,10 @@ Neural network components
    SE1d
    CBAM1d
    Inv1d
+   Inv2d
    Residual
+   DynOPool1d
+   DynOPool2d
    DynOPool
    SKConv1D
    ClippedReLU

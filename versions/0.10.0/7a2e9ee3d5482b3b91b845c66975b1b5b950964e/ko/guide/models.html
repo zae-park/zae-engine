@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+
+<html lang="ko" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>모델 아키텍처와 빌더 &#8212; zae-engine 0.10.0 (stable)</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=2863e88e"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/translations.js?v=afa94a99"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guide/models';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/zaevicon.ico"/>
+    <link rel="index" title="색인" href="../genindex.html" />
+    <link rel="search" title="검색" href="../search.html" />
+    <link rel="next" title="입출력 형태와 논문 구조" href="architectures.html" />
+    <link rel="prev" title="업그레이드" href="migration.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="ko"/>
+  <meta name="docsearch:version" content="0.10.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-324PGHPRLJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-324PGHPRLJ');
+    </script>
+    <!-- End Google Analytics -->
+  
+
+  <script defer src="../../../../versions.js" data-zae-versions></script></head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">본문으로 건너뛰기</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>맨 위로</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="전체 메뉴" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">zae-engine</p>
+  
+</a></div>
+    
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / 안정
+</span></div>
+    
+      <div class="navbar-item">
+<a class="nav-link zae-language" lang="en"
+   href="../../en/guide/models.html"
+   aria-label="English documentation">
+  EN
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting-started/index.html">
+    시작하기
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    사용자 가이드
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    튜토리얼
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API 레퍼런스
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    개발 및 기여
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="검색" aria-label="검색" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="화면 색상">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="화면 색상" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="밝게"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="어둡게"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="시스템 설정"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>시스템 설정</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>밝게</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>어둡게</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/zae-park/zae-engine" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/zae-engine/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="검색" aria-label="검색" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="이 페이지에서" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting-started/index.html">
+    시작하기
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    사용자 가이드
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    튜토리얼
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API 레퍼런스
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    개발 및 기여
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="화면 색상">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="화면 색상" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="밝게"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="어둡게"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="시스템 설정"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>시스템 설정</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>밝게</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>어둡게</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/zae-park/zae-engine" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/zae-engine/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">사이드바 접기</span>
+  <span class="pst-expand-sidebar-label">사이드바 펼치기</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="이 섹션의 문서">
+  <p class="bd-links__title" role="heading" aria-level="1">이 섹션의 문서</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="addons.html">Add-ons</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">업그레이드</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">모델 아키텍처와 빌더</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">입출력 형태와 논문 구조</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">데이터와 전처리</a></li>
+<li class="toctree-l1"><a class="reference internal" href="objectives.html">손실 함수와 평가 지표</a></li>
+<li class="toctree-l1"><a class="reference internal" href="components.html">레이어, 스케줄러 및 연산</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">ONNX로 내보내기</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="현재 위치" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="홈">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">사용자 가이드</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">모델 아키텍처와 빌더</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="모델-아키텍처와-빌더"></span><h1>모델 아키텍처와 빌더<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>연구 목적에 따라 서로 다른 추상화 수준에서 모델을 선택할 수 있습니다.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>수준</p></th>
+<th class="head"><p>제어할 항목</p></th>
+<th class="head"><p>예제</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Foundation</p></td>
+<td><p>알려진 모델 구조 및 설정</p></td>
+<td><p><a class="reference internal" href="../api/models/resnet18.html"><span class="doc std std-doc">resnet18</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Builder</p></td>
+<td><p>채널, 폭, 블록 종류, 단계별 깊이</p></td>
+<td><p><a class="reference internal" href="../api/models/CNNBase.html"><span class="doc std std-doc">CNNBase</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Block / Layer</p></td>
+<td><p>작은 재사용 연산 단위</p></td>
+<td><p><a class="reference internal" href="../api/components/BasicBlock.html"><span class="doc std std-doc">BasicBlock</span></a>, <a class="reference internal" href="../api/components/Inv1d.html"><span class="doc std std-doc">Inv1d</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Foundation은 초기 설정을 제공하고, Builder는 모델 전체를 복제하지 않고 구조의 일부를 바꿀 수 있게 합니다. Block과 Layer는 일반적인 torch.nn.Module 코드 안에서도 활용할 수 있습니다.</p>
+<section id="id2">
+<span id="직접-만든-블록-사용하기"></span><h2>직접 만든 블록 사용하기<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>CNNBase는 <code class="docutils literal notranslate"><span class="pre">block(ch_in,</span> <span class="pre">ch_out,</span> <span class="pre">stride=...,</span> <span class="pre">groups=...,</span> <span class="pre">norm_layer=...)</span></code>로 호출할 수 있는 블록을 모두 받습니다. 블록은 <code class="docutils literal notranslate"><span class="pre">ch_out</span> <span class="pre">*</span> <span class="pre">expansion</span></code>개의 채널을 반환하고 해상도를 <code class="docutils literal notranslate"><span class="pre">stride</span></code>만큼 줄여야 합니다. <code class="docutils literal notranslate"><span class="pre">expansion</span></code>이 1이 아니면 클래스 속성으로 지정하세요.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dilation</span></code>은 출력 모양과 파라미터 수를 바꾸지 않고 모든 블록의 수용 영역을 넓힙니다. 값이 1이 아닐 때만 블록에 전달되며, 이 인자를 받지 않는 블록에서는 TypeError가 발생합니다.</p>
+</section>
+<section id="autoencoder-u-net">
+<span id="autoencoder와-u-net"></span><h2>AutoEncoder와 U-Net<a class="headerlink" href="#autoencoder-u-net" title="Link to this heading">#</a></h2>
+<p>AutoEncoder도 같은 블록을 사용합니다. <code class="docutils literal notranslate"><span class="pre">layers</span></code>로 단계 수와 단계별 블록 수를 정합니다. 단계마다 해상도가 절반으로 줄어들므로 입력 크기는 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">**</span> <span class="pre">len(layers)</span></code>로 나누어떨어져야 합니다.</p>
+<p><code class="docutils literal notranslate"><span class="pre">skip_connect=True</span></code>이면 디코더의 각 단계가 해상도가 같은 인코더 특징을 함께 받습니다. UNetBlock에서는 U-Net처럼 각 단계 첫 블록의 풀링 전 출력을 사용하고, 다른 블록에서는 그 단계의 입력을 사용합니다. 직접 만든 블록에 <code class="docutils literal notranslate"><span class="pre">relu2</span></code>라는 층이 있으면 첫 번째 방식을 쓰며, 이 층은 다운샘플링보다 앞에 있어야 합니다. 없으면 두 번째 방식을 씁니다.</p>
+<p>출력에는 sigmoid가 적용됩니다. 다른 활성화 함수는 <code class="docutils literal notranslate"><span class="pre">act_layer</span></code>로 지정합니다. logits, 노이즈, 범위 제한이 없는 신호에는 <code class="docutils literal notranslate"><span class="pre">nn.Identity</span></code>를, 클래스 확률에는 <code class="docutils literal notranslate"><span class="pre">functools.partial(nn.Softmax,</span> <span class="pre">dim=1)</span></code>을 사용합니다. VAE에도 같은 옵션이 있습니다.</p>
+<p>인코더와 디코더 사이의 동작을 바꾸려면 <code class="docutils literal notranslate"><span class="pre">encode</span></code>와 <code class="docutils literal notranslate"><span class="pre">decode</span></code>를 사용합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shifted</span><span class="p">(</span><span class="n">AutoEncoder</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">shift</span><span class="p">):</span>
+        <span class="n">feature</span><span class="p">,</span> <span class="n">skips</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bottleneck</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">skips</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../api/models/AutoEncoder.html"><span class="doc std std-doc">AutoEncoder</span></a>, <a class="reference internal" href="../api/models/VAE.html"><span class="doc std std-doc">VAE</span></a>, <a class="reference internal" href="../api/models/TransformerBase.html"><span class="doc std std-doc">TransformerBase</span></a>도 구현되어 있습니다. 입력과 출력의 형태, 논문과 다른 점은 <a class="reference internal" href="architectures.html"><span class="std std-doc">입출력 형태와 논문 구조</span></a>에 있습니다.</p>
+<p><a class="reference internal" href="../tutorials/components.html"><span class="doc std std-doc">독립 컴포넌트 튜토리얼</span></a>에서는 Trainer 없이 CPU CNN을 생성합니다.</p>
+</section>
+<section id="id3">
+<span id="논문을-따르는-옵션"></span><h2>논문을 따르는 옵션<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>저장된 가중치를 계속 쓸 수 있도록 기존 모델의 기본값은 바꾸지 않았습니다. 논문 구조는 명시적으로 선택합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">seresnet50</span><span class="p">,</span> <span class="n">u2net</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">seresnet50</span><span class="p">(</span><span class="n">reduction</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="s2">"residual"</span><span class="p">)</span>  <span class="c1"># shortcut을 더하기 전에 attention 적용</span>
+<span class="n">result</span><span class="p">,</span> <span class="o">*</span><span class="n">sides</span> <span class="o">=</span> <span class="n">u2net</span><span class="p">()(</span><span class="n">images</span><span class="p">)</span>  <span class="c1"># 합쳐진 출력과 보조 출력 6개의 logits</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cbamresnet18</span></code>부터 <code class="docutils literal notranslate"><span class="pre">cbamresnet152</span></code>, <code class="docutils literal notranslate"><span class="pre">se_injection</span></code>, <code class="docutils literal notranslate"><span class="pre">cbam_injection</span></code>에도 같은 옵션이 있습니다. CBAM에는 논문의 채널 attention을 위한 <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>과 저자 코드의 정규화를 위한 <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code>도 있습니다. 한 위치에서 저장한 가중치는 다른 위치의 모델에 불러올 수 없습니다.</p></li>
+<li><p>직접 만든 모델에서는 BasicBlock이나 Bottleneck의 <code class="docutils literal notranslate"><span class="pre">block.attention</span></code>에 원하는 모듈을 대입합니다. shortcut을 더하기 전에 적용됩니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code>은 출력 7개 모두에 대한 <code class="docutils literal notranslate"><span class="pre">binary_cross_entropy_with_logits</span></code>의 합으로 학습합니다. 사전학습 가중치는 없습니다.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.9.0: </span><code class="docutils literal notranslate"><span class="pre">act_layer</span></code>, <code class="docutils literal notranslate"><span class="pre">reduction</span></code>, <code class="docutils literal notranslate"><span class="pre">placement</span></code>, <code class="docutils literal notranslate"><span class="pre">max_pool</span></code>, <code class="docutils literal notranslate"><span class="pre">spatial_norm</span></code>, <code class="docutils literal notranslate"><span class="pre">u2net</span></code>.</p>
+</div>
+</section>
+<section id="id4">
+<span id="특징-맵의-크기-학습하기"></span><h2>특징 맵의 크기 학습하기<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/components/DynOPool2d.html"><span class="doc std std-doc">DynOPool2d</span></a>는 풀링 레이어를 대신하며 출력의 높이와 너비를 학습합니다. 신호에는 <a class="reference internal" href="../api/components/DynOPool1d.html"><span class="doc std std-doc">DynOPool1d</span></a>을 사용하세요. 제한이 없으면 크기가 계속 커질 수 있어서 논문은 연산량을 손실에 더합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.nn_night</span><span class="w"> </span><span class="kn">import</span> <span class="n">DynOPool2d</span>
+
+<span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">DynOPool2d</span><span class="p">(),</span> <span class="n">DynOPool2d</span><span class="p">()</span>  <span class="c1"># both start with half the size</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">first</span><span class="p">,</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">second</span><span class="p">,</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">AdaptiveAvgPool2d</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="n">first</span><span class="o">.</span><span class="n">alpha</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">alpha</span><span class="p">]</span>
+<span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">)]</span>
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">([{</span><span class="s2">"params"</span><span class="p">:</span> <span class="n">weights</span><span class="p">},</span> <span class="p">{</span><span class="s2">"params"</span><span class="p">:</span> <span class="n">sizes</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">}],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">images</span><span class="p">),</span> <span class="n">labels</span><span class="p">)</span>
+<span class="c1"># 뒤따르는 합성곱의 곱셈 수: 커널 크기 * 입력 채널 * 출력 채널 * 위치 수</span>
+<span class="n">gmacs</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">*</span> <span class="mi">32</span> <span class="o">*</span> <span class="n">first</span><span class="o">.</span><span class="n">positions</span><span class="p">()</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">64</span> <span class="o">*</span> <span class="n">second</span><span class="o">.</span><span class="n">positions</span><span class="p">())</span> <span class="o">/</span> <span class="mf">1e9</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">loss</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">gmacs</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>가중치를 갱신할 때마다 출력 크기가 바뀔 수 있습니다. 뒤에는 합성곱이나 전역 풀링처럼 크기에 제한이 없는 레이어를 사용하세요.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>의 학습률은 가중치보다 낮게 설정하세요. 값이 양수가 아니게 되면 오류가 발생합니다.</p></li>
+<li><p>stride가 있는 합성곱을 바꾸려면 stride가 없는 합성곱, 활성화 함수, DynOPool2d 순서로 배치하세요. 나중에 더해지는 분기들은 DynOPool2d 하나를 함께 써야 합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">print(model)</span></code>로 현재 비율을 확인할 수 있습니다.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span>DynOPool1d와 DynOPool2d. <a class="reference internal" href="../api/components/DynOPool.html"><span class="doc std std-doc">DynOPool</span></a>은 더 이상 권장하지 않습니다. <a class="reference internal" href="migration.html"><span class="std std-doc">마이그레이션 안내</span></a>를 참고하세요.</p>
+</div>
+</section>
+<section id="d-2d-3d">
+<span id="1d-2d-3d-사이의-변환"></span><h2>1D, 2D, 3D 사이의 변환<a class="headerlink" href="#d-2d-3d" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/models/DimConverter.html"><span class="doc std std-doc">DimConverter</span></a>는 레이어의 공간 차원 수를 바꾼 모델 사본을 반환합니다. 어떤 가중치를 쓰더라도 변환된 모델은 원본과 동등하지 않습니다. 새 문제에 맞게 검증하거나 학습하세요.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DimConverter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models.foundations</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+
+<span class="n">converter</span> <span class="o">=</span> <span class="n">DimConverter</span><span class="p">(</span><span class="n">resnet18</span><span class="p">())</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">)</span>                    <span class="c1"># 구조만 변환</span>
+<span class="n">derived</span> <span class="o">=</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"2d -&gt; 1d"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>  <span class="c1"># 2D 커널에서 만든 가중치</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>weights</p></th>
+<th class="head"><p>방향</p></th>
+<th class="head"><p>변환된 레이어의 커널</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>None (기본값)</p></td>
+<td><p>양쪽</p></td>
+<td><p>새로운 무작위 가중치</p></td>
+</tr>
+<tr class="row-odd"><td><p>“sum”</p></td>
+<td><p>차원 축소</p></td>
+<td><p>제거되는 축을 따라 합산</p></td>
+</tr>
+<tr class="row-even"><td><p>“inflate”</p></td>
+<td><p>차원 확장</p></td>
+<td><p>새 축을 따라 반복하고 그 크기로 나눔</p></td>
+</tr>
+<tr class="row-odd"><td><p>“center”</p></td>
+<td><p>양쪽</p></td>
+<td><p>제거되는 축의 가운데 값, 또는 새 축의 가운데만 채우고 나머지는 0</p></td>
+</tr>
+<tr class="row-even"><td><p>함수</p></td>
+<td><p>양쪽</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">policy(weight,</span> <span class="pre">shape)</span></code>가 새 형태의 텐서를 반환</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>가중치 정책을 쓰면 bias와 정규화 값도 복사합니다. Linear처럼 변환이 필요 없는 레이어는 항상 가중치를 유지합니다.</p></li>
+<li><p>변환 여부는 입력이 아니라 레이어의 종류로 정합니다. 그래서 Linear 뒤의 BatchNorm1d는 <code class="docutils literal notranslate"><span class="pre">2d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>에서는 그대로지만, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">2d</span></code>에서는 BatchNorm2d로 바뀌어 실행할 때 실패합니다. 이런 레이어는 변환한 뒤에 되돌리세요.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">forward</span></code> 안의 연산은 바뀌지 않습니다. <code class="docutils literal notranslate"><span class="pre">u2net</span></code>과 <code class="docutils literal notranslate"><span class="pre">original=True</span></code>인 NestedUNet은 특징 맵을 bilinear 보간으로 키우므로 1d에서는 실행할 수 없습니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>는 제거하거나 추가할 공간 축입니다. 기본값은 마지막 축입니다. 높이와 너비 앞에 시간 축을 추가하려면 <code class="docutils literal notranslate"><span class="pre">axis=0</span></code>을 사용합니다.</p></li>
+<li><p>차원 수에 의존하지만 변환할 수 없는 레이어는 그대로 둡니다. 경고로 이름을 알리고 이유는 <code class="docutils literal notranslate"><span class="pre">converter.unsupported</span></code>에 남깁니다. <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>를 쓰면 오류가 발생합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x.mean((2,</span> <span class="pre">3))</span></code>처럼 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 안에 있는 연산은 감지할 수 없습니다. 변환한 모델을 한 번 실행해 보세요.</p></li>
+<li><p>옵티마이저는 변환 후에 생성합니다.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 0.9.0에서 변경: </span>가중치 정책, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, <code class="docutils literal notranslate"><span class="pre">strict</span></code>, 경고를 추가했습니다. bias가 없는 합성곱은 변환 후에도 bias가 없고, <code class="docutils literal notranslate"><span class="pre">1d</span> <span class="pre">-&gt;</span> <span class="pre">3d</span></code>와 <code class="docutils literal notranslate"><span class="pre">3d</span> <span class="pre">-&gt;</span> <span class="pre">1d</span></code>는 두 단계를 모두 변환하며, 패턴의 첫 번째 차원에 속한 레이어만 바뀝니다. 이전에는 변환된 CNNBase에 <code class="docutils literal notranslate"><span class="pre">stem.0.bias</span></code>가 추가됐습니다. 그런 체크포인트를 불러오려면 먼저 <code class="docutils literal notranslate"><span class="pre">model.stem[0].bias</span> <span class="pre">=</span> <span class="pre">torch.nn.Parameter(torch.zeros(model.stem[0].out_channels))</span></code>를 실행하세요.</p>
+</div>
+</section>
+<section id="id5">
+<span id="검증된-연구-예제"></span><h2>검증된 연구 예제<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../tutorials/signal-classification.html"><span class="doc std std-doc">1D CNN 분류</span></a>: 구조적 차원 변환 및 학습.</p></li>
+<li><p><a class="reference internal" href="../tutorials/segmentation.html"><span class="doc std std-doc">U-Net 분할</span></a>: 픽셀 단위 확률을 반환하는 Foundation.</p></li>
+<li><p><a class="reference internal" href="../tutorials/reconstruction.html"><span class="doc std std-doc">AutoEncoder 복원</span></a>: 4단계 Builder와 쌍으로 구성된 정답.</p></li>
+<li><p><a class="reference internal" href="../tutorials/conditional-vae.html"><span class="doc std std-doc">조건부 VAE</span></a>: 연구자가 정의한 목표와 잠재 텐서의 형태.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="migration.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">이전</p>
+        <p class="prev-next-title">업그레이드</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="architectures.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">다음</p>
+        <p class="prev-next-title">입출력 형태와 논문 구조</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 이 페이지에서
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">직접 만든 블록 사용하기</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#autoencoder-u-net">AutoEncoder와 U-Net</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">논문을 따르는 옵션</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">특징 맵의 크기 학습하기</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#d-2d-3d">1D, 2D, 3D 사이의 변환</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">검증된 연구 예제</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024–2026, zae-park.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0 버전으로 생성되었습니다.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

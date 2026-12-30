@@ -1,0 +1,9 @@
+bert_base
+==================
+
+공개 import: ``from zae_engine.models.foundations import bert_base``
+
+구현 모듈: ``zae_engine.models.foundations.bert``.
+
+.. autoapifunction:: zae_engine.models.foundations.bert_base
+

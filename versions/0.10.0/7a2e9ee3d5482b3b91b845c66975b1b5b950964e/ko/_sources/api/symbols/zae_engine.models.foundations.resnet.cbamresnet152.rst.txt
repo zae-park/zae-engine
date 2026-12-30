@@ -1,0 +1,7 @@
+cbamresnet152
+==========================
+
+소스 import 경로: ``from zae_engine.models.foundations.resnet import cbamresnet152``
+
+.. autoapifunction:: zae_engine.models.foundations.resnet.cbamresnet152
+

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>입출력 형태와 논문 구조 &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>입출력 형태와 논문 구조 &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=fe1dc53b"></script>
+    <script src="../_static/documentation_options.js?v=2863e88e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / 안정
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -410,6 +410,7 @@
 <li class="toctree-l1"><a class="reference internal" href="data.html">데이터와 전처리</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">손실 함수와 평가 지표</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">레이어, 스케줄러 및 연산</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">ONNX로 내보내기</a></li>
 </ul>
 </div>
 </nav></div>
@@ -539,6 +540,18 @@
 <td><p>(배치, 채널, 길이)</p></td>
 <td><p>(배치, 채널, 길이), <code class="docutils literal notranslate"><span class="pre">stride</span></code>를 쓰면 길이가 줄어듦</p></td>
 </tr>
+<tr class="row-odd"><td><p>Inv2d</p></td>
+<td><p>(배치, 채널, 높이, 너비), 크기는 <code class="docutils literal notranslate"><span class="pre">stride</span></code>의 배수</p></td>
+<td><p>(배치, 채널, 높이, 너비), <code class="docutils literal notranslate"><span class="pre">stride</span></code>를 쓰면 크기가 줄어듦</p></td>
+</tr>
+<tr class="row-even"><td><p>DynOPool1d</p></td>
+<td><p>(배치, 채널, 길이)</p></td>
+<td><p>(배치, 채널, 새 길이). 길이를 학습</p></td>
+</tr>
+<tr class="row-odd"><td><p>DynOPool2d</p></td>
+<td><p>(배치, 채널, 높이, 너비)</p></td>
+<td><p>(배치, 채널, 새 높이, 새 너비). 둘 다 학습</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -546,6 +559,7 @@
 <li><p>인코더와 디코더 레이어는 <code class="docutils literal notranslate"><span class="pre">layer_factory(d_model=...,</span> <span class="pre">nhead=...,</span> <span class="pre">dim_feedforward=...,</span> <span class="pre">dropout=...)</span></code>에 추가 인자를 더해 호출합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">src_key_padding_mask</span></code>는 패딩 위치가 True입니다. Hugging Face 토크나이저의 <code class="docutils literal notranslate"><span class="pre">attention_mask</span></code>와 반대입니다.</p></li>
 <li><p>TransformerBase의 임베딩은 직접 만든 모듈입니다. 위치 정보도 그 안에 포함해야 합니다.</p></li>
+<li><p>언어 모델처럼 뒤쪽 위치를 가려야 하는 모델은 마스크를 직접 만들지 말고 EncoderBase에 <code class="docutils literal notranslate"><span class="pre">is_causal=True</span></code>, DecoderBase에 <code class="docutils literal notranslate"><span class="pre">tgt_is_causal=True</span></code>, TransformerBase에 <code class="docutils literal notranslate"><span class="pre">src_is_causal</span></code>이나 <code class="docutils literal notranslate"><span class="pre">tgt_is_causal</span></code>을 전달하세요. 다른 마스크가 없으면 이를 지원하는 GPU에서 PyTorch가 flash attention을 사용할 수 있습니다. 다른 마스크를 함께 전달하면 둘 다 적용됩니다.</p></li>
 </ul>
 </section>
 <section id="id3">
@@ -572,6 +586,12 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">u2net</span></code></p></td>
 <td><p>테스트 안에 작성한 계층 표의 구현</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Inv2d</span></code>, 논문 값을 쓴 <code class="docutils literal notranslate"><span class="pre">Inv1d</span></code></p></td>
+<td><p>테스트 안에 풀어 쓴 논문의 수식</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>, <code class="docutils literal notranslate"><span class="pre">DynOPool2d</span></code></p></td>
+<td><p>테스트 안에 풀어 쓴 논문의 식. 출력, 기울기, GMACs 손실을 비교</p></td>
 </tr>
 </tbody>
 </table>
@@ -611,7 +631,7 @@
 <td><p>임베딩에 <code class="docutils literal notranslate"><span class="pre">d_model</span></code>의 제곱근을 곱하지 않음</p></td>
 </tr>
 <tr class="row-even"><td><p>Inv1d</p></td>
-<td><p>stride에 평균이 아닌 최대 풀링을 사용하고, ReLU 뒤에 정규화</p></td>
+<td><p>기본값은 stride에 평균이 아닌 최대 풀링을 사용하고, ReLU 뒤에 정규화. 논문의 계산: <code class="docutils literal notranslate"><span class="pre">pool=&quot;avg&quot;,</span> <span class="pre">norm_first=True</span></code>. Inv2d는 논문과 같음</p></td>
 </tr>
 <tr class="row-odd"><td><p>RotaryPositionalEncoding</p></td>
 <td><p>레이어마다 query와 key를 회전하지 않고 입력을 한 번만 회전</p></td>
@@ -621,9 +641,6 @@
 </tr>
 <tr class="row-odd"><td><p>GumbelSoftMax</p></td>
 <td><p>노이즈와 temperature가 없는 straight-through 기울기의 softmax</p></td>
-</tr>
-<tr class="row-even"><td><p>DynOPool</p></td>
-<td><p>논문대로 동작하지 않음. 채널마다 값 하나만 반환하고 비율에 기울기가 전달되지 않음. 사용하지 마세요</p></td>
 </tr>
 </tbody>
 </table>

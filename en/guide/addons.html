@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Add-ons &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>Add-ons &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -409,6 +409,7 @@
 <li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
 </ul>
 </div>
 </nav></div>
@@ -589,11 +590,31 @@
 <li><p>Loss histories and the <code class="docutils literal notranslate"><span class="pre">consumed_batches</span></code> counter cover rank 0 only. The logs and metrics of an epoch cover all processes.</p></li>
 <li><p>Optimizer hooks must be defined at the top level of a module, because they are sent to the processes.</p></li>
 </ul>
-<p>Check your computer first:</p>
+<section id="models-that-do-not-fit-on-one-gpu">
+<h3>Models that do not fit on one GPU<a class="headerlink" href="#models-that-do-not-fit-on-one-gpu" title="Link to this heading">#</a></h3>
+<p>By default, every GPU holds the whole model. With <code class="docutils literal notranslate"><span class="pre">strategy=&quot;fsdp&quot;</span></code>, each GPU holds only its part of the parameters, gradients and optimizer states (FSDP2 of PyTorch). Layers are completed one after another when they are needed. This saves memory, but takes more communication, so keep the default if the model fits.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">devices</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="s2">"fsdp"</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Create the model on the CPU. Results equal those of the default up to rounding, and all files contain the whole model. You can resume with either strategy, or on one device.</p>
+<ul class="simple">
+<li><p>By default, the elements of <code class="docutils literal notranslate"><span class="pre">ModuleList</span></code> and <code class="docutils literal notranslate"><span class="pre">Sequential</span></code> that contain further modules are completed one by one. This fits the models of this package. For others, name the classes, such as <code class="docutils literal notranslate"><span class="pre">fsdp_layers=[MyBlock]</span></code>. If the model has no such layers, it is completed at once, and only the optimizer states and gradients save memory.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">self.model(x)</span></code> in your steps, not other methods of the model. There is no <code class="docutils literal notranslate"><span class="pre">.module</span></code>.</p></li>
+<li><p>Every process keeps the whole model and its optimizer state in CPU memory. After training, the model is on the CPU, and <code class="docutils literal notranslate"><span class="pre">inference</span></code> runs there. To evaluate on the GPUs, call <code class="docutils literal notranslate"><span class="pre">run</span></code> with the mode <code class="docutils literal notranslate"><span class="pre">test</span></code>.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">save_model</span></code> on every process if you use it in a hook. Models from <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> train without compilation.</p></li>
+<li><p>CUDA needs NCCL, so this does not work on Windows with GPUs. It is tested with two CPU processes, but not on GPUs yet.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span><code class="docutils literal notranslate"><span class="pre">strategy</span></code>, <code class="docutils literal notranslate"><span class="pre">fsdp_layers</span></code> and <code class="docutils literal notranslate"><span class="pre">fsdp_options</span></code>.</p>
+</div>
+</section>
+<section id="check-your-computer">
+<h3>Check your computer<a class="headerlink" href="#check-your-computer" title="Link to this heading">#</a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>doctor<span class="w"> </span>--distributed
 </pre></div>
 </div>
 <p>It trains small models with two processes, on the CPU and on your GPUs, and tells whether a failure comes from PyTorch or from zae-engine. With a single GPU, both processes share it, so communication between GPUs is not checked.</p>
+</section>
 </section>
 <section id="w-b-logging">
 <span id="wb-logging"></span><h2>W&amp;B logging<a class="headerlink" href="#w-b-logging" title="Link to this heading">#</a></h2>
@@ -851,7 +872,11 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-resuming">Saving and resuming</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stopping-safely">Stopping safely</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-on-several-gpus">Training on several GPUs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-on-several-gpus">Training on several GPUs</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#models-that-do-not-fit-on-one-gpu">Models that do not fit on one GPU</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-your-computer">Check your computer</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b-logging">W&amp;B logging</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-precision">Mixed precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>

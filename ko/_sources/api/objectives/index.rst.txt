@@ -10,6 +10,8 @@
    soft_miou
    ArcFaceLoss
    cross_entropy
+   nt_xent
+   distillation
    accuracy
    f_beta
    confusion_matrix

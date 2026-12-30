@@ -1,0 +1,8 @@
+RotaryPositionalEncoding
+================================================
+
+소스 import 경로: ``from zae_engine.nn_night.layers.position_encoding import RotaryPositionalEncoding``
+
+.. autoapiclass:: zae_engine.nn_night.layers.position_encoding.RotaryPositionalEncoding
+   :members: forward
+

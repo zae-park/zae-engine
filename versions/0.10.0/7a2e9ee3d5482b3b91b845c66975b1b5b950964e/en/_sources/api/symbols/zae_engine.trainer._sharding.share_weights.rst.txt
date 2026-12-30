@@ -1,0 +1,7 @@
+share_weights
+==========================
+
+Source import path: ``from zae_engine.trainer._sharding import share_weights``
+
+.. autoapifunction:: zae_engine.trainer._sharding.share_weights
+

@@ -1,0 +1,32 @@
+zae_engine.trainer._sharding
+========================================================
+
+.. py:module:: zae_engine.trainer._sharding
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer._sharding.check_device"><a href="../../../../symbols/zae_engine.trainer._sharding.check_device.html#zae_engine.trainer._sharding.check_device"><code>check_device</code></a> <span class="zae-symbol-kind">function</span> <small>Docstring 없음</small>
+   </li>
+   <li id="zae_engine.trainer._sharding.layers_to_shard"><a href="../../../../symbols/zae_engine.trainer._sharding.layers_to_shard.html#zae_engine.trainer._sharding.layers_to_shard"><code>layers_to_shard</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer._sharding.ShardedModel"><a href="../../../../symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel"><code>ShardedModel</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (3)</summary><ul><li id="zae_engine.trainer._sharding.ShardedModel.whole"><a href="../../../../symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel.whole"><code>whole</code></a></li><li id="zae_engine.trainer._sharding.ShardedModel.finish"><a href="../../../../symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel.finish"><code>finish</code></a></li><li id="zae_engine.trainer._sharding.ShardedModel.discard"><a href="../../../../symbols/zae_engine.trainer._sharding.ShardedModel.html#zae_engine.trainer._sharding.ShardedModel.discard"><code>discard</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.trainer._sharding.share_weights"><a href="../../../../symbols/zae_engine.trainer._sharding.share_weights.html#zae_engine.trainer._sharding.share_weights"><code>share_weights</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.trainer._sharding.check_device
+   /api/symbols/zae_engine.trainer._sharding.layers_to_shard
+   /api/symbols/zae_engine.trainer._sharding.ShardedModel
+   /api/symbols/zae_engine.trainer._sharding.share_weights

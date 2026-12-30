@@ -1,0 +1,8 @@
+DDPMTrainer
+======================
+
+Public import: ``from zae_engine.diffusion import DDPMTrainer``
+
+.. autoapiclass:: zae_engine.diffusion.DDPMTrainer
+   :members: train_step, test_step, noise_scheduling, generate
+

@@ -1,0 +1,10 @@
+Schedulers
+====================
+
+.. toctree::
+   :maxdepth: 1
+
+   SchedulerBase
+   SchedulerChain
+   WarmUpScheduler
+   CosineAnnealingScheduler

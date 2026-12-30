@@ -1,0 +1,18 @@
+zae_engine.data.collate.core
+========================================================
+
+.. py:module:: zae_engine.data.collate.core
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.data.collate.core.CollateBase"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase"><code>CollateBase</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (6)</summary><ul><li id="zae_engine.data.collate.core.CollateBase.io_check"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase.io_check"><code>io_check</code></a></li><li id="zae_engine.data.collate.core.CollateBase.add_fn"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase.add_fn"><code>add_fn</code></a></li><li id="zae_engine.data.collate.core.CollateBase.set_batch"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase.set_batch"><code>set_batch</code></a></li><li id="zae_engine.data.collate.core.CollateBase.accumulate"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase.accumulate"><code>accumulate</code></a></li><li id="zae_engine.data.collate.core.CollateBase.__call__"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase.__call__"><code>__call__</code></a></li><li id="zae_engine.data.collate.core.CollateBase.wrap"><a href="../../../../../data/CollateBase.html#zae_engine.data.CollateBase.wrap"><code>wrap</code></a></li></ul></details>
+   </li>
+   </ul>
+

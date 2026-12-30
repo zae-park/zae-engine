@@ -1,0 +1,8 @@
+RelativePositionalEncoding
+====================================================
+
+Source import path: ``from zae_engine.nn_night.layers.position_encoding import RelativePositionalEncoding``
+
+.. autoapiclass:: zae_engine.nn_night.layers.position_encoding.RelativePositionalEncoding
+   :members: forward
+

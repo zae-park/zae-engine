@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>DDPMTrainer &#8212; zae-engine 0.9.0 (stable)</title>
+    <title>DDPMTrainer &#8212; zae-engine 0.10.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -50,12 +50,12 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="zae_engine.examples.segmentation1D" href="../modules/zae_engine/examples/segmentation1D/index.html" />
-    <link rel="prev" title="DDPM" href="zae_engine.examples.ddpm_mnist.DDPM.html" />
+    <link rel="prev" title="CustomMNISTDataset" href="zae_engine.examples.ddpm_mnist.CustomMNISTDataset.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9.0" />
+  <meta name="docsearch:version" content="0.10.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7f99f889d9e2">
-  0.9.0 / stable
+<span class="zae-version" title="stable / 7a2e9ee3d548">
+  0.10.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -408,6 +408,8 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/data/dataset/index.html">dataset</a></li>
 </ul>
 </details></li>
+<li class="toctree-l3"><a class="reference internal" href="../modules/zae_engine/deployment/index.html">deployment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modules/zae_engine/diffusion/index.html">diffusion</a></li>
 <li class="toctree-l3 current active has-children"><a class="reference internal" href="../modules/zae_engine/examples/index.html">examples</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/examples/classification1D/index.html">classification1D</a></li>
 <li class="toctree-l4 current active"><a class="reference internal" href="../modules/zae_engine/examples/ddpm_mnist/index.html">ddpm_mnist</a></li>
@@ -419,6 +421,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/angular/index.html">angular</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/iou/index.html">iou</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/norm/index.html">norm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/loss/representation/index.html">representation</a></li>
 </ul>
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/metrics/index.html">metrics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -456,6 +459,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -525,6 +529,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../objectives/soft_miou.html">soft_miou</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/ArcFaceLoss.html">ArcFaceLoss</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/cross_entropy.html">cross_entropy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/nt_xent.html">nt_xent</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../objectives/distillation.html">distillation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/accuracy.html">accuracy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/f_beta.html">f_beta</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../objectives/confusion_matrix.html">confusion_matrix</a></li>
@@ -540,7 +546,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/SE1d.html">SE1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/CBAM1d.html">CBAM1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Inv1d.html">Inv1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/Inv2d.html">Inv2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
@@ -562,6 +571,19 @@
 <li class="toctree-l2"><a class="reference internal" href="../operations/MorphologicalLayer.html">MorphologicalLayer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/example_ecg.html">example_ecg</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../operations/example_mri.html">example_mri</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../diffusion/index.html">Diffusion</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/NoiseScheduler.html">NoiseScheduler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/ForwardDiffusion.html">ForwardDiffusion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/DDPM.html">DDPM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/TimestepEmbedding.html">TimestepEmbedding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/DDPMTrainer.html">DDPMTrainer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../diffusion/sample.html">sample</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../deployment/index.html">Deployment</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../deployment/export_onnx.html">export_onnx</a></li>
 </ul>
 </details></li>
 </ul>
@@ -643,80 +665,7 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.DDPMTrainer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zae_engine.examples.ddpm_mnist.</span></span><span class="sig-name descname"><span class="pre">DDPMTrainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.device</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.device</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimizer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.optim.Optimizer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheduler</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.optim.lr_scheduler.LRScheduler</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">zae_engine.schedulers.core.T</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_bar</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheduler_step_on_batch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gradient_clip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer" title="Link to this definition">#</a></dt>
-<dd><p>Trainer class specialized for DDPM training and sampling.</p>
-<p>Inherits from the abstract Trainer class and implements the train_step and test_step methods.
-Additionally, it includes methods for generating and visualizing samples using the trained model.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.DDPMTrainer.generate">
-<span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intermediate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.generate" title="Link to this definition">#</a></dt>
-<dd><p>Generate new samples using the trained diffusion model.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>n_samples</strong> (<em>int</em>) – Number of samples to generate.</p></li>
-<li><p><strong>channels</strong> (<em>int</em>) – Number of channels in the generated images.</p></li>
-<li><p><strong>height</strong> (<em>int</em>) – Height of the generated images.</p></li>
-<li><p><strong>width</strong> (<em>int</em>) – Width of the generated images.</p></li>
-<li><p><strong>intermediate</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of evenly spaced intermediate samples to save during generation, at most the number of timesteps.
-By default 0.</p></li>
-<li><p><strong>ddim</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use DDIM sampling. If True, uses DDIM; otherwise, uses DDPM.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Generated samples tensor of shape (n_samples, channels, height, width).
-List of intermediate samples if specified.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Tuple[Tensor, List[Any]]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.DDPMTrainer.noise_scheduling">
-<span class="sig-name descname"><span class="pre">noise_scheduling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">noise_scheduler</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="zae_engine.examples.ddpm_mnist.NoiseScheduler.html#zae_engine.examples.ddpm_mnist.NoiseScheduler" title="zae_engine.examples.ddpm_mnist.NoiseScheduler"><span class="pre">NoiseScheduler</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.noise_scheduling" title="Link to this definition">#</a></dt>
-<dd><p>Update the noise scheduler used by the trainer.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>noise_scheduler</strong> (<a class="reference internal" href="zae_engine.examples.ddpm_mnist.NoiseScheduler.html#zae_engine.examples.ddpm_mnist.NoiseScheduler" title="zae_engine.examples.ddpm_mnist.NoiseScheduler"><em>NoiseScheduler</em></a>) – New noise scheduler to be used.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.DDPMTrainer.test_step">
-<span class="sig-name descname"><span class="pre">test_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">batch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.test_step" title="Link to this definition">#</a></dt>
-<dd><p>Perform a testing step for DDPM.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>batch</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>torch.Tensor</em><em>]</em>) – A batch of data containing ‘x_t’, ‘x0’, ‘t’, ‘noise’.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A dictionary containing the loss and the model’s output.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Dict[str, torch.Tensor]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.DDPMTrainer.train_step">
-<span class="sig-name descname"><span class="pre">train_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">batch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.train_step" title="Link to this definition">#</a></dt>
-<dd><p>Perform a training step for DDPM.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>batch</strong> (<em>Dict</em><em>[</em><em>str</em><em>, </em><em>torch.Tensor</em><em>]</em>) – A batch of data containing ‘x_t’, ‘x0’, ‘t’, ‘noise’.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A dictionary containing the loss and the model’s output.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Dict[str, torch.Tensor]</p>
-</dd>
-</dl>
-</dd></dl>
-
+<dd><p>Trainer of <cite>zae_engine.diffusion</cite>, which also draws the samples and the training progress.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples">
 <span class="sig-name descname"><span class="pre">visualize_samples</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">final_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intermediate_images</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">train_losses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_losses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lr_history</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples" title="Link to this definition">#</a></dt>
@@ -749,12 +698,12 @@ List of intermediate samples if specified.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="zae_engine.examples.ddpm_mnist.DDPM.html"
+       href="zae_engine.examples.ddpm_mnist.CustomMNISTDataset.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">DDPM</p>
+        <p class="prev-next-title">CustomMNISTDataset</p>
       </div>
     </a>
     <a class="right-next"
@@ -786,10 +735,6 @@ List of intermediate samples if specified.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer"><code class="docutils literal notranslate"><span class="pre">DDPMTrainer</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.generate"><code class="docutils literal notranslate"><span class="pre">DDPMTrainer.generate()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.noise_scheduling"><code class="docutils literal notranslate"><span class="pre">DDPMTrainer.noise_scheduling()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.test_step"><code class="docutils literal notranslate"><span class="pre">DDPMTrainer.test_step()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.train_step"><code class="docutils literal notranslate"><span class="pre">DDPMTrainer.train_step()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><code class="docutils literal notranslate"><span class="pre">DDPMTrainer.visualize_samples()</span></code></a></li>
 </ul>
 </li>

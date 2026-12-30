@@ -1,0 +1,10 @@
+UnifiedChunker
+============================
+
+공개 import: ``from zae_engine.data import UnifiedChunker``
+
+구현 모듈: ``zae_engine.data.collate.modules``.
+
+.. autoapiclass:: zae_engine.data.UnifiedChunker
+   :members: __call__
+

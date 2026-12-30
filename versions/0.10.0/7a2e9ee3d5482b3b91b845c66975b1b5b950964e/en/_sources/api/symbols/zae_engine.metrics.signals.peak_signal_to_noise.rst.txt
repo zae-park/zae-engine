@@ -1,0 +1,7 @@
+peak_signal_to_noise
+========================================
+
+Source import path: ``from zae_engine.metrics.signals import peak_signal_to_noise``
+
+.. autoapifunction:: zae_engine.metrics.signals.peak_signal_to_noise
+

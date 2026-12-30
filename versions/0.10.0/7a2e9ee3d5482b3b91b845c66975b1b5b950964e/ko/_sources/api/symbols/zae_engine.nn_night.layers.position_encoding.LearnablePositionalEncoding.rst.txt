@@ -1,0 +1,8 @@
+LearnablePositionalEncoding
+======================================================
+
+소스 import 경로: ``from zae_engine.nn_night.layers.position_encoding import LearnablePositionalEncoding``
+
+.. autoapiclass:: zae_engine.nn_night.layers.position_encoding.LearnablePositionalEncoding
+   :members: forward
+

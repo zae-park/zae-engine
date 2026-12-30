@@ -1,0 +1,8 @@
+TimestepEmbedding
+==================================
+
+Public import: ``from zae_engine.diffusion import TimestepEmbedding``
+
+.. autoapiclass:: zae_engine.diffusion.TimestepEmbedding
+   :members: forward
+

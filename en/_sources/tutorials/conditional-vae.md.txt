@@ -12,4 +12,4 @@ The example uses a mean-squared reconstruction term and a batch-averaged KL dive
 
 Run `python conditional_vae.py`. The assertions validate the output contract, latent gradient, one optimizer step and missing-condition rejection. Reparameterization remains stochastic; a successful optimization step does not certify a generative model.
 
-Modify condition encoding, latent width or the objective deliberately. If you change the number of stages or the block, adjust `encoder_output_shape`. General model conversion remains Phase 2 work. Deployment and validated diffusion/contrastive workflows remain Phase 3–4 work.
+Modify condition encoding, latent width or the objective deliberately. If you change the number of stages or the block, adjust `encoder_output_shape`.

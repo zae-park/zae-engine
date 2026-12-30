@@ -1,0 +1,9 @@
+arg_nearest
+======================
+
+공개 import: ``from zae_engine.operation import arg_nearest``
+
+구현 모듈: ``zae_engine.operation._operation``.
+
+.. autoapifunction:: zae_engine.operation.arg_nearest
+
