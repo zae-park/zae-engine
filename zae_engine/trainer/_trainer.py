@@ -15,6 +15,7 @@ from torch.utils import data as td
 from ..schedulers import core
 from ._checkpoint import FORMAT as CHECKPOINT_FORMAT
 from ._checkpoint import load_model_state, model_state
+from ._console import BAR_FORMAT, LINE_INTERVAL, is_live, means, postfix_of, print_above_bars, summarize
 from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
 from ._merger import AddOnMerger
 
@@ -41,7 +42,12 @@ class Trainer(ABC):
     scheduler : Optional[Union[torch.optim.lr_scheduler._LRScheduler, core.SchedulerBase]]
         The learning rate scheduler for the optimizer.
     log_bar : bool, optional
-        Whether to display a progress bar during training/testing, by default True.
+        Whether to display a progress bar during training/testing, by default True. Files and pipes get a line every
+        30 seconds instead. If False, every batch is printed. In each case, a line with the results of every epoch stays.
+
+        .. versionchanged:: 1.0.0
+           The line of an epoch has the mean of every logged number. Before, it had only the results of
+           `metric_on_epoch_end`, and there was none in the test mode.
     scheduler_step_on_batch : bool, optional
         Whether to update the scheduler on each batch, by default False.
     gradient_clip : float, optional
@@ -88,6 +94,7 @@ class Trainer(ABC):
     _several_processes = False
     _partial_epoch = False  # the last training epoch was stopped or failed
     _silent = False
+    _epoch_label = ""
 
     def __init__(
         self,
@@ -456,23 +463,28 @@ class Trainer(ABC):
         if self.mode == "train" and self.scheduler is not None:
             self._scheduler_step_check(n_epoch)
         start = self.progress_checker.completed_epochs
+        stream = sys.stderr
+        live = self.log_bar and is_live(stream)
         with (
             self._preserve_mode(on_error_only=True),
+            print_above_bars(live),
             tqdm.tqdm(
                 range(start, start + n_epoch),
                 dynamic_ncols=True,
-                file=sys.stderr,
+                miniters=1,  # otherwise, a thread of tqdm redraws the bar while the user answers a prompt
+                file=stream,
                 leave=False,
-                disable=not self.log_bar,
+                disable=not live,
             ) as progress,
         ):
             for _ in progress:
                 if self._stop_agreed(state):
                     break
                 epoch = self.progress_checker.completed_epochs
-                printer = progress.set_description if self.log_bar else print
-                if not self._silent:
-                    printer(f"Epoch {epoch + 1}/{start + n_epoch}")
+                self._epoch_label = f"Epoch {epoch + 1}/{start + n_epoch}" if self.mode == "train" else "Test"
+                progress.set_description(self._epoch_label)
+                if not self.log_bar and not self._silent:
+                    print(self._epoch_label)
                 self._data_count(initial=True)
                 before = self.progress_checker.get_step()
                 state.interrupted = False
@@ -483,6 +495,9 @@ class Trainer(ABC):
                 if state.interrupted:
                     break
                 if self.mode != "train":
+                    results = summarize({**means(self.log_test), **self.test_metrics}, "test_")
+                    if results and not self._silent:
+                        progress.write(f"{self._epoch_label} | {results}", file=stream)
                     continue
 
                 # Legacy run_batch overrides may only update the one-based checker or log loss.
@@ -490,6 +505,7 @@ class Trainer(ABC):
                 if self.progress_checker.get_step() == before and not losses:
                     self._partial_epoch = partial  # nothing changed, but an earlier epoch may be unfinished
                     continue
+                results = [summarize({**means(self.log_train), **self.train_metrics}, "train_")]
                 if valid_loader is not None:
                     with self._preserve_mode():
                         self.toggle("test")
@@ -497,12 +513,10 @@ class Trainer(ABC):
                         losses = self.log_test.get("loss") or losses
                     if state.interrupted:
                         break
+                    results.append(summarize({**means(self.log_test), **self.test_metrics}, "test_"))
 
-                train_summary = ", ".join(f"train_{k}: {v:.4f}" for k, v in self.train_metrics.items())
-                test_summary = ", ".join(f"test_{k}: {v:.4f}" for k, v in self.test_metrics.items())
-                summary = f"Epoch {epoch + 1}/{start + n_epoch} | {train_summary} | {test_summary}"
                 if not self._silent:
-                    progress.write(summary, file=sys.stderr)
+                    progress.write(" | ".join([self._epoch_label, *filter(None, results)]), file=stream)
                 loss = np.mean(losses).item() if losses else None
                 # Epoch policies follow completed passes even when all updates were skipped.
                 if not self.scheduler_step_on_batch:
@@ -568,29 +582,39 @@ class Trainer(ABC):
         state = self._run_state
         if state is not None and state.paused:
             state = None
+        live = self.log_bar and is_live(sys.stderr)
+        printed = time.monotonic()
         with (
             self._preserve_mode(on_error_only=True),
             tqdm.tqdm(
                 total=len(loader),
+                desc=self.mode,
+                bar_format=BAR_FORMAT,
                 position=1,
                 leave=False,
+                miniters=1,
                 dynamic_ncols=True,
                 file=sys.stderr,
-                disable=not self.log_bar,
+                disable=not live,
             ) as progress,
         ):
             self.log_reset()
             done = 0
             for i, batch in self._batches(loader, state):
-                progress.update(i - done)
-                done = i
                 if state is not None:
                     logged = {k: len(v) for k, v in self._current_log().items()} if state.started else {}
                 self.run_batch(batch, **kwargs)
                 self._data_count(self.batch_size is None)
                 desc = self.print_log(cur_batch=i, num_batch=len(loader))
-                if self.log_bar:
-                    progress.set_postfix(desc)
+                if live:
+                    # update decides when to draw, so that short batches do not wait for the terminal.
+                    progress.set_postfix(postfix_of(desc, f"{i}/{len(loader)}"), refresh=False)
+                    progress.update(i - done)
+                    done = i
+                elif self.log_bar:
+                    if time.monotonic() - printed >= LINE_INTERVAL:
+                        printed = time.monotonic()
+                        self._print_batch(desc, i, len(loader))
                 elif not self._silent:
                     print(desc)
                 if state is not None:
@@ -599,6 +623,14 @@ class Trainer(ABC):
                 return
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
             target_metrics.update(self._epoch_metrics(state))
+
+    def _print_batch(self, description, batch: int, count: int) -> None:
+        """Report the progress within an epoch where no bar can be shown."""
+        values = postfix_of(description, f"{batch}/{count}")
+        if isinstance(values, dict):
+            values = ", ".join(f"{k}: {v}" for k, v in values.items())
+        label = " ".join(filter(None, (self._epoch_label, self.mode)))
+        print(f"{label} {batch}/{count} | {values}", file=sys.stderr, flush=True)
 
     def _current_log(self) -> dict:
         return self.log_train if self.mode == "train" else self.log_test
@@ -738,20 +770,20 @@ class Trainer(ABC):
         A method that can be overridden by users to calculate custom metrics at the end of an epoch.
 
         This method is designed to be flexible and user-extendable. By default, it does nothing
-        and returns None. Subclasses can override this method to compute any custom metrics
+        and returns an empty dictionary. Subclasses can override this method to compute any custom metrics
         based on the results of the epoch.
 
         Returns
         -------
         Optional[Dict[str, float]]:
             A dictionary containing computed metric values as key-value pairs. The keys represent
-            metric names, and the values are their corresponding values. Returns None by default.
+            metric names, and the values are their corresponding values. Empty by default.
 
         Notes
         -----
-        - This method is called automatically at the end of each epoch if `log_bar` is enabled.
-        - The results returned by this method are appended to the progress bar description during
-          training/testing.
+        - This method is called automatically at the end of each epoch.
+        - The results are part of the line that is printed for each epoch. They replace the mean of a logged value with
+          the same name.
 
         Examples
         --------

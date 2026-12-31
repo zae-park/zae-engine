@@ -7,6 +7,7 @@ import sys
 import tempfile
 from typing import List, Optional, Tuple
 
+import click
 import torch
 import torch.distributed as dist
 
@@ -89,8 +90,11 @@ def run_distributed_doctor() -> bool:
         print(f"\n{description} ({backend})")
         failed = set()
         for name, text in CHECKS.items():
+            if sys.stdout.isatty():  # a check takes several seconds
+                click.echo(f"  ...    {text}\r", nl=False)
             error = run_check(name, backend, devices)
-            print(f"  {'OK    ' if error is None else 'FAILED'} {text}", flush=True)
+            result = click.style("OK    ", fg="green") if error is None else click.style("FAILED", fg="red")
+            click.echo(f"  {result} {text}")
             if error is not None:
                 failed.add(name)
                 print(f"         {error}")

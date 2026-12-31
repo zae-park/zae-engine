@@ -1,10 +1,11 @@
 import os
+import sys
 import ast
 import pathlib
 from collections import defaultdict
 
-from rich import print
 from rich.filesize import decimal
+from rich.console import Console
 from rich.markup import escape
 from rich.text import Text
 from rich.tree import Tree
@@ -20,6 +21,7 @@ class NodeVisitor(ast.NodeVisitor):
 
     def visit_ClassDef(self, node):
         self.class_stack.append(node.name)
+        self.methods[node.name]  # also list classes without methods
         self.generic_visit(node)
         self.class_stack.pop()
 
@@ -56,7 +58,7 @@ class TreeBuilder:
         self.walk_in(pathlib.Path(root), self.tree)
 
     def set_tree(self, root):
-        self.tree = Tree(f":open_file_folder: [link file://{root}]{root}", guide_style="bold bright_blue")
+        self.tree = Tree(f"📂 [link file://{root}]{root}", guide_style="bold bright_blue")
 
     def walk_in(self, root, tree):
         paths = self.get_path(root)
@@ -64,7 +66,7 @@ class TreeBuilder:
             if self.is_valid(path):
                 if path.is_dir():
                     branch = tree.add(
-                        f"[bold magenta]:open_file_folder: [link file://{path}]{escape(path.name)}",
+                        f"[bold magenta]📂 [link file://{path}]{escape(path.name)}",
                         style="",
                         guide_style="",
                     )
@@ -79,9 +81,9 @@ class TreeBuilder:
                             for func_name in funcs:
                                 self.add_leaf(func_name, branch, icon="📄 ")
                         else:
-                            self.add_leaf(cls_name, branch, icon="📘 ")
+                            leaf = self.add_leaf(cls_name, branch, icon="📘 ")
                             for func_name in funcs:
-                                self.add_leaf(func_name, branch, icon="📄 ")
+                                self.add_leaf(func_name, leaf, icon="📄 ")
 
     def add_branch(self, path, branch):
         text_filename = Text(path.name, "green")
@@ -97,7 +99,7 @@ class TreeBuilder:
         text_filename.highlight_regex(r"\..*$", "bold red")
         if icon is not None:
             text_filename = Text(icon) + text_filename
-        branch.add(text_filename)
+        return branch.add(text_filename)
 
     def get_path(self, directory):
         key = lambda path: (path.is_file(), path.name.lower())
@@ -112,7 +114,19 @@ class TreeBuilder:
     def print_tree(cls, path):
         if cls._tree is None:
             cls._tree = cls(path)
-        print(cls._tree.tree)
+        # Pipes on Windows may have an encoding without these symbols.
+        encoding = sys.stdout.encoding or "utf-8"
+        try:
+            "🐍📂📘📄".encode(encoding)
+            Console().print(cls._tree.tree)
+        except (UnicodeEncodeError, LookupError):
+            console = Console()
+            with console.capture() as output:
+                console.print(cls._tree.tree)
+            text = output.get()
+            for symbol in ("🐍 ", "📂 ", "📘 ", "📄 "):
+                text = text.replace(symbol, "")
+            sys.stdout.write(text)
 
 
 if __name__ == "__main__":

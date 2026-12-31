@@ -1,13 +1,16 @@
 """Run every command as users do, in a process of its own."""
 
 import os
+import re
 import runpy
 import ssl
 import subprocess
 import sys
 
+import click
 import numpy as np
 import pytest
+from click.testing import CliRunner
 
 from zae_cli.main import cli
 
@@ -25,6 +28,26 @@ def test_every_command_works(command, encoding, tmp_path):
     )
     assert result.returncode == 0, result.stderr.decode(encoding, "replace")
     assert result.stdout and b"Traceback" not in result.stderr
+    if command == "doctor":
+        assert ("[✓] PyTorch" if encoding == "utf-8" else "[OK] PyTorch") in result.stdout.decode(encoding)
+    if command == "tree":
+        text = result.stdout.decode(encoding)
+        assert "?" not in text and re.search(r"Trainer\r?\n(\W+)\w", text)
+
+
+def test_example_asks_before_it_replaces_a_file(tmp_path, monkeypatch):
+    path = tmp_path / "mine.py"
+    path.write_text("my work")
+    CliRunner().invoke(cli, ["example", "--path", str(path)], input="n\n", catch_exceptions=False)
+    assert "my work" not in path.read_text()  # nobody can answer without a terminal, so scripts work as before
+
+    path.write_text("my work")
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("click.confirm", lambda *_, abort: (_ for _ in ()).throw(click.Abort()))
+    with pytest.raises(click.Abort):
+        cli(["example", "--path", str(path)], standalone_mode=False)
+    assert path.read_text() == "my work"
 
 
 def test_generated_example_runs(tmp_path, monkeypatch, capsys):

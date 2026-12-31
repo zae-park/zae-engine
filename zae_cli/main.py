@@ -41,14 +41,20 @@ def example(path):
         # Default to the current directory
         destination_path = os.path.join(os.getcwd(), "zae_example.py")
 
+    if os.path.isdir(destination_path):
+        destination_path = os.path.join(destination_path, "zae_example.py")
+    # Only a person can answer. Scripts replace the file as before.
+    if os.path.exists(destination_path) and sys.stdin.isatty() and sys.stdout.isatty():
+        click.confirm(f"{destination_path} exists. Replace it?", abort=True)
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "example_script.py"), destination_path)
     print(f"Generated snippet file at {destination_path}")
+    print(f'Run it with: python "{destination_path}"')
 
 
 @click.command()
 def tree():
     """Prints the package structure."""
-    TreeBuilder.print_tree(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../zae_engine"))
+    TreeBuilder.print_tree(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "zae_engine"))
 
 
 @click.command()

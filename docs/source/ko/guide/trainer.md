@@ -23,6 +23,23 @@ ProgressChecker가 epoch, 배치, 업데이트를 따로 셉니다.
 
 super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. PrecisionMixerAddon은 같은 훅을 사용합니다. MultiGPUAddon은 이 훅을 기준으로 데이터를 나누고 프로세스를 조율합니다. 저장과 재개는 [Add-on 안내](addons.md)를 참고하세요.
 
+## 학습 중 출력
+
+터미널과 노트북에서는 step이 반환한 모든 숫자의 현재 평균이 진행 막대에 표시됩니다. 에폭이 끝나면 결과 한 줄이 남습니다.
+
+```text
+Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | test_loss: 1.3242, test_acc: 0.3125
+```
+
+- `metric_on_epoch_end`의 결과도 같은 줄에 표시되며, 이름이 같은 평균을 대신합니다.
+- `print`와 경고는 막대 위에 표시되고, 학습 중에도 `input()`과 `breakpoint()`를 사용할 수 있습니다.
+- 파일, 파이프, CI 로그에는 막대가 없습니다. 에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됩니다.
+- `log_bar=False`이면 막대 대신 배치마다 출력합니다.
+
+```{versionchanged} 1.0.0
+에폭의 결과 줄에 기록한 모든 숫자의 평균이 표시됩니다. test 모드도 같습니다.
+```
+
 ## 모델 컴파일
 
 [torch.compile](https://docs.pytorch.org/docs/stable/generated/torch.compile.html)로 모델을 컴파일한 다음 trainer에 전달합니다.

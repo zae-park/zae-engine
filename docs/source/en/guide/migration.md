@@ -10,6 +10,8 @@ This page lists what changes for your code, the newest version first. If you ski
 | Closing (`c`) of MorphologicalLayer shortens or removes runs at the ends of a signal, and even windows move the result by one sample | These runs stay, and nothing moves | Calculate results of closing or even windows again. Opening with odd windows gives the same result. Old weights still load |
 | MorphologicalLayer prints a message for unknown operations or a wrong number of windows | It warns, and still ignores them | Correct the arguments |
 | `RunLengthCodec.sanitize` with `merge_closed=True` also changes the given RunList | The given RunList stays as it is | Use the returned RunList |
+| After each epoch, only the results of `metric_on_epoch_end` stay on the screen, and nothing in the test mode | The mean of every logged number stays | Nothing. If a program reads these lines, adapt it |
+| Files and pipes receive the progress bar | They receive the line of each epoch, and one every 30 seconds within an epoch | Nothing |
 
 ## From 0.9.0 to 0.10.0
 
