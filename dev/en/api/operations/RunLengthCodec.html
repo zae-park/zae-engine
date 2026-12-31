@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3e288fb9d3c5">
+<span class="zae-version" title="dev / d83854231b09">
   1.0.0 / dev
 </span></div>
     
@@ -661,7 +661,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tol_merge</strong> (<em>int</em><em>, </em><em>optional</em>) – The tolerance value to merge close runs. Default is 20.</p></li>
 <li><p><strong>remove_incomplete</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to remove incomplete runs during sanitization. Default is False.</p></li>
-<li><p><strong>merge_closed</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to merge close runs during sanitization. Default is False.</p></li>
+<li><p><strong>merge_closed</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to merge runs with a gap of up to <cite>tol_merge</cite> during sanitization. Default is False. Runs of different
+classes are merged too: the result spans both and gets the smaller class.</p></li>
 <li><p><strong>base_class</strong> (<em>int</em><em>, </em><em>optional</em>) – The base class value to be excluded from runs. Default is 0.</p></li>
 </ul>
 </dd>
@@ -784,10 +785,11 @@ value are excluded from the output when calling <cite>filtered()</cite>.</p></li
 <dl class="simple">
 <dt>This function processes the RunList by:</dt><dd><ol class="arabic simple">
 <li><p>Removing incomplete runs (if remove_incomplete is True).</p></li>
-<li><p>Merging close runs (if merge_closed is True), while respecting the base_class.</p></li>
+<li><p>Merging close runs (if merge_closed is True). Runs of different classes get the smaller class.</p></li>
 </ol>
 </dd>
 </dl>
+<p>The given RunList stays as it is.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>run_list</strong> (<a class="reference internal" href="RunList.html#zae_engine.operation.RunList" title="zae_engine.operation.RunList"><em>RunList</em></a>) – The RunList object to be sanitized.</p>

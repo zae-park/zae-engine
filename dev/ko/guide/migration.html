@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 3e288fb9d3c5">
+<span class="zae-version" title="개발 문서 / d83854231b09">
   1.0.0 / 개발
 </span></div>
     
@@ -487,6 +487,18 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code>을 더 이상 권장하지 않음</p></td>
 <td><p>제거됨. import하면 오류 발생</p></td>
 <td><p>이름을 <code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>로 변경. 인자와 가중치는 같음</p></td>
+</tr>
+<tr class="row-odd"><td><p>MorphologicalLayer의 닫힘 연산(<code class="docutils literal notranslate"><span class="pre">c</span></code>)이 신호 양 끝의 구간을 줄이거나 지우고, 창 크기가 짝수이면 결과가 한 샘플 밀림</p></td>
+<td><p>이 구간이 유지되고 결과가 밀리지 않음</p></td>
+<td><p>닫힘 연산이나 짝수 창을 사용한 결과는 다시 계산. 홀수 창의 열림 연산은 결과가 같음. 이전 가중치는 그대로 읽음</p></td>
+</tr>
+<tr class="row-even"><td><p>MorphologicalLayer가 모르는 연산이나 맞지 않는 창 개수에 메시지를 출력</p></td>
+<td><p>경고를 표시하고 이전처럼 무시</p></td>
+<td><p>인자를 수정</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">merge_closed=True</span></code>인 <code class="docutils literal notranslate"><span class="pre">RunLengthCodec.sanitize</span></code>가 입력한 RunList도 변경</p></td>
+<td><p>입력한 RunList는 그대로 유지</p></td>
+<td><p>반환된 RunList를 사용</p></td>
 </tr>
 </tbody>
 </table>

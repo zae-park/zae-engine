@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3e288fb9d3c5">
+<span class="zae-version" title="dev / d83854231b09">
   1.0.0 / dev
 </span></div>
     
@@ -486,6 +486,18 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code> is deprecated</p></td>
 <td><p>Removed. The import fails</p></td>
 <td><p>Replace the name with <code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>. Arguments and weights are the same</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closing (<code class="docutils literal notranslate"><span class="pre">c</span></code>) of MorphologicalLayer shortens or removes runs at the ends of a signal, and even windows move the result by one sample</p></td>
+<td><p>These runs stay, and nothing moves</p></td>
+<td><p>Calculate results of closing or even windows again. Opening with odd windows gives the same result. Old weights still load</p></td>
+</tr>
+<tr class="row-even"><td><p>MorphologicalLayer prints a message for unknown operations or a wrong number of windows</p></td>
+<td><p>It warns, and still ignores them</p></td>
+<td><p>Correct the arguments</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RunLengthCodec.sanitize</span></code> with <code class="docutils literal notranslate"><span class="pre">merge_closed=True</span></code> also changes the given RunList</p></td>
+<td><p>The given RunList stays as it is</p></td>
+<td><p>Use the returned RunList</p></td>
 </tr>
 </tbody>
 </table>

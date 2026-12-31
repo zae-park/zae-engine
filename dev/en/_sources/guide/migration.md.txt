@@ -7,6 +7,9 @@ This page lists what changes for your code, the newest version first. If you ski
 | 0.10.0 | 1.0.0 | What to do |
 | --- | --- | --- |
 | `DynOPool` is deprecated | Removed. The import fails | Replace the name with `DynOPool1d`. Arguments and weights are the same |
+| Closing (`c`) of MorphologicalLayer shortens or removes runs at the ends of a signal, and even windows move the result by one sample | These runs stay, and nothing moves | Calculate results of closing or even windows again. Opening with odd windows gives the same result. Old weights still load |
+| MorphologicalLayer prints a message for unknown operations or a wrong number of windows | It warns, and still ignores them | Correct the arguments |
+| `RunLengthCodec.sanitize` with `merge_closed=True` also changes the given RunList | The given RunList stays as it is | Use the returned RunList |
 
 ## From 0.9.0 to 0.10.0
 
