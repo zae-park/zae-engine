@@ -111,7 +111,8 @@ class RunLengthCodec:
     remove_incomplete : bool, optional
         Whether to remove incomplete runs during sanitization. Default is False.
     merge_closed : bool, optional
-        Whether to merge close runs during sanitization. Default is False.
+        Whether to merge runs with a gap of up to `tol_merge` during sanitization. Default is False. Runs of different
+        classes are merged too: the result spans both and gets the smaller class.
     base_class : int, optional
         The base class value to be excluded from runs. Default is 0.
 
@@ -152,7 +153,8 @@ class RunLengthCodec:
         remove_incomplete : bool, optional
             Whether to remove runs that start at index 0 or end at the last index. Default is False.
         merge_closed : bool, optional
-            Whether to merge runs that are close to each other. Default is False.
+            Whether to merge runs with a gap of up to `tol_merge`. Default is False. Runs of different classes are
+            merged too: the result spans both and gets the smaller class.
         base_class : int, optional
             The base class value to exclude from runs. Runs with this value will not be encoded. Default is 0.
         """
@@ -241,7 +243,9 @@ class RunLengthCodec:
 
         This function processes the RunList by:
             1. Removing incomplete runs (if remove_incomplete is True).
-            2. Merging close runs (if merge_closed is True), while respecting the base_class.
+            2. Merging close runs (if merge_closed is True). Runs of different classes get the smaller class.
+
+        The given RunList stays as it is.
 
         Parameters
         ----------
@@ -270,6 +274,8 @@ class RunLengthCodec:
             sanitized_runs.sort(key=lambda run: run.start_index)
 
             merged_runs = []
+            # Copies, because merging changes them.
+            sanitized_runs = [Run(run.start_index, run.end_index, run.value) for run in sanitized_runs]
             current_run = sanitized_runs[0]
 
             for next_run in sanitized_runs[1:]:

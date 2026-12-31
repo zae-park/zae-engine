@@ -355,6 +355,14 @@ class TestRunLengthCodec(unittest.TestCase):
         ]
         self.assertEqual(run_list.all_runs, expected_runs)
 
+    def test_sanitize_keeps_its_input(self):
+        x = [1, 1, 0, 1, 1, 0, 0, 0, 2]
+        codec = RunLengthCodec(tol_merge=2)
+        runs = codec.encode(x, sense=1)
+        merged = RunLengthCodec(tol_merge=2, merge_closed=True).sanitize(runs)
+        self.assertEqual(merged.raw(), [Run(0, 4, 1), Run(8, 8, 2)])
+        self.assertEqual(codec.decode(runs), x)
+
 
 # 테스트 실행
 if __name__ == "__main__":

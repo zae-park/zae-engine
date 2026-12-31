@@ -1,5 +1,7 @@
+import pickle
 import unittest
 
+import pytest
 import torch
 import numpy as np
 
@@ -22,6 +24,40 @@ class TestMorphology(unittest.TestCase):
 
         self.assertEqual(res1.shape, res2.shape)
         self.assertGreaterEqual(res1.sum(), res2.sum())
+
+    def test_matches_the_definition(self):
+        """Closing is the smallest maximum of all windows with a sample, opening the largest minimum."""
+        generator = torch.Generator().manual_seed(0)
+        for window in range(1, 8):
+            for length in (1, 3, 12, 30):
+                x = torch.randint(0, 4, (2, 3, length), generator=generator).float() - 1
+                windows = torch.nn.functional.pad(x, (window - 1, window - 1)).unfold(-1, window, 1)
+                for op, inner, outer in (("c", torch.amax, torch.amin), ("o", torch.amin, torch.amax)):
+                    expected = [outer(inner(windows, -1)[..., i : i + window], -1) for i in range(length)]
+                    torch.testing.assert_close(MorphologicalLayer(op, [window])(x), torch.stack(expected, -1))
+
+    def test_runs_at_the_ends_stay(self):
+        x = torch.tensor([[[1.0, 1, 1, 0, 0, 1, 1]]])
+        torch.testing.assert_close(MorphologicalLayer("c", [3])(x), torch.ones(1, 1, 7))
+        torch.testing.assert_close(MorphologicalLayer("o", [2])(x), x)
+        # Opening still removes short runs there, and closing does not fill a gap before the first run.
+        torch.testing.assert_close(MorphologicalLayer("o", [3])(x), torch.tensor([[[1.0, 1, 1, 0, 0, 0, 0]]]))
+        torch.testing.assert_close(MorphologicalLayer("c", [3])(1 - x), 1 - x)
+
+    def test_pickle_and_earlier_weights(self):
+        layer = MorphologicalLayer("co", [3, 4])
+        restored = pickle.loads(pickle.dumps(layer))
+        torch.testing.assert_close(restored(self.zit_tensor), layer(self.zit_tensor))
+        # The names and shapes of 0.10.0, which optimizers of whole models also depend on.
+        shapes = {name: tuple(weight.shape) for name, weight in layer.state_dict().items()}
+        assert shapes == {f"post.{i}.conv.weight": (k, 1, k) for i, k in enumerate((3, 3, 4, 4))}
+        assert not any(parameter.requires_grad for parameter in layer.parameters())
+
+    def test_wrong_arguments_warn(self):
+        with pytest.warns(UserWarning, match="window sizes"):
+            assert len(MorphologicalLayer("co", [3]).post) == 2
+        with pytest.warns(UserWarning, match="'x'"):
+            assert len(MorphologicalLayer("cx", [3, 3]).post) == 2
 
 
 class TestDrawConfusion(unittest.TestCase):

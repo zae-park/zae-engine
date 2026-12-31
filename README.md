@@ -1,14 +1,14 @@
 <div align="center">
 
 <p align="center">
-  <img src="assets/img/spinning_ascii_donut.gif" style="border-radius: 20px">
+  <img src="https://raw.githubusercontent.com/zae-park/zae-engine/main/assets/img/spinning_ascii_donut.gif" style="border-radius: 20px">
   <br />
 </p>
 
 # zae-engine
-[ <a href="./README.md">English</a> ]
+[ <a href="https://github.com/zae-park/zae-engine/blob/main/README.md">English</a> ]
 <span style="display: inline-block; width: 20px;"></span>
-[ <a href="./README-ko.md">Korean</a> ]
+[ <a href="https://github.com/zae-park/zae-engine/blob/main/README-ko.md">Korean</a> ]
 </div>
 
 <p align="center">
@@ -49,14 +49,14 @@ Additionally, it enhances code simplicity and flexibility, making it easier to m
 
 | Feature    | Description                                                                                                                                      | Details                                                                                                              |
 |------------|--------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| Data       | Provides `Dataset` for special formats (e.g., `parquet` for large-scale data processing) and `CollateBase` class for modular data preprocessing  | [[README](zae_engine/data/README_dataset.md)]                                                                        |
-| Loss       | Provides popular loss functions for angles, size, area, etc.                                                                                     | [[README](zae_engine/loss/README_loss.md)]                                                                           |
-| Metrics    | Provides popular evaluation metrics for aggregation, signal, area, etc.                                                                          | [[README](zae_engine/metrics/README_metrics.md)]                                                                     |
-| Models     | Provides builders for various deep learning models, implementation of popular models, and `dim_converter` for model dimensionality conversion    | [[README](zae_engine/models/README_models.md)]                                                                       |
-| NN_night   | Provides various deep learning layers and blocks                                                                                                 | [[README-blocks](zae_engine/nn_night/README_blocks.md)] <br> [[README-layers](zae_engine/nn_night/README_layers.md)] |
-| Operation  | Provides post-processing and transformations based on algorithms                                                                                 | [[README](zae_engine/operation/README_operation.md)]                                                                 |
-| Schedulers | Provides modular learning rate management with `SchedulerBase` and popular learning rate schedulers                                              | [[README](zae_engine/schedulers/README_schedulers.md)]                                                               |
-| Trainer    | Provides `Trainer` to manage training instances and `add-on` features for advanced engineering such as state management and distributed training | [[README](zae_engine/trainer/README_trainer.md)]                                                                     |
+| Data       | Provides `Dataset` for special formats (e.g., `parquet` for large-scale data processing) and `CollateBase` class for modular data preprocessing  | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/data/README_dataset.md)]                                                                        |
+| Loss       | Provides popular loss functions for angles, size, area, etc.                                                                                     | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/loss/README_loss.md)]                                                                           |
+| Metrics    | Provides popular evaluation metrics for aggregation, signal, area, etc.                                                                          | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/metrics/README_metrics.md)]                                                                     |
+| Models     | Provides builders for various deep learning models, implementation of popular models, and `dim_converter` for model dimensionality conversion    | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/models/README_models.md)]                                                                       |
+| NN_night   | Provides various deep learning layers and blocks                                                                                                 | [[README-blocks](https://github.com/zae-park/zae-engine/blob/main/zae_engine/nn_night/README_blocks.md)] <br> [[README-layers](https://github.com/zae-park/zae-engine/blob/main/zae_engine/nn_night/README_layers.md)] |
+| Operation  | Provides post-processing and transformations based on algorithms                                                                                 | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/operation/README_operation.md)]                                                                 |
+| Schedulers | Provides modular learning rate management with `SchedulerBase` and popular learning rate schedulers                                              | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/schedulers/README_schedulers.md)]                                                               |
+| Trainer    | Provides `Trainer` to manage training instances and `add-on` features for advanced engineering such as state management and distributed training | [[README](https://github.com/zae-park/zae-engine/blob/main/zae_engine/trainer/README_trainer.md)]                                                                     |
 
 ### Support Frameworks (WIP)
 - [x] PyTorch
@@ -87,5 +87,5 @@ poetry add git+https://github.com/zae-park/zae-engine.git
 ```
 
 ## LICENSE
-This project is licensed under the [Apache License 2.0](./LICENSE).
+This project is licensed under the [Apache License 2.0](https://github.com/zae-park/zae-engine/blob/main/LICENSE).
 

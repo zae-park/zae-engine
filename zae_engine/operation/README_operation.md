@@ -33,7 +33,7 @@ Run-length encoding is a powerful technique for compressing sequences of values.
 - **Attributes**:
   - `tol_merge` (int): Tolerance value for merging close runs.
   - `remove_incomplete` (bool): Whether to remove incomplete runs.
-  - `merge_closed` (bool): Whether to merge close runs.
+  - `merge_closed` (bool): Whether to merge close runs. Runs of different classes are merged too, into the smaller class.
   - `base_class` (int): Base class value to exclude from runs.
 - **Methods**:
   - `encode(x, sense)`: Encodes a list of integers into RLE runs.

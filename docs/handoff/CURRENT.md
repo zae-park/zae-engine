@@ -1,3 +1,18 @@
+# Independent review before 1.0.0 (2026-12-31)
+
+Branch: fix/review-1.0.0, started from dev `3e288fb9`. Issue 100 is closed. Compared to 0.10.0, only the removal of DynOPool changes code there. The review compared the public API with its documentation, layers and models after copying, pickling and loading, metrics with scikit-learn, morphology with its definition, and resumed schedulers. All findings are older than this version:
+
+- Closing of MorphologicalLayer eroded runs at the ends of a signal, and even windows moved the result. The signal now continues with zeros through both operations. In 3000 random cases against 0.10.0, opening with odd windows is equal, and closing with odd windows differs only at the ends. The former test compared shapes and sums only.
+- The layer could not be pickled, which MultiGPUAddon needs to start processes. Its weights are not used anymore. They stay, so that files and optimizer states of whole models still fit.
+- Wrong arguments of the layer warn instead of printing. They are no errors, because such code ran before.
+- RunLengthCodec.sanitize changed the runs that it was given.
+- The documentation says that merge_closed merges different classes, which the tests require.
+- The package has a license, description and links for PyPI. README.md uses absolute links, because PyPI shows it too.
+
+No GPU run in this review. Run the Kaggle workflow on dev before the release.
+
+---
+
 # Phase 5, preparation of 1.0.0 (2026-12-30)
 
 Branch: feat/phase-5-1.0.0, started from dev `450086be`, which has the record of release 0.10.0.

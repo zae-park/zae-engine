@@ -1,3 +1,4 @@
+import warnings
 from typing import Union, List, Tuple
 
 import numpy as np
@@ -10,13 +11,18 @@ class MorphologicalLayer(nn.Module):
     Morphological operation layer for 1D tensors.
 
     This layer applies a series of morphological operations such as dilation
-    and erosion on the input tensor.
+    and erosion on the input tensor. Closing fills gaps that are shorter than the window, and opening removes runs that
+    are shorter than it. The signal continues with zeros at both ends.
+
+    .. versionchanged:: 1.0.0
+       Closing does not shorten runs at the ends of the signal, and even windows do not move the result.
 
     Parameters
     ----------
     ops : str
         A string where each character represents an operation: 'c' for closing
         (dilation followed by erosion) and 'o' for opening (erosion followed by dilation).
+        Other characters are ignored with a warning.
     window_size : List[int]
         A list of window sizes for each operation in `ops`.
 
@@ -36,61 +42,57 @@ class MorphologicalLayer(nn.Module):
 
     def __init__(self, ops: str, window_size: List[int]):
         super(MorphologicalLayer, self).__init__()
-        try:
-            assert len(ops) == len(window_size)
-        except AssertionError:
-            print("The lengths of the arguments must match.")
-
-        class MorphLayer(nn.Module):
-            def __init__(self, kernel_size, morph_type):
-                super(MorphLayer, self).__init__()
-
-                self.morph_type = morph_type
-
-                self.conv = nn.Conv1d(1, kernel_size, kernel_size, bias=False, padding="same")
-                kernel = torch.zeros((kernel_size, 1, kernel_size), dtype=torch.float)
-                for i in range(kernel_size):
-                    kernel[i][0][i] = 1
-                self.conv.weight.data = kernel
-
-            def forward(self, x):
-                """
-                Apply morphological operations to the input tensor.
-
-                Parameters
-                ----------
-                x : torch.Tensor
-                    The input tensor.
-
-                Returns
-                -------
-                torch.Tensor
-                    The tensor after morphological operations.
-                """
-                x = self.conv(x)
-                if self.morph_type == "erosion":
-                    return torch.min(x, 1)[0].unsqueeze(1)
-                elif self.morph_type == "dilation":
-                    return torch.max(x, 1)[0].unsqueeze(1)
+        if len(ops) != len(window_size):
+            warnings.warn(f"{len(ops)} operations but {len(window_size)} window sizes. The surplus is ignored.")
 
         morph_list = []
         for op, ker in zip(ops, window_size):
             if op.lower() == "c":
-                morph_list += [MorphLayer(int(ker), "dilation"), MorphLayer(int(ker), "erosion")]
+                pair = "dilation", "erosion"
             elif op.lower() == "o":
-                morph_list += [MorphLayer(int(ker), "erosion"), MorphLayer(int(ker), "dilation")]
+                pair = "erosion", "dilation"
             else:
-                print("Unexpected operation keyword.")
+                warnings.warn(f"Unknown operation {op!r} is ignored. Use 'c' for closing or 'o' for opening.")
+                continue
+            # Each value belongs to ker windows. The first operation reduces every window that contains a value of the
+            # signal, and the second one the ker windows of each value. This restores the length.
+            morph_list += [_MorphLayer(int(ker), pair[0], int(ker) - 1), _MorphLayer(int(ker), pair[1], 0)]
         self.post = nn.Sequential(*morph_list)
         for param in self.parameters():
             param.requires_grad = False
 
     def forward(self, x):
-        temp = []
-        for i in range(x.shape[1]):
-            temp.append(self.post(x[:, i, :].unsqueeze(1)))
+        """
+        Apply the operations to each channel.
 
-        return torch.concat(temp, dim=1)
+        Parameters
+        ----------
+        x : torch.Tensor
+            Floating-point values of shape (batch, channels, length).
+
+        Returns
+        -------
+        torch.Tensor
+            The result, with the shape of x.
+        """
+        return self.post(x)
+
+
+class _MorphLayer(nn.Module):
+    """The maximum (dilation) or minimum (erosion) of each window of the signal, after adding zeros at both ends."""
+
+    def __init__(self, kernel_size: int, morph_type: str, padding: int):
+        super().__init__()
+        self.morph_type = morph_type
+        self.padding = padding
+        # Not used in the calculation. Keeps the weights and parameters of earlier checkpoints and optimizers valid.
+        self.conv = nn.Conv1d(1, kernel_size, kernel_size, bias=False)
+        self.conv.weight.data = torch.eye(kernel_size).unsqueeze(1)
+
+    def forward(self, x):
+        sign = 1 if self.morph_type == "dilation" else -1
+        padded = nn.functional.pad(sign * x, (self.padding, self.padding))
+        return sign * nn.functional.max_pool1d(padded, self.conv.kernel_size[0], stride=1)
 
 
 def arg_nearest(

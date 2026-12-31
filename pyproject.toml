@@ -3,6 +3,11 @@ name = 'zae-engine'
 version = '1.0.0'
 description = 'Deep learning engine powered by zae-park.'
 authors = ["zae-park <tom941105@gmail.com>"]
+license = 'Apache-2.0'
+readme = 'README.md'
+homepage = 'https://zae-park.github.io/zae-engine/'
+repository = 'https://github.com/zae-park/zae-engine'
+documentation = 'https://zae-park.github.io/zae-engine/en/'
 packages = [
     {include = "zae_engine", from='.'},
     {include = "zae_cli", from='.'},
