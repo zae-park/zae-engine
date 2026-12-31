@@ -104,6 +104,8 @@ def test_output_during_training_stays_above_the_bars(monkeypatch):
     terminal = Terminal()
     monkeypatch.setattr(sys, "stdout", terminal)
     monkeypatch.setattr(sys, "stderr", terminal)
+    # The width, which tqdm needs to erase whole lines. It cannot ask this terminal for it.
+    monkeypatch.setattr(tqdm.std, "_screen_shape_wrapper", lambda: lambda stream: (90, 24))
 
     def act(step):
         time.sleep(0.12)  # bars change at most every 0.1 seconds
