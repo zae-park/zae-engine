@@ -9,6 +9,7 @@
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 끝난 에포크부터만 재개 |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | CPU와 CUDA GPU 한 장에서 검증. GPU 두 장에서는 fp32와 fp16을 검증, bf16은 미검증 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 장치마다 프로세스 하나씩 실행 | CPU와 Linux 컴퓨터 한 대의 GPU 두 장에서 프로세스 두 개로 검증. 세 장 이상과 여러 컴퓨터는 미검증 |
+| [MLflowLoggerAddon](../api/trainer/MLflowLoggerAddon) | [MLflow 로깅](#mlflow-logging), 권장 | mlflow 옵션 필요. 로컬 파일과 로컬 서버로 검증 |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B 로깅 | web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증 |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Ctrl+C와 SIGTERM에서 안전하게 중단 | 여러 프로세스에서는 MultiGPUAddon 필요 |
 | [WatchAddon](../api/trainer/WatchAddon) | [zae watch](trainer.md#watching-a-training)에서 볼 수 있게 학습을 기록 | 같은 컴퓨터의 학습만 볼 수 있음 |
@@ -82,7 +83,7 @@ torchrun으로 시작한 프로세스는 모두 같은 진행도, 최저 loss, �
 - `metric_on_epoch_end`는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 이 메서드를 만들면 모든 프로세스의 출력이 rank 0의 메모리에 모이므로, step에서는 필요한 값만 반환하세요.
 - 모델은 DDP로 감싸집니다. `train_step`에서 모델의 속성을 쓰려면 `self.model.module`을 사용하세요.
 - 종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 `run`에서 그 오류가 발생합니다.
-- 파일과 W&B 로그는 rank 0만 기록합니다.
+- 파일과 MLflow, W&B 로그는 rank 0만 기록합니다.
 - Windows에서는 PyTorch 2.13이 CUDA 텐서를 합칠 때 비정상 종료되므로 CPU 메모리에서 기울기의 평균을 구합니다. 그만큼 느립니다. Windows CUDA에서는 `find_unused_parameters`, `static_graph`, SyncBatchNorm을 거부하므로 Linux를 사용하세요.
 - 직접 만든 sampler나 batch sampler, IterableDataset을 쓰는 로더는 거부합니다. 이 경우 torchrun으로 시작하고 DistributedSampler를 사용하세요.
 - DistributedSampler는 두 방식 모두에서 쓸 수 있습니다. `run`은 rank와 프로세스 수를 알맞게 바꿉니다. DistributedSampler를 상속한 클래스는 torchrun으로 시작해야 합니다.
@@ -116,6 +117,47 @@ zae doctor --distributed
 ```
 
 CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패하면 PyTorch와 zae-engine 중 어느 쪽 문제인지 알려 줍니다. GPU가 한 장이면 두 프로세스가 함께 쓰므로 GPU 간 통신은 검사하지 않습니다.
+
+(mlflow-logging)=
+## MLflow 로깅
+
+학습 기록에는 MLflow를 권장합니다. 무료이며 계정이나 서버가 없어도 됩니다.
+
+```bash
+pip install "zae-engine[mlflow]"
+```
+
+```python
+from zae_engine.trainer.addons import MLflowLoggerAddon
+
+trainer = MyTrainer.add_on(MLflowLoggerAddon)(
+    model, "cuda", "train", optimizer,
+    mlflow={"experiment_name": "mnist", "params": {"lr": 0.001, "batch_size": 64}},
+)
+trainer.run(10, loader, valid_loader)
+```
+
+결과는 현재 디렉터리의 `mlflow.db` 파일에 저장됩니다. 같은 디렉터리에서 아래 명령을 실행하고 브라우저에서 `http://127.0.0.1:5000`을 열면 볼 수 있습니다.
+
+```bash
+mlflow ui
+```
+
+서버를 쓰려면 `"tracking_uri": "http://host:5000"`이나 환경 변수 `MLFLOW_TRACKING_URI`를 설정합니다.
+
+| MLflow의 이름 | 값 | 가로축 |
+| --- | --- | --- |
+| `loss`, `valid_loss`, `test_loss` | 학습, 검증, 별도 test 모드의 배치마다 기록 | 처리한 배치 수 |
+| `epoch/train_loss`, `epoch/valid_loss` | 에폭 평균과 `metric_on_epoch_end`의 결과 | 에폭 |
+
+- 값은 백그라운드에서 전송합니다. 서버가 응답하지 않아도 학습은 계속되고, 값은 나중에 전송합니다. `run`이 끝날 때 1분 동안 응답이 없으면 빠진 값의 개수를 경고로 알려 줍니다.
+- 값 하나는 파일에서 약 250바이트를 차지합니다. 스텝이 아주 많은 학습에서는 `"log_every": 50`으로 배치 50개의 평균만 기록할 수 있습니다.
+- 이후의 `run` 호출과 체크포인트에서 재개한 학습은 같은 MLflow run에 이어서 기록합니다. 재개한 뒤 반복한 스텝은 두 번 나타나고, 파라미터는 처음 값을 유지합니다.
+- step 안에서 `mlflow.log_artifact` 같은 함수를 호출하면 같은 run에 기록됩니다.
+- MLflow는 익명 사용 통계를 개발사에 보냅니다. `MLFLOW_DISABLE_TELEMETRY=true`로 끌 수 있습니다.
+
+```{versionadded} 1.1.0
+```
 
 ## W&B 로깅
 

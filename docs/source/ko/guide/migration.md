@@ -4,7 +4,7 @@
 
 ## 1.0.0에서 1.1.0으로
 
-바꿀 것이 없습니다. `zae watch`로 터미널에서 학습 화면을 볼 수 있습니다. [학습 화면 보기](trainer.md#watching-a-training)를 참고하세요.
+바꿀 것이 없습니다. `zae watch`로 터미널에서 학습 화면을 볼 수 있습니다. [학습 화면 보기](trainer.md#watching-a-training)를 참고하세요. 학습 기록에는 새로 추가한 MLflowLoggerAddon을 권장하며, WandBLoggerAddon도 계속 쓸 수 있습니다. [MLflow 로깅](addons.md#mlflow-logging)을 참고하세요.
 
 ## 0.10.0에서 1.0.0으로
 

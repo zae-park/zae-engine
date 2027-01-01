@@ -46,6 +46,7 @@ psutil = "^5.9.5"
 pillow = ">=13.0.0,<14"
 
 transformers = {version = ">=5.25.0,<6", optional = true}
+mlflow = {version = ">=3.18.0,<4", optional = true}
 wandb = {version = ">=0.17.1,<0.33", optional = true}
 onnx = {version = ">=1.22,<2", optional = true}
 onnxscript = {version = ">=0.7.0,<1", optional = true}
@@ -55,6 +56,7 @@ protobuf = {version = ">=5.29.6,<6", optional = true}
 
 [tool.poetry.extras]
 bert = ["transformers"]
+mlflow = ["mlflow"]
 web_log = ["wandb", "protobuf"]
 onnx = ["onnx", "onnxscript", "onnxruntime"]
 

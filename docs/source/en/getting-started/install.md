@@ -66,7 +66,8 @@ Use the [repository CPU recipe](https://github.com/zae-park/zae-engine/blob/@REV
 Add the name of an extra in brackets to the package in the command above, for example `zae-engine[bert]`, or `".[bert]"` in a source checkout.
 
 - `bert`: Transformers.
-- `web_log`: clients of web loggers.
+- `mlflow`: logging to MLflow.
+- `web_log`: logging to W&B.
 - `onnx`: export of models to ONNX files.
 - Pretrained torchvision weights require a compatible torchvision installation and downloads.
 - CUDA and distributed execution are separate validation targets; a CPU pass is not evidence of GPU support for every combination.

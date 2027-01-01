@@ -41,14 +41,14 @@ def _output_file() -> Optional[str]:
 
 
 class _Mean:
-    """Means of scalars without keeping them."""
+    """Means of scalars without keeping them. Like the line of an epoch, without names that contain ``skip``."""
 
-    def __init__(self):
-        self.sums, self.counts = {}, {}
+    def __init__(self, skip: Optional[str] = "output"):
+        self.sums, self.counts, self.skip = {}, {}, skip
 
     def add(self, values):
         for name, value in values.items():
-            if "output" not in name:
+            if self.skip is None or self.skip not in name:
                 self.sums[name] = self.sums.get(name, 0.0) + value
                 self.counts[name] = self.counts.get(name, 0) + 1
 

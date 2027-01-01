@@ -9,6 +9,7 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | Best model export and resumable checkpoints | Resumes from the end of an epoch only |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | Precision execution | Tested on CPU and one CUDA GPU. On two GPUs, fp32 and fp16 are tested, bf16 is not |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with two processes on the CPU and on two GPUs of one Linux machine. More GPUs and several machines are not tested |
+| [MLflowLoggerAddon](../api/trainer/MLflowLoggerAddon) | [MLflow logging](#mlflow-logging), recommended | Needs the mlflow extra. Tested with a local file and a local server |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B logging | Needs the web_log extra. Tested offline, not against the service |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Several processes need MultiGPUAddon |
 | [WatchAddon](../api/trainer/WatchAddon) | Records a run for [zae watch](trainer.md#watching-a-training) | Shows runs of the same computer only |
@@ -82,7 +83,7 @@ Every process that torchrun started must begin with the same progress, best loss
 - `metric_on_epoch_end` runs on rank 0 with the logs of all processes. If it is overridden, the outputs of all processes are collected in the main memory of rank 0, so return only what it needs.
 - The model is wrapped in DDP. Use `self.model.module` in `train_step` to reach its attributes.
 - All processes stop together after a signal or a stop request. If one fails, all end, and `run` raises its error.
-- Files and W&B logs are written by rank 0 only.
+- Files and the logs of MLflow and W&B are written by rank 0 only.
 - On Windows, gradients are averaged in CPU memory, because PyTorch 2.13 crashes when it sums CUDA tensors there. This is slower. `find_unused_parameters`, `static_graph` and SyncBatchNorm are rejected on Windows with CUDA. Use Linux for them.
 - Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Start the script with torchrun and use a DistributedSampler for them.
 - A DistributedSampler works in both ways. `run` corrects its rank and number of processes, unless it is a subclass, which needs torchrun.
@@ -116,6 +117,47 @@ zae doctor --distributed
 ```
 
 It trains small models with two processes, on the CPU and on your GPUs, and tells whether a failure comes from PyTorch or from zae-engine. With a single GPU, both processes share it, so communication between GPUs is not checked.
+
+(mlflow-logging)=
+## MLflow logging
+
+MLflow is the recommended logger. It is free, and needs neither an account nor a server.
+
+```bash
+pip install "zae-engine[mlflow]"
+```
+
+```python
+from zae_engine.trainer.addons import MLflowLoggerAddon
+
+trainer = MyTrainer.add_on(MLflowLoggerAddon)(
+    model, "cuda", "train", optimizer,
+    mlflow={"experiment_name": "mnist", "params": {"lr": 0.001, "batch_size": 64}},
+)
+trainer.run(10, loader, valid_loader)
+```
+
+Results go to the file `mlflow.db` in the current directory. To see them in the browser, run this command in the same directory and open `http://127.0.0.1:5000`:
+
+```bash
+mlflow ui
+```
+
+To use a server, set `"tracking_uri": "http://host:5000"` or the environment variable `MLFLOW_TRACKING_URI`.
+
+| Name in MLflow | Value | Step |
+| --- | --- | --- |
+| `loss`, `valid_loss`, `test_loss` | Every batch of training, validation and the separate test mode | Processed batches |
+| `epoch/train_loss`, `epoch/valid_loss` | Mean of an epoch, and results of `metric_on_epoch_end` | Epoch |
+
+- The values are sent in the background. If the server does not answer, training continues and the values are sent later. At the end of `run`, the add-on waits up to one minute without an answer, and then warns how many values are missing.
+- Every value needs about 250 bytes in the file. For trainings with very many steps, `"log_every": 50` logs the mean of 50 batches instead.
+- Later `run` calls and training resumed from a checkpoint continue the same MLflow run. Steps that are repeated after a resume appear twice, and parameters keep their first value.
+- In your steps, functions such as `mlflow.log_artifact` write to the same run.
+- MLflow sends anonymous usage data to its developers. `MLFLOW_DISABLE_TELEMETRY=true` turns this off.
+
+```{versionadded} 1.1.0
+```
 
 ## W&B logging
 

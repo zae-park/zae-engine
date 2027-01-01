@@ -51,6 +51,16 @@ jobs:
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
           uv pip install --python "$py" -c requirements-cpu-py311.txt transformers==5.27.1
           "$py" -I -c "from transformers import AutoModel, BertConfig; print(AutoModel.from_config(BertConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32, num_hidden_layers=1)).__class__)"
+      - name: Test MLflow logging
+        env:
+          MLFLOW_DISABLE_TELEMETRY: "true"
+        run: |
+          if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          # The older protobuf is the one that fits the web_log extra.
+          if [ "${{ matrix.versions }}" = previous ]; then mlflow="mlflow==3.18.0 protobuf==5.29.6"; else mlflow="mlflow==3.19.0"; fi
+          uv pip install --python "$py" -c requirements-cpu-py311.txt $mlflow
+          uv pip check --python "$py"
+          "$py" -I -m pytest tests/trainer/addons tests/test_docstring_examples.py -k "mlflow or MLflow" -q -rs --import-mode=importlib --tb=short
       - name: Test ONNX export
         run: |
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi

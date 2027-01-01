@@ -1,3 +1,16 @@
+# MLflow (2027-01-01)
+
+Branch: feat/mlflow, started from dev `3df6e262d`. The GPU tests passed on that commit ([run](https://github.com/zae-park/zae-engine/actions/runs/53180653577)): 296 passed, 19 skipped without native bf16. They have no test with zae watch.
+
+- The mlflow extra has the whole package, because mlflow-skinny cannot write to a local file, and MLflow 3.19 refuses the former directory mlruns. Versions before 3.18 have known vulnerabilities. The new dependencies have none (pip-audit).
+- zae_engine/trainer/addons/mlflow_logger.py sends values from a thread. MLflow tries for minutes if a server is gone, and refuses a whole request for one bad name. Waiting values are limited to 200,000.
+- The experiment is given to the run, not set with mlflow.set_experiment, which would change later runs of other code.
+- With a server, MLflow prints an emoji before it ends a run. Consoles and files with cp949 cannot show it, so the run is then ended without printing.
+- Checked by hand with a real server: stopped for 3 seconds and started again, all 150 values arrived in order. Stopped for good, training finished, and run returned after one minute with a warning. Two processes wrote one run. Cost: about 0.5 ms per step on the CPU for 4000 steps without any work, including start and end.
+- Not checked: a remote server, Databricks, GPUs, and the browser on Windows.
+
+---
+
 # Release 1.0.0 (2027-01-01)
 
 Released from `26c41cd2a`, a fast-forward of main to dev: PyPI, tag v1.0.0 and the stable documentation. The user approved that the push bypassed the rule of main that asks for a reviewed pull request.

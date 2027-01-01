@@ -82,6 +82,9 @@ Ctrl+C나 SIGTERM을 받으면 다음 배치 전에 학습을 멈춥니다. `run
 #### WatchAddon
 `zae watch`로 볼 수 있게 학습을 기록합니다. 아무 터미널에서나 차트와 진행 상태를 볼 수 있습니다. `zae watch python train.py`로 실행하면 이 Add-on 없이도 됩니다.
 
+#### MLflowLoggerAddon
+학습을 MLflow에 기록합니다. 로컬 파일과 서버를 모두 쓸 수 있으며, 권장하는 로거입니다. `pip install "zae-engine[mlflow]"`로 설치하고 `mlflow ui`로 결과를 봅니다.
+
 #### WandBLoggerAddon
 Weights & Biases(WandB)를 사용하여 학습 프로세스를 실시간으로 모니터링할 수 있습니다. 학습 메트릭을 자동으로 로깅하며, 사용자는 원격으로 진행 상황을 추적할 수 있습니다. Neptune 서비스가 2026년 3월에 종료되어 NeptuneLoggerAddon은 제거했습니다.
 
@@ -93,10 +96,10 @@ Weights & Biases(WandB)를 사용하여 학습 프로세스를 실시간으로 �
 
 ```python
 from zae_engine.trainer import Trainer
-from zae_engine.trainer.addons import StateManagerAddon, WandBLoggerAddon
+from zae_engine.trainer.addons import MLflowLoggerAddon, StateManagerAddon
 
-# StateManager 및 WandBLogger 애드온 추가
-MyTrainer = Trainer.add_on(StateManagerAddon, WandBLoggerAddon)
+# StateManager 및 MLflowLogger 애드온 추가
+MyTrainer = Trainer.add_on(StateManagerAddon, MLflowLoggerAddon)
 
 trainer = MyTrainer(
     model=my_model,
@@ -105,7 +108,7 @@ trainer = MyTrainer(
     optimizer=my_optimizer,
     scheduler=my_scheduler,
     save_path='./checkpoints',
-    web_logger={"wandb": {"project": "my_project"}},
+    mlflow={"experiment_name": "my_project"},
 )
 
 trainer.run(n_epoch=10, loader=train_loader, valid_loader=valid_loader)
