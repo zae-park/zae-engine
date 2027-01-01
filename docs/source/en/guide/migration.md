@@ -17,6 +17,7 @@ Nothing has to change. `zae watch` shows a training as a screen in the terminal.
 | After each epoch, only the results of `metric_on_epoch_end` stay on the screen, and nothing in the test mode | The mean of every logged number stays | Nothing. If a program reads these lines, adapt it |
 | The line of an epoch and W&B name validation results `test_` | They name them `valid_`, in W&B for example `valid_loss` and `epoch/valid_acc`. Names in code stay the same | Update W&B charts, and programs that read these lines |
 | Files and pipes receive the progress bar | They receive the line of each epoch, and one every 30 seconds within an epoch | Nothing |
+| `run` keeps every output of a step until the epoch ends | It keeps them only if the trainer has its own `metric_on_epoch_end` or lifecycle add-on, and moves many of them to temporary files | If you read outputs from `log_train` or `log_test` after `run`, use `inference` or add `metric_on_epoch_end` |
 
 ## From 0.9.0 to 0.10.0
 

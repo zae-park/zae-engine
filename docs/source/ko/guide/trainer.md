@@ -36,6 +36,7 @@ Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_ac
 - `print`와 경고는 막대 위에 표시되고, 학습 중에도 `input()`과 `breakpoint()`를 사용할 수 있습니다.
 - 파일, 파이프, CI 로그에는 막대가 없습니다. 에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됩니다.
 - 이 줄은 stderr로 나가므로, Airflow의 Python 작업에서는 경고나 오류로 표시됩니다. `run`을 `with contextlib.redirect_stderr(sys.stdout):`로 감싸면 일반 로그로 나옵니다.
+- step이 반환한 숫자는 에폭이 끝날 때까지 메모리(RAM)에 남습니다. loss는 학습 내내 보관하며, `loss_history_train`이나 `get_loss_history()`로 읽기 전까지는 하나에 8바이트만 씁니다.
 - `log_bar=False`이면 막대 대신 배치마다 출력합니다.
 
 ```{versionchanged} 1.0.0
@@ -78,6 +79,70 @@ ZAE_WATCH=1 nohup python train.py &
 기록은 `~/.zae/watch`에 텍스트 파일로 저장됩니다. 위치는 `ZAE_WATCH_DIR`로 바꿀 수 있습니다. 기록한 숫자와 `zae watch`로 실행한 스크립트의 출력이 들어 있고, 직접 지울 때까지 남습니다.
 
 ```{versionadded} 1.1.0
+```
+
+## 학습 전 점검
+
+`smoke`는 긴 학습을 시작하기 전에 몇 스텝만 실행해 보고, 에폭 전체의 시간과 메모리를 추정합니다.
+
+```python
+trainer.smoke(loader, valid_loader)
+trainer.run(10, loader, valid_loader)
+```
+
+```text
+Smoke test
+  Training     1,000 steps x 0.52 s = 8 min 40 s
+  Validation   200 steps x 0.21 s = 42.0 s
+  One epoch    about 9 min 22 s
+  GPU memory   6.2 GB of 15.6 GB
+  Main memory  210 MB more, 24.0 GB free
+  Result       ready to train
+```
+
+- 학습 5스텝과 검증 2스텝을 실행합니다. `steps=20`처럼 늘리면 더 정확해집니다. 첫 스텝은 준비 작업이 섞이므로 시간 계산에서 뺍니다.
+- 오류가 나거나, loss가 정상 숫자가 아니거나, 메모리가 부족하면 학습이 시작되기 전에 스크립트를 멈춥니다.
+- 모델, optimizer, 스케줄러, 난수, 기록을 모두 되돌립니다. 학습 결과는 `smoke` 없이 실행할 때와 같습니다.
+- Lifecycle 애드온은 시작하지 않습니다. W&B에 기록하거나 체크포인트를 저장하지 않습니다.
+- 에폭 뒤쪽의 더 큰 배치, GPU를 쓰는 다른 프로그램, `metric_on_epoch_end`가 모든 출력을 합칠 때 쓰는 메모리는 미리 알 수 없습니다.
+- step이 리스트 같은 객체 안에서 바꾼 내용과 데이터셋의 상태는 되돌리지 않습니다.
+- 여러 장치를 쓰는 학습은 아직 지원하지 않습니다.
+
+```{versionadded} 1.0.0
+```
+
+## 에폭 지표와 출력
+
+step이 반환한 `output` 같은 텐서는 쓰는 곳이 있을 때만 보관합니다.
+
+| 상황 | 출력 |
+| --- | --- |
+| `metric_on_epoch_end`나 Lifecycle 애드온을 직접 만들고 `run` 실행 | 에폭이 끝날 때까지 보관. 256MB를 넘으면 임시 파일로 옮김 |
+| 둘 다 없이 `run` 실행 | 보관하지 않음 |
+| `inference`, `run_epoch`와 `run_batch` 직접 호출 | 보관 |
+
+- loss와 정확도 같은 숫자는 항상 보관합니다.
+- 임시 파일로 옮긴 출력도 `log_train`과 `log_test`에서 일반 텐서처럼 쓸 수 있습니다. 파일은 쓰는 곳이 없어지면 시스템이 지웁니다.
+- `torch.cat(self.log_test["output"])`은 모든 출력을 다시 메모리로 읽습니다. 많은 지표는 그럴 필요가 없습니다. 아래 예시는 배치마다 작은 행렬만 보관하며, F1 점수는 같습니다.
+
+```python
+def test_step(self, batch):
+    x, y = batch
+    output = self.model(x)
+    matrix = confusion_matrix(y, output.argmax(1), num_classes=10)
+    return {"loss": nn.functional.cross_entropy(output, y), "output_matrix": matrix}
+
+def metric_on_epoch_end(self):
+    if self.mode == "train":
+        return {}
+    matrix = sum(self.log_test["output_matrix"])
+    return {"f1": f_beta_from_mat(matrix, beta=1.0, num_classes=10, average="macro").item()}
+```
+
+- 이름에 `output`이 들어간 값은 진행 막대에 표시하지 않습니다.
+
+```{versionchanged} 1.0.0
+이전에는 에폭이 끝날 때까지 모든 출력을 메모리에 보관했습니다.
 ```
 
 ## 모델 컴파일

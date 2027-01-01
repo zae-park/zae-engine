@@ -311,6 +311,10 @@ class MultiGPUAddon(AddOnBase):
                 "_partial_epoch",
             )
 
+            def _raw(self, name):
+                """Attribute without unpacking the history of losses."""
+                return self.__dict__[name] if name in self.__dict__ else getattr(self, name)
+
             def _make_result(self) -> dict:
                 stateful = ("model", "optimizer", "scheduler", "scaler")
                 return {
@@ -322,7 +326,7 @@ class MultiGPUAddon(AddOnBase):
                     "rng": rng_state(self._first_device()),
                     "stop_reason": self._stop_reason,
                     "training": self.model.training,
-                    "attributes": {name: getattr(self, name) for name in self._copied},
+                    "attributes": {name: self._raw(name) for name in self._copied},
                 }
 
             def _take_result(self, result: dict) -> None:

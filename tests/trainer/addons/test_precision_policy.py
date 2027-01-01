@@ -143,6 +143,7 @@ def test_fp32_matches_plain_trainer_including_clipping():
 
 def test_bf16_uses_bfloat16_without_scaler():
     trainer = make("bf16")
+    trainer.metric_on_epoch_end = dict  # keeps the outputs
     before = weights(trainer)
     trainer.run(1, [BATCH], [BATCH])
     assert trainer.seen.dtype == torch.bfloat16 and trainer.scaler is None

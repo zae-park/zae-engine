@@ -18,6 +18,9 @@ from ._checkpoint import load_model_state, model_state
 from ._console import BAR_FORMAT, LINE_INTERVAL, is_live, means, postfix_of, print_above_bars, summarize
 from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
 from ._merger import AddOnMerger
+from ._records import LossHistory, OutputStore, PackedLosses, RunningMeans, StepLog
+from ._records import is_output, record_loss, without_rest
+from ._smoke import SmokeReport, smoke_test
 
 T = TypeVar("T", bound="Trainer")
 
@@ -125,12 +128,14 @@ class Trainer(ABC):
         self.progress_checker = ProgressChecker()
 
         # Init vars
-        self.log_train, self.log_test = defaultdict(list), defaultdict(list)
+        self.log_train, self.log_test = StepLog(), StepLog()
         self.train_metrics, self.test_metrics = {}, {}
-        self.loss_history_train, self.loss_history_test = [], []
+        self.loss_history_train, self.loss_history_test = PackedLosses(), PackedLosses()
         self.loss_buffer, self.weight_buffer = torch.inf, defaultdict(list)
         self.loader, self.n_data, self.batch_size = None, None, None
         self.valid_loader, self.n_valid_data, self.valid_batch_size = None, None, None
+
+    loss_history_train, loss_history_test = LossHistory(), LossHistory()
 
     @classmethod
     def add_on(cls, *add_on_cls: "Type[AddOnBase]") -> Type[T]:
@@ -278,7 +283,7 @@ class Trainer(ABC):
         if len(args) == 1:
             a = args[0]
             if isinstance(a, torch.Tensor):
-                return a.detach().cpu() if "detach" in a.__dir__() else a.item() if "item" in a.__dir__() else a
+                return a.detach().cpu()
             else:
                 return a
         else:
@@ -313,13 +318,17 @@ class Trainer(ABC):
         """
         device = self.device[self.primary_device_index]  # Use the primary device index to select the correct device
 
+        def move(value):
+            # Listing the attributes takes longer than moving a small tensor.
+            return value.to(device) if isinstance(value, torch.Tensor) or "to" in value.__dir__() else value
+
         if args:
             if len(args) == 1:
-                return args[0].to(device) if "to" in args[0].__dir__() else args[0]
+                return move(args[0])
             else:
-                return tuple([a.to(device) if "to" in a.__dir__() else a for a in args])
+                return tuple([move(a) for a in args])
         elif kwargs:
-            return {k: v.to(device) if "to" in v.__dir__() else v for k, v in kwargs.items()}
+            return {k: move(v) for k, v in kwargs.items()}
 
     def _data_count(self, initial=False) -> None:
         """
@@ -394,6 +403,54 @@ class Trainer(ABC):
         if self._watcher is None:
             self._watcher = WatchAddon()
         return (*self._lifecycle_addons, ("zae.watch", self._watcher))
+
+    def smoke(
+        self,
+        loader: td.DataLoader,
+        valid_loader: Optional[td.DataLoader] = None,
+        steps: int = 5,
+        valid_steps: int = 2,
+        **kwargs,
+    ) -> SmokeReport:
+        """
+        Try a few steps before a long training, and estimate time and memory of a whole epoch from them.
+
+        It runs training, validation and metric_on_epoch_end, prints a summary, and then restores the model, optimizer,
+        scheduler, random states and logs. So run trains as if there had been no smoke test.
+
+        Parameters
+        ----------
+        loader : td.DataLoader
+            The data loader that run will receive.
+        valid_loader : Optional[td.DataLoader], optional
+            The data loader for validation data, by default None.
+        steps : int, optional
+            Number of training steps to try, by default 5. More steps give better estimates.
+        valid_steps : int, optional
+            Number of validation steps to try, by default 2.
+        kwargs
+            Further arguments of run.
+
+        Returns
+        -------
+        SmokeReport
+            The estimates.
+
+        Raises
+        ------
+        RuntimeError
+            If the loss is not finite or the training will run out of memory or disk space. Errors of a step are raised
+            as they are. The state is restored in any case.
+
+        Notes
+        -----
+        - The first step prepares caches and workers, so it does not count for the time.
+        - Batches that are larger than those of the first steps need more memory than estimated.
+        - Lifecycle add-ons, such as WandBLoggerAddon, do not start. Nothing is logged or saved.
+        - Attributes that your steps change inside objects, such as lists, and the state of data sets are not restored.
+        - Training on several devices is not supported yet.
+        """
+        return smoke_test(self, loader, valid_loader, steps, valid_steps, **kwargs)
 
     def _start_iterator(self, loader):
         """Create the iterator of a loader, and with it the loader workers, as the installed add-ons need them."""
@@ -621,6 +678,7 @@ class Trainer(ABC):
                 if state is not None:
                     state.batch, state.batches = i, len(loader)
                     logged = {k: len(v) for k, v in self._current_log().items()} if state.started else {}
+                self._output_store().position = i, len(loader)
                 self.run_batch(batch, **kwargs)
                 self._data_count(self.batch_size is None)
                 desc = self.print_log(cur_batch=i, num_batch=len(loader))
@@ -806,13 +864,18 @@ class Trainer(ABC):
         - This method is called automatically at the end of each epoch.
         - The results are part of the line that is printed for each epoch. They replace the mean of a logged value with
           the same name.
+        - Inside run, outputs of the steps are kept in log_train and log_test only if this method is overridden. Many of
+          them move to temporary files. Joining all outputs loads them into main memory again, so return small values
+          from the steps where that is enough, such as a confusion matrix per batch.
 
         Examples
         --------
         To compute a validation accuracy metric:
 
         >>> class CustomTrainer(Trainer):
-        >>>     def metric_on_epoch_end(self) -> Optional[Dict[str, float]]:
+        >>>     def metric_on_epoch_end(self) -> Dict[str, float]:
+        >>>         if self.mode == "train":
+        >>>             return {}
         >>>         # Assume 'output' and 'label' keys exist in log_test
         >>>         outputs = torch.cat(self.log_test["output"], dim=0)  # Combine outputs from all batches
         >>>         labels = torch.cat(self.log_test["label"], dim=0)    # Combine labels from all batches
@@ -830,18 +893,41 @@ class Trainer(ABC):
         step_dict : Dict[str, torch.Tensor]
             A dictionary containing the results of a training or testing step.
         """
+        if step_dict and self.mode not in ("train", "test"):
+            raise ValueError(f"Unexpected mode {self.mode}.")
+        log = self._current_log()
+        kept = {}
         for k, v in step_dict.items():
-            v_ = self._to_cpu(v)
+            # Losses are needed for the scheduler and the best weights, in any shape.
+            if k != "loss" and isinstance(log, StepLog) and not self._uses_outputs():
+                if is_output(v) or k in log.dropped:
+                    log.drop(k, None if "output" in k else self._to_cpu(v))
+                    continue
+            kept[k] = self._to_cpu(v)
+        for k, v_ in zip(kept, without_rest(kept.values())):
+            log[k].append(v_)
+            if self._output_store().add((self.mode, k), log[k]):
+                self._running_means().moved(log.values())
             if self.mode == "train":
-                self.log_train[k].append(v_)
                 if k == "loss" and v_ is not None:
-                    self.loss_history_train.append(v_)
-            elif self.mode == "test":
-                self.log_test[k].append(v_)
-                if k == "loss" and v_ is not None:
-                    self.loss_history_test.append(v_)
+                    record_loss(self, "loss_history_train", v_)
             else:
-                raise ValueError(f"Unexpected mode {self.mode}.")
+                if k == "loss" and v_ is not None:
+                    record_loss(self, "loss_history_test", v_)
+
+    def _uses_outputs(self) -> bool:
+        """
+        Whether anything may read the outputs of a pass when it ends.
+
+        Inside run, that is metric_on_epoch_end or an add-on of the user. Otherwise, the caller reads them.
+        """
+        state = self._run_state
+        if state is None or state.paused:
+            return True
+        metric = self.metric_on_epoch_end
+        if getattr(metric, "__func__", metric) is not Trainer.metric_on_epoch_end:
+            return True
+        return any(type(a).__module__.split(".")[0] not in ("zae_engine", "zae_cli") for _, a in self._lifecycle_addons)
 
     def toggle(self, mode: str = None) -> None:
         """
@@ -889,6 +975,8 @@ class Trainer(ABC):
         """
         self.log_train.clear()
         self.log_test.clear()
+        self._running_means().clear()
+        self._output_store().reset()
         if epoch_end:
             self.train_metrics.clear()
             self.test_metrics.clear()
@@ -914,6 +1002,12 @@ class Trainer(ABC):
         else:
             raise ValueError(f"Mode must be 'train' or 'test', got '{mode}'.")
 
+    def _running_means(self) -> RunningMeans:
+        return self.__dict__.setdefault("_shown_means", RunningMeans())
+
+    def _output_store(self) -> OutputStore:
+        return self.__dict__.setdefault("_outputs", OutputStore())
+
     def print_log(self, cur_batch: int, num_batch: int) -> dict:
         """
         Generate the log dictionary for the current batch.
@@ -937,7 +1031,10 @@ class Trainer(ABC):
         log_dict = {"Batch": f"{cur_batch}/{num_batch}", "LR": f"{LR:.3e}"}
         for k, v in log.items():
             if "output" not in k:  # Include only numerical entries
-                log_dict[k] = f"{np.mean(v):.6f}"
+                log_dict[k] = f"{self._running_means()((self.mode, k), v):.6f}"
+        for k, total in getattr(log, "dropped", {}).items():
+            if total is not None and total[1]:
+                log_dict[k] = f"{total[0] / total[1]:.6f}"
 
         return log_dict
 
@@ -1000,16 +1097,21 @@ class Trainer(ABC):
         state = self._run_state
         # A lifecycle hook may run inference mid-epoch. Keep the logs and metrics of that epoch.
         kept = (self.log_train, self.log_test, self.test_metrics) if state is not None and state.paused else ()
-        copies = [dict(values) for values in kept]
+        copies = [(dict(values), dict(getattr(values, "dropped", {}))) for values in kept]
+        store = self.__dict__.pop("_outputs", None) if kept else None
         with self._preserve_mode(), state.pause() if state is not None else nullcontext():
             self.toggle("test")
             try:
                 self.run_epoch(loader)
                 return self.log_test.get("output", [])
             finally:
-                for values, copy in zip(kept, copies):
+                for values, (copy, dropped) in zip(kept, copies):
                     values.clear()
                     values.update(copy)
+                    if dropped:
+                        values.dropped.update(dropped)
+                if store is not None:
+                    self._outputs = store
 
 
 class ProgressChecker:

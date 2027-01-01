@@ -36,6 +36,7 @@ Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_ac
 - Prints and warnings appear above the bar, and `input()` and `breakpoint()` work during training.
 - Files, pipes and CI logs get no bar. They receive the line of each epoch, and one every 30 seconds within an epoch.
 - Airflow marks these lines as warnings or errors if a Python task writes them, because they go to stderr. Use `with contextlib.redirect_stderr(sys.stdout):` around `run` to avoid it.
+- Numbers that a step returns stay in main memory until the epoch ends, and losses for the whole training, with 8 bytes each until you read `loss_history_train` or `get_loss_history()`.
 - `log_bar=False` prints every batch instead of the bar.
 
 ```{versionchanged} 1.0.0
@@ -78,6 +79,70 @@ ZAE_WATCH=1 nohup python train.py &
 The records are text files in `~/.zae/watch`. Set `ZAE_WATCH_DIR` to use another directory. They contain the logged numbers and the output of scripts that `zae watch` started, and stay until you delete them.
 
 ```{versionadded} 1.1.0
+```
+
+## Trying a training first
+
+`smoke` runs a few steps before a long training, and estimates time and memory of a whole epoch from them:
+
+```python
+trainer.smoke(loader, valid_loader)
+trainer.run(10, loader, valid_loader)
+```
+
+```text
+Smoke test
+  Training     1,000 steps x 0.52 s = 8 min 40 s
+  Validation   200 steps x 0.21 s = 42.0 s
+  One epoch    about 9 min 22 s
+  GPU memory   6.2 GB of 15.6 GB
+  Main memory  210 MB more, 24.0 GB free
+  Result       ready to train
+```
+
+- It tries 5 training and 2 validation steps. `steps=20` gives better estimates. The first step prepares caches, so it does not count for the time.
+- An error, a loss that is not finite, or too little memory stops the script before the training starts.
+- It restores the model, optimizer, scheduler, random states and logs. The training gives the same result as without `smoke`.
+- Lifecycle add-ons do not start, so nothing is sent to W&B and no checkpoint is saved.
+- It cannot know about larger batches later in the epoch, other programs that use the GPU, or memory that `metric_on_epoch_end` needs for all outputs together.
+- Changes that your steps make inside lists and other objects, and the state of data sets, are not restored.
+- Training on several devices is not supported yet.
+
+```{versionadded} 1.0.0
+```
+
+## Outputs and metrics of an epoch
+
+Tensors that a step returns, such as `output`, are kept only if somebody can use them:
+
+| Case | Outputs |
+| --- | --- |
+| `run` with your own `metric_on_epoch_end` or lifecycle add-on | Kept until the epoch ends. Above 256 MB they move to temporary files |
+| `run` without them | Not kept |
+| `inference`, and direct calls of `run_epoch` and `run_batch` | Kept |
+
+- Numbers such as loss and accuracy are always kept.
+- Moved outputs are still ordinary tensors in `log_train` and `log_test`. The system deletes the files when nothing uses them.
+- `torch.cat(self.log_test["output"])` loads all of them into main memory again. Many metrics do not need that. This one keeps a small matrix per batch, and gives the same F1 score:
+
+```python
+def test_step(self, batch):
+    x, y = batch
+    output = self.model(x)
+    matrix = confusion_matrix(y, output.argmax(1), num_classes=10)
+    return {"loss": nn.functional.cross_entropy(output, y), "output_matrix": matrix}
+
+def metric_on_epoch_end(self):
+    if self.mode == "train":
+        return {}
+    matrix = sum(self.log_test["output_matrix"])
+    return {"f1": f_beta_from_mat(matrix, beta=1.0, num_classes=10, average="macro").item()}
+```
+
+- Names that contain `output` do not appear in the progress bar.
+
+```{versionchanged} 1.0.0
+Before, all outputs stayed in main memory until the epoch ended.
 ```
 
 ## Compiling the model
