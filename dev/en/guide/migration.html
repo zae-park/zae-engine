@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 15454f685c0c">
+<span class="zae-version" title="dev / dbec420f7a63">
   1.0.0 / dev
 </span></div>
     
@@ -503,7 +503,11 @@
 <td><p>The mean of every logged number stays</p></td>
 <td><p>Nothing. If a program reads these lines, adapt it</p></td>
 </tr>
-<tr class="row-odd"><td><p>Files and pipes receive the progress bar</p></td>
+<tr class="row-odd"><td><p>The line of an epoch names validation results <code class="docutils literal notranslate"><span class="pre">test_</span></code></p></td>
+<td><p>It names them <code class="docutils literal notranslate"><span class="pre">valid_</span></code>. Names in code and in W&amp;B stay the same</p></td>
+<td><p>If a program reads these lines, adapt it</p></td>
+</tr>
+<tr class="row-even"><td><p>Files and pipes receive the progress bar</p></td>
 <td><p>They receive the line of each epoch, and one every 30 seconds within an epoch</p></td>
 <td><p>Nothing</p></td>
 </tr>

@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 15454f685c0c">
+<span class="zae-version" title="dev / dbec420f7a63">
   1.0.0 / dev
 </span></div>
     
@@ -493,10 +493,11 @@
 <section id="output-during-training">
 <h2>Output during training<a class="headerlink" href="#output-during-training" title="Link to this heading">#</a></h2>
 <p>In a terminal or notebook, a progress bar shows the current means of all numbers that a step returns. After each epoch, one line with the results stays:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | test_loss: 1.3242, test_acc: 0.3125
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_acc: 0.3125
 </pre></div>
 </div>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">valid_</span></code> is the validation after each epoch, <code class="docutils literal notranslate"><span class="pre">test_</span></code> a separate run in the test mode. In code and in W&amp;B, both are named test, as in <code class="docutils literal notranslate"><span class="pre">test_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_metrics</span></code>.</p></li>
 <li><p>Results of <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> appear in the same line, and replace a mean with the same name.</p></li>
 <li><p>Prints and warnings appear above the bar, and <code class="docutils literal notranslate"><span class="pre">input()</span></code> and <code class="docutils literal notranslate"><span class="pre">breakpoint()</span></code> work during training.</p></li>
 <li><p>Files, pipes and CI logs get no bar. They receive the line of each epoch, and one every 30 seconds within an epoch.</p></li>
