@@ -1,25 +1,22 @@
 """Trainer.smoke reports what a training needs, and leaves no trace."""
 
 import random
-import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 
 from zae_engine.trainer import SmokeReport, Trainer, _smoke
 from zae_engine.trainer.addons import LifecycleAddon, PrecisionMixerAddon, StateManagerAddon
 
 
-class Noise(Dataset):
-    """Samples that depend on every random state."""
-
-    def __len__(self):
-        return 32
-
-    def __getitem__(self, index):
-        return torch.rand(3) + index + float(np.random.rand()) + random.random()
+@pytest.fixture(autouse=True)
+def noise(monkeypatch):
+    global Noise
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))  # new processes copy it
+    from noisy_data import Noise
 
 
 class Net(torch.nn.Module):
@@ -91,6 +88,8 @@ def same(a, b):
 
 def loaders(workers=0):
     options = {"num_workers": workers, "persistent_workers": bool(workers)}
+    if workers:
+        options["multiprocessing_context"] = "spawn"  # as on Windows
     return (
         DataLoader(Noise(), 4, shuffle=True, generator=torch.Generator().manual_seed(3), **options),
         DataLoader(Noise(), 4, **options),
