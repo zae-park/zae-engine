@@ -1,0 +1,7 @@
+giou
+========
+
+Source import path: ``from zae_engine.metrics.iou import giou``
+
+.. autoapifunction:: zae_engine.metrics.iou.giou
+

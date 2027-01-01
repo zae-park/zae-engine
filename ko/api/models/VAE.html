@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>VAE &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>VAE &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=2863e88e"></script>
+    <script src="../../_static/documentation_options.js?v=1888a7c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / 안정
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -457,10 +457,13 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_console/index.html">_console</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_records/index.html">_records</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_smoke/index.html">_smoke</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -477,6 +480,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../trainer/index.html">학습 및 Add-on</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/Trainer.html">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/ProgressChecker.html">ProgressChecker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trainer/SmokeReport.html">SmokeReport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/AddOnBase.html">AddOnBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/LifecycleAddon.html">LifecycleAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../trainer/AddOnSpec.html">AddOnSpec</a></li>
@@ -551,7 +555,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/GumbelSoftMax.html">GumbelSoftMax</a></li>
@@ -695,6 +698,24 @@ the resolution, so the input size should be divisible by 2 ** len(layers).</p></
 </ul>
 </dd>
 </dl>
+<p class="rubric">예제</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">VAE</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.nn_night.blocks</span><span class="w"> </span><span class="kn">import</span> <span class="n">UNetBlock</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">vae</span> <span class="o">=</span> <span class="n">VAE</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">UNetBlock</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">ch_in</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">ch_out</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">width</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">layers</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">encoder_output_shape</span><span class="o">=</span><span class="p">[</span><span class="mi">64</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>  <span class="c1"># width * 2 ** 3 channels, height and width / 16</span>
+<span class="gp">... </span>    <span class="n">latent_dim</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">output</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">logvar</span> <span class="o">=</span> <span class="n">vae</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">output</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">mu</span><span class="o">.</span><span class="n">shape</span>
+<span class="go">(torch.Size([4, 1, 32, 32]), torch.Size([4, 16]))</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.models.VAE.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.models.VAE.forward" title="Link to this definition">#</a></dt>

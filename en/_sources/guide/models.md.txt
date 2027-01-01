@@ -86,7 +86,11 @@ loss = loss + 0.1 * gmacs
 - `print(model)` shows the current ratios.
 
 ```{versionadded} 0.10.0
-DynOPool1d and DynOPool2d. [DynOPool](../api/components/DynOPool) is deprecated. See the [migration guide](migration.md).
+DynOPool1d and DynOPool2d.
+```
+
+```{versionremoved} 1.0.0
+DynOPool, the former name of DynOPool1d. See the [migration guide](migration.md).
 ```
 
 ## Converting between 1D, 2D and 3D

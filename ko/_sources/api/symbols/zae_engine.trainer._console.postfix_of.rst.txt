@@ -1,0 +1,7 @@
+postfix_of
+====================
+
+소스 import 경로: ``from zae_engine.trainer._console import postfix_of``
+
+.. autoapifunction:: zae_engine.trainer._console.postfix_of
+

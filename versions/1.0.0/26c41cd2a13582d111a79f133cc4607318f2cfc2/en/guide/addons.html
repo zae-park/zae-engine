@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Add-ons &#8212; zae-engine 1.0.0 (stable)</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/zae.css?v=bf45b820" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=4ebf8126"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'guide/addons';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/zaevicon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Upgrading" href="migration.html" />
+    <link rel="prev" title="Trainer" href="trainer.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.0.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-324PGHPRLJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-324PGHPRLJ');
+    </script>
+    <!-- End Google Analytics -->
+  
+
+  <script defer src="../../../../versions.js" data-zae-versions></script></head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">zae-engine</p>
+  
+</a></div>
+    
+      <div class="navbar-item">
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / stable
+</span></div>
+    
+      <div class="navbar-item">
+<a class="nav-link zae-language" lang="ko"
+   href="../../ko/guide/addons.html"
+   aria-label="한국어 문서">
+  KO
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting-started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/zae-park/zae-engine" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/zae-engine/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting-started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    Development
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/zae-park/zae-engine" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/zae-engine/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Trainer</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Add-ons</a></li>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Upgrading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">Model architecture and builders</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">Inputs, outputs and published architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and preprocessing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="objectives.html">Losses and metrics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="components.html">Layers, schedulers and operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Export to ONNX</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">User guide</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Add-ons</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="add-ons">
+<h1>Add-ons<a class="headerlink" href="#add-ons" title="Link to this heading">#</a></h1>
+<p>A task subclass should not have to implement checkpoint writing, precision handling, distributed processes or metrics delivery from scratch. Add-ons extend the training class while task-specific methods remain in the subclass.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Trainer.add_on(*classes)</span></code> returns a new class, not a Trainer instance. A concrete task subclass can be extended before instantiation. The legacy <a class="reference internal" href="../api/trainer/AddOnBase.html"><span class="doc std std-doc">AddOnBase</span></a> contract uses apply to return a wrapped subclass.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Role</p></th>
+<th class="head"><p>Current limitation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/StateManagerAddon.html"><span class="doc std std-doc">StateManagerAddon</span></a></p></td>
+<td><p>Best model export and resumable checkpoints</p></td>
+<td><p>Resumes from the end of an epoch only</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/PrecisionMixerAddon.html"><span class="doc std std-doc">PrecisionMixerAddon</span></a></p></td>
+<td><p>Precision execution</p></td>
+<td><p>Tested on CPU and one CUDA GPU. On two GPUs, fp32 and fp16 are tested, bf16 is not</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/MultiGPUAddon.html"><span class="doc std std-doc">MultiGPUAddon</span></a></p></td>
+<td><p>One process per device</p></td>
+<td><p>Tested with two processes on the CPU and on two GPUs of one Linux machine. More GPUs and several machines are not tested</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
+<td><p>W&amp;B logging</p></td>
+<td><p>Needs the web_log extra. Tested offline, not against the service</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
+<td><p>Safe stop on Ctrl+C and SIGTERM</p></td>
+<td><p>Several processes need MultiGPUAddon</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="saving-and-resuming">
+<h2>Saving and resuming<a class="headerlink" href="#saving-and-resuming" title="Link to this heading">#</a></h2>
+<p>StateManagerAddon writes two kinds of files to <code class="docutils literal notranslate"><span class="pre">save_path</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Written</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>model.ckpt or model.safetensor, optimizer.zae, scheduler.zae</p></td>
+<td><p>When the loss improves</p></td>
+<td><p>Best model</p></td>
+</tr>
+<tr class="row-odd"><td><p>resume.ckpt</p></td>
+<td><p>Every <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> completed epochs. The default 0 turns it off</p></td>
+<td><p>Continue training</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To continue, build the trainer as before and load the checkpoint. <code class="docutils literal notranslate"><span class="pre">run</span></code> counts additional epochs, so pass only the remaining ones.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">StateManagerAddon</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">scheduler</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s2">"./checkpoints/resume.ckpt"</span><span class="p">):</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">load_checkpoint</span><span class="p">()</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">total_epochs</span> <span class="o">-</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The checkpoint holds the model, optimizer, scheduler, fp16 scaler, progress, best loss, random states and lifecycle add-on states.</p></li>
+<li><p>Training always continues from the end of a saved epoch. Work done after it is repeated.</p></li>
+<li><p>Results match an uninterrupted run only if your model, data and operations are deterministic. The state of a DataLoader’s own generator and of persistent workers is not saved.</p></li>
+<li><p>A file that is damaged, unsafe or made for a different setup raises <a class="reference internal" href="../api/trainer/CheckpointError.html"><span class="doc std std-doc">CheckpointError</span></a>, and the trainer stays unchanged. There is no partial restore. Use <code class="docutils literal notranslate"><span class="pre">apply_weights(filename)</span></code> to load only the model, from this file or from model.ckpt.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">save_checkpoint()</span></code> writes a checkpoint between two runs. It raises CheckpointError if the last run was stopped or failed inside an epoch, so that a good file is not replaced by an unfinished epoch.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> above 1, epochs are repeated after resuming. If their results differ, they may replace a better model.ckpt that was written before the interruption.</p></li>
+<li><p>An interrupted write keeps the previous file. It may leave a <code class="docutils literal notranslate"><span class="pre">.tmp</span></code> file, which you can delete.</p></li>
+<li><p>Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.</p></li>
+<li><p>With MultiGPUAddon, rank 0 writes one file that contains the random states of all processes. You can resume with another number of processes, but the results then differ. The states of lifecycle add-ons come from rank 0 only.</p></li>
+</ul>
+</section>
+<section id="stopping-safely">
+<h2>Stopping safely<a class="headerlink" href="#stopping-safely" title="Link to this heading">#</a></h2>
+<p>SignalHandlerAddon turns Ctrl+C and SIGTERM into a safe stop. Combine it with <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> to continue later.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">SignalHandlerAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">trainer</span><span class="o">.</span><span class="n">stop_reason</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The first signal ends the run before its next batch. <code class="docutils literal notranslate"><span class="pre">run</span></code> then returns normally, so check <code class="docutils literal notranslate"><span class="pre">trainer.stop_reason</span></code>. It is None if no stop was requested.</p></li>
+<li><p>A second signal gets its original handling. Ctrl+C then raises KeyboardInterrupt.</p></li>
+<li><p>The unfinished epoch is not saved. Training continues from the last saved epoch.</p></li>
+<li><p>SIGKILL, power loss and forced termination on Windows cannot be handled. The last completely written checkpoint remains.</p></li>
+</ul>
+</section>
+<section id="training-on-several-gpus">
+<h2>Training on several GPUs<a class="headerlink" href="#training-on-several-gpus" title="Link to this heading">#</a></h2>
+<p>MultiGPUAddon runs one process per device. Pass the devices and call <code class="docutils literal notranslate"><span class="pre">run</span></code> as usual:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MultiGPUAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">)</span>
+    <span class="n">devices</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda:0"</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda:1"</span><span class="p">)]</span>
+    <span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">devices</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">)</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> starts the processes and copies the model, optimizer, progress, logs and metrics back into this trainer. <code class="docutils literal notranslate"><span class="pre">Task</span></code> and everything it uses must be defined at the top level of a module. Keep <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code>, because each process imports your script again.</p>
+<p>You can also start the script with <code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--nproc-per-node=2</span> <span class="pre">train.py</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">torch.device(&quot;cuda&quot;)</span></code>, and every process uses its own GPU. This also works for classes defined in functions, and on several machines, which is not tested. torchrun of PyTorch 2.13 does not start on Windows, because that build lacks libuv. Use <code class="docutils literal notranslate"><span class="pre">run</span></code> as above there.</p>
+<p>Every process that torchrun started must begin with the same progress, best loss and learning rate. To resume, all of them load the same resume.ckpt. On several computers, copy the file or use a shared directory, because only rank 0 writes it. Different states raise ValueError.</p>
+<ul class="simple">
+<li><p>The batch size counts per process. Two processes with batch size 16 train like one with 32.</p></li>
+<li><p>Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> runs on rank 0 with the logs of all processes. If it is overridden, the outputs of all processes are collected in the main memory of rank 0, so return only what it needs.</p></li>
+<li><p>The model is wrapped in DDP. Use <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code> in <code class="docutils literal notranslate"><span class="pre">train_step</span></code> to reach its attributes.</p></li>
+<li><p>All processes stop together after a signal or a stop request. If one fails, all end, and <code class="docutils literal notranslate"><span class="pre">run</span></code> raises its error.</p></li>
+<li><p>Files and W&amp;B logs are written by rank 0 only.</p></li>
+<li><p>On Windows, gradients are averaged in CPU memory, because PyTorch 2.13 crashes when it sums CUDA tensors there. This is slower. <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">static_graph</span></code> and SyncBatchNorm are rejected on Windows with CUDA. Use Linux for them.</p></li>
+<li><p>Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Start the script with torchrun and use a DistributedSampler for them.</p></li>
+<li><p>A DistributedSampler works in both ways. <code class="docutils literal notranslate"><span class="pre">run</span></code> corrects its rank and number of processes, unless it is a subclass, which needs torchrun.</p></li>
+<li><p>Loss histories and the <code class="docutils literal notranslate"><span class="pre">consumed_batches</span></code> counter cover rank 0 only. The logs and metrics of an epoch cover all processes.</p></li>
+<li><p>Optimizer hooks must be defined at the top level of a module, because they are sent to the processes.</p></li>
+</ul>
+<section id="models-that-do-not-fit-on-one-gpu">
+<h3>Models that do not fit on one GPU<a class="headerlink" href="#models-that-do-not-fit-on-one-gpu" title="Link to this heading">#</a></h3>
+<p>By default, every GPU holds the whole model. With <code class="docutils literal notranslate"><span class="pre">strategy=&quot;fsdp&quot;</span></code>, each GPU holds only its part of the parameters, gradients and optimizer states (FSDP2 of PyTorch). Layers are completed one after another when they are needed. This saves memory, but takes more communication, so keep the default if the model fits.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">devices</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="s2">"fsdp"</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s2">"./checkpoints"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Create the model on the CPU. Results equal those of the default up to rounding, and all files contain the whole model. You can resume with either strategy, or on one device.</p>
+<ul class="simple">
+<li><p>By default, the elements of <code class="docutils literal notranslate"><span class="pre">ModuleList</span></code> and <code class="docutils literal notranslate"><span class="pre">Sequential</span></code> that contain further modules are completed one by one. This fits the models of this package. For others, name the classes, such as <code class="docutils literal notranslate"><span class="pre">fsdp_layers=[MyBlock]</span></code>. If the model has no such layers, it is completed at once, and only the optimizer states and gradients save memory.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">self.model(x)</span></code> in your steps, not other methods of the model. There is no <code class="docutils literal notranslate"><span class="pre">.module</span></code>.</p></li>
+<li><p>Every process keeps the whole model and its optimizer state in CPU memory. After training, the model is on the CPU, and <code class="docutils literal notranslate"><span class="pre">inference</span></code> runs there. To evaluate on the GPUs, call <code class="docutils literal notranslate"><span class="pre">run</span></code> with the mode <code class="docutils literal notranslate"><span class="pre">test</span></code>.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">save_model</span></code> on every process if you use it in a hook. Models from <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> train without compilation.</p></li>
+<li><p>CUDA needs NCCL, so this does not work on Windows with GPUs. It is tested with two CPU processes, but not on GPUs yet.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.10.0: </span><code class="docutils literal notranslate"><span class="pre">strategy</span></code>, <code class="docutils literal notranslate"><span class="pre">fsdp_layers</span></code> and <code class="docutils literal notranslate"><span class="pre">fsdp_options</span></code>.</p>
+</div>
+</section>
+<section id="check-your-computer">
+<h3>Check your computer<a class="headerlink" href="#check-your-computer" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>doctor<span class="w"> </span>--distributed
+</pre></div>
+</div>
+<p>It trains small models with two processes, on the CPU and on your GPUs, and tells whether a failure comes from PyTorch or from zae-engine. With a single GPU, both processes share it, so communication between GPUs is not checked.</p>
+</section>
+</section>
+<section id="w-b-logging">
+<span id="wb-logging"></span><h2>W&amp;B logging<a class="headerlink" href="#w-b-logging" title="Link to this heading">#</a></h2>
+<p>Pass the arguments of <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code> as <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>.</p>
+<ul class="simple">
+<li><p>The W&amp;B run opens when <code class="docutils literal notranslate"><span class="pre">run</span></code> starts and closes when it ends. After an error it is marked as failed.</p></li>
+<li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
+<li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same W&amp;B run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.0.0: </span>Validation values start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>. Before, they started with <code class="docutils literal notranslate"><span class="pre">test_</span></code>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.8.0: </span>Before, <code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> was created together with the trainer.</p>
+</div>
+</section>
+<section id="mixed-precision">
+<h2>Mixed precision<a class="headerlink" href="#mixed-precision" title="Link to this heading">#</a></h2>
+<p>PrecisionMixerAddon selects a mode with the <code class="docutils literal notranslate"><span class="pre">precision</span></code> argument.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p>Behavior</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>auto</p></td>
+<td><p>On CUDA, bf16 if every device supports it natively, otherwise fp16. On CPU, fp32</p></td>
+</tr>
+<tr class="row-odd"><td><p>fp32</p></td>
+<td><p>No autocast</p></td>
+</tr>
+<tr class="row-even"><td><p>fp16</p></td>
+<td><p>Autocast with gradient scaling. CUDA only</p></td>
+</tr>
+<tr class="row-odd"><td><p>bf16</p></td>
+<td><p>Autocast without scaling. CPU, or CUDA with native support</p></td>
+</tr>
+<tr class="row-even"><td><p>list</p></td>
+<td><p>First supported entry, for example <code class="docutils literal notranslate"><span class="pre">[&quot;bf16&quot;,</span> <span class="pre">&quot;fp16&quot;]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An unsupported mode raises ValueError instead of running at another precision. <code class="docutils literal notranslate"><span class="pre">trainer.active_precision</span></code> shows the mode in use. If <code class="docutils literal notranslate"><span class="pre">auto</span></code> or a list falls back, for example to fp16 on a GPU without native bf16, a warning is logged. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or <code class="docutils literal notranslate"><span class="pre">optimizer_updates</span></code>. The first few fp16 updates are often skipped while the scale settles.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.9.0: </span>The warning about a fallback is new.</p>
+</div>
+</section>
+<section id="lifecycle-add-ons">
+<h2>Lifecycle add-ons<a class="headerlink" href="#lifecycle-add-ons" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="../api/trainer/LifecycleAddon.html"><span class="doc std std-doc">LifecycleAddon</span></a> when an add-on only needs to react to training events. Use AddOnBase when it must override Trainer methods. Both can be combined in one <code class="docutils literal notranslate"><span class="pre">add_on</span></code> call.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.8.0: </span>LifecycleAddon.</p>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Hook</p></th>
+<th class="head"><p>When it runs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>on_start</p></td>
+<td><p>Once, before the first epoch</p></td>
+</tr>
+<tr class="row-odd"><td><p>on_epoch_start</p></td>
+<td><p>Before each pass over the main loader</p></td>
+</tr>
+<tr class="row-even"><td><p>on_batch_end</p></td>
+<td><p>After each logged batch, including validation</p></td>
+</tr>
+<tr class="row-odd"><td><p>on_epoch_commit</p></td>
+<td><p>After validation, the epoch scheduler, the progress update and check_better</p></td>
+</tr>
+<tr class="row-even"><td><p>on_stop</p></td>
+<td><p>Once, when a run with a stop request ends without an error</p></td>
+</tr>
+<tr class="row-odd"><td><p>on_error</p></td>
+<td><p>When the run fails. The exception is raised again</p></td>
+</tr>
+<tr class="row-even"><td><p>cleanup</p></td>
+<td><p>Once, in reverse order, for every add-on whose on_start succeeded</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Hooks receive the trainer and a read-only <a class="reference internal" href="../api/trainer/TrainingContext.html"><span class="doc std std-doc">TrainingContext</span></a>. They return None or a <a class="reference internal" href="../api/trainer/HookResult.html"><span class="doc std std-doc">HookResult</span></a>.</p></li>
+<li><p>A stop takes effect before the next nonempty batch. If training or validation batches remain, that epoch is not committed. <code class="docutils literal notranslate"><span class="pre">trainer.request_stop(reason)</span></code> does the same from outside a hook and only sets a flag.</p></li>
+<li><p>Payloads are typed, stored under the add-on ID and discarded when the next run starts.</p></li>
+<li><p>Keyword-only parameters of the add-on’s <code class="docutils literal notranslate"><span class="pre">__init__</span></code> become arguments of the extended Trainer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.addon_state_dict()</span></code> and <code class="docutils literal notranslate"><span class="pre">trainer.load_addon_state_dict(states)</span></code> handle versioned add-on state. Resumable checkpoints include it.</p></li>
+<li><p>Direct <code class="docutils literal notranslate"><span class="pre">run_epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">run_batch</span></code> and <code class="docutils literal notranslate"><span class="pre">inference</span></code> calls emit no events.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Stop training when validation stops improving, and report every committed epoch."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">AddOnSpec</span><span class="p">,</span> <span class="n">HookResult</span><span class="p">,</span> <span class="n">LifecycleAddon</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Best</span><span class="p">:</span>
+    <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">loss</span><span class="p">:</span> <span class="nb">float</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">EarlyStop</span><span class="p">(</span><span class="n">LifecycleAddon</span><span class="p">):</span>
+    <span class="n">addon_spec</span> <span class="o">=</span> <span class="n">AddOnSpec</span><span class="p">(</span><span class="s2">"example.early_stop"</span><span class="p">,</span> <span class="n">provides</span><span class="o">=</span><span class="p">{</span><span class="s2">"best_epoch"</span><span class="p">})</span>
+    <span class="n">payload_type</span> <span class="o">=</span> <span class="n">Best</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">=</span> <span class="n">patience</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_commit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">loss</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">best</span><span class="o">.</span><span class="n">loss</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">best</span> <span class="o">=</span> <span class="n">Best</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">,</span> <span class="n">loss</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">HookResult</span><span class="p">(</span><span class="n">payload</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">best</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">context</span><span class="o">.</span><span class="n">completed_epochs</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">best</span><span class="o">.</span><span class="n">epoch</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">HookResult</span><span class="p">(</span><span class="n">stop</span><span class="o">=</span><span class="sa">f</span><span class="s2">"no improvement for </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">patience</span><span class="si">}</span><span class="s2"> epochs"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Report</span><span class="p">(</span><span class="n">LifecycleAddon</span><span class="p">):</span>
+    <span class="n">addon_spec</span> <span class="o">=</span> <span class="n">AddOnSpec</span><span class="p">(</span><span class="s2">"example.report"</span><span class="p">,</span> <span class="n">requires</span><span class="o">=</span><span class="p">{</span><span class="s2">"best_epoch"</span><span class="p">},</span> <span class="n">after</span><span class="o">=</span><span class="p">{</span><span class="s2">"example.early_stop"</span><span class="p">})</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_epoch_commit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">payload</span><span class="p">(</span><span class="s2">"example.early_stop"</span><span class="p">,</span> <span class="n">Best</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"epoch </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">completed_epochs</span><span class="si">}</span><span class="s2">: loss </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s1">'loss'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, best epoch </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">epoch</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">on_stop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trainer</span><span class="p">,</span> <span class="n">context</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stopped: </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">stop_reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Task</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">batch</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">y</span><span class="p">)}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+        <span class="c1"># A fixed validation curve keeps this example deterministic.</span>
+        <span class="n">curve</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">curve</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">])}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">trainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">EarlyStop</span><span class="p">,</span> <span class="n">Report</span><span class="p">)(</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">),</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span>
+        <span class="n">optimizer</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">),</span>
+        <span class="n">log_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">patience</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">batch</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="p">[</span><span class="n">batch</span><span class="p">],</span> <span class="n">valid_loader</span><span class="o">=</span><span class="p">[</span><span class="n">batch</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span> <span class="o">==</span> <span class="mi">4</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="combining-add-ons">
+<h2>Combining add-ons<a class="headerlink" href="#combining-add-ons" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/trainer/AddOnSpec.html"><span class="doc std std-doc">AddOnSpec</span></a> declares how an add-on relates to others. <code class="docutils literal notranslate"><span class="pre">add_on</span></code> checks these declarations before applying anything and raises <a class="reference internal" href="../api/trainer/AddOnError.html"><span class="doc std std-doc">AddOnError</span></a> if:</p>
+<ul class="simple">
+<li><p>the same add-on is installed twice</p></li>
+<li><p>a required capability has no provider, or a used one has several</p></li>
+<li><p>two add-ons offer a capability that one of them marks as exclusive</p></li>
+<li><p>two add-ons are declared to conflict</p></li>
+<li><p>the declared order is circular</p></li>
+</ul>
+<p>Providers are placed before the add-ons that use them, and <code class="docutils literal notranslate"><span class="pre">before</span></code> and <code class="docutils literal notranslate"><span class="pre">after</span></code> are followed. Otherwise your order is kept. Preview the result with <code class="docutils literal notranslate"><span class="pre">AddOnMerger(MyTrainer).resolve(A,</span> <span class="pre">B)</span></code>.</p>
+<p>Later <code class="docutils literal notranslate"><span class="pre">add_on</span></code> calls are checked against installed add-ons but cannot move them. If a new add-on has to come first, pass all of them in one call.</p>
+<p>The order means two different things:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Order</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Method overrides</p></td>
+<td><p>The add-on applied last is outermost. Its override runs first and reaches the others through <code class="docutils literal notranslate"><span class="pre">super()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Lifecycle hooks</p></td>
+<td><p>The add-on applied first runs first. Only cleanup runs in reverse</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="current-limits">
+<h2>Current limits<a class="headerlink" href="#current-limits" title="Link to this heading">#</a></h2>
+<p>Add-ons without an AddOnSpec, and overrides that skip <code class="docutils literal notranslate"><span class="pre">super()</span></code>, can still interfere without an error.</p>
+<div class="versionremoved">
+<p><span class="versionmodified removed">Removed in version 0.8.0: </span>NeptuneLoggerAddon, because the Neptune service shut down in March 2026. Use WandBLoggerAddon or a custom LifecycleAddon instead.</p>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="trainer.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Trainer</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="migration.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Upgrading</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#saving-and-resuming">Saving and resuming</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stopping-safely">Stopping safely</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-on-several-gpus">Training on several GPUs</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#models-that-do-not-fit-on-one-gpu">Models that do not fit on one GPU</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-your-computer">Check your computer</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b-logging">W&amp;B logging</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-precision">Mixed precision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combining-add-ons">Combining add-ons</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#current-limits">Current limits</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2024–2026, zae-park.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

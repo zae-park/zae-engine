@@ -1,0 +1,9 @@
+build_class
+======================
+
+Source import path: ``from zae_engine.trainer._distributed import build_class``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapifunction:: zae_engine.trainer._distributed.build_class
+

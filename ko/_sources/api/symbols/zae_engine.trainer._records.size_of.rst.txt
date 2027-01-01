@@ -1,0 +1,7 @@
+size_of
+==============
+
+소스 import 경로: ``from zae_engine.trainer._records import size_of``
+
+.. autoapifunction:: zae_engine.trainer._records.size_of
+

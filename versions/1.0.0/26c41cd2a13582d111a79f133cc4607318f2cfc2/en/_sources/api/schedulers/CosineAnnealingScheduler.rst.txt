@@ -1,0 +1,10 @@
+CosineAnnealingScheduler
+================================================
+
+Public import: ``from zae_engine.schedulers import CosineAnnealingScheduler``
+
+Defined in ``zae_engine.schedulers.scheduler``.
+
+.. autoapiclass:: zae_engine.schedulers.CosineAnnealingScheduler
+   :members: get_lr
+

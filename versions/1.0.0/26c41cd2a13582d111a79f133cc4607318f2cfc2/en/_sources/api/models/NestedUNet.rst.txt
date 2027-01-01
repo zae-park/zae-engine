@@ -1,0 +1,10 @@
+NestedUNet
+====================
+
+Public import: ``from zae_engine.models import NestedUNet``
+
+Defined in ``zae_engine.models.builds.nested_autoencoder``.
+
+.. autoapiclass:: zae_engine.models.NestedUNet
+   :members: forward
+

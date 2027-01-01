@@ -1,0 +1,7 @@
+restore_to
+====================
+
+Source import path: ``from zae_engine.trainer._distributed import restore_to``
+
+.. autoapifunction:: zae_engine.trainer._distributed.restore_to
+

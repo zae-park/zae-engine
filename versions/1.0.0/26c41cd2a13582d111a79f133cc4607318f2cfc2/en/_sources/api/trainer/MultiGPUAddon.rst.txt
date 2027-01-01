@@ -1,0 +1,10 @@
+MultiGPUAddon
+==========================
+
+Public import: ``from zae_engine.trainer.addons import MultiGPUAddon``
+
+Defined in ``zae_engine.trainer.addons.mpu``.
+
+.. autoapiclass:: zae_engine.trainer.addons.MultiGPUAddon
+   :members: apply
+

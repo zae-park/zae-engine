@@ -1,0 +1,10 @@
+AddOnMerger
+======================
+
+Public import: ``from zae_engine.trainer.addons import AddOnMerger``
+
+Defined in ``zae_engine.trainer._merger``.
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnMerger
+   :members: resolve
+

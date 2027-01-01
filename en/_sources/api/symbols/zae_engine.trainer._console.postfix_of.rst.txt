@@ -1,0 +1,7 @@
+postfix_of
+====================
+
+Source import path: ``from zae_engine.trainer._console import postfix_of``
+
+.. autoapifunction:: zae_engine.trainer._console.postfix_of
+

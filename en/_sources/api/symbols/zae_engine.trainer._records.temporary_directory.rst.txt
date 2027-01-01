@@ -1,0 +1,7 @@
+temporary_directory
+======================================
+
+Source import path: ``from zae_engine.trainer._records import temporary_directory``
+
+.. autoapifunction:: zae_engine.trainer._records.temporary_directory
+

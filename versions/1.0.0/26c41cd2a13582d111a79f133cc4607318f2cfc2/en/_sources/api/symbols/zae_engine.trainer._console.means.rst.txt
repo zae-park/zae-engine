@@ -1,0 +1,7 @@
+means
+==========
+
+Source import path: ``from zae_engine.trainer._console import means``
+
+.. autoapifunction:: zae_engine.trainer._console.means
+

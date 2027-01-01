@@ -11,7 +11,7 @@ The main APIs, grouped by use. The module index lists the parameters, return val
       :link: trainer/index
       :link-type: doc
 
-      ``Trainer``, ``ProgressChecker``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec``, ``TrainingContext`` and 9 more
+      ``Trainer``, ``ProgressChecker``, ``SmokeReport``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec`` and 10 more
 
    .. grid-item-card:: Data and preprocessing
       :link: data/index
@@ -35,7 +35,7 @@ The main APIs, grouped by use. The module index lists the parameters, return val
       :link: components/index
       :link-type: doc
 
-      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` and 7 more
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` and 6 more
 
    .. grid-item-card:: Schedulers
       :link: schedulers/index

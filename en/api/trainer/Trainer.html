@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>Trainer &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../../_static/documentation_options.js?v=4ebf8126"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / stable
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -456,10 +456,13 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_console/index.html">_console</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_records/index.html">_records</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_smoke/index.html">_smoke</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -476,6 +479,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Training and add-ons</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ProgressChecker.html">ProgressChecker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SmokeReport.html">SmokeReport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnBase.html">AddOnBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="LifecycleAddon.html">LifecycleAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnSpec.html">AddOnSpec</a></li>
@@ -550,7 +554,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/GumbelSoftMax.html">GumbelSoftMax</a></li>
@@ -668,7 +671,13 @@ More detail about those are in each method’s docstring.</p>
 <li><p><strong>mode</strong> (<em>str</em>) – The mode of the trainer, either ‘train’ or ‘test’.</p></li>
 <li><p><strong>optimizer</strong> (<em>torch.optim.Optimizer</em>) – The optimizer for training the model.</p></li>
 <li><p><strong>scheduler</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>torch.optim.lr_scheduler._LRScheduler</em><em>, </em><em>core.SchedulerBase</em><em>]</em><em>]</em>) – The learning rate scheduler for the optimizer.</p></li>
-<li><p><strong>log_bar</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to display a progress bar during training/testing, by default True.</p></li>
+<li><p><strong>log_bar</strong> (<em>bool</em><em>, </em><em>optional</em>) – <p>Whether to display a progress bar during training/testing, by default True. Files and pipes get a line every
+30 seconds instead. If False, every batch is printed. In each case, a line with the results of every epoch stays.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.0.0: </span>The line of an epoch has the mean of every logged number. Before, it had only the results of
+<cite>metric_on_epoch_end</cite>, and there was none in the test mode.</p>
+</div>
+</p></li>
 <li><p><strong>scheduler_step_on_batch</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to update the scheduler on each batch, by default False.</p></li>
 <li><p><strong>gradient_clip</strong> (<em>float</em><em>, </em><em>optional</em>) – Gradient clipping value. If 0, no gradient clipping is applied, by default 0.0.</p></li>
 </ul>
@@ -682,6 +691,26 @@ at the end of each epoch. It should be overridden by subclasses if custom metric
 names and values are the corresponding computed values. These metrics will be displayed in
 the progress bar if <cite>log_bar</cite> is enabled.</p></li>
 </ul>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Regression</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">batch</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">mse_loss</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">y</span><span class="p">)}</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">train_step</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">batches</span> <span class="o">=</span> <span class="p">[(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">Regression</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">()))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">batches</span><span class="p">,</span> <span class="n">valid_loader</span><span class="o">=</span><span class="n">batches</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span>
+<span class="go">2</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer.Trainer.add_on">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add_on</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">add_on_cls</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="AddOnBase.html#zae_engine.trainer.addons.AddOnBase" title="zae_engine.trainer.addons.AddOnBase"><span class="pre">AddOnBase</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Type</span><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.add_on" title="Link to this definition">#</a></dt>
@@ -823,12 +852,12 @@ The criterion is loss. A CPU copy of the best weights replaces the previous one 
 <span class="sig-name descname"><span class="pre">metric_on_epoch_end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.metric_on_epoch_end" title="Link to this definition">#</a></dt>
 <dd><p>A method that can be overridden by users to calculate custom metrics at the end of an epoch.</p>
 <p>This method is designed to be flexible and user-extendable. By default, it does nothing
-and returns None. Subclasses can override this method to compute any custom metrics
+and returns an empty dictionary. Subclasses can override this method to compute any custom metrics
 based on the results of the epoch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A dictionary containing computed metric values as key-value pairs. The keys represent
-metric names, and the values are their corresponding values. Returns None by default.</p>
+metric names, and the values are their corresponding values. Empty by default.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>Optional[Dict[str, float]]</p>
@@ -836,14 +865,19 @@ metric names, and the values are their corresponding values. Returns None by def
 </dl>
 <p class="rubric">Notes</p>
 <ul class="simple">
-<li><p>This method is called automatically at the end of each epoch if <cite>log_bar</cite> is enabled.</p></li>
-<li><p>The results returned by this method are appended to the progress bar description during
-training/testing.</p></li>
+<li><p>This method is called automatically at the end of each epoch.</p></li>
+<li><p>The results are part of the line that is printed for each epoch. They replace the mean of a logged value with
+the same name.</p></li>
+<li><p>Inside run, outputs of the steps are kept in log_train and log_test only if this method is overridden. Many of
+them move to temporary files. Joining all outputs loads them into main memory again, so return small values
+from the steps where that is enough, such as a confusion matrix per batch.</p></li>
 </ul>
 <p class="rubric">Examples</p>
 <p>To compute a validation accuracy metric:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">CustomTrainer</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">metric_on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">metric_on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="gp">&gt;&gt;&gt; </span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"train"</span><span class="p">:</span>
+<span class="gp">&gt;&gt;&gt; </span>            <span class="k">return</span> <span class="p">{}</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="c1"># Assume 'output' and 'label' keys exist in log_test</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="n">outputs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_test</span><span class="p">[</span><span class="s2">"output"</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Combine outputs from all batches</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="n">labels</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_test</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># Combine labels from all batches</span>
@@ -928,6 +962,43 @@ An epoch with unprocessed training or validation batches is not committed.</p>
 <dd class="field-odd"><p><strong>filename</strong> (<em>str</em>) – The name of the file to save the model’s state dictionary.</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.smoke">
+<span class="sig-name descname"><span class="pre">smoke</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.trainer._smoke.SmokeReport</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.smoke" title="Link to this definition">#</a></dt>
+<dd><p>Try a few steps before a long training, and estimate time and memory of a whole epoch from them.</p>
+<p>It runs training, validation and metric_on_epoch_end, prints a summary, and then restores the model, optimizer,
+scheduler, random states and logs. So run trains as if there had been no smoke test.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>loader</strong> (<em>td.DataLoader</em>) – The data loader that run will receive.</p></li>
+<li><p><strong>valid_loader</strong> (<em>Optional</em><em>[</em><em>td.DataLoader</em><em>]</em><em>, </em><em>optional</em>) – The data loader for validation data, by default None.</p></li>
+<li><p><strong>steps</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of training steps to try, by default 5. More steps give better estimates.</p></li>
+<li><p><strong>valid_steps</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of validation steps to try, by default 2.</p></li>
+<li><p><strong>kwargs</strong> – Further arguments of run.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The estimates.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="SmokeReport.html#zae_engine.trainer.SmokeReport" title="zae_engine.trainer.SmokeReport">SmokeReport</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>RuntimeError</strong> – If the loss is not finite or the training will run out of memory or disk space. Errors of a step are raised
+as they are. The state is restored in any case.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The first step prepares caches and workers, so it does not count for the time.</p></li>
+<li><p>Batches that are larger than those of the first steps need more memory than estimated.</p></li>
+<li><p>Lifecycle add-ons, such as WandBLoggerAddon, do not start. Nothing is logged or saved.</p></li>
+<li><p>Attributes that your steps change inside objects, such as lists, and the state of data sets are not restored.</p></li>
+<li><p>Training on several devices is not supported yet.</p></li>
+</ul>
 </dd></dl>
 
 <dl class="py property">
@@ -1075,6 +1146,7 @@ Note that this function works only in ‘train’ mode, hence the <cite>backward
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_batch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_batch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_epoch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_epoch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.save_model"><code class="docutils literal notranslate"><span class="pre">Trainer.save_model()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.smoke"><code class="docutils literal notranslate"><span class="pre">Trainer.smoke()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.stop_reason"><code class="docutils literal notranslate"><span class="pre">Trainer.stop_reason</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.test_step"><code class="docutils literal notranslate"><span class="pre">Trainer.test_step()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.toggle"><code class="docutils literal notranslate"><span class="pre">Trainer.toggle()</span></code></a></li>

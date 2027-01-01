@@ -1,0 +1,10 @@
+SmokeReport
+======================
+
+Public import: ``from zae_engine.trainer import SmokeReport``
+
+Defined in ``zae_engine.trainer._smoke``.
+
+.. autoapiclass:: zae_engine.trainer.SmokeReport
+   :members: epoch_seconds
+

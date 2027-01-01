@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Installation and versions &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>Installation and versions &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/documentation_options.js?v=4ebf8126"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / stable
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -467,7 +467,7 @@
 <h1>Installation and versions<a class="headerlink" href="#installation-and-versions" title="Link to this heading">#</a></h1>
 <section id="select-your-version">
 <h2>Select your version<a class="headerlink" href="#select-your-version" title="Link to this heading">#</a></h2>
-<p>This page describes version 0.10.0. Each version has its own documentation. Print the installed version, then select it in the menu at the top:</p>
+<p>This page describes version 1.0.0. Each version has its own documentation. Print the installed version, then select it in the menu at the top:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from importlib.metadata import version; print(version('zae-engine'))"</span>
 </pre></div>
 </div>
@@ -476,14 +476,14 @@
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
 <p>Install a PyTorch build suitable for your machine following the <a class="reference external" href="https://pytorch.org/get-started/locally/">PyTorch installation guide</a>, then install zae-engine:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zae-engine==0.10.0"</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zae-engine==1.0.0"</span>
 </pre></div>
 </div>
 <p>Check the installation:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>hello
 </pre></div>
 </div>
-<p>Version 0.10.0 requires Python &gt;=3.11.5 and &lt;3.13 (Python 3.11 or 3.12) and is tested with PyTorch 2.13.0 on CPU. Use a virtual environment.</p>
+<p>Version 1.0.0 requires Python &gt;=3.11.5 and &lt;3.13 (Python 3.11 or 3.12) and is tested with PyTorch 2.13.0 on CPU. Use a virtual environment.</p>
 <section id="tested-versions">
 <h3>Tested versions<a class="headerlink" href="#tested-versions" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -518,16 +518,16 @@
 </section>
 <section id="source-checkout">
 <h2>Source checkout<a class="headerlink" href="#source-checkout" title="Link to this heading">#</a></h2>
-<p>This page was built from commit <code class="docutils literal notranslate"><span class="pre">7a2e9ee3d5482b3b91b845c66975b1b5b950964e</span></code>. To run exactly the documented code, check it out and install it:</p>
+<p>This page was built from commit <code class="docutils literal notranslate"><span class="pre">26c41cd2a13582d111a79f133cc4607318f2cfc2</span></code>. To run exactly the documented code, check it out and install it:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/zae-park/zae-engine
 <span class="nb">cd</span><span class="w"> </span>zae-engine
-git<span class="w"> </span>checkout<span class="w"> </span>7a2e9ee3d5482b3b91b845c66975b1b5b950964e
+git<span class="w"> </span>checkout<span class="w"> </span>26c41cd2a13582d111a79f133cc4607318f2cfc2
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
 zae<span class="w"> </span>hello
 </pre></div>
 </div>
-<p>Use the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/7a2e9ee3d5482b3b91b845c66975b1b5b950964e/docs/handoff/CURRENT.md">repository CPU recipe</a> and <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code> for a reproducible development environment.</p>
+<p>Use the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/26c41cd2a13582d111a79f133cc4607318f2cfc2/docs/handoff/CURRENT.md">repository CPU recipe</a> and <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code> for a reproducible development environment.</p>
 </section>
 <section id="optional-integrations">
 <h2>Optional integrations<a class="headerlink" href="#optional-integrations" title="Link to this heading">#</a></h2>

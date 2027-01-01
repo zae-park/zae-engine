@@ -1,0 +1,7 @@
+is_live
+==============
+
+Source import path: ``from zae_engine.trainer._console import is_live``
+
+.. autoapifunction:: zae_engine.trainer._console.is_live
+

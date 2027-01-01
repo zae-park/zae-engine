@@ -1,0 +1,28 @@
+zae_engine.examples.ddpm_mnist
+============================================================
+
+.. py:module:: zae_engine.examples.ddpm_mnist
+
+소스 모듈
+
+기존 연구 예제이며 검증된 튜토리얼과 구분됩니다.
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.examples.ddpm_mnist.CustomMNISTDataset"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.CustomMNISTDataset.html#zae_engine.examples.ddpm_mnist.CustomMNISTDataset"><code>CustomMNISTDataset</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.DDPMTrainer"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer"><code>DDPMTrainer</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (1)</summary><ul><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><code>visualize_samples</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.examples.ddpm_mnist.CustomMNISTDataset
+   /api/symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer

@@ -1,0 +1,7 @@
+set_rng_state
+==========================
+
+Source import path: ``from zae_engine.trainer._checkpoint import set_rng_state``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.set_rng_state
+

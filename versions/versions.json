@@ -6,9 +6,15 @@
     "revision": "26c41cd2a13582d111a79f133cc4607318f2cfc2"
   },
   {
-    "version": "0.10.0",
+    "version": "1.0.0",
     "channel": "stable",
     "path": "",
+    "revision": "26c41cd2a13582d111a79f133cc4607318f2cfc2"
+  },
+  {
+    "version": "0.10.0",
+    "channel": "old",
+    "path": "versions/0.10.0/7a2e9ee3d5482b3b91b845c66975b1b5b950964e/",
     "revision": "7a2e9ee3d5482b3b91b845c66975b1b5b950964e"
   },
   {

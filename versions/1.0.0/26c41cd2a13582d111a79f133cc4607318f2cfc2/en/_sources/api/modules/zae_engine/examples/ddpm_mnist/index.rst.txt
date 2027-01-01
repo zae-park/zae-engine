@@ -1,0 +1,28 @@
+zae_engine.examples.ddpm_mnist
+============================================================
+
+.. py:module:: zae_engine.examples.ddpm_mnist
+
+Source module
+
+Legacy research examples; these are not the validated tutorials.
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.examples.ddpm_mnist.CustomMNISTDataset"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.CustomMNISTDataset.html#zae_engine.examples.ddpm_mnist.CustomMNISTDataset"><code>CustomMNISTDataset</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.examples.ddpm_mnist.DDPMTrainer"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer"><code>DDPMTrainer</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><a href="../../../../symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer.html#zae_engine.examples.ddpm_mnist.DDPMTrainer.visualize_samples"><code>visualize_samples</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.examples.ddpm_mnist.CustomMNISTDataset
+   /api/symbols/zae_engine.examples.ddpm_mnist.DDPMTrainer

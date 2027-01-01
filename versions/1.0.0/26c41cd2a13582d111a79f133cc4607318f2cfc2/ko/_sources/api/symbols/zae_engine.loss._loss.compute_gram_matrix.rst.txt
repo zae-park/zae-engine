@@ -1,0 +1,7 @@
+compute_gram_matrix
+======================================
+
+소스 import 경로: ``from zae_engine.loss._loss import compute_gram_matrix``
+
+.. autoapifunction:: zae_engine.loss._loss.compute_gram_matrix
+

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Add-ons &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>Add-ons &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2863e88e"></script>
+    <script src="../_static/documentation_options.js?v=1888a7c7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / 안정
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -581,7 +581,7 @@
 <ul class="simple">
 <li><p>배치 크기는 프로세스마다 적용됩니다. 배치 크기 16인 프로세스 두 개는 배치 크기 32인 프로세스 하나처럼 학습합니다.</p></li>
 <li><p>학습 데이터는 똑같이 나누며, 필요하면 일부 샘플을 반복합니다. 검증 배치는 반복하지 않습니다.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 반환한 출력을 모두 모으므로, 필요 없는 큰 출력은 step에서 반환하지 마세요.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 이 메서드를 만들면 모든 프로세스의 출력이 rank 0의 메모리에 모이므로, step에서는 필요한 값만 반환하세요.</p></li>
 <li><p>모델은 DDP로 감싸집니다. <code class="docutils literal notranslate"><span class="pre">train_step</span></code>에서 모델의 속성을 쓰려면 <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code>을 사용하세요.</p></li>
 <li><p>종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 <code class="docutils literal notranslate"><span class="pre">run</span></code>에서 그 오류가 발생합니다.</p></li>
 <li><p>파일과 W&amp;B 로그는 rank 0만 기록합니다.</p></li>
@@ -622,10 +622,13 @@
 <p><code class="docutils literal notranslate"><span class="pre">wandb.init</span></code>의 인자를 <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>로 전달합니다.</p>
 <ul class="simple">
 <li><p>W&amp;B run은 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.</p></li>
-<li><p>학습 값은 이름을 그대로 쓰고, 검증 값에는 <code class="docutils literal notranslate"><span class="pre">test_</span></code>, 완료된 에포크의 결과에는 <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>가 앞에 붙습니다.</p></li>
+<li><p>학습 값은 이름을 그대로 쓰고, 검증 값에는 <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, 완료된 에포크의 결과에는 <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>가 앞에 붙습니다.</p></li>
 <li><p>이후의 <code class="docutils literal notranslate"><span class="pre">run</span></code> 호출과 체크포인트에서 재개한 학습은 같은 W&amp;B run에 이어서 기록합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>는 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작된 뒤부터 사용할 수 있습니다.</p></li>
 </ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>검증 값의 이름이 <code class="docutils literal notranslate"><span class="pre">valid_</span></code>로 시작합니다. 이전에는 <code class="docutils literal notranslate"><span class="pre">test_</span></code>였습니다.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">버전 0.8.0에서 변경: </span>이전에는 trainer를 만들 때 <code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>도 함께 생성됐습니다.</p>
 </div>

@@ -1,0 +1,10 @@
+UnifiedChunker
+============================
+
+Public import: ``from zae_engine.data import UnifiedChunker``
+
+Defined in ``zae_engine.data.collate.modules``.
+
+.. autoapiclass:: zae_engine.data.UnifiedChunker
+   :members: __call__
+

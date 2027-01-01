@@ -1,0 +1,7 @@
+LossHistory
+======================
+
+소스 import 경로: ``from zae_engine.trainer._records import LossHistory``
+
+.. autoapiclass:: zae_engine.trainer._records.LossHistory
+

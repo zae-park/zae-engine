@@ -1,0 +1,8 @@
+RunningMeans
+========================
+
+Source import path: ``from zae_engine.trainer._records import RunningMeans``
+
+.. autoapiclass:: zae_engine.trainer._records.RunningMeans
+   :members: clear, moved, __call__
+

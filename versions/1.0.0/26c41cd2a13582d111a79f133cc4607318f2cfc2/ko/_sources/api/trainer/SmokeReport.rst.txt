@@ -1,0 +1,10 @@
+SmokeReport
+======================
+
+공개 import: ``from zae_engine.trainer import SmokeReport``
+
+구현 모듈: ``zae_engine.trainer._smoke``.
+
+.. autoapiclass:: zae_engine.trainer.SmokeReport
+   :members: epoch_seconds
+

@@ -1,0 +1,9 @@
+check_device
+========================
+
+Source import path: ``from zae_engine.trainer._sharding import check_device``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapifunction:: zae_engine.trainer._sharding.check_device
+

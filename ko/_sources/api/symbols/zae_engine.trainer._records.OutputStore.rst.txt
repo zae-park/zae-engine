@@ -1,0 +1,8 @@
+OutputStore
+======================
+
+소스 import 경로: ``from zae_engine.trainer._records import OutputStore``
+
+.. autoapiclass:: zae_engine.trainer._records.OutputStore
+   :members: reset, add, move
+

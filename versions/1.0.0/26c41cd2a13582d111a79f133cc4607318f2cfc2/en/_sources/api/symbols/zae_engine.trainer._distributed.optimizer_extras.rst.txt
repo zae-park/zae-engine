@@ -1,0 +1,7 @@
+optimizer_extras
+================================
+
+Source import path: ``from zae_engine.trainer._distributed import optimizer_extras``
+
+.. autoapifunction:: zae_engine.trainer._distributed.optimizer_extras
+

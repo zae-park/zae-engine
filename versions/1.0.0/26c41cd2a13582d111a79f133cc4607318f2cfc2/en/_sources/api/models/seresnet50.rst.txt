@@ -1,0 +1,9 @@
+seresnet50
+====================
+
+Public import: ``from zae_engine.models.foundations import seresnet50``
+
+Defined in ``zae_engine.models.foundations.resnet``.
+
+.. autoapifunction:: zae_engine.models.foundations.seresnet50
+

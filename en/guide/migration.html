@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Upgrading &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>Upgrading &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/documentation_options.js?v=4ebf8126"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / stable
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -473,6 +473,52 @@
   <section class="tex2jax_ignore mathjax_ignore" id="upgrading">
 <h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
 <p>This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.</p>
+<section id="from-0-10-0-to-1-0-0">
+<span id="from-0100-to-100"></span><h2>From 0.10.0 to 1.0.0<a class="headerlink" href="#from-0-10-0-to-1-0-0" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>0.10.0</p></th>
+<th class="head"><p>1.0.0</p></th>
+<th class="head"><p>What to do</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DynOPool</span></code> is deprecated</p></td>
+<td><p>Removed. The import fails</p></td>
+<td><p>Replace the name with <code class="docutils literal notranslate"><span class="pre">DynOPool1d</span></code>. Arguments and weights are the same</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closing (<code class="docutils literal notranslate"><span class="pre">c</span></code>) of MorphologicalLayer shortens or removes runs at the ends of a signal, and even windows move the result by one sample</p></td>
+<td><p>These runs stay, and nothing moves</p></td>
+<td><p>Calculate results of closing or even windows again. Opening with odd windows gives the same result. Old weights still load</p></td>
+</tr>
+<tr class="row-even"><td><p>MorphologicalLayer prints a message for unknown operations or a wrong number of windows</p></td>
+<td><p>It warns, and still ignores them</p></td>
+<td><p>Correct the arguments</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RunLengthCodec.sanitize</span></code> with <code class="docutils literal notranslate"><span class="pre">merge_closed=True</span></code> also changes the given RunList</p></td>
+<td><p>The given RunList stays as it is</p></td>
+<td><p>Use the returned RunList</p></td>
+</tr>
+<tr class="row-even"><td><p>After each epoch, only the results of <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> stay on the screen, and nothing in the test mode</p></td>
+<td><p>The mean of every logged number stays</p></td>
+<td><p>Nothing. If a program reads these lines, adapt it</p></td>
+</tr>
+<tr class="row-odd"><td><p>The line of an epoch and W&amp;B name validation results <code class="docutils literal notranslate"><span class="pre">test_</span></code></p></td>
+<td><p>They name them <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, in W&amp;B for example <code class="docutils literal notranslate"><span class="pre">valid_loss</span></code> and <code class="docutils literal notranslate"><span class="pre">epoch/valid_acc</span></code>. Names in code stay the same</p></td>
+<td><p>Update W&amp;B charts, and programs that read these lines</p></td>
+</tr>
+<tr class="row-even"><td><p>Files and pipes receive the progress bar</p></td>
+<td><p>They receive the line of each epoch, and one every 30 seconds within an epoch</p></td>
+<td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code> keeps every output of a step until the epoch ends</p></td>
+<td><p>It keeps them only if the trainer has its own <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> or lifecycle add-on, and moves many of them to temporary files</p></td>
+<td><p>If you read outputs from <code class="docutils literal notranslate"><span class="pre">log_train</span></code> or <code class="docutils literal notranslate"><span class="pre">log_test</span></code> after <code class="docutils literal notranslate"><span class="pre">run</span></code>, use <code class="docutils literal notranslate"><span class="pre">inference</span></code> or add <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="from-0-9-0-to-0-10-0">
 <span id="from-090-to-0100"></span><h2>From 0.9.0 to 0.10.0<a class="headerlink" href="#from-0-9-0-to-0-10-0" title="Link to this heading">#</a></h2>
 <p>NumPy 2, pandas 3, Rich 15 and newer W&amp;B clients can be installed. NumPy 1.26 and pandas 2 still work. pip may choose the new versions when you upgrade, so check your own code with them, or keep the former ones with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;numpy&lt;2&quot;</span> <span class="pre">&quot;pandas&lt;3&quot;</span></code>.</p>
@@ -939,6 +985,7 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-10-0-to-1-0-0">From 0.10.0 to 1.0.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-9-0-to-0-10-0">From 0.9.0 to 0.10.0</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-0-8-0-to-0-9-0">From 0.8.0 to 0.9.0</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#new-in-0-9-0">New in 0.9.0</a></li>

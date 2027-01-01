@@ -1,0 +1,8 @@
+OutputStore
+======================
+
+Source import path: ``from zae_engine.trainer._records import OutputStore``
+
+.. autoapiclass:: zae_engine.trainer._records.OutputStore
+   :members: reset, add, move
+

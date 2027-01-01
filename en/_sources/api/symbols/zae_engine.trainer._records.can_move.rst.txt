@@ -1,0 +1,7 @@
+can_move
+================
+
+Source import path: ``from zae_engine.trainer._records import can_move``
+
+.. autoapifunction:: zae_engine.trainer._records.can_move
+

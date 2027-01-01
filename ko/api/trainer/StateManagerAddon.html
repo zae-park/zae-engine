@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>StateManagerAddon &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>StateManagerAddon &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=2863e88e"></script>
+    <script src="../../_static/documentation_options.js?v=1888a7c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / 안정
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -457,10 +457,13 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_console/index.html">_console</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_records/index.html">_records</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_smoke/index.html">_smoke</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
 </ul>
@@ -477,6 +480,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">학습 및 Add-on</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="Trainer.html">Trainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ProgressChecker.html">ProgressChecker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SmokeReport.html">SmokeReport</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnBase.html">AddOnBase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="LifecycleAddon.html">LifecycleAddon</a></li>
 <li class="toctree-l2"><a class="reference internal" href="AddOnSpec.html">AddOnSpec</a></li>
@@ -551,7 +555,6 @@
 <li class="toctree-l2"><a class="reference internal" href="../components/Residual.html">Residual</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool1d.html">DynOPool1d</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/DynOPool2d.html">DynOPool2d</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../components/DynOPool.html">DynOPool</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/SKConv1D.html">SKConv1D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/ClippedReLU.html">ClippedReLU</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../components/GumbelSoftMax.html">GumbelSoftMax</a></li>
@@ -704,27 +707,35 @@ operations are deterministic. States of a DataLoader’s own generator, persiste
 are not saved. In-memory best weights are not saved either, but the best model file remains. If epochs are
 repeated after resuming, because checkpoint_every is above 1, they may replace a better model file.</p>
 <p class="rubric">예제</p>
-<p>Adding StateManagerAddon to a Trainer:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
+<p>Continue an interrupted training of 5 epochs:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trainer</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">StateManagerAddon</span>
-</pre></div>
-</div>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">MyTrainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">StateManagerAddon</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">model</span><span class="o">=</span><span class="n">my_model</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">device</span><span class="o">=</span><span class="s1">'cuda'</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">optimizer</span><span class="o">=</span><span class="n">my_optimizer</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">scheduler</span><span class="o">=</span><span class="n">my_scheduler</span><span class="p">,</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">save_path</span><span class="o">=</span><span class="s1">'./checkpoints'</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Continuing an interrupted training of 10 epochs, with the trainer built as before:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="s1">'./checkpoints'</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s1">'./checkpoints/resume.ckpt'</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="n">trainer</span><span class="o">.</span><span class="n">load_checkpoint</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="mi">10</span> <span class="o">-</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Task</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()}</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">train_step</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">folder</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>  <span class="c1"># for example "./checkpoints"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">until</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+<span class="gp">... </span>    <span class="n">trainer</span> <span class="o">=</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">StateManagerAddon</span><span class="p">)(</span>
+<span class="gp">... </span>        <span class="n">model</span><span class="p">,</span> <span class="s2">"cpu"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">save_path</span><span class="o">=</span><span class="n">folder</span><span class="p">,</span> <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span>    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="s2">"resume.ckpt"</span><span class="p">)):</span>
+<span class="gp">... </span>        <span class="n">trainer</span><span class="o">.</span><span class="n">load_checkpoint</span><span class="p">()</span>
+<span class="gp">... </span>    <span class="n">done</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span>
+<span class="gp">... </span>    <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_epoch</span><span class="o">=</span><span class="n">until</span> <span class="o">-</span> <span class="n">done</span><span class="p">,</span> <span class="n">loader</span><span class="o">=</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">done</span><span class="p">,</span> <span class="n">trainer</span><span class="o">.</span><span class="n">progress_checker</span><span class="o">.</span><span class="n">completed_epochs</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">train</span><span class="p">(</span><span class="n">until</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># interrupted here</span>
+<span class="go">(0, 2)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">train</span><span class="p">(</span><span class="n">until</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="go">(2, 5)</span>
 </pre></div>
 </div>
 <dl class="py method">

@@ -1,0 +1,8 @@
+PackedLosses
+========================
+
+소스 import 경로: ``from zae_engine.trainer._records import PackedLosses``
+
+.. autoapiclass:: zae_engine.trainer._records.PackedLosses
+   :members: add, unpack
+

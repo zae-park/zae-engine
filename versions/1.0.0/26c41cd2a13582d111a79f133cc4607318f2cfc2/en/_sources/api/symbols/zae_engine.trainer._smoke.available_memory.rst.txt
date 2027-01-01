@@ -1,0 +1,7 @@
+available_memory
+================================
+
+Source import path: ``from zae_engine.trainer._smoke import available_memory``
+
+.. autoapifunction:: zae_engine.trainer._smoke.available_memory
+

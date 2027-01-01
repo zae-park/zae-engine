@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Add-ons &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>Add-ons &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/documentation_options.js?v=4ebf8126"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / stable
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / stable
 </span></div>
     
       <div class="navbar-item">
@@ -580,7 +580,7 @@
 <ul class="simple">
 <li><p>The batch size counts per process. Two processes with batch size 16 train like one with 32.</p></li>
 <li><p>Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> runs on rank 0 with the logs of all processes. Do not return large outputs from a step if you do not need them, because they are collected.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> runs on rank 0 with the logs of all processes. If it is overridden, the outputs of all processes are collected in the main memory of rank 0, so return only what it needs.</p></li>
 <li><p>The model is wrapped in DDP. Use <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code> in <code class="docutils literal notranslate"><span class="pre">train_step</span></code> to reach its attributes.</p></li>
 <li><p>All processes stop together after a signal or a stop request. If one fails, all end, and <code class="docutils literal notranslate"><span class="pre">run</span></code> raises its error.</p></li>
 <li><p>Files and W&amp;B logs are written by rank 0 only.</p></li>
@@ -621,10 +621,13 @@
 <p>Pass the arguments of <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code> as <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>.</p>
 <ul class="simple">
 <li><p>The W&amp;B run opens when <code class="docutils literal notranslate"><span class="pre">run</span></code> starts and closes when it ends. After an error it is marked as failed.</p></li>
-<li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">test_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
+<li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
 <li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same W&amp;B run.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started.</p></li>
 </ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.0.0: </span>Validation values start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>. Before, they started with <code class="docutils literal notranslate"><span class="pre">test_</span></code>.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.8.0: </span>Before, <code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> was created together with the trainer.</p>
 </div>

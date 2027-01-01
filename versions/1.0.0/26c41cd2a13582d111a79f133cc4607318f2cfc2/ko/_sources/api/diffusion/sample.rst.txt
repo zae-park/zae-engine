@@ -1,0 +1,7 @@
+sample
+============
+
+공개 import: ``from zae_engine.diffusion import sample``
+
+.. autoapifunction:: zae_engine.diffusion.sample
+

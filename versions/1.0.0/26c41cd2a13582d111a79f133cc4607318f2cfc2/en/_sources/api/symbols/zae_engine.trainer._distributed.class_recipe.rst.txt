@@ -1,0 +1,7 @@
+class_recipe
+========================
+
+Source import path: ``from zae_engine.trainer._distributed import class_recipe``
+
+.. autoapifunction:: zae_engine.trainer._distributed.class_recipe
+

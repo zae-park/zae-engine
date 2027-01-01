@@ -1,0 +1,7 @@
+size_of
+==============
+
+Source import path: ``from zae_engine.trainer._records import size_of``
+
+.. autoapifunction:: zae_engine.trainer._records.size_of
+

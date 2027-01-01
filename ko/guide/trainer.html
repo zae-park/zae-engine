@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 0.10.0 (stable)</title>
+    <title>Trainer &#8212; zae-engine 1.0.0 (stable)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2863e88e"></script>
+    <script src="../_static/documentation_options.js?v=1888a7c7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="0.10.0" />
+  <meta name="docsearch:version" content="1.0.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="stable / 7a2e9ee3d548">
-  0.10.0 / 안정
+<span class="zae-version" title="stable / 26c41cd2a135">
+  1.0.0 / 안정
 </span></div>
     
       <div class="navbar-item">
@@ -492,7 +492,102 @@
 <p>super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 진행 상태의 책임을 직접 갖습니다. PrecisionMixerAddon은 같은 훅을 사용합니다. MultiGPUAddon은 이 훅을 기준으로 데이터를 나누고 프로세스를 조율합니다. 저장과 재개는 <a class="reference internal" href="addons.html"><span class="std std-doc">Add-on 안내</span></a>를 참고하세요.</p>
 </section>
 <section id="id3">
-<span id="모델-컴파일"></span><h2>모델 컴파일<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<span id="학습-중-출력"></span><h2>학습 중 출력<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>터미널과 노트북에서는 step이 반환한 모든 숫자의 현재 평균이 진행 막대에 표시됩니다. 에폭이 끝나면 결과 한 줄이 남습니다.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_acc: 0.3125
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">valid_</span></code>는 에폭마다 하는 검증, <code class="docutils literal notranslate"><span class="pre">test_</span></code>는 test 모드로 따로 실행한 평가입니다. 코드에서는 <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">test_metrics</span></code>처럼 둘 다 test라는 이름을 씁니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>의 결과도 같은 줄에 표시되며, 이름이 같은 평균을 대신합니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">print</span></code>와 경고는 막대 위에 표시되고, 학습 중에도 <code class="docutils literal notranslate"><span class="pre">input()</span></code>과 <code class="docutils literal notranslate"><span class="pre">breakpoint()</span></code>를 사용할 수 있습니다.</p></li>
+<li><p>파일, 파이프, CI 로그에는 막대가 없습니다. 에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됩니다.</p></li>
+<li><p>이 줄은 stderr로 나가므로, Airflow의 Python 작업에서는 경고나 오류로 표시됩니다. <code class="docutils literal notranslate"><span class="pre">run</span></code>을 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">contextlib.redirect_stderr(sys.stdout):</span></code>로 감싸면 일반 로그로 나옵니다.</p></li>
+<li><p>step이 반환한 숫자는 에폭이 끝날 때까지 메모리(RAM)에 남습니다. loss는 학습 내내 보관하며, <code class="docutils literal notranslate"><span class="pre">loss_history_train</span></code>이나 <code class="docutils literal notranslate"><span class="pre">get_loss_history()</span></code>로 읽기 전까지는 하나에 8바이트만 씁니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">log_bar=False</span></code>이면 막대 대신 배치마다 출력합니다.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>에폭의 결과 줄에 기록한 모든 숫자의 평균이 표시됩니다. test 모드도 같습니다.</p>
+</div>
+</section>
+<section id="id4">
+<span id="학습-전-점검"></span><h2>학습 전 점검<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">smoke</span></code>는 긴 학습을 시작하기 전에 몇 스텝만 실행해 보고, 에폭 전체의 시간과 메모리를 추정합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span><span class="o">.</span><span class="n">smoke</span><span class="p">(</span><span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Smoke test
+  Training     1,000 steps x 0.52 s = 8 min 40 s
+  Validation   200 steps x 0.21 s = 42.0 s
+  One epoch    about 9 min 22 s
+  GPU memory   6.2 GB of 15.6 GB
+  Main memory  210 MB more, 24.0 GB free
+  Result       ready to train
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>학습 5스텝과 검증 2스텝을 실행합니다. <code class="docutils literal notranslate"><span class="pre">steps=20</span></code>처럼 늘리면 더 정확해집니다. 첫 스텝은 준비 작업이 섞이므로 시간 계산에서 뺍니다.</p></li>
+<li><p>오류가 나거나, loss가 정상 숫자가 아니거나, 메모리가 부족하면 학습이 시작되기 전에 스크립트를 멈춥니다.</p></li>
+<li><p>모델, optimizer, 스케줄러, 난수, 기록을 모두 되돌립니다. 학습 결과는 <code class="docutils literal notranslate"><span class="pre">smoke</span></code> 없이 실행할 때와 같습니다.</p></li>
+<li><p>Lifecycle 애드온은 시작하지 않습니다. W&amp;B에 기록하거나 체크포인트를 저장하지 않습니다.</p></li>
+<li><p>에폭 뒤쪽의 더 큰 배치, GPU를 쓰는 다른 프로그램, <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>가 모든 출력을 합칠 때 쓰는 메모리는 미리 알 수 없습니다.</p></li>
+<li><p>step이 리스트 같은 객체 안에서 바꾼 내용과 데이터셋의 상태는 되돌리지 않습니다.</p></li>
+<li><p>여러 장치를 쓰는 학습은 아직 지원하지 않습니다.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.0.0.</span></p>
+</div>
+</section>
+<section id="id5">
+<span id="에폭-지표와-출력"></span><h2>에폭 지표와 출력<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>step이 반환한 <code class="docutils literal notranslate"><span class="pre">output</span></code> 같은 텐서는 쓰는 곳이 있을 때만 보관합니다.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>상황</p></th>
+<th class="head"><p>출력</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>나 Lifecycle 애드온을 직접 만들고 <code class="docutils literal notranslate"><span class="pre">run</span></code> 실행</p></td>
+<td><p>에폭이 끝날 때까지 보관. 256MB를 넘으면 임시 파일로 옮김</p></td>
+</tr>
+<tr class="row-odd"><td><p>둘 다 없이 <code class="docutils literal notranslate"><span class="pre">run</span></code> 실행</p></td>
+<td><p>보관하지 않음</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inference</span></code>, <code class="docutils literal notranslate"><span class="pre">run_epoch</span></code>와 <code class="docutils literal notranslate"><span class="pre">run_batch</span></code> 직접 호출</p></td>
+<td><p>보관</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>loss와 정확도 같은 숫자는 항상 보관합니다.</p></li>
+<li><p>임시 파일로 옮긴 출력도 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>과 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 일반 텐서처럼 쓸 수 있습니다. 파일은 쓰는 곳이 없어지면 시스템이 지웁니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">torch.cat(self.log_test[&quot;output&quot;])</span></code>은 모든 출력을 다시 메모리로 읽습니다. 많은 지표는 그럴 필요가 없습니다. 아래 예시는 배치마다 작은 행렬만 보관하며, F1 점수는 같습니다.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">):</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">batch</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">num_classes</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"loss"</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="s2">"output_matrix"</span><span class="p">:</span> <span class="n">matrix</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">metric_on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"train"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="n">matrix</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_test</span><span class="p">[</span><span class="s2">"output_matrix"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"f1"</span><span class="p">:</span> <span class="n">f_beta_from_mat</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">num_classes</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">average</span><span class="o">=</span><span class="s2">"macro"</span><span class="p">)</span><span class="o">.</span><span class="n">item</span><span class="p">()}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>이름에 <code class="docutils literal notranslate"><span class="pre">output</span></code>이 들어간 값은 진행 막대에 표시하지 않습니다.</p></li>
+</ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>이전에는 에폭이 끝날 때까지 모든 출력을 메모리에 보관했습니다.</p>
+</div>
+</section>
+<section id="id6">
+<span id="모델-컴파일"></span><h2>모델 컴파일<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p><a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.compile.html">torch.compile</a>로 모델을 컴파일한 다음 trainer에 전달합니다.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
@@ -562,7 +657,10 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">왜 상속을 사용하나요?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">진행 상태와 스케줄링</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">모델 컴파일</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">학습 중 출력</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">학습 전 점검</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">에폭 지표와 출력</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">모델 컴파일</a></li>
 </ul>
   </nav></div>
 

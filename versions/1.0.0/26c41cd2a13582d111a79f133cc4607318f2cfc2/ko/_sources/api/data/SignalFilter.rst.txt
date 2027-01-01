@@ -1,0 +1,10 @@
+SignalFilter
+========================
+
+공개 import: ``from zae_engine.data import SignalFilter``
+
+구현 모듈: ``zae_engine.data.collate.modules``.
+
+.. autoapiclass:: zae_engine.data.SignalFilter
+   :members: __call__
+

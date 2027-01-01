@@ -1,0 +1,22 @@
+Training and add-ons
+========================================
+
+.. toctree::
+   :maxdepth: 1
+
+   Trainer
+   ProgressChecker
+   SmokeReport
+   AddOnBase
+   LifecycleAddon
+   AddOnSpec
+   TrainingContext
+   HookResult
+   AddOnMerger
+   AddOnError
+   CheckpointError
+   StateManagerAddon
+   PrecisionMixerAddon
+   MultiGPUAddon
+   WandBLoggerAddon
+   SignalHandlerAddon

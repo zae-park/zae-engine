@@ -1,0 +1,10 @@
+WarmUpScheduler
+==============================
+
+Public import: ``from zae_engine.schedulers import WarmUpScheduler``
+
+Defined in ``zae_engine.schedulers.scheduler``.
+
+.. autoapiclass:: zae_engine.schedulers.WarmUpScheduler
+   :members: get_lr
+

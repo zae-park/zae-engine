@@ -1,0 +1,7 @@
+without_rest
+========================
+
+소스 import 경로: ``from zae_engine.trainer._records import without_rest``
+
+.. autoapifunction:: zae_engine.trainer._records.without_rest
+

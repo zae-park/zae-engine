@@ -1,0 +1,7 @@
+track_updates
+==========================
+
+소스 import 경로: ``from zae_engine.trainer._distributed import track_updates``
+
+.. autoapifunction:: zae_engine.trainer._distributed.track_updates
+

@@ -1,0 +1,9 @@
+nt_xent
+==============
+
+Public import: ``from zae_engine.loss import nt_xent``
+
+Defined in ``zae_engine.loss.representation``.
+
+.. autoapifunction:: zae_engine.loss.nt_xent
+

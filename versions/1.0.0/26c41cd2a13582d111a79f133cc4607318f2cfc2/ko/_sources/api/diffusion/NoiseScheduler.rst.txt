@@ -1,0 +1,8 @@
+NoiseScheduler
+============================
+
+공개 import: ``from zae_engine.diffusion import NoiseScheduler``
+
+.. autoapiclass:: zae_engine.diffusion.NoiseScheduler
+   :members: linear_beta_schedule, cosine_beta_schedule, get_sigma
+

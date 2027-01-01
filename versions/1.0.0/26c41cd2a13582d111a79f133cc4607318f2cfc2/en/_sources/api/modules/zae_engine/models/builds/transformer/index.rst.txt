@@ -1,0 +1,36 @@
+zae_engine.models.builds.transformer
+========================================================================
+
+.. py:module:: zae_engine.models.builds.transformer
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.models.builds.transformer.BertBase"><a href="../../../../../models/BertBase.html#zae_engine.models.BertBase"><code>BertBase</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.transformer.BertBase.forward"><a href="../../../../../models/BertBase.html#zae_engine.models.BertBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.transformer.CoderBase"><a href="../../../../../symbols/zae_engine.models.builds.transformer.CoderBase.html#zae_engine.models.builds.transformer.CoderBase"><code>CoderBase</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.models.builds.transformer.DecoderBase"><a href="../../../../../symbols/zae_engine.models.builds.transformer.DecoderBase.html#zae_engine.models.builds.transformer.DecoderBase"><code>DecoderBase</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.transformer.DecoderBase.forward"><a href="../../../../../symbols/zae_engine.models.builds.transformer.DecoderBase.html#zae_engine.models.builds.transformer.DecoderBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.transformer.EncoderBase"><a href="../../../../../symbols/zae_engine.models.builds.transformer.EncoderBase.html#zae_engine.models.builds.transformer.EncoderBase"><code>EncoderBase</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.transformer.EncoderBase.forward"><a href="../../../../../symbols/zae_engine.models.builds.transformer.EncoderBase.html#zae_engine.models.builds.transformer.EncoderBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.models.builds.transformer.TransformerBase"><a href="../../../../../models/TransformerBase.html#zae_engine.models.TransformerBase"><code>TransformerBase</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (1)</summary><ul><li id="zae_engine.models.builds.transformer.TransformerBase.forward"><a href="../../../../../models/TransformerBase.html#zae_engine.models.TransformerBase.forward"><code>forward</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.models.builds.transformer.CoderBase
+   /api/symbols/zae_engine.models.builds.transformer.EncoderBase
+   /api/symbols/zae_engine.models.builds.transformer.DecoderBase

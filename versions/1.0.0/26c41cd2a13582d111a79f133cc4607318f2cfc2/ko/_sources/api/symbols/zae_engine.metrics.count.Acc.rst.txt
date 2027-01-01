@@ -1,0 +1,8 @@
+Acc
+======
+
+소스 import 경로: ``from zae_engine.metrics.count import Acc``
+
+.. autoapiclass:: zae_engine.metrics.count.Acc
+   :members: __call__, accuracy, top_k_accuracy
+

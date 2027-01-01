@@ -1,0 +1,7 @@
+summarize
+==================
+
+Source import path: ``from zae_engine.trainer._console import summarize``
+
+.. autoapifunction:: zae_engine.trainer._console.summarize
+

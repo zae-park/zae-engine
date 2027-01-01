@@ -86,7 +86,11 @@ loss = loss + 0.1 * gmacs
 - `print(model)`로 현재 비율을 확인할 수 있습니다.
 
 ```{versionadded} 0.10.0
-DynOPool1d와 DynOPool2d. [DynOPool](../api/components/DynOPool)은 더 이상 권장하지 않습니다. [마이그레이션 안내](migration.md)를 참고하세요.
+DynOPool1d와 DynOPool2d.
+```
+
+```{versionremoved} 1.0.0
+DynOPool1d의 이전 이름인 DynOPool. [마이그레이션 안내](migration.md)를 참고하세요.
 ```
 
 ## 1D, 2D, 3D 사이의 변환

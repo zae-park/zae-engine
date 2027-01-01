@@ -11,7 +11,7 @@ API 레퍼런스
       :link: trainer/index
       :link-type: doc
 
-      ``Trainer``, ``ProgressChecker``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec``, ``TrainingContext`` 외 9개
+      ``Trainer``, ``ProgressChecker``, ``SmokeReport``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec`` 외 10개
 
    .. grid-item-card:: 데이터 및 전처리
       :link: data/index
@@ -35,7 +35,7 @@ API 레퍼런스
       :link: components/index
       :link-type: doc
 
-      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` 외 7개
+      ``BasicBlock``, ``Bottleneck``, ``SE1d``, ``CBAM1d``, ``Inv1d``, ``Inv2d`` 외 6개
 
    .. grid-item-card:: 스케줄러
       :link: schedulers/index

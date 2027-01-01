@@ -1,0 +1,7 @@
+release_memory
+============================
+
+Source import path: ``from zae_engine.trainer._records import release_memory``
+
+.. autoapifunction:: zae_engine.trainer._records.release_memory
+

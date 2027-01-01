@@ -1,0 +1,7 @@
+initializer
+======================
+
+Source import path: ``from zae_engine.models.utility import initializer``
+
+.. autoapifunction:: zae_engine.models.utility.initializer
+

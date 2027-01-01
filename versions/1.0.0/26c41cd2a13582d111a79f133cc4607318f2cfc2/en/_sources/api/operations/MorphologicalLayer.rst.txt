@@ -1,0 +1,10 @@
+MorphologicalLayer
+====================================
+
+Public import: ``from zae_engine.operation import MorphologicalLayer``
+
+Defined in ``zae_engine.operation._operation``.
+
+.. autoapiclass:: zae_engine.operation.MorphologicalLayer
+   :members: forward
+

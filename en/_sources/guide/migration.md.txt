@@ -2,6 +2,19 @@
 
 This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.
 
+## From 0.10.0 to 1.0.0
+
+| 0.10.0 | 1.0.0 | What to do |
+| --- | --- | --- |
+| `DynOPool` is deprecated | Removed. The import fails | Replace the name with `DynOPool1d`. Arguments and weights are the same |
+| Closing (`c`) of MorphologicalLayer shortens or removes runs at the ends of a signal, and even windows move the result by one sample | These runs stay, and nothing moves | Calculate results of closing or even windows again. Opening with odd windows gives the same result. Old weights still load |
+| MorphologicalLayer prints a message for unknown operations or a wrong number of windows | It warns, and still ignores them | Correct the arguments |
+| `RunLengthCodec.sanitize` with `merge_closed=True` also changes the given RunList | The given RunList stays as it is | Use the returned RunList |
+| After each epoch, only the results of `metric_on_epoch_end` stay on the screen, and nothing in the test mode | The mean of every logged number stays | Nothing. If a program reads these lines, adapt it |
+| The line of an epoch and W&B name validation results `test_` | They name them `valid_`, in W&B for example `valid_loss` and `epoch/valid_acc`. Names in code stay the same | Update W&B charts, and programs that read these lines |
+| Files and pipes receive the progress bar | They receive the line of each epoch, and one every 30 seconds within an epoch | Nothing |
+| `run` keeps every output of a step until the epoch ends | It keeps them only if the trainer has its own `metric_on_epoch_end` or lifecycle add-on, and moves many of them to temporary files | If you read outputs from `log_train` or `log_test` after `run`, use `inference` or add `metric_on_epoch_end` |
+
 ## From 0.9.0 to 0.10.0
 
 NumPy 2, pandas 3, Rich 15 and newer W&B clients can be installed. NumPy 1.26 and pandas 2 still work. pip may choose the new versions when you upgrade, so check your own code with them, or keep the former ones with `pip install "numpy<2" "pandas<3"`.

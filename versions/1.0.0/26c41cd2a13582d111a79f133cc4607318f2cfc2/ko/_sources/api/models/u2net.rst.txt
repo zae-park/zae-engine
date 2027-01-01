@@ -1,0 +1,9 @@
+u2net
+==========
+
+공개 import: ``from zae_engine.models.foundations import u2net``
+
+구현 모듈: ``zae_engine.models.foundations.unet``.
+
+.. autoapifunction:: zae_engine.models.foundations.u2net
+

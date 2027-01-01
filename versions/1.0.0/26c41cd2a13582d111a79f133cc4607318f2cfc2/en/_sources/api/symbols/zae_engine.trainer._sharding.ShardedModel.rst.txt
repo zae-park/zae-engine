@@ -1,0 +1,8 @@
+ShardedModel
+========================
+
+Source import path: ``from zae_engine.trainer._sharding import ShardedModel``
+
+.. autoapiclass:: zae_engine.trainer._sharding.ShardedModel
+   :members: whole, finish, discard
+

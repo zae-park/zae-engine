@@ -1,0 +1,7 @@
+write_checkpoint
+================================
+
+Source import path: ``from zae_engine.trainer._checkpoint import write_checkpoint``
+
+.. autoapifunction:: zae_engine.trainer._checkpoint.write_checkpoint
+

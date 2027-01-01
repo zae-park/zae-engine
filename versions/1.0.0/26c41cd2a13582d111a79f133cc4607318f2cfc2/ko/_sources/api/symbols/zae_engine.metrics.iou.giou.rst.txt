@@ -1,0 +1,7 @@
+giou
+========
+
+소스 import 경로: ``from zae_engine.metrics.iou import giou``
+
+.. autoapifunction:: zae_engine.metrics.iou.giou
+

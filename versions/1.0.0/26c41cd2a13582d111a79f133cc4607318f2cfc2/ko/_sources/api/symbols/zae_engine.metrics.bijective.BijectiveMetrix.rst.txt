@@ -1,0 +1,8 @@
+BijectiveMetrix
+==============================
+
+소스 import 경로: ``from zae_engine.metrics.bijective import BijectiveMetrix``
+
+.. autoapiclass:: zae_engine.metrics.bijective.BijectiveMetrix
+   :members: run_pairing, map_and_confusion, bijective_confusion, summary
+

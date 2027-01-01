@@ -1,0 +1,10 @@
+AddOnBase
+==================
+
+공개 import: ``from zae_engine.trainer.addons import AddOnBase``
+
+구현 모듈: ``zae_engine.trainer.addons.core``.
+
+.. autoapiclass:: zae_engine.trainer.addons.AddOnBase
+   :members: apply
+
