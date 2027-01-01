@@ -66,6 +66,7 @@ This starts the script in the background and opens the screen. Your script needs
 - `zae watch --list` lists the recorded runs, and `zae watch --run NAME` shows one of them, also after it ended.
 - `zae watch --split python train.py` keeps a shell below the charts. It needs tmux, which Windows does not have. Use a second window there.
 - A stop does not save the unfinished epoch. Use StateManagerAddon with `checkpoint_every` to [continue later](addons.md#saving-and-resuming).
+- Without a terminal, as in Airflow, cron or CI, there is no screen. The script then runs in the foreground with its usual output and exit code, and is recorded all the same. `zae watch` in a terminal of the same computer and user shows its charts.
 - The script cannot ask for input in the background. Run it directly to use `breakpoint()`.
 
 To start the training yourself, for example with `nohup`, set a variable or add [WatchAddon](../api/trainer/WatchAddon) to your Trainer:

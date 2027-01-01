@@ -43,6 +43,21 @@ def launch(command, root: Path) -> Path:
     return path
 
 
+def run_here(command) -> None:
+    """
+    Replace this process by the command, and record its trainings.
+
+    Schedulers such as Airflow and CI have no terminal. They need the output and the exit code of the program itself,
+    and have to be able to stop it.
+    """
+    environment = {**os.environ, "ZAE_WATCH": "1", "PYTHONUNBUFFERED": "1"}
+    environment.pop("ZAE_WATCH_RUN", None)
+    sys.stdout.flush()
+    if os.name != "nt":
+        os.execvpe(command[0], command, environment)
+    sys.exit(subprocess.run(command, env=environment).returncode)  # Windows cannot replace a process
+
+
 def supervise(path: Path, command) -> None:
     """Run the command, and record how it ended."""
     with open(path / "output.log", "ab") as output:

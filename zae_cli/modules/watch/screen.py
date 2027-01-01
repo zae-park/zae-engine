@@ -299,11 +299,13 @@ def describe(runs: List[Run], console: Console) -> None:
         rows.append(
             (Text(run.name), Text(label, color), script, Text(f"{run.completed}/{epochs}" if epochs else ""), last)
         )
+    titles = ("Run", "State", "Script", "Epoch", "Last results")
+    widths = [max([cell_len(title), *(row[i].cell_len for row in rows)]) for i, title in enumerate(titles)]
+    room = max(cell_len(titles[-1]), console.width - sum(widths[:-1]) - len(titles) - 1)
     table = Table(box=None, header_style="bold", pad_edge=False)
-    for i, title in enumerate(("Run", "State", "Script", "Epoch", "Last results")):
-        # Only the results may be cut off.
-        width = None if title == "Last results" else max([cell_len(title), *(row[i].cell_len for row in rows)])
-        table.add_column(title, no_wrap=True, overflow="ellipsis", min_width=width)
+    for title, width in zip(titles, widths):
+        table.add_column(title, no_wrap=True, min_width=min(width, room) if title == titles[-1] else width)
     for row in rows:
+        row[-1].truncate(room, overflow="ellipsis")  # only the results may be cut off
         table.add_row(*row)
     console.print(table)

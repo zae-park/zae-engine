@@ -9,7 +9,7 @@ import sys
 import click
 from rich.console import Console
 
-from .launch import launch
+from .launch import launch, run_here
 from .records import Run, find_runs, watch_dir
 from .screen import describe, show
 
@@ -26,14 +26,19 @@ def run_watch(name, listing, split, command) -> None:
         return
     if command and name:
         raise click.UsageError("Use either --run or a command.")
+    if split and not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise click.ClickException("--split needs a terminal.")
     if split and os.name == "nt":
         raise click.ClickException("--split needs tmux, which Windows does not have. Use a second window instead.")
     if split and shutil.which("tmux") is None:
         raise click.ClickException("--split needs tmux. Install it, or use a second terminal instead.")
 
+    terminal = sys.stdin.isatty() and sys.stdout.isatty()
     if command:
         if shutil.which(command[0]) is None:
             raise click.ClickException(f"{command[0]} was not found.")
+        if not terminal:
+            run_here(command)
         path = launch(command, root)
         click.echo(f"Started in the background as {path.name}")
     elif name:
@@ -53,7 +58,7 @@ def run_watch(name, listing, split, command) -> None:
         _split(path)
         return
     run = Run(path)
-    if sys.stdin.isatty() and sys.stdout.isatty():
+    if terminal:
         others = [] if command or name else [r for r in runs[1:] if r.alive]
         run = show(run, follow=bool(command) or not name, console=console, others=len(others))
     run.update()

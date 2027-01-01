@@ -23,7 +23,7 @@ from zae_cli.modules.watch.chart import draw
 from zae_cli.modules.watch.keys import _split
 from zae_cli.modules.watch.launch import launch
 from zae_cli.modules.watch.records import Run, find_runs, last_lines
-from zae_cli.modules.watch.screen import Screen, _following, best_of, duration
+from zae_cli.modules.watch.screen import Screen, _following, best_of, describe, duration
 
 SOURCE = str(Path(zae_cli.__file__).resolve().parents[1])
 
@@ -195,6 +195,17 @@ def test_live_runs_come_first(root):
     assert [(run.name, run.state) for run in runs] == [("old", "running"), ("new", "killed")]
 
 
+@pytest.mark.parametrize("width", [60, 80, 160])
+def test_list_keeps_everything_but_the_results(root, width):
+    metrics = {f"metric_{i}": 0.5 for i in range(9)}
+    run = load(write(root / "20270101-065506-24717", START, epoch(1, 1.0, **metrics), {"type": "end"}))
+    console = Console(width=width, file=io.StringIO())
+    describe([run], console)
+    lines = console.file.getvalue().splitlines()
+    assert len(lines) == 2 and max(map(cell_len, lines)) <= width
+    assert lines[1].split()[:4] == ["20270101-065506-24717", "Finished", "train.py", "1/3"]
+
+
 def test_duration():
     assert [duration(s) for s in (5, 65, 3661, -1)] == ["0:05", "1:05", "1:01:01", "0:00"]
 
@@ -229,16 +240,34 @@ def test_options(root, monkeypatch):
         assert "There is no run" in invoke("--run", name).output
     assert "not found" in invoke("no-such-program", "--option").output
     assert invoke("--run", "run", "python").exit_code == 2
-    monkeypatch.setattr(command.shutil, "which", lambda name: None)
-    assert "tmux" in invoke("--split").output
+    assert "needs a terminal" in invoke("--split").output
 
 
 def test_options_of_the_program_are_passed_on(root, monkeypatch):
     received = []
-    monkeypatch.setattr(command, "launch", lambda words, root: received.append(words) or write(root / "run", START))
+    monkeypatch.setattr(command, "run_here", lambda words: sys.exit(received.append(words)))
     invoke(sys.executable, "train.py", "--list", "--run", "3")
     invoke("--", sys.executable, "-x")
     assert received == [(sys.executable, "train.py", "--list", "--run", "3"), (sys.executable, "-x")]
+
+
+@pytest.mark.parametrize("code", [0, 3])
+def test_schedulers_get_output_and_exit_code_of_the_program(root, code):
+    script = f"import os, sys; print(os.environ['ZAE_WATCH']); print('e', file=sys.stderr); raise SystemExit({code})"
+    arguments = [sys.executable, "-m", "zae_cli", "watch", sys.executable, "-c", script]
+    result = subprocess.run(arguments, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+    assert (result.returncode, result.stdout, result.stderr) == (code, "1\n", "e\n")
+    assert not root.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows ends only the process that gets the signal.")
+def test_schedulers_can_stop_the_program():
+    arguments = [sys.executable, "-m", "zae_cli", "watch", sys.executable, "-c"]
+    arguments.append("import os, time; print(os.getpid(), flush=True); time.sleep(60)")
+    with subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as process:
+        assert int(process.stdout.readline()) == process.pid
+        process.terminate()
+        assert process.wait(timeout=30) < 0
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Needs a pseudo terminal.")

@@ -66,6 +66,7 @@ zae watch python train.py
 - `zae watch --list`는 기록된 학습 목록을 보여줍니다. `zae watch --run 이름`으로 끝난 학습도 다시 볼 수 있습니다.
 - `zae watch --split python train.py`는 차트 아래에 명령창을 남깁니다. tmux가 필요하며 Windows에는 없으므로 다른 창을 사용하세요.
 - 중단할 때 끝나지 않은 에폭은 저장되지 않습니다. [이어서 학습](addons.md#저장과-재개)하려면 StateManagerAddon의 `checkpoint_every`를 사용하세요.
+- Airflow, cron, CI처럼 터미널이 없는 곳에서는 화면이 나오지 않습니다. 스크립트를 앞에서 실행하며 로그와 종료 코드를 그대로 전달하고, 기록도 남깁니다. 차트는 같은 컴퓨터, 같은 사용자의 터미널에서 `zae watch`로 볼 수 있습니다.
 - 백그라운드에서는 스크립트가 입력을 받을 수 없습니다. `breakpoint()`를 쓰려면 스크립트를 직접 실행하세요.
 
 `nohup` 등으로 직접 실행하려면 환경 변수를 설정하거나 Trainer에 [WatchAddon](../api/trainer/WatchAddon)을 추가합니다.
