@@ -1,6 +1,14 @@
 """What Trainer keeps of every step: small, and quick to show in long epochs."""
 
+import ctypes
+import mmap
+import os
+import shutil
+import sys
+import tempfile
+import warnings
 from array import array
+from collections import defaultdict
 from typing import Any, Dict, Iterable, Optional, Tuple
 
 import numpy as np
@@ -105,6 +113,13 @@ class RunningMeans:
     def clear(self) -> None:
         self._known.clear()
 
+    def moved(self, lists: Iterable[list]) -> None:
+        """Accept the last values of these lists as known, because only their place in memory changed."""
+        lists = {id(values): values for values in lists}
+        for key, (identity, done, _, *rest) in self._known.items():
+            if done and identity in lists and done <= len(lists[identity]):
+                self._known[key] = identity, done, lists[identity][done - 1], *rest
+
     def __call__(self, key: Any, values: list) -> Any:
         identity, done, last, total, count = self._known.get(key, (None, 0, None, 0.0, 0))
         if identity != id(values):
@@ -133,3 +148,210 @@ def record_loss(trainer, name: str, loss: Any) -> None:
     history = trainer.__dict__.get(name)
     if not (isinstance(history, PackedLosses) and history.add(loss)):
         getattr(trainer, name).append(loss)
+
+
+def is_output(value: Any) -> bool:
+    """Whether a value of a step is data rather than a number. Only data can fill the memory."""
+    if isinstance(value, torch.Tensor):
+        return value.numel() != 1
+    return isinstance(value, (list, tuple, dict)) or (isinstance(value, np.ndarray) and value.size != 1)
+
+
+class StepLog(defaultdict):
+    """Lists of everything that the steps of a pass returned, except for outputs that nobody uses."""
+
+    def __init__(self, *_):
+        super().__init__(list)
+        self.dropped: Dict[str, Optional[list]] = {}  # sum and count of the values, or None without a mean
+
+    def __reduce__(self):
+        return type(self), (), {"dropped": self.dropped}, None, iter(self.items())
+
+    def copy(self):
+        new = type(self)()
+        new.update(self)
+        new.dropped = dict(self.dropped)
+        return new
+
+    __copy__ = copy
+
+    def clear(self) -> None:
+        super().clear()
+        self.dropped.clear()
+
+    def drop(self, key: str, value: Any) -> None:
+        """Keep only what the display needs: the mean."""
+        earlier = self.pop(key, [])  # a batch with a single value may look like a number
+        total = self.dropped.setdefault(key, None if "output" in key else [0.0, 0])
+        if total is None:
+            return
+        for item in (*earlier, value):
+            part = _sum_and_count(item)
+            if part is None:
+                try:
+                    part = _sum_and_count(np.asarray(item))
+                except (TypeError, ValueError, RuntimeError):
+                    pass
+            if part is None:
+                self.dropped[key] = None
+                return
+            total[0] += part[0]
+            total[1] += part[1]
+
+    def _explain(self, key: Any) -> None:
+        warnings.warn(
+            f"The values of {key!r} were not kept, because this trainer has no metric_on_epoch_end that could use "
+            "them. Define metric_on_epoch_end, or collect outputs with Trainer.inference.",
+            stacklevel=3,
+        )
+
+    def __missing__(self, key):
+        if key in self.dropped:
+            self._explain(key)
+            return []
+        return super().__missing__(key)
+
+    def get(self, key, default=None):
+        if key in self.dropped and key not in self:
+            self._explain(key)
+        return super().get(key, default)
+
+
+def size_of(value: Any) -> int:
+    """Bytes of the data in a value."""
+    if isinstance(value, torch.Tensor):
+        return value.numel() * value.element_size()
+    if isinstance(value, np.ndarray):
+        return value.nbytes
+    if isinstance(value, dict):
+        return sum(map(size_of, value.values()))
+    return sum(map(size_of, value)) if isinstance(value, (list, tuple)) else 0
+
+
+def can_move(value: Any) -> bool:
+    """Whether a file can hold the value, and give it back with the same type."""
+    if type(value) is torch.Tensor:
+        dense = value.layout is torch.strided and value.device.type == "cpu" and not value.is_quantized
+        return dense and value.numel() > 1 and not value.requires_grad
+    return type(value) is np.ndarray and value.size > 1 and not value.dtype.hasobject
+
+
+def temporary_directory() -> Optional[str]:
+    """A directory for temporary files on a disk. Some systems keep the usual one in main memory."""
+    import psutil
+
+    try:
+        mounts = [(os.path.realpath(p.mountpoint), p.fstype) for p in psutil.disk_partitions(all=True)]
+    except (OSError, RuntimeError):
+        mounts = []
+    for directory in (tempfile.gettempdir(), "/var/tmp"):
+        if not os.path.isdir(directory) or not os.access(directory, os.W_OK):
+            continue
+        path = os.path.realpath(directory)
+        above = [(len(m), kind) for m, kind in mounts if path == m or path.startswith(m.rstrip(os.sep) + os.sep)]
+        if not above or max(above, key=lambda mount: mount[0])[1] not in ("tmpfs", "ramfs"):
+            return directory
+    return None
+
+
+def release_memory() -> None:
+    """Give freed memory back to the system. The allocator of Linux may keep it, scattered between small objects."""
+    if sys.platform == "linux":
+        try:
+            ctypes.CDLL(None).malloc_trim(0)
+        except (AttributeError, OSError):
+            pass  # another C library
+
+
+class OutputStore:
+    """
+    Moves the outputs of a pass from main memory to temporary files when they become many.
+
+    The lists keep their tensors and arrays. These read from the file when they are used, and the system can take their
+    memory back at any time. A file is deleted with its last tensor, also if the process is killed.
+    """
+
+    limit = 256 * 2**20  # bytes in main memory
+    reserve = 2**30  # bytes that stay free on the disk
+
+    def __init__(self):
+        self.pending, self.size = [], 0
+        self.kept: Dict[Any, list] = {}  # bytes that files can hold, other bytes, and count by mode and name
+        self.written = 0
+        self.position = (0, 0)  # batch and number of batches of the pass
+        self._warned = False
+
+    def __getstate__(self):
+        return {}
+
+    def __setstate__(self, state):
+        self.__init__()
+
+    def reset(self) -> None:
+        self.pending, self.size, self.written = [], 0, 0
+
+    def add(self, key: Any, values: list) -> bool:
+        """Note the last value of a list. Return True if earlier values moved to a file."""
+        value = values[-1]
+        kept = self.kept.setdefault(key, [0, 0, 0])
+        kept[2] += 1
+        if not is_output(value):
+            return False
+        size = size_of(value)
+        if not can_move(value):
+            kept[1] += size
+            return False
+        kept[0] += size
+        self.pending.append((values, len(values) - 1, value))
+        self.size += size
+        return self.size >= self.limit and self.move()
+
+    def _warn(self, text: str) -> None:
+        if not self._warned:
+            self._warned = True
+            warnings.warn(f"{text} Outputs are kept for metric_on_epoch_end. Return smaller values from the step.")
+
+    def move(self) -> bool:
+        """Write all pending values to one file, and replace them by what the file holds."""
+        pending, size = self.pending, self.size
+        self.pending, self.size = [], 0
+        try:
+            directory = temporary_directory()
+            free = 0 if directory is None else shutil.disk_usage(directory).free - self.reserve
+            if free < size:
+                self._warn("There is no disk space for the outputs of this epoch, so they stay in main memory.")
+                return False
+            batch, count = self.position
+            if batch and (self.written + size) * count / batch - self.written > free:
+                self._warn(f"The outputs of this epoch will probably not fit on the disk of {directory}.")
+            content, places = self._write(directory, pending)
+        except OSError as error:
+            self._warn(f"The outputs of this epoch stay in main memory, because a file failed: {error}.")
+            return False
+        self.written += size
+        for (values, index, value), place in zip(pending, places):
+            if index < len(values) and values[index] is value:  # unless the user changed the list
+                module = torch if isinstance(value, torch.Tensor) else np
+                count = value.numel() if module is torch else value.size
+                values[index] = module.frombuffer(content, dtype=value.dtype, count=count, offset=place).reshape(
+                    value.shape
+                )
+        pending.clear()
+        value = None
+        release_memory()
+        return True
+
+    @staticmethod
+    def _write(directory: str, pending: list) -> Tuple[mmap.mmap, list]:
+        places = []
+        # The system deletes the file as soon as nothing refers to it.
+        with tempfile.TemporaryFile(dir=directory, prefix="zae-") as file:
+            for _, _, value in pending:
+                file.write(b"\0" * (-file.tell() % 64))
+                places.append(file.tell())
+                if isinstance(value, torch.Tensor):
+                    value = value.resolve_conj().resolve_neg().contiguous().reshape(-1).view(torch.uint8).numpy()
+                file.write(memoryview(np.ascontiguousarray(value).reshape(-1).view(np.uint8)))
+            file.flush()
+            # Changes by the user stay in memory.
+            return mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_COPY), places

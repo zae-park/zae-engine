@@ -1,3 +1,16 @@
+# Outputs of an epoch, and Trainer.smoke (2027-01-01)
+
+Branch: feat/smoke, started from dev `0bfb4eec`.
+
+- run kept every output of every step in main memory until the epoch ended, although only metric_on_epoch_end and inference use them. DDPMTrainer would need about 37 GB per epoch for 50,000 images of 3x256x256. Now run keeps them only for an own metric_on_epoch_end or a lifecycle add-on of the user. Reading a value that was not kept warns and says what to do. The user decided against a setting for it.
+- Kept outputs above 256 MB move to temporary files (OutputStore in _records.py). The lists then have tensors on a private memory map. The files have no name on Linux, and Windows deletes them with the last handle. Without disk space, or if the temporary directory is in main memory, they stay in main memory with a warning. MultiGPUAddon still collects the outputs of all ranks in the main memory of rank 0 at the end of an epoch.
+- Trainer.smoke (_smoke.py) tries a few steps, estimates an epoch and restores everything in place. tests/trainer/test_smoke.py compares trainings with and without it. It raises for problems, so that the run in the next line does not start. Several devices are refused for now.
+- Moving values to a device or the CPU no longer lists the attributes of each tensor, which took 55 microseconds each.
+
+Next: measure non_blocking transfers and one combined copy of all logged values on a GPU before changing them.
+
+---
+
 # What Trainer keeps in memory (2027-01-01)
 
 Branch: fix/trainer-memory, started from dev `dbec420f7`. zae_engine/trainer/_records.py has all parts.

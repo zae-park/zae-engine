@@ -86,6 +86,7 @@ This track does not block or replace P1-02 and must not claim planned Trainer fe
 - [x] Remove in 1.0.0: DynOPool, the former name of DynOPool1d.
 - [ ] Add an add-on for MLflow, and make it the recommended logger in the documentation, examples and README instead of W&B. WandBLoggerAddon stays available. Use the same names, such as `valid_loss`. Decide how runs continue after a resume, and test against a local tracking store without a server.
 - [ ] Add a `log_every` option to Trainer: one line with the mean of the last N steps, in terminals above the bar and in files instead of a line every 30 seconds. The default output stays as it is.
+- [ ] Support several devices in Trainer.smoke.
 Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
 
 ## Branch audit (before roadmap commit)

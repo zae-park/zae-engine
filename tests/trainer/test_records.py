@@ -218,6 +218,7 @@ def test_a_part_does_not_keep_the_whole_tensor():
         return {"loss": self.model(batch).mean(), "first": output[1, 2:6], "cross": output.T[:2], "one": output[3, 3]}
 
     trainer = build(result)
+    trainer.metric_on_epoch_end = dict  # somebody uses the outputs
     trainer.run(1, [BATCH] * 2)
     log = trainer.log_train
     assert torch.equal(log["first"][0], torch.arange(1002.0, 1006.0))
@@ -264,3 +265,265 @@ def test_an_epoch_releases_its_values():
     trainer.result = lambda batch: {"loss": model(batch).mean(), "values": torch.rand(7, 3)}
     trainer.run(3, [BATCH] * 5)
     assert counts == [5, 5, 5]
+
+
+# Outputs
+
+
+def outputs(self, batch):
+    number = len(self.log_train["loss"]) if self.mode == "train" else 0
+    return {"loss": self.model(batch).mean(), "output": torch.full((100, 10), float(number)), "label": np.arange(4)}
+
+
+def using(result=outputs, **options):
+    class Using(Task):
+        seen = ()
+
+        def metric_on_epoch_end(self):
+            log = self._current_log()
+            self.seen = (*self.seen, (self.mode, list(log["output"]), list(log["label"])))
+            return {"total": float(sum(x.sum() for x in log["output"]))}
+
+    Using.result = result
+    model = torch.nn.Linear(2, 1)
+    return Using(model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=1e-3), **options)
+
+
+@pytest.fixture
+def small_limit(monkeypatch):
+    """Move outputs to files early, and count the files."""
+    files = []
+    original = _records.OutputStore._write
+    monkeypatch.setattr(_records.OutputStore, "limit", 10_000)
+    monkeypatch.setattr(_records.OutputStore, "reserve", 0)
+    monkeypatch.setattr(
+        _records.OutputStore, "_write", staticmethod(lambda *a: files.append(len(a[1])) or original(*a))
+    )
+    return files
+
+
+@pytest.mark.parametrize("mode", ["train", "valid", "test"])
+def test_outputs_are_kept_only_for_a_metric(mode):
+    trainer = build(outputs)
+    if mode == "test":
+        trainer.toggle("test")
+    trainer.run(1, [BATCH] * 3, [BATCH] * 2 if mode == "valid" else None)
+    log = trainer.log_train if mode == "train" else trainer.log_test
+    assert set(log) == {"loss"} and len(log["loss"]) == (2 if mode == "valid" else 3)
+    with pytest.warns(UserWarning, match="'output' were not kept.*inference"):
+        assert log["output"] == []
+    with pytest.warns(UserWarning, match="'label' were not kept"):
+        assert log.get("label") is None
+    assert set(log) == {"loss"}
+    if mode != "valid":  # the trainer is back in the train mode then
+        assert shown(trainer)["label"] == "1.500000"
+
+
+def test_a_metric_gets_every_output():
+    trainer = using()
+    trainer.run(2, [BATCH] * 3, [BATCH] * 2)
+    assert [(mode, len(x), len(y)) for mode, x, y in trainer.seen] == [("train", 3, 3), ("test", 2, 2)] * 2
+    assert trainer.train_metrics["total"] == 3000.0
+
+
+def test_user_add_ons_get_the_outputs_and_own_add_ons_do_not_need_them(tmp_path):
+    from zae_engine.trainer.addons import LifecycleAddon, StateManagerAddon
+
+    lengths = []
+
+    class Reading(LifecycleAddon):
+        def on_epoch_commit(self, trainer, context):
+            lengths.append(len(trainer.log_train["output"]))
+
+    for add_ons, expected in (((Reading,), [2]), ((Reading, StateManagerAddon), [2, 2])):
+        model = torch.nn.Linear(2, 1)
+        options = {"save_path": str(tmp_path)} if len(add_ons) > 1 else {}
+        cls = type("Adding", (Task,), {"result": outputs}).add_on(*add_ons)
+        cls(model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=1e-3), **options).run(1, [BATCH] * 2)
+        assert lengths == expected
+
+
+def test_outputs_outside_of_run_and_of_inference_are_kept():
+    trainer = build(outputs)
+    assert len(trainer.inference([BATCH] * 3)) == 3
+    trainer.toggle("train")
+    trainer.run_epoch([BATCH] * 2)
+    assert len(trainer.log_train["output"]) == 2
+    trainer.run_batch(BATCH)
+    assert len(trainer.log_train["output"]) == 3
+
+
+def test_a_batch_with_one_value_does_not_remain_alone():
+    sizes = iter([4, 1, 1, 2])
+    trainer = build(lambda self, batch: {"loss": self.model(batch).mean(), "label": torch.ones(next(sizes)) * 2})
+    trainer.run(1, [BATCH] * 2)
+    assert set(trainer.log_train) == {"loss"}
+    trainer.run(1, [BATCH] * 2)
+    assert set(trainer.log_train) == {"loss"} and shown(trainer)["label"] == "2.000000"
+
+
+def test_losses_of_every_shape_are_kept():
+    trainer = build(
+        lambda self, batch: {"loss": self.model(batch)[:, 0] if self.mode == "test" else self.model(batch).mean()}
+    )
+    trainer.run(1, [BATCH] * 2, [BATCH] * 2)
+    assert trainer.log_test["loss"][0].shape == (4,) and trainer.loss_buffer < torch.inf
+
+
+def test_dropped_values_survive_copies():
+    trainer = build(outputs)
+    trainer.run(1, [BATCH])
+    for log in (
+        copy.deepcopy(trainer.log_train),
+        copy.copy(trainer.log_train),
+        pickle.loads(pickle.dumps(trainer.log_train)),
+    ):
+        assert type(log) is _records.StepLog and set(log) == {"loss"} and log.dropped == trainer.log_train.dropped
+    trainer.log_train.copy().clear()
+    assert trainer.log_train.dropped
+
+
+def test_many_outputs_move_to_files(small_limit):
+    trainer = using()
+    trainer.run(1, [BATCH] * 10, [BATCH] * 4)
+    (_, output, label), (_, tested, _) = trainer.seen
+    assert small_limit == [5, 6, 6, 5]  # values of 4000 and 32 bytes, until they reach 10000
+    assert all(type(x) is torch.Tensor and x.shape == (100, 10) and x.dtype == torch.float32 for x in output)
+    assert [x.mean().item() for x in output] == [float(i) for i in range(10)]
+    assert all(type(x) is np.ndarray and x.tolist() == [0, 1, 2, 3] for x in label)
+    assert torch.cat(output).shape == (1000, 10) and len(tested) == 4
+    output[0].add_(5)  # like other tensors
+    label[0] += 1
+    assert output[0].min() == 5 and label[0][0] == 1 and output[1].max() == 1
+
+
+def test_means_are_not_counted_again_after_moving(small_limit, monkeypatch):
+    read = []
+    original = _records._sum_and_count
+    monkeypatch.setattr(_records, "_sum_and_count", lambda value: read.append(1) or original(value))
+    using(log_bar=False).run(1, [BATCH] * 20)
+    assert small_limit and len(read) == 20 * 2  # loss and label
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        torch.arange(6).reshape(2, 3).t(),
+        torch.rand(3, 4, dtype=torch.bfloat16),
+        torch.tensor([True, False, True]),
+        torch.view_as_complex(torch.rand(4, 2)).conj(),
+        torch.rand(1, 5).expand(3, 5),
+        np.asfortranarray(np.arange(6.0).reshape(2, 3)),
+        np.array(["a", "bcd"]),
+        np.arange(10)[::2],
+    ],
+)
+def test_files_keep_values_exactly(value, small_limit):
+    store, values = _records.OutputStore(), [value, value]
+    store.pending = [(values, 0, value)]
+    assert store.move()
+    (loaded, original), module = values, torch if isinstance(value, torch.Tensor) else np
+    assert loaded is not original and type(loaded) is type(value)
+    assert loaded.dtype == value.dtype and loaded.shape == value.shape and bool((loaded == value).all())
+    assert module.stack([loaded, loaded]).shape == (2, *value.shape)
+
+
+@pytest.mark.parametrize("problem", ["full", "error", "no directory"])
+def test_without_a_file_outputs_stay_in_memory(problem, small_limit, monkeypatch):
+    def fail(*_):
+        raise OSError(28, "No space left on device")
+
+    if problem == "full":
+        monkeypatch.setattr(_records.OutputStore, "reserve", 2**62)
+    elif problem == "error":
+        monkeypatch.setattr(_records.OutputStore, "_write", staticmethod(fail))
+    else:
+        monkeypatch.setattr(_records, "temporary_directory", lambda: None)
+    trainer = using()
+    with pytest.warns(UserWarning, match="stay in main memory") as caught:
+        trainer.run(2, [BATCH] * 10)
+    assert len(caught) == 1 and len(trainer.seen[0][1]) == 10
+
+
+def test_a_disk_that_will_be_full_is_announced(small_limit, monkeypatch):
+    usage = type("Usage", (), {"free": 50_000})
+    monkeypatch.setattr(_records.shutil, "disk_usage", lambda path: usage)
+    with pytest.warns(UserWarning, match="will probably not fit"):
+        using().run(1, [BATCH] * 100)
+
+
+@pytest.mark.skipif(__import__("sys").platform != "linux", reason="Reads the memory of a Linux process.")
+def test_main_memory_stays_limited(monkeypatch):
+    def own():
+        status = dict(line.split(":", 1) for line in open("/proc/self/status"))
+        return int(status["RssAnon"].split()[0]) / 1024
+
+    def result(self, batch):  # 2 MB, next to small values that scatter the memory
+        return {"loss": self.model(batch).mean(), "output": torch.ones(8, 2**16), "name": torch.ones(3)}
+
+    class Using(Task):
+        def metric_on_epoch_end(self):
+            used.append(own() - start)
+            return {"mean": float(np.mean([x.mean() for x in self.log_train["output"]]))}
+
+    monkeypatch.setattr(_records.OutputStore, "limit", 32 * 2**20)
+    Using.result, used = result, []
+    model = torch.nn.Linear(2, 1)
+    trainer = Using(model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=1e-3))
+    start = own()
+    trainer.run(1, [BATCH] * 250)  # 500 MB
+    assert trainer.train_metrics == {"mean": 1.0} and used[0] < 150
+
+
+def test_directories_in_main_memory_are_not_used(monkeypatch, tmp_path):
+    import psutil
+
+    def mounts(*types):
+        entry = type("Mount", (), {})
+        result = []
+        for path, kind in types:
+            mount = entry()
+            mount.mountpoint, mount.fstype = str(path), kind
+            result.append(mount)
+        monkeypatch.setattr(psutil, "disk_partitions", lambda all: result)
+
+    monkeypatch.setattr(_records.tempfile, "gettempdir", lambda: str(tmp_path))
+    mounts((tmp_path.anchor, "ext4"))
+    assert _records.temporary_directory() == str(tmp_path)
+    mounts((tmp_path.anchor, "ext4"), (tmp_path, "tmpfs"))
+    assert _records.temporary_directory() in (None, "/var/tmp")
+    mounts((tmp_path.anchor, "tmpfs"))
+    assert _records.temporary_directory() is None
+
+
+def test_inference_during_an_epoch_keeps_its_outputs_apart(small_limit):
+    from zae_engine.trainer.addons import LifecycleAddon
+
+    class Infer(LifecycleAddon):
+        def on_batch_end(self, trainer, context):
+            assert len(trainer.inference([BATCH] * 2)) == 2
+
+    trainer = using()
+    cls = type(trainer).add_on(Infer)
+    trainer = cls(trainer.model, "cpu", "train", trainer.optimizer)
+    trainer.run(1, [BATCH] * 10)
+    train = [x for mode, x, _ in trainer.seen if mode == "train"]
+    assert len(train) == 1 and len(train[0]) == 10 and small_limit == [5, 6, 6]
+
+
+@pytest.mark.skipif(not __import__("os").path.exists("/proc/self/fd"), reason="Reads the open files of Linux.")
+def test_files_disappear_with_their_outputs(small_limit, monkeypatch, tmp_path):
+    import os
+
+    def files():
+        links = [f"/proc/self/fd/{fd}" for fd in os.listdir("/proc/self/fd")]
+        return sum(str(tmp_path) in os.readlink(link) for link in links if os.path.lexists(link))
+
+    monkeypatch.setattr(_records, "temporary_directory", lambda: str(tmp_path))
+    trainer = using()
+    trainer.run(1, [BATCH] * 10)
+    assert files() and not list(tmp_path.iterdir())
+    trainer.seen = ()
+    trainer.log_reset()
+    gc.collect()
+    assert files() == 0

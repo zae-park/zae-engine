@@ -10,6 +10,7 @@ GROUPS = [
         [
             ("zae_engine.trainer", "Trainer", "class"),
             ("zae_engine.trainer", "ProgressChecker", "class"),
+            ("zae_engine.trainer", "SmokeReport", "class"),
             ("zae_engine.trainer.addons", "AddOnBase", "class"),
             ("zae_engine.trainer.addons", "LifecycleAddon", "class"),
             ("zae_engine.trainer.addons", "AddOnSpec", "class"),
@@ -156,7 +157,7 @@ GROUPS = [
 # Public methods that express the main contract. Private/internal hooks and
 # inherited PyTorch internals are not all expanded in this curated reference.
 MEMBERS = {
-    "Trainer": "add_on, run, run_epoch, run_batch, train_step, test_step, metric_on_epoch_end, inference, toggle",
+    "Trainer": "add_on, smoke, run, run_epoch, run_batch, train_step, test_step, metric_on_epoch_end, inference, toggle",
     "NoiseScheduler": "get_sigma",
     "ForwardDiffusion": "__call__",
     "DDPMTrainer": "train_step, noise_scheduling, generate",
