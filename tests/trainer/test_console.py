@@ -57,7 +57,7 @@ def test_results_of_every_epoch_stay(capsys, log_bar):
     build(log_bar=log_bar).run(2, BATCHES, BATCHES)
     captured = capsys.readouterr()
     values = "{0}_loss: 4.0000, {0}_small: 2.000e-05"
-    line = f"| {values.format('train')} | {values.format('test')}\n"
+    line = f"| {values.format('train')} | {values.format('valid')}\n"
     assert captured.err == f"Epoch 1/2 {line}Epoch 2/2 {line}"  # neither bars nor control characters in files
     assert captured.out.count("Batch") == (0 if log_bar else 12)
 
@@ -77,8 +77,22 @@ def test_own_metrics_replace_means_and_hooks_get_the_same_values(capsys):
 
 def test_long_epochs_report_to_files(capsys, monkeypatch):
     monkeypatch.setattr("zae_engine.trainer._trainer.LINE_INTERVAL", 0)
-    build().run(1, BATCHES)
-    assert "Epoch 1/1 train 2/3 | loss: 4.0, LR: 0\n" in capsys.readouterr().err
+    trainer = build()
+    trainer.run(1, BATCHES, BATCHES)
+    text = capsys.readouterr().err
+    assert "Epoch 1/1 train 2/3 | loss: 4.0, LR: 0\n" in text
+    assert "Epoch 1/1 valid 2/3 | loss: 4.0, LR: 0\n" in text and "test" not in text
+    trainer.toggle("test")
+    trainer.run(1, BATCHES)
+    text = capsys.readouterr().err
+    assert "Test test 2/3 | " in text and "valid" not in text
+
+
+def test_validation_keeps_its_names_outside_the_display():
+    trainer = build()
+    trainer.metric_on_epoch_end = lambda: {"own": 1.0}
+    trainer.run(1, BATCHES, BATCHES)
+    assert trainer.test_metrics == {"own": 1.0} and len(trainer.log_test["loss"]) == 3
 
 
 def screen(text):

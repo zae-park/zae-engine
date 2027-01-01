@@ -95,6 +95,7 @@ class Trainer(ABC):
     _partial_epoch = False  # the last training epoch was stopped or failed
     _silent = False
     _epoch_label = ""
+    _validating = False  # a validation pass of a training, which runs in the mode "test"
 
     def __init__(
         self,
@@ -509,11 +510,15 @@ class Trainer(ABC):
                 if valid_loader is not None:
                     with self._preserve_mode():
                         self.toggle("test")
-                        self.run_epoch(valid_loader, **kwargs)
+                        self._validating = True
+                        try:
+                            self.run_epoch(valid_loader, **kwargs)
+                        finally:
+                            self._validating = False
                         losses = self.log_test.get("loss") or losses
                     if state.interrupted:
                         break
-                    results.append(summarize({**means(self.log_test), **self.test_metrics}, "test_"))
+                    results.append(summarize({**means(self.log_test), **self.test_metrics}, "valid_"))
 
                 if not self._silent:
                     progress.write(" | ".join([self._epoch_label, *filter(None, results)]), file=stream)
@@ -588,7 +593,7 @@ class Trainer(ABC):
             self._preserve_mode(on_error_only=True),
             tqdm.tqdm(
                 total=len(loader),
-                desc=self.mode,
+                desc=self._pass_name(),
                 bar_format=BAR_FORMAT,
                 position=1,
                 leave=False,
@@ -624,12 +629,16 @@ class Trainer(ABC):
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
             target_metrics.update(self._epoch_metrics(state))
 
+    def _pass_name(self) -> str:
+        """Name of the current pass for the display. Only the separate test mode is called a test."""
+        return "valid" if self._validating and self.mode == "test" else self.mode
+
     def _print_batch(self, description, batch: int, count: int) -> None:
         """Report the progress within an epoch where no bar can be shown."""
         values = postfix_of(description, f"{batch}/{count}")
         if isinstance(values, dict):
             values = ", ".join(f"{k}: {v}" for k, v in values.items())
-        label = " ".join(filter(None, (self._epoch_label, self.mode)))
+        label = " ".join(filter(None, (self._epoch_label, self._pass_name())))
         print(f"{label} {batch}/{count} | {values}", file=sys.stderr, flush=True)
 
     def _current_log(self) -> dict:
