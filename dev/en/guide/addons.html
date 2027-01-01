@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / dbec420f7a63">
+<span class="zae-version" title="dev / 0bfb4eec8cca">
   1.0.0 / dev
 </span></div>
     
@@ -621,10 +621,13 @@
 <p>Pass the arguments of <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code> as <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>.</p>
 <ul class="simple">
 <li><p>The W&amp;B run opens when <code class="docutils literal notranslate"><span class="pre">run</span></code> starts and closes when it ends. After an error it is marked as failed.</p></li>
-<li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">test_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
+<li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
 <li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same W&amp;B run.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started.</p></li>
 </ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.0.0: </span>Validation values start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>. Before, they started with <code class="docutils literal notranslate"><span class="pre">test_</span></code>.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.8.0: </span>Before, <code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> was created together with the trainer.</p>
 </div>

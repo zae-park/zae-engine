@@ -1,0 +1,7 @@
+LossHistory
+======================
+
+Source import path: ``from zae_engine.trainer._records import LossHistory``
+
+.. autoapiclass:: zae_engine.trainer._records.LossHistory
+

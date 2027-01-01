@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / dbec420f7a63">
+<span class="zae-version" title="개발 문서 / 0bfb4eec8cca">
   1.0.0 / 개발
 </span></div>
     
@@ -461,6 +461,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_records/index.html">_records</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_sharding/index.html">_sharding</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_trainer/index.html">_trainer</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/addons/index.html">addons</a></li>
@@ -664,12 +665,16 @@
 </dd>
 </dl>
 <p class="rubric">참고</p>
-<ul class="simple">
+<ul>
 <li><p>Requires the web_log extra and a W&amp;B login, or mode=”offline” in the wandb arguments.</p></li>
 <li><p>The W&amp;B run opens when Trainer.run starts and is available as trainer.web_logger. It is closed when
 Trainer.run ends, and marked as failed after an error. Later calls of Trainer.run continue it.</p></li>
-<li><p>Scalars of every training batch keep their names. Those of validation and test batches get the prefix
-<code class="docutils literal notranslate"><span class="pre">test_</span></code>. Results of a completed epoch get the prefix <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
+<li><p>Scalars of every training batch keep their names. Those of validation batches get the prefix <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, and
+those of the separate test mode <code class="docutils literal notranslate"><span class="pre">test_</span></code>. Results of a completed epoch get the prefix <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>Validation values start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code> instead of <code class="docutils literal notranslate"><span class="pre">test_</span></code>.</p>
+</div>
+</li>
 <li><p>A W&amp;B run that was already active is used but not closed.</p></li>
 <li><p>Resumable checkpoints contain the run ID, so resumed training continues the same W&amp;B run.</p></li>
 <li><p>In distributed training only rank 0 logs.</p></li>

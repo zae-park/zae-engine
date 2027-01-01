@@ -16,6 +16,7 @@ Submodules
    _distributed </api/modules/zae_engine/trainer/_distributed/index>
    _lifecycle </api/modules/zae_engine/trainer/_lifecycle/index>
    _merger </api/modules/zae_engine/trainer/_merger/index>
+   _records </api/modules/zae_engine/trainer/_records/index>
    _sharding </api/modules/zae_engine/trainer/_sharding/index>
    _trainer </api/modules/zae_engine/trainer/_trainer/index>
    addons </api/modules/zae_engine/trainer/addons/index>

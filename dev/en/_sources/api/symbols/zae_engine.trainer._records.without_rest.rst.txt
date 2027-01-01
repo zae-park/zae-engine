@@ -1,0 +1,7 @@
+without_rest
+========================
+
+Source import path: ``from zae_engine.trainer._records import without_rest``
+
+.. autoapifunction:: zae_engine.trainer._records.without_rest
+

@@ -1,0 +1,36 @@
+zae_engine.trainer._records
+======================================================
+
+.. py:module:: zae_engine.trainer._records
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer._records.LossHistory"><a href="../../../../symbols/zae_engine.trainer._records.LossHistory.html#zae_engine.trainer._records.LossHistory"><code>LossHistory</code></a> <span class="zae-symbol-kind">class</span>
+   </li>
+   <li id="zae_engine.trainer._records.PackedLosses"><a href="../../../../symbols/zae_engine.trainer._records.PackedLosses.html#zae_engine.trainer._records.PackedLosses"><code>PackedLosses</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (2)</summary><ul><li id="zae_engine.trainer._records.PackedLosses.add"><a href="../../../../symbols/zae_engine.trainer._records.PackedLosses.html#zae_engine.trainer._records.PackedLosses.add"><code>add</code></a></li><li id="zae_engine.trainer._records.PackedLosses.unpack"><a href="../../../../symbols/zae_engine.trainer._records.PackedLosses.html#zae_engine.trainer._records.PackedLosses.unpack"><code>unpack</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.trainer._records.record_loss"><a href="../../../../symbols/zae_engine.trainer._records.record_loss.html#zae_engine.trainer._records.record_loss"><code>record_loss</code></a> <span class="zae-symbol-kind">function</span> <small>No docstring</small>
+   </li>
+   <li id="zae_engine.trainer._records.RunningMeans"><a href="../../../../symbols/zae_engine.trainer._records.RunningMeans.html#zae_engine.trainer._records.RunningMeans"><code>RunningMeans</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (2)</summary><ul><li id="zae_engine.trainer._records.RunningMeans.clear"><a href="../../../../symbols/zae_engine.trainer._records.RunningMeans.html#zae_engine.trainer._records.RunningMeans.clear"><code>clear</code></a></li><li id="zae_engine.trainer._records.RunningMeans.__call__"><a href="../../../../symbols/zae_engine.trainer._records.RunningMeans.html#zae_engine.trainer._records.RunningMeans.__call__"><code>__call__</code></a></li></ul></details>
+   </li>
+   <li id="zae_engine.trainer._records.without_rest"><a href="../../../../symbols/zae_engine.trainer._records.without_rest.html#zae_engine.trainer._records.without_rest"><code>without_rest</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.trainer._records.PackedLosses
+   /api/symbols/zae_engine.trainer._records.LossHistory
+   /api/symbols/zae_engine.trainer._records.without_rest
+   /api/symbols/zae_engine.trainer._records.RunningMeans
+   /api/symbols/zae_engine.trainer._records.record_loss

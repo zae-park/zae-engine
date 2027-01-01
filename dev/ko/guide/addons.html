@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / dbec420f7a63">
+<span class="zae-version" title="개발 문서 / 0bfb4eec8cca">
   1.0.0 / 개발
 </span></div>
     
@@ -622,10 +622,13 @@
 <p><code class="docutils literal notranslate"><span class="pre">wandb.init</span></code>의 인자를 <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>로 전달합니다.</p>
 <ul class="simple">
 <li><p>W&amp;B run은 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.</p></li>
-<li><p>학습 값은 이름을 그대로 쓰고, 검증 값에는 <code class="docutils literal notranslate"><span class="pre">test_</span></code>, 완료된 에포크의 결과에는 <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>가 앞에 붙습니다.</p></li>
+<li><p>학습 값은 이름을 그대로 쓰고, 검증 값에는 <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, 완료된 에포크의 결과에는 <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>가 앞에 붙습니다.</p></li>
 <li><p>이후의 <code class="docutils literal notranslate"><span class="pre">run</span></code> 호출과 체크포인트에서 재개한 학습은 같은 W&amp;B run에 이어서 기록합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>는 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작된 뒤부터 사용할 수 있습니다.</p></li>
 </ul>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>검증 값의 이름이 <code class="docutils literal notranslate"><span class="pre">valid_</span></code>로 시작합니다. 이전에는 <code class="docutils literal notranslate"><span class="pre">test_</span></code>였습니다.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">버전 0.8.0에서 변경: </span>이전에는 trainer를 만들 때 <code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>도 함께 생성됐습니다.</p>
 </div>

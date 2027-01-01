@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / dbec420f7a63">
+<span class="zae-version" title="개발 문서 / 0bfb4eec8cca">
   1.0.0 / 개발
 </span></div>
     
@@ -498,10 +498,12 @@
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">valid_</span></code>는 에폭마다 하는 검증, <code class="docutils literal notranslate"><span class="pre">test_</span></code>는 test 모드로 따로 실행한 평가입니다. 코드와 W&amp;B에서는 <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">test_metrics</span></code>처럼 둘 다 test라는 이름을 씁니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">valid_</span></code>는 에폭마다 하는 검증, <code class="docutils literal notranslate"><span class="pre">test_</span></code>는 test 모드로 따로 실행한 평가입니다. 코드에서는 <code class="docutils literal notranslate"><span class="pre">test_step</span></code>, <code class="docutils literal notranslate"><span class="pre">test_metrics</span></code>처럼 둘 다 test라는 이름을 씁니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>의 결과도 같은 줄에 표시되며, 이름이 같은 평균을 대신합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">print</span></code>와 경고는 막대 위에 표시되고, 학습 중에도 <code class="docutils literal notranslate"><span class="pre">input()</span></code>과 <code class="docutils literal notranslate"><span class="pre">breakpoint()</span></code>를 사용할 수 있습니다.</p></li>
 <li><p>파일, 파이프, CI 로그에는 막대가 없습니다. 에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됩니다.</p></li>
+<li><p>이 줄은 stderr로 나가므로, Airflow의 Python 작업에서는 경고나 오류로 표시됩니다. <code class="docutils literal notranslate"><span class="pre">run</span></code>을 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">contextlib.redirect_stderr(sys.stdout):</span></code>로 감싸면 일반 로그로 나옵니다.</p></li>
+<li><p>step이 반환한 값은 <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>에서 쓸 수 있도록 에폭이 끝날 때까지 메모리(RAM)에 남습니다. 출력처럼 큰 텐서는 필요할 때만 반환하세요. loss는 학습 내내 보관하며, <code class="docutils literal notranslate"><span class="pre">loss_history_train</span></code>이나 <code class="docutils literal notranslate"><span class="pre">get_loss_history()</span></code>로 읽기 전까지는 하나에 8바이트만 씁니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">log_bar=False</span></code>이면 막대 대신 배치마다 출력합니다.</p></li>
 </ul>
 <div class="versionchanged">

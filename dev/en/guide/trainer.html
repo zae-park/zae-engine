@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / dbec420f7a63">
+<span class="zae-version" title="dev / 0bfb4eec8cca">
   1.0.0 / dev
 </span></div>
     
@@ -497,10 +497,12 @@
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">valid_</span></code> is the validation after each epoch, <code class="docutils literal notranslate"><span class="pre">test_</span></code> a separate run in the test mode. In code and in W&amp;B, both are named test, as in <code class="docutils literal notranslate"><span class="pre">test_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_metrics</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">valid_</span></code> is the validation after each epoch, <code class="docutils literal notranslate"><span class="pre">test_</span></code> a separate run in the test mode. In code, both are named test, as in <code class="docutils literal notranslate"><span class="pre">test_step</span></code> and <code class="docutils literal notranslate"><span class="pre">test_metrics</span></code>.</p></li>
 <li><p>Results of <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> appear in the same line, and replace a mean with the same name.</p></li>
 <li><p>Prints and warnings appear above the bar, and <code class="docutils literal notranslate"><span class="pre">input()</span></code> and <code class="docutils literal notranslate"><span class="pre">breakpoint()</span></code> work during training.</p></li>
 <li><p>Files, pipes and CI logs get no bar. They receive the line of each epoch, and one every 30 seconds within an epoch.</p></li>
+<li><p>Airflow marks these lines as warnings or errors if a Python task writes them, because they go to stderr. Use <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">contextlib.redirect_stderr(sys.stdout):</span></code> around <code class="docutils literal notranslate"><span class="pre">run</span></code> to avoid it.</p></li>
+<li><p>Everything that a step returns stays in main memory until the epoch ends, for <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>. Return large tensors, such as outputs, only if you need them there. Losses are kept for the whole training, with 8 bytes each until you read <code class="docutils literal notranslate"><span class="pre">loss_history_train</span></code> or <code class="docutils literal notranslate"><span class="pre">get_loss_history()</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">log_bar=False</span></code> prints every batch instead of the bar.</p></li>
 </ul>
 <div class="versionchanged">
