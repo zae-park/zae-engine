@@ -4,5 +4,5 @@ RunningMeans
 소스 import 경로: ``from zae_engine.trainer._records import RunningMeans``
 
 .. autoapiclass:: zae_engine.trainer._records.RunningMeans
-   :members: clear, __call__
+   :members: clear, moved, __call__
 

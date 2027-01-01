@@ -1,0 +1,7 @@
+available_memory
+================================
+
+소스 import 경로: ``from zae_engine.trainer._smoke import available_memory``
+
+.. autoapifunction:: zae_engine.trainer._smoke.available_memory
+

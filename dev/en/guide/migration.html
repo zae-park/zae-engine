@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 0bfb4eec8cca">
+<span class="zae-version" title="dev / bbc8bf8b0270">
   1.0.0 / dev
 </span></div>
     
@@ -510,6 +510,10 @@
 <tr class="row-even"><td><p>Files and pipes receive the progress bar</p></td>
 <td><p>They receive the line of each epoch, and one every 30 seconds within an epoch</p></td>
 <td><p>Nothing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code> keeps every output of a step until the epoch ends</p></td>
+<td><p>It keeps them only if the trainer has its own <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> or lifecycle add-on, and moves many of them to temporary files</p></td>
+<td><p>If you read outputs from <code class="docutils literal notranslate"><span class="pre">log_train</span></code> or <code class="docutils literal notranslate"><span class="pre">log_test</span></code> after <code class="docutils literal notranslate"><span class="pre">run</span></code>, use <code class="docutils literal notranslate"><span class="pre">inference</span></code> or add <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code></p></td>
 </tr>
 </tbody>
 </table>

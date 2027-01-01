@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 0bfb4eec8cca">
+<span class="zae-version" title="개발 문서 / bbc8bf8b0270">
   1.0.0 / 개발
 </span></div>
     
@@ -511,6 +511,10 @@
 <tr class="row-even"><td><p>파일과 파이프에 진행 막대가 기록됨</p></td>
 <td><p>에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됨</p></td>
 <td><p>없음</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code>이 step의 모든 출력을 에폭이 끝날 때까지 보관함</p></td>
+<td><p>직접 만든 <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>나 Lifecycle 애드온이 있을 때만 보관하고, 많으면 임시 파일로 옮김</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run</span></code>이 끝난 뒤 <code class="docutils literal notranslate"><span class="pre">log_train</span></code>이나 <code class="docutils literal notranslate"><span class="pre">log_test</span></code>에서 출력을 읽었다면 <code class="docutils literal notranslate"><span class="pre">inference</span></code>를 쓰거나 <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> 추가</p></td>
 </tr>
 </tbody>
 </table>

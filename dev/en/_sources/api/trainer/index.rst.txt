@@ -6,6 +6,7 @@ Training and add-ons
 
    Trainer
    ProgressChecker
+   SmokeReport
    AddOnBase
    LifecycleAddon
    AddOnSpec

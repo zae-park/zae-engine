@@ -1,0 +1,7 @@
+temporary_directory
+======================================
+
+소스 import 경로: ``from zae_engine.trainer._records import temporary_directory``
+
+.. autoapifunction:: zae_engine.trainer._records.temporary_directory
+

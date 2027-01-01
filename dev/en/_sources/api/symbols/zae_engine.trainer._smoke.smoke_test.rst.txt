@@ -1,0 +1,9 @@
+smoke_test
+====================
+
+Source import path: ``from zae_engine.trainer._smoke import smoke_test``
+
+The source provides a signature but no class/function docstring. Usage and return behavior are not independently specified.
+
+.. autoapifunction:: zae_engine.trainer._smoke.smoke_test
+

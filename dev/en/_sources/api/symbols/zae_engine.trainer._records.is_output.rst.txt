@@ -1,0 +1,7 @@
+is_output
+==================
+
+Source import path: ``from zae_engine.trainer._records import is_output``
+
+.. autoapifunction:: zae_engine.trainer._records.is_output
+
