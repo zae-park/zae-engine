@@ -23,6 +23,23 @@ ProgressChecker counts epochs, batches and updates separately.
 
 A run_batch or run_epoch override bypassing super owns the omitted hooks and bookkeeping. PrecisionMixerAddon uses the same hooks. MultiGPUAddon divides the data and coordinates the processes around them. See the [add-on guide](addons.md) for saving and resuming.
 
+## Output during training
+
+In a terminal or notebook, a progress bar shows the current means of all numbers that a step returns. After each epoch, one line with the results stays:
+
+```text
+Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | test_loss: 1.3242, test_acc: 0.3125
+```
+
+- Results of `metric_on_epoch_end` appear in the same line, and replace a mean with the same name.
+- Prints and warnings appear above the bar, and `input()` and `breakpoint()` work during training.
+- Files, pipes and CI logs get no bar. They receive the line of each epoch, and one every 30 seconds within an epoch.
+- `log_bar=False` prints every batch instead of the bar.
+
+```{versionchanged} 1.0.0
+The line of an epoch has the mean of every logged number, also in the test mode.
+```
+
 ## Compiling the model
 
 Compile the model with [torch.compile](https://docs.pytorch.org/docs/stable/generated/torch.compile.html) before you give it to the trainer.

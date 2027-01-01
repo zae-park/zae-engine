@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / d83854231b09">
+<span class="zae-version" title="개발 문서 / 15454f685c0c">
   1.0.0 / 개발
 </span></div>
     
@@ -499,6 +499,14 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">merge_closed=True</span></code>인 <code class="docutils literal notranslate"><span class="pre">RunLengthCodec.sanitize</span></code>가 입력한 RunList도 변경</p></td>
 <td><p>입력한 RunList는 그대로 유지</p></td>
 <td><p>반환된 RunList를 사용</p></td>
+</tr>
+<tr class="row-even"><td><p>에폭이 끝나면 <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>의 결과만 화면에 남고, test 모드에서는 아무것도 남지 않음</p></td>
+<td><p>기록한 모든 숫자의 평균이 남음</p></td>
+<td><p>없음. 이 줄을 읽는 프로그램이 있다면 수정</p></td>
+</tr>
+<tr class="row-odd"><td><p>파일과 파이프에 진행 막대가 기록됨</p></td>
+<td><p>에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됨</p></td>
+<td><p>없음</p></td>
 </tr>
 </tbody>
 </table>

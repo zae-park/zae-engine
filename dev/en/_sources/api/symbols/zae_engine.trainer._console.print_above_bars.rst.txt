@@ -1,0 +1,7 @@
+print_above_bars
+================================
+
+Source import path: ``from zae_engine.trainer._console import print_above_bars``
+
+.. autoapifunction:: zae_engine.trainer._console.print_above_bars
+

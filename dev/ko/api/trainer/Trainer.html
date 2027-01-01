@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / d83854231b09">
+<span class="zae-version" title="개발 문서 / 15454f685c0c">
   1.0.0 / 개발
 </span></div>
     
@@ -457,6 +457,7 @@
 </details></li>
 <li class="toctree-l3 has-children"><a class="reference internal" href="../modules/zae_engine/trainer/index.html">trainer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_checkpoint/index.html">_checkpoint</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_console/index.html">_console</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_distributed/index.html">_distributed</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_lifecycle/index.html">_lifecycle</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../modules/zae_engine/trainer/_merger/index.html">_merger</a></li>
@@ -668,7 +669,13 @@ More detail about those are in each method’s docstring.</p>
 <li><p><strong>mode</strong> (<em>str</em>) – The mode of the trainer, either ‘train’ or ‘test’.</p></li>
 <li><p><strong>optimizer</strong> (<em>torch.optim.Optimizer</em>) – The optimizer for training the model.</p></li>
 <li><p><strong>scheduler</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>torch.optim.lr_scheduler._LRScheduler</em><em>, </em><em>core.SchedulerBase</em><em>]</em><em>]</em>) – The learning rate scheduler for the optimizer.</p></li>
-<li><p><strong>log_bar</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to display a progress bar during training/testing, by default True.</p></li>
+<li><p><strong>log_bar</strong> (<em>bool</em><em>, </em><em>optional</em>) – <p>Whether to display a progress bar during training/testing, by default True. Files and pipes get a line every
+30 seconds instead. If False, every batch is printed. In each case, a line with the results of every epoch stays.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>The line of an epoch has the mean of every logged number. Before, it had only the results of
+<cite>metric_on_epoch_end</cite>, and there was none in the test mode.</p>
+</div>
+</p></li>
 <li><p><strong>scheduler_step_on_batch</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to update the scheduler on each batch, by default False.</p></li>
 <li><p><strong>gradient_clip</strong> (<em>float</em><em>, </em><em>optional</em>) – Gradient clipping value. If 0, no gradient clipping is applied, by default 0.0.</p></li>
 </ul>
@@ -843,12 +850,12 @@ The criterion is loss. A CPU copy of the best weights replaces the previous one 
 <span class="sig-name descname"><span class="pre">metric_on_epoch_end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.metric_on_epoch_end" title="Link to this definition">#</a></dt>
 <dd><p>A method that can be overridden by users to calculate custom metrics at the end of an epoch.</p>
 <p>This method is designed to be flexible and user-extendable. By default, it does nothing
-and returns None. Subclasses can override this method to compute any custom metrics
+and returns an empty dictionary. Subclasses can override this method to compute any custom metrics
 based on the results of the epoch.</p>
 <dl class="field-list simple">
 <dt class="field-odd">반환<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A dictionary containing computed metric values as key-value pairs. The keys represent
-metric names, and the values are their corresponding values. Returns None by default.</p>
+metric names, and the values are their corresponding values. Empty by default.</p>
 </dd>
 <dt class="field-even">반환 형식<span class="colon">:</span></dt>
 <dd class="field-even"><p>Optional[Dict[str, float]]</p>
@@ -856,9 +863,9 @@ metric names, and the values are their corresponding values. Returns None by def
 </dl>
 <p class="rubric">참고</p>
 <ul class="simple">
-<li><p>This method is called automatically at the end of each epoch if <cite>log_bar</cite> is enabled.</p></li>
-<li><p>The results returned by this method are appended to the progress bar description during
-training/testing.</p></li>
+<li><p>This method is called automatically at the end of each epoch.</p></li>
+<li><p>The results are part of the line that is printed for each epoch. They replace the mean of a logged value with
+the same name.</p></li>
 </ul>
 <p class="rubric">예제</p>
 <p>To compute a validation accuracy metric:</p>

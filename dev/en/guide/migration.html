@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / d83854231b09">
+<span class="zae-version" title="dev / 15454f685c0c">
   1.0.0 / dev
 </span></div>
     
@@ -498,6 +498,14 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RunLengthCodec.sanitize</span></code> with <code class="docutils literal notranslate"><span class="pre">merge_closed=True</span></code> also changes the given RunList</p></td>
 <td><p>The given RunList stays as it is</p></td>
 <td><p>Use the returned RunList</p></td>
+</tr>
+<tr class="row-even"><td><p>After each epoch, only the results of <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> stay on the screen, and nothing in the test mode</p></td>
+<td><p>The mean of every logged number stays</p></td>
+<td><p>Nothing. If a program reads these lines, adapt it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Files and pipes receive the progress bar</p></td>
+<td><p>They receive the line of each epoch, and one every 30 seconds within an epoch</p></td>
+<td><p>Nothing</p></td>
 </tr>
 </tbody>
 </table>
