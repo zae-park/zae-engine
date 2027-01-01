@@ -1,5 +1,6 @@
 """Line charts of text. Every character has 2 x 4 dots."""
 
+import itertools
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -32,6 +33,12 @@ def _dots(values: Dict[int, float], column, row, width: int, height: int) -> set
             before = now
         last = x, y
     return dots
+
+
+def _round_places(first: int, last: int, count: int) -> List[int]:
+    """The first place, and about ``count`` multiples of 1, 2 or 5 times a power of ten."""
+    distance = next(d * 10**p for p in itertools.count() for d in (1, 2, 5) if (last - first) <= count * d * 10**p)
+    return sorted({first, *range(-(-first // distance) * distance, last + 1, distance)})
 
 
 def draw(series: List[Series], width: int, height: int, best: Optional[int] = None, braille: bool = True) -> Text:
@@ -82,7 +89,7 @@ def draw(series: List[Series], width: int, height: int, best: Optional[int] = No
     line = [" "] * columns
     count = max(1, min(last - first, columns // (len(str(last)) + 6), 8))
     free = 0
-    for x in sorted({first + round(i * (last - first) / count) for i in range(count + 1)}):
+    for x in _round_places(first, last, count):
         label = str(x)
         start = min(columns - len(label), column(x) // 2)
         if start >= free:

@@ -68,6 +68,30 @@ def test_record_has_the_results_of_every_epoch(root, capsys):
     assert trainer.stop_reason is None
 
 
+def test_progress_of_a_new_epoch_starts_at_zero(root):
+    """Until the first batch is done, which may take long, the screen must not show the epoch before as progress."""
+    seen = []
+
+    def act(trainer):
+        (path,) = root.glob("*/status.json")
+        status = json.loads(path.read_text())
+        if trainer.mode == "train":
+            seen.append((status["epoch"], status["batch"], status["batches"]))
+
+    build(WatchAddon, act=act).run(2, BATCHES, BATCHES[:2])
+    assert seen == [(1, 0, 0), (1, 1, 3), (1, 2, 3), (2, 0, 3), (2, 1, 3), (2, 2, 3)]
+
+
+def test_smoke_and_outputs_are_the_same_with_a_record(root, monkeypatch):
+    monkeypatch.setenv("ZAE_WATCH", "1")
+    trainer = build()
+    trainer.smoke(BATCHES, BATCHES)
+    assert not root.exists()
+    trainer.run(1, BATCHES, BATCHES)
+    assert only(root).state == "finished"
+    assert "output" not in trainer.log_train and "output" not in trainer.log_test
+
+
 def test_nothing_is_recorded_without_a_request(root):
     build().run(1, BATCHES)
     assert not root.exists()

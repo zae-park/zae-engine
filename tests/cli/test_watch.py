@@ -105,6 +105,16 @@ def test_first_epoch_shows_steps(root):
     assert "loss by step" in text and re.search("[\u2801-\u28ff]", text)
 
 
+@pytest.mark.parametrize(
+    "first, last, expected",
+    [(1, 9, [1, 2, 4, 6, 8]), (1, 100, [1, 50, 100]), (7, 7, [7]), (980, 1040, [980, 1000, 1020, 1040])],
+)
+def test_places_of_the_axis_are_even(first, last, expected):
+    text = draw([("blue", {first: 1.0, last: 2.0})], 50, 12)
+    axis = text.plain.splitlines()[-1].split()
+    assert [int(x) for x in axis] == expected
+
+
 def test_chart_with_unusual_values():
     values = {1: 1.0, 2: math.nan, 3: math.inf, 4: 2.0, 5: -3.0}
     assert best_of("loss", values) == 5 and best_of("accuracy", values) == 4 and best_of("something", values) is None

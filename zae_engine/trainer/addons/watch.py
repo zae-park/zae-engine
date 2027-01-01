@@ -113,6 +113,7 @@ class WatchAddon(LifecycleAddon):
         self._active, self._stoppable, self._error = False, False, None
         self._train, self._valid, self._recent = _Mean(), _Mean(), _Mean()
         self._started = self._last_status = self._last_step = 0.0
+        self._length = 0  # batches of the latest training pass
 
     def __getstate__(self):
         # The lock belongs to one process.
@@ -149,7 +150,7 @@ class WatchAddon(LifecycleAddon):
         with open(self.watch_path / "events.jsonl", "a", encoding="utf-8", newline="\n") as file:
             file.write(line)
 
-    def _status(self, trainer, context):
+    def _status(self, trainer, context, started=True):
         state = trainer._run_state
         running = self._train if context.mode == "train" else self._valid
         status = {
@@ -157,8 +158,9 @@ class WatchAddon(LifecycleAddon):
             "mode": context.mode,
             "epoch": context.completed_epochs + 1,
             "epochs": state.epochs,
-            "batch": state.batch,
-            "batches": state.batches,
+            # Before the first batch, state still has the position in the validation of the epoch before.
+            "batch": state.batch if started else 0,
+            "batches": state.batches if started else self._length,
             "step": context.consumed_batches,
             "values": running.values(),
         }
@@ -206,13 +208,14 @@ class WatchAddon(LifecycleAddon):
 
     def on_epoch_start(self, trainer, context):
         self._train, self._valid = _Mean(), _Mean()
-        self._guarded(self._status, trainer, context)
+        self._guarded(self._status, trainer, context, started=False)
 
     def on_batch_end(self, trainer, context):
         if not self._active:
             return None
         (self._train if context.mode == "train" else self._valid).add(context.metrics)
         if context.mode == "train":
+            self._length = trainer._run_state.batches
             self._recent.add(context.metrics)
         return self._guarded(self._progress, trainer, context)
 

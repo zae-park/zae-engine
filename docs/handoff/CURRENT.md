@@ -5,7 +5,7 @@ Released from `26c41cd2a`, a fast-forward of main to dev: PyPI, tag v1.0.0 and t
 - All gates of the release passed. The GPU tests passed on dev `63fd7331c` ([run](https://github.com/zae-park/zae-engine/actions/runs/53165414379)) and on main ([run](https://github.com/zae-park/zae-engine/actions/runs/53169525931)), each with 296 passed and 19 skipped on two Tesla T4, which have no native bf16.
 - A new environment with zae-engine 1.0.0 from PyPI (Python 3.12, PyTorch 2.16.0, NumPy 2.6.0) ran all 11 examples of the documentation, zae doctor, and Trainer.smoke followed by run on the CPU.
 
-Next: merge feat/watch into dev, which raises the version to 1.1.0. The Pillow exception ends on 2027-01-25. Without a fixed Pillow release, later releases are blocked from then on.
+Next: feat/watch was merged into dev on 2027-01-01, which raised the version to 1.1.0. Check zae watch by hand in a Windows terminal, run the GPU tests once on dev, then ask for the release. The Pillow exception ends on 2027-01-25. Without a fixed Pillow release, later releases are blocked from then on.
 
 Records up to release 0.10.0 are in [HISTORY.md](HISTORY.md).
 
@@ -37,6 +37,7 @@ Branch: feat/watch, started from dev `15454f68`. Version 1.1.0. Do not merge it 
 - launch.py starts a small process that waits for the program and writes its exit code. It is independent of the terminal.
 - Without a terminal, zae watch COMMAND becomes the command itself (exec), so that schedulers get its output, exit code and signals.
 - A stop is only offered if it reaches every process: with one process, or with MultiGPUAddon.
+- Checked together with 1.0.0: Trainer.smoke leaves no record, and a record does not make run keep outputs. Recording costs about 0.07 ms per step on the CPU. Before the first batch of an epoch, the screen showed the last batch of the epoch before, which is fixed on fix/watch-progress.
 - Not checked: keys and the background process in a real Windows terminal (the tests of the launcher run there), macOS, and a home directory on a network drive.
 
 ---
