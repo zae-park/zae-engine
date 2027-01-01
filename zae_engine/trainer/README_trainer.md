@@ -38,7 +38,7 @@ Existing `AddOnBase.apply` add-ons work unchanged. An optional `addon_spec` give
 - **scheduler**: Learning rate scheduler (`torch.optim.lr_scheduler._LRScheduler`).
 - **log_bar**: Whether to display a progress bar during training.
 - **gradient_clip**: Value for gradient clipping (default: 0.0).
-- **log_train & log_test**: Dictionaries to store logging information for training and validation, available during the epoch lifecycle.
+- **log_train & log_test**: Lists of the values that the steps of the current epoch returned. Inside `run`, outputs such as tensors are kept only if `metric_on_epoch_end` is overridden or an own lifecycle add-on is installed.
 
 #### Key Features
 - **Device Management**: Allocates models and data to appropriate devices, supporting both single and multi-GPU training.
@@ -51,6 +51,7 @@ Existing `AddOnBase.apply` add-ons work unchanged. An optional `addon_spec` give
 #### Main Methods
 - **train_step(batch)**: Defines the operations for each training step.
 - **test_step(batch)**: Defines the operations for each testing step.
+- **smoke(loader, valid_loader)**: Tries a few steps, estimates time and memory of an epoch, and restores the state. Call it before `run`.
 - **run(n_epoch, loader, valid_loader)**: Runs the training or testing for the specified number of epochs.
 - **run_epoch(loader)**: Runs training or testing for a single epoch.
 - **run_batch(batch)**: Runs training or testing for a single batch.
@@ -186,4 +187,7 @@ if __name__ == "__main__":
 
 - **Q: How do I log additional custom metrics?**
   **A**: Override the `metric_on_epoch_end()` method in your Trainer subclass and return a dictionary of custom metrics.
+
+- **Q: How do I know that a long training will not run out of memory?**
+  **A**: Call `trainer.smoke(loader, valid_loader)` before `trainer.run(...)`. See [Trying a training first](../../docs/source/en/guide/trainer.md#trying-a-training-first).
 

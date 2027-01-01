@@ -1,6 +1,6 @@
 # Development roadmap
 
-Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0.7.6). Initial review was static. See the [local CPU test report](docs/handoff/CURRENT.md) for subsequent validation. See [CI history](docs/handoff/CI.md) for failure analysis and follow-up.
+Baseline: 2026-12-21, main `f79eb3c6721cd78b454d74b5ee738dfe43780553` (package 0.7.6). Initial review was static. See the [local CPU test report](docs/handoff/HISTORY.md) for subsequent validation. See [CI history](docs/handoff/CI.md) for failure analysis and follow-up.
 
 ## Goal
 Composable PyTorch research implementations with paper-based defaults, customizable builders and independent modules, and validated deployment artifacts. ONNX/TFLite support is a goal, not an existing guarantee.
@@ -17,7 +17,7 @@ Verified on dev e09b243. Both CPU runners passed 392 tests. Coverage was 76.93% 
 
 ## Security Track — priority gate (in progress 2026-12-26)
 
-[Security design and acceptance criteria](docs/design/security.md). Baseline 0ae4627; 183 Dependabot records, 121 package/title combinations. Main and PyPI stay on hold until the security exit decision (the P1-02 hold was released on 2026-12-26); prior Phase 0/P1-01 approvals are preserved.
+[Security design and acceptance criteria](docs/design/security.md). Baseline 0ae4627; 183 Dependabot records, 121 package/title combinations. The hold of main and PyPI ended when the user approved the releases from 0.8.0 on (the P1-02 hold was released on 2026-12-26); prior Phase 0/P1-01 approvals are preserved.
 - [x] SEC-01 Inventory, group advisories, assess code paths and scope.
 - [x] SEC-02 Resolve dependencies, refresh CPU/CI pins, approve Python >=3.11.5 support, verify hosted Linux/Windows.
 - [x] SEC-03 Minimal safe checkpoint, image I/O and BERT boundaries; focused tests and bilingual notes. Independent review pending.
@@ -84,6 +84,10 @@ This track does not block or replace P1-02 and must not claim planned Trainer fe
 - [x] Resolve #100: every page of the public API has an example that the tests run; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
 - [x] Verify installation-to-deployment example and wheel publishing.
 - [x] Remove in 1.0.0: DynOPool, the former name of DynOPool1d.
+- [x] Terminal output without broken lines, with one result line per epoch. Validation results are called `valid`.
+- [x] Keep memory and step time constant in long epochs. Outputs are kept only where they are used.
+- [x] `Trainer.smoke`: try a few steps before a long training.
+- [ ] 1.1.0: `zae watch`, a screen with charts in the terminal. Implemented on feat/watch. Merge it after the release of 1.0.0.
 - [ ] Add an add-on for MLflow, and make it the recommended logger in the documentation, examples and README instead of W&B. WandBLoggerAddon stays available. Use the same names, such as `valid_loss`. Decide how runs continue after a resume, and test against a local tracking store without a server.
 - [ ] Add a `log_every` option to Trainer: one line with the mean of the last N steps, in terminals above the bar and in files instead of a line every 30 seconds. The default output stays as it is.
 - [ ] Support several devices in Trainer.smoke.

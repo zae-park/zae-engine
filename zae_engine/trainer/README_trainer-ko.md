@@ -38,7 +38,7 @@ def _optimizer_step(self):
 - **scheduler**: 학습률 스케줄러(`torch.optim.lr_scheduler._LRScheduler`).
 - **log_bar**: 학습 중 진행 바를 표시할지 여부.
 - **gradient_clip**: 그래디언트 클리핑 값(기본값: 0.0).
-- **log_train & log_test**: 각 epoch 동안 학습 및 검증 데이터를 기록하는 사전 형태의 로그.
+- **log_train & log_test**: 현재 epoch의 step이 반환한 값의 목록. `run`에서 텐서 같은 출력은 `metric_on_epoch_end`를 재정의했거나 직접 만든 Lifecycle 애드온이 있을 때만 보관합니다.
 
 #### 주요 기능
 - **디바이스 관리**: 모델과 데이터를 적절한 디바이스에 할당하여 단일 GPU 및 다중 GPU 학습을 지원합니다.
@@ -51,6 +51,7 @@ def _optimizer_step(self):
 #### 주요 메서드
 - **train_step(batch)**: 각 학습 단계에서 수행할 동작 정의.
 - **test_step(batch)**: 각 테스트 단계에서 수행할 동작 정의.
+- **smoke(loader, valid_loader)**: 몇 스텝만 실행해 epoch의 시간과 메모리를 추정하고 상태를 되돌림. `run` 전에 호출.
 - **run(n_epoch, loader, valid_loader)**: 지정된 epoch 수만큼 학습 또는 테스트 실행.
 - **run_epoch(loader)**: 단일 epoch 동안 학습 또는 테스트 실행.
 - **run_batch(batch)**: 단일 배치에 대한 학습 또는 테스트 실행.
@@ -186,6 +187,9 @@ if __name__ == "__main__":
 
 - **Q: 사용자 정의 메트릭을 추가하려면 어떻게 해야 하나요?**
   **A**: Trainer 서브클래스에서 `metric_on_epoch_end()` 메서드를 재정의하고 사용자 정의 메트릭 딕셔너리를 반환하세요.
+
+- **Q: 긴 학습 중에 메모리가 부족해지지 않을지 미리 알 수 있나요?**
+  **A**: `trainer.run(...)` 전에 `trainer.smoke(loader, valid_loader)`를 호출하세요. [학습 전 점검](../../docs/source/ko/guide/trainer.md#학습-전-점검)을 참고하세요.
 
 ---
 

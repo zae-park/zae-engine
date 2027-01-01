@@ -372,8 +372,7 @@ class StateManagerAddon(AddOnBase):
                         torch.save(self.scheduler.state_dict(), temporary)
 
             def save_result(self) -> None:
-                # TODO: Save result for validation set (or test)
-                pass
+                """Do nothing. Subclasses may save results here, and have to call it themselves."""
 
             def save_state(self) -> None:
                 """

@@ -1,6 +1,6 @@
 # Phase 0 audit · 2026-12-21
 
-Baseline 69422c506bd58e7a9908affa9023bfa4f4858eb4 on both main and dev. See [CURRENT.md](CURRENT.md) for the installation recipe and final results.
+Baseline 69422c506bd58e7a9908affa9023bfa4f4858eb4 on both main and dev. See [HISTORY.md](HISTORY.md) for the installation recipe and final results.
 
 ## Branches and PRs
 

@@ -78,7 +78,7 @@ Every process that torchrun started must begin with the same progress, best loss
 
 - The batch size counts per process. Two processes with batch size 16 train like one with 32.
 - Training data is divided evenly and repeats a few samples if necessary. Validation batches are never repeated.
-- `metric_on_epoch_end` runs on rank 0 with the logs of all processes. Do not return large outputs from a step if you do not need them, because they are collected.
+- `metric_on_epoch_end` runs on rank 0 with the logs of all processes. If it is overridden, the outputs of all processes are collected in the main memory of rank 0, so return only what it needs.
 - The model is wrapped in DDP. Use `self.model.module` in `train_step` to reach its attributes.
 - All processes stop together after a signal or a stop request. If one fails, all end, and `run` raises its error.
 - Files and W&B logs are written by rank 0 only.

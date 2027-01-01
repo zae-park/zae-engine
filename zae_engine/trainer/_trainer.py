@@ -851,13 +851,18 @@ class Trainer(ABC):
         - This method is called automatically at the end of each epoch.
         - The results are part of the line that is printed for each epoch. They replace the mean of a logged value with
           the same name.
+        - Inside run, outputs of the steps are kept in log_train and log_test only if this method is overridden. Many of
+          them move to temporary files. Joining all outputs loads them into main memory again, so return small values
+          from the steps where that is enough, such as a confusion matrix per batch.
 
         Examples
         --------
         To compute a validation accuracy metric:
 
         >>> class CustomTrainer(Trainer):
-        >>>     def metric_on_epoch_end(self) -> Optional[Dict[str, float]]:
+        >>>     def metric_on_epoch_end(self) -> Dict[str, float]:
+        >>>         if self.mode == "train":
+        >>>             return {}
         >>>         # Assume 'output' and 'label' keys exist in log_test
         >>>         outputs = torch.cat(self.log_test["output"], dim=0)  # Combine outputs from all batches
         >>>         labels = torch.cat(self.log_test["label"], dim=0)    # Combine labels from all batches
