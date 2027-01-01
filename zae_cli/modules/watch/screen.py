@@ -202,7 +202,7 @@ class Screen:
         for i, line in enumerate(self.run.output(count)):
             line = Text(line)
             line.highlight_regex(r"\btrain_[^\s|]+: [^\s,|]+", TRAIN)
-            line.highlight_regex(r"\btest_[^\s|]+: [^\s,|]+", VALID)
+            line.highlight_regex(r"\b(?:valid|test)_[^\s|]+: [^\s,|]+", VALID)
             line.truncate(width, overflow="ellipsis")
             text.append_text(line if i == 0 else Text("\n").append_text(line))
         return text

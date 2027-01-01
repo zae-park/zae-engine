@@ -120,7 +120,7 @@ class Run:
         self._forget(event["epoch"] - 1)
         self.completed = event["epoch"]
         texts = []
-        for part, prefix in (("train", "train_"), ("valid", "test_")):
+        for part, prefix in (("train", "train_"), ("valid", "valid_")):
             for name, value in event[part].items():
                 self.epochs.setdefault(name, {}).setdefault(part, {})[event["epoch"]] = value
             texts.append(", ".join(f"{prefix}{name}: {number(value)}" for name, value in event[part].items()))

@@ -96,7 +96,7 @@ def test_charts_show_both_lines_and_the_best_value(root):
     )
     text = text_of(Screen(run), 120, 30)
     assert "train 0.7000" in text and "valid 0.8000" in text and "★ 0.6000 (epoch 2)" in text
-    assert "Finished" in text and "Epoch 3/3 | train_loss: 0.7000 | test_loss: 0.8000" in text
+    assert "Finished" in text and "Epoch 3/3 | train_loss: 0.7000 | valid_loss: 0.8000" in text
 
 
 def test_first_epoch_shows_steps(root):
