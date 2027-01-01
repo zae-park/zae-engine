@@ -35,6 +35,7 @@ Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_ac
 - Results of `metric_on_epoch_end` appear in the same line, and replace a mean with the same name.
 - Prints and warnings appear above the bar, and `input()` and `breakpoint()` work during training.
 - Files, pipes and CI logs get no bar. They receive the line of each epoch, and one every 30 seconds within an epoch.
+- Everything that a step returns stays in main memory until the epoch ends, for `metric_on_epoch_end`. Return large tensors, such as outputs, only if you need them there. Losses are kept for the whole training, with 8 bytes each until you read `loss_history_train` or `get_loss_history()`.
 - `log_bar=False` prints every batch instead of the bar.
 
 ```{versionchanged} 1.0.0

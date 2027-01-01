@@ -18,6 +18,7 @@ from ._checkpoint import load_model_state, model_state
 from ._console import BAR_FORMAT, LINE_INTERVAL, is_live, means, postfix_of, print_above_bars, summarize
 from ._lifecycle import AddOnSpec, RunState, _scalars, describe_addon
 from ._merger import AddOnMerger
+from ._records import LossHistory, PackedLosses, RunningMeans, record_loss, without_rest
 
 T = TypeVar("T", bound="Trainer")
 
@@ -126,10 +127,12 @@ class Trainer(ABC):
         # Init vars
         self.log_train, self.log_test = defaultdict(list), defaultdict(list)
         self.train_metrics, self.test_metrics = {}, {}
-        self.loss_history_train, self.loss_history_test = [], []
+        self.loss_history_train, self.loss_history_test = PackedLosses(), PackedLosses()
         self.loss_buffer, self.weight_buffer = torch.inf, defaultdict(list)
         self.loader, self.n_data, self.batch_size = None, None, None
         self.valid_loader, self.n_valid_data, self.valid_batch_size = None, None, None
+
+    loss_history_train, loss_history_test = LossHistory(), LossHistory()
 
     @classmethod
     def add_on(cls, *add_on_cls: "Type[AddOnBase]") -> Type[T]:
@@ -817,16 +820,16 @@ class Trainer(ABC):
         step_dict : Dict[str, torch.Tensor]
             A dictionary containing the results of a training or testing step.
         """
-        for k, v in step_dict.items():
-            v_ = self._to_cpu(v)
+        values = without_rest([self._to_cpu(v) for v in step_dict.values()])
+        for k, v_ in zip(step_dict, values):
             if self.mode == "train":
                 self.log_train[k].append(v_)
                 if k == "loss" and v_ is not None:
-                    self.loss_history_train.append(v_)
+                    record_loss(self, "loss_history_train", v_)
             elif self.mode == "test":
                 self.log_test[k].append(v_)
                 if k == "loss" and v_ is not None:
-                    self.loss_history_test.append(v_)
+                    record_loss(self, "loss_history_test", v_)
             else:
                 raise ValueError(f"Unexpected mode {self.mode}.")
 
@@ -876,6 +879,7 @@ class Trainer(ABC):
         """
         self.log_train.clear()
         self.log_test.clear()
+        self._running_means().clear()
         if epoch_end:
             self.train_metrics.clear()
             self.test_metrics.clear()
@@ -901,6 +905,9 @@ class Trainer(ABC):
         else:
             raise ValueError(f"Mode must be 'train' or 'test', got '{mode}'.")
 
+    def _running_means(self) -> RunningMeans:
+        return self.__dict__.setdefault("_shown_means", RunningMeans())
+
     def print_log(self, cur_batch: int, num_batch: int) -> dict:
         """
         Generate the log dictionary for the current batch.
@@ -924,7 +931,7 @@ class Trainer(ABC):
         log_dict = {"Batch": f"{cur_batch}/{num_batch}", "LR": f"{LR:.3e}"}
         for k, v in log.items():
             if "output" not in k:  # Include only numerical entries
-                log_dict[k] = f"{np.mean(v):.6f}"
+                log_dict[k] = f"{self._running_means()((self.mode, k), v):.6f}"
 
         return log_dict
 

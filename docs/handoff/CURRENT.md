@@ -1,3 +1,15 @@
+# What Trainer keeps in memory (2027-01-01)
+
+Branch: fix/trainer-memory, started from dev `dbec420f7`. zae_engine/trainer/_records.py has all parts.
+
+- print_log took the mean of the whole epoch at every step: 20 ms per step after 5000 steps with two scalars. It now adds only new values. Changed, replaced or cleared lists are counted again, except if a value is replaced in the middle of a list. numpy still decides for values that have no simple sum.
+- loss_history_train and loss_history_test store numbers until they are read, and are the same lists as before from then on. A million losses need 8 MB instead of about 630 MB. Other values than CPU scalars of one floating type use a list at once. The value stays in `__dict__`, so that copies, pickles of older versions and MultiGPUAddon work.
+- A logged part of a larger CPU tensor is copied, unless the step logs enough of the larger one to need it anyway.
+- Replacing the best weights still needs both copies for a moment. Overwriting them in place would leave mixed weights after an interruption.
+- tests/trainer/test_records.py: 43 of 46 tests also pass with the former code. The other three check the improvements.
+
+---
+
 # Output of training and commands (2026-12-31)
 
 Branch: feat/terminal-output, started from dev `d8385423`. Checked in an emulated terminal of 60 to 120 columns, not on Windows itself.
