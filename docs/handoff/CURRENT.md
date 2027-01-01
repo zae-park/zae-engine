@@ -3,7 +3,7 @@
 Branch: feat/terminal-output, started from dev `d8385423`. Checked in an emulated terminal of 60 to 120 columns, not on Windows itself.
 
 - By default, no loss stayed on the screen after an epoch, and the test mode showed nothing. The line of each epoch now has the mean of all logged numbers. `train_metrics`, `test_metrics` and what add-ons receive stay as they were.
-- The display calls a validation pass valid, and only the separate test mode test. test_step, test_metrics, the contexts of add-ons and W&B keep test for both, so that existing code and charts stay valid.
+- The display calls a validation pass valid, and only the separate test mode test. W&B uses the same names. test_step, test_metrics and the contexts of add-ons keep test for both, so that existing code works.
 - zae_engine/trainer/_console.py decides between a live display and plain lines, and keeps prints, warnings, input() and breakpoint() apart from the bars. It replaces sys.stdout and sys.stderr during run, only in terminals. tqdm finds its bars by comparing streams, and asks for fileno() to measure the window, so both cases are handled there.
 - zae doctor shows the versions and extras, explains a GPU that PyTorch does not use, and writes [OK] and [FAILED] where the encoding has no check mark. zae tree puts methods below their class. zae example asks before it replaces a file, if a person can answer.
 
