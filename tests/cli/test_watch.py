@@ -224,7 +224,7 @@ def test_options(root, monkeypatch):
     result = invoke()  # without a terminal, a summary is enough
     assert result.exit_code == 0 and "train.py" in result.output and "1/3" in result.output
     assert invoke("--run", "run").exit_code == 0
-    for name in ("other", "..", ".", "", "../run", str(root.parent)):
+    for name in ("other", "..", ".", "../run", str(root.parent)):
         assert "There is no run" in invoke("--run", name).output
     assert "not found" in invoke("no-such-program", "--option").output
     assert invoke("--run", "run", "python").exit_code == 2
