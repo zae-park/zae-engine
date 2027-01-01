@@ -20,3 +20,4 @@ Training and add-ons
    MultiGPUAddon
    WandBLoggerAddon
    SignalHandlerAddon
+   WatchAddon

@@ -1,0 +1,10 @@
+WatchAddon
+====================
+
+Public import: ``from zae_engine.trainer.addons import WatchAddon``
+
+Defined in ``zae_engine.trainer.addons.watch``.
+
+.. autoapiclass:: zae_engine.trainer.addons.WatchAddon
+   :members: on_start, on_epoch_start, on_batch_end, on_epoch_commit, on_error, cleanup, state_dict, load_state_dict
+

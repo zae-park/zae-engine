@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 1.0.0 (dev)</title>
+    <title>Trainer &#8212; zae-engine 1.1.0 (dev)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1888a7c7"></script>
+    <script src="../_static/documentation_options.js?v=7c477783"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/translations.js?v=afa94a99"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="ko"/>
-  <meta name="docsearch:version" content="1.0.0" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -142,8 +142,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 26c41cd2a135">
-  1.0.0 / 개발
+<span class="zae-version" title="개발 문서 / 23e4628c1f90">
+  1.1.0 / 개발
 </span></div>
     
       <div class="navbar-item">
@@ -510,8 +510,58 @@
 <p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>에폭의 결과 줄에 기록한 모든 숫자의 평균이 표시됩니다. test 모드도 같습니다.</p>
 </div>
 </section>
-<section id="id4">
-<span id="학습-전-점검"></span><h2>학습 전 점검<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="watching-a-training">
+<span id="id4"></span><span id="학습-화면-보기"></span><h2>학습 화면 보기<a class="headerlink" href="#watching-a-training" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code>는 터미널을 학습 화면으로 씁니다. 위에는 모든 숫자의 차트, 아래에는 진행 상태와 최근 출력이 표시됩니다.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>watch<span class="w"> </span>python<span class="w"> </span>train.py
+</pre></div>
+</div>
+<p>스크립트를 백그라운드에서 실행하고 화면을 엽니다. 스크립트는 고칠 필요가 없습니다. 화면을 닫거나 접속이 끊겨도 학습은 계속됩니다. 아무 터미널에서나 <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code>를 실행하면 다시 볼 수 있습니다.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>키</p></th>
+<th class="head"><p>동작</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>q</p></td>
+<td><p>화면 닫기. 학습은 계속됨</p></td>
+</tr>
+<tr class="row-odd"><td><p>← →</p></td>
+<td><p>다른 지표 보기</p></td>
+</tr>
+<tr class="row-even"><td><p>Enter</p></td>
+<td><p>차트 하나를 크게 보기</p></td>
+</tr>
+<tr class="row-odd"><td><p>t</p></td>
+<td><p>에폭과 스텝 전환</p></td>
+</tr>
+<tr class="row-even"><td><p>s</p></td>
+<td><p>현재 배치까지 마치고 학습 중단. 먼저 확인을 받음</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>파란색은 학습, 주황색은 검증입니다. loss나 accuracy처럼 이름으로 좋은 방향을 알 수 있는 지표는 가장 좋은 검증 결과에 ★가 표시됩니다.</p></li>
+<li><p>첫 에폭 동안에는 최근 배치의 값을 대신 그립니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--list</span></code>는 기록된 학습 목록을 보여줍니다. <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--run</span> <span class="pre">이름</span></code>으로 끝난 학습도 다시 볼 수 있습니다.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--split</span> <span class="pre">python</span> <span class="pre">train.py</span></code>는 차트 아래에 명령창을 남깁니다. tmux가 필요하며 Windows에는 없으므로 다른 창을 사용하세요.</p></li>
+<li><p>중단할 때 끝나지 않은 에폭은 저장되지 않습니다. <a class="reference internal" href="addons.html#id1"><span class="std std-ref">이어서 학습</span></a>하려면 StateManagerAddon의 <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code>를 사용하세요.</p></li>
+<li><p>Airflow, cron, CI처럼 터미널이 없는 곳에서는 화면이 나오지 않습니다. 스크립트를 앞에서 실행하며 로그와 종료 코드를 그대로 전달하고, 기록도 남깁니다. 차트는 같은 컴퓨터, 같은 사용자의 터미널에서 <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code>로 볼 수 있습니다.</p></li>
+<li><p>백그라운드에서는 스크립트가 입력을 받을 수 없습니다. <code class="docutils literal notranslate"><span class="pre">breakpoint()</span></code>를 쓰려면 스크립트를 직접 실행하세요.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">nohup</span></code> 등으로 직접 실행하려면 환경 변수를 설정하거나 Trainer에 <a class="reference internal" href="../api/trainer/WatchAddon.html"><span class="doc std std-doc">WatchAddon</span></a>을 추가합니다.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">ZAE_WATCH</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>nohup<span class="w"> </span>python<span class="w"> </span>train.py<span class="w"> </span><span class="p">&amp;</span>
+</pre></div>
+</div>
+<p>기록은 <code class="docutils literal notranslate"><span class="pre">~/.zae/watch</span></code>에 텍스트 파일로 저장됩니다. 위치는 <code class="docutils literal notranslate"><span class="pre">ZAE_WATCH_DIR</span></code>로 바꿀 수 있습니다. 기록한 숫자와 <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code>로 실행한 스크립트의 출력이 들어 있고, 직접 지울 때까지 남습니다.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0.</span></p>
+</div>
+</section>
+<section id="id5">
+<span id="학습-전-점검"></span><h2>학습 전 점검<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">smoke</span></code>는 긴 학습을 시작하기 전에 몇 스텝만 실행해 보고, 에폭 전체의 시간과 메모리를 추정합니다.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span><span class="o">.</span><span class="n">smoke</span><span class="p">(</span><span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
 <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
@@ -539,8 +589,8 @@
 <p><span class="versionmodified added">Added in version 1.0.0.</span></p>
 </div>
 </section>
-<section id="id5">
-<span id="에폭-지표와-출력"></span><h2>에폭 지표와 출력<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id6">
+<span id="에폭-지표와-출력"></span><h2>에폭 지표와 출력<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p>step이 반환한 <code class="docutils literal notranslate"><span class="pre">output</span></code> 같은 텐서는 쓰는 곳이 있을 때만 보관합니다.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -586,8 +636,8 @@
 <p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>이전에는 에폭이 끝날 때까지 모든 출력을 메모리에 보관했습니다.</p>
 </div>
 </section>
-<section id="id6">
-<span id="모델-컴파일"></span><h2>모델 컴파일<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<section id="id7">
+<span id="모델-컴파일"></span><h2>모델 컴파일<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <p><a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.compile.html">torch.compile</a>로 모델을 컴파일한 다음 trainer에 전달합니다.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
@@ -658,9 +708,10 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">왜 상속을 사용하나요?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">진행 상태와 스케줄링</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">학습 중 출력</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">학습 전 점검</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">에폭 지표와 출력</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">모델 컴파일</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#watching-a-training">학습 화면 보기</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">학습 전 점검</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">에폭 지표와 출력</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">모델 컴파일</a></li>
 </ul>
   </nav></div>
 

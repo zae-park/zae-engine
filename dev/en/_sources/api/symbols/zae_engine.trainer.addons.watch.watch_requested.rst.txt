@@ -1,0 +1,7 @@
+watch_requested
+==============================
+
+Source import path: ``from zae_engine.trainer.addons.watch import watch_requested``
+
+.. autoapifunction:: zae_engine.trainer.addons.watch.watch_requested
+

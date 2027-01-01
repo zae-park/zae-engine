@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Trainer &#8212; zae-engine 1.0.0 (dev)</title>
+    <title>Trainer &#8212; zae-engine 1.1.0 (dev)</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=4ebf8126"></script>
+    <script src="../_static/documentation_options.js?v=2a705162"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0.0" />
+  <meta name="docsearch:version" content="1.1.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -141,8 +141,8 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 26c41cd2a135">
-  1.0.0 / dev
+<span class="zae-version" title="dev / 23e4628c1f90">
+  1.1.0 / dev
 </span></div>
     
       <div class="navbar-item">
@@ -509,6 +509,56 @@
 <p><span class="versionmodified changed">Changed in version 1.0.0: </span>The line of an epoch has the mean of every logged number, also in the test mode.</p>
 </div>
 </section>
+<section id="watching-a-training">
+<span id="id1"></span><h2>Watching a training<a class="headerlink" href="#watching-a-training" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> shows a training as a screen in the terminal: charts of all numbers at the top, and the progress and the latest output below.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>watch<span class="w"> </span>python<span class="w"> </span>train.py
+</pre></div>
+</div>
+<p>This starts the script in the background and opens the screen. Your script needs no changes. The training continues when you close the screen or lose the connection. Run <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> in any terminal to see it again.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>q</p></td>
+<td><p>Close the screen. The training continues</p></td>
+</tr>
+<tr class="row-odd"><td><p>← →</p></td>
+<td><p>Show other metrics</p></td>
+</tr>
+<tr class="row-even"><td><p>Enter</p></td>
+<td><p>Enlarge one chart</p></td>
+</tr>
+<tr class="row-odd"><td><p>t</p></td>
+<td><p>Switch between epochs and steps</p></td>
+</tr>
+<tr class="row-even"><td><p>s</p></td>
+<td><p>Stop the training after the current batch. Asks first</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Blue is training, orange is validation. ★ marks the best validation result of metrics whose name tells the direction, such as loss or accuracy.</p></li>
+<li><p>During the first epoch, the chart shows the recent batches instead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--list</span></code> lists the recorded runs, and <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--run</span> <span class="pre">NAME</span></code> shows one of them, also after it ended.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--split</span> <span class="pre">python</span> <span class="pre">train.py</span></code> keeps a shell below the charts. It needs tmux, which Windows does not have. Use a second window there.</p></li>
+<li><p>A stop does not save the unfinished epoch. Use StateManagerAddon with <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code> to <a class="reference internal" href="addons.html#saving-and-resuming"><span class="std std-ref">continue later</span></a>.</p></li>
+<li><p>Without a terminal, as in Airflow, cron or CI, there is no screen. The script then runs in the foreground with its usual output and exit code, and is recorded all the same. <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> in a terminal of the same computer and user shows its charts.</p></li>
+<li><p>The script cannot ask for input in the background. Run it directly to use <code class="docutils literal notranslate"><span class="pre">breakpoint()</span></code>.</p></li>
+</ul>
+<p>To start the training yourself, for example with <code class="docutils literal notranslate"><span class="pre">nohup</span></code>, set a variable or add <a class="reference internal" href="../api/trainer/WatchAddon.html"><span class="doc std std-doc">WatchAddon</span></a> to your Trainer:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">ZAE_WATCH</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>nohup<span class="w"> </span>python<span class="w"> </span>train.py<span class="w"> </span><span class="p">&amp;</span>
+</pre></div>
+</div>
+<p>The records are text files in <code class="docutils literal notranslate"><span class="pre">~/.zae/watch</span></code>. Set <code class="docutils literal notranslate"><span class="pre">ZAE_WATCH_DIR</span></code> to use another directory. They contain the logged numbers and the output of scripts that <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> started, and stay until you delete them.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0.</span></p>
+</div>
+</section>
 <section id="trying-a-training-first">
 <h2>Trying a training first<a class="headerlink" href="#trying-a-training-first" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">smoke</span></code> runs a few steps before a long training, and estimates time and memory of a whole epoch from them:</p>
@@ -657,6 +707,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-subclass">Why subclass?</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#progress-and-scheduling">Progress and scheduling</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#output-during-training">Output during training</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#watching-a-training">Watching a training</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#trying-a-training-first">Trying a training first</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#outputs-and-metrics-of-an-epoch">Outputs and metrics of an epoch</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compiling-the-model">Compiling the model</a></li>

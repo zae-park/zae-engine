@@ -20,3 +20,4 @@
    MultiGPUAddon
    WandBLoggerAddon
    SignalHandlerAddon
+   WatchAddon

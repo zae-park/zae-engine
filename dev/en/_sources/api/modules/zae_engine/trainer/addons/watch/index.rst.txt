@@ -1,0 +1,25 @@
+zae_engine.trainer.addons.watch
+==============================================================
+
+.. py:module:: zae_engine.trainer.addons.watch
+
+Source module
+
+Classes and functions
+---------------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.watch.watch_requested"><a href="../../../../../symbols/zae_engine.trainer.addons.watch.watch_requested.html#zae_engine.trainer.addons.watch.watch_requested"><code>watch_requested</code></a> <span class="zae-symbol-kind">function</span>
+   </li>
+   <li id="zae_engine.trainer.addons.watch.WatchAddon"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon"><code>WatchAddon</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>Methods (8)</summary><ul><li id="zae_engine.trainer.addons.watch.WatchAddon.on_start"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.on_epoch_start"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.on_epoch_start"><code>on_epoch_start</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.on_batch_end"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.on_batch_end"><code>on_batch_end</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.on_epoch_commit"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.on_epoch_commit"><code>on_epoch_commit</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.on_error"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.on_error"><code>on_error</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.cleanup"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.cleanup"><code>cleanup</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.state_dict"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.state_dict"><code>state_dict</code></a></li><li id="zae_engine.trainer.addons.watch.WatchAddon.load_state_dict"><a href="../../../../../trainer/WatchAddon.html#zae_engine.trainer.addons.WatchAddon.load_state_dict"><code>load_state_dict</code></a></li></ul></details>
+   </li>
+   </ul>
+
+.. toctree::
+   :hidden:
+   :maxdepth: 1
+
+   /api/symbols/zae_engine.trainer.addons.watch.watch_requested
