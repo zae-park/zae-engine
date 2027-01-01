@@ -78,9 +78,16 @@ def test_batches_and_epochs_are_logged_and_the_run_is_closed(client):
     (run,) = client.runs
     assert run.params == {"project": "p"} and trainer.web_logger is run
     train, valid, epoch = run.logged
-    assert train.keys() == {"loss", "acc"} and valid == {"test_loss": 3.0}
-    assert epoch == {"epoch": 1, "epoch/loss": 3.0, "epoch/train_score": 0.25, "epoch/test_score": 0.25}
+    assert train.keys() == {"loss", "acc"} and valid == {"valid_loss": 3.0}
+    assert epoch == {"epoch": 1, "epoch/loss": 3.0, "epoch/train_score": 0.25, "epoch/valid_score": 0.25}
     assert run.exit_code == 0 and run.summary == {}
+
+
+def test_separate_test_keeps_its_name(client):
+    trainer = make()
+    trainer.toggle("test")
+    trainer.run(1, [BATCH])
+    assert client.runs[0].logged == [{"test_loss": 3.0}]
 
 
 @pytest.mark.parametrize("error", [RuntimeError("step"), KeyboardInterrupt()])
@@ -175,13 +182,13 @@ def test_real_client_offline(tmp_path):
     trainer.run(2, [BATCH], [BATCH])
     run = trainer.web_logger
     assert wandb.run is None
-    assert {k: seen[0][k] for k in ("epoch", "test_loss", "epoch/loss")} == {
+    assert {k: seen[0][k] for k in ("epoch", "valid_loss", "epoch/loss")} == {
         "epoch": 2,
-        "test_loss": 3.0,
+        "valid_loss": 3.0,
         "epoch/loss": 3.0,
     }
     trainer.run(1, [BATCH])
-    assert seen[1]["epoch"] == 3 and "test_loss" not in seen[1]
+    assert seen[1]["epoch"] == 3 and "valid_loss" not in seen[1]
     assert trainer.web_logger is not run and trainer.web_logger.id == run.id
     assert list(tmp_path.glob("wandb/offline-run-*"))
 

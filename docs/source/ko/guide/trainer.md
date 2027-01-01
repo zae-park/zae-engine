@@ -31,11 +31,12 @@ super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 �
 Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_acc: 0.3125
 ```
 
-- `valid_`는 에폭마다 하는 검증, `test_`는 test 모드로 따로 실행한 평가입니다. 코드와 W&B에서는 `test_step`, `test_metrics`처럼 둘 다 test라는 이름을 씁니다.
+- `valid_`는 에폭마다 하는 검증, `test_`는 test 모드로 따로 실행한 평가입니다. 코드에서는 `test_step`, `test_metrics`처럼 둘 다 test라는 이름을 씁니다.
 - `metric_on_epoch_end`의 결과도 같은 줄에 표시되며, 이름이 같은 평균을 대신합니다.
 - `print`와 경고는 막대 위에 표시되고, 학습 중에도 `input()`과 `breakpoint()`를 사용할 수 있습니다.
 - 파일, 파이프, CI 로그에는 막대가 없습니다. 에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됩니다.
 - step이 반환한 값은 `metric_on_epoch_end`에서 쓸 수 있도록 에폭이 끝날 때까지 메모리(RAM)에 남습니다. 출력처럼 큰 텐서는 필요할 때만 반환하세요. loss는 학습 내내 보관하며, `loss_history_train`이나 `get_loss_history()`로 읽기 전까지는 하나에 8바이트만 씁니다.
+- 이 줄은 stderr로 나가므로, Airflow의 Python 작업에서는 경고나 오류로 표시됩니다. `run`을 `with contextlib.redirect_stderr(sys.stdout):`로 감싸면 일반 로그로 나옵니다.
 - `log_bar=False`이면 막대 대신 배치마다 출력합니다.
 
 ```{versionchanged} 1.0.0

@@ -121,9 +121,13 @@ It trains small models with two processes, on the CPU and on your GPUs, and tell
 Pass the arguments of `wandb.init` as `web_logger={"wandb": {...}}`.
 
 - The W&B run opens when `run` starts and closes when it ends. After an error it is marked as failed.
-- Training scalars keep their names. Validation scalars start with `test_`, results of completed epochs with `epoch/`.
+- Training scalars keep their names. Validation scalars start with `valid_`, results of completed epochs with `epoch/`.
 - Later `run` calls and training resumed from a checkpoint continue the same W&B run.
 - `trainer.web_logger` is available once `run` has started.
+
+```{versionchanged} 1.0.0
+Validation values start with `valid_`. Before, they started with `test_`.
+```
 
 ```{versionchanged} 0.8.0
 Before, `trainer.web_logger` was created together with the trainer.

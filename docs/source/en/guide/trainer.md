@@ -31,11 +31,12 @@ In a terminal or notebook, a progress bar shows the current means of all numbers
 Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_acc: 0.3125
 ```
 
-- `valid_` is the validation after each epoch, `test_` a separate run in the test mode. In code and in W&B, both are named test, as in `test_step` and `test_metrics`.
+- `valid_` is the validation after each epoch, `test_` a separate run in the test mode. In code, both are named test, as in `test_step` and `test_metrics`.
 - Results of `metric_on_epoch_end` appear in the same line, and replace a mean with the same name.
 - Prints and warnings appear above the bar, and `input()` and `breakpoint()` work during training.
 - Files, pipes and CI logs get no bar. They receive the line of each epoch, and one every 30 seconds within an epoch.
 - Everything that a step returns stays in main memory until the epoch ends, for `metric_on_epoch_end`. Return large tensors, such as outputs, only if you need them there. Losses are kept for the whole training, with 8 bytes each until you read `loss_history_train` or `get_loss_history()`.
+- Airflow marks these lines as warnings or errors if a Python task writes them, because they go to stderr. Use `with contextlib.redirect_stderr(sys.stdout):` around `run` to avoid it.
 - `log_bar=False` prints every batch instead of the bar.
 
 ```{versionchanged} 1.0.0

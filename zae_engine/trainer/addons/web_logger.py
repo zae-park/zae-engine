@@ -1,3 +1,4 @@
+import re
 from typing import Any, Dict, Optional
 
 from .._lifecycle import AddOnSpec
@@ -18,8 +19,11 @@ class WandBLoggerAddon(LifecycleAddon):
     - Requires the web_log extra and a W&B login, or mode="offline" in the wandb arguments.
     - The W&B run opens when Trainer.run starts and is available as trainer.web_logger. It is closed when
       Trainer.run ends, and marked as failed after an error. Later calls of Trainer.run continue it.
-    - Scalars of every training batch keep their names. Those of validation and test batches get the prefix
-      ``test_``. Results of a completed epoch get the prefix ``epoch/``.
+    - Scalars of every training batch keep their names. Those of validation batches get the prefix ``valid_``, and
+      those of the separate test mode ``test_``. Results of a completed epoch get the prefix ``epoch/``.
+
+      .. versionchanged:: 1.0.0
+          Validation values start with ``valid_`` instead of ``test_``.
     - A W&B run that was already active is used but not closed.
     - Resumable checkpoints contain the run ID, so resumed training continues the same W&B run.
     - In distributed training only rank 0 logs.
@@ -79,12 +83,14 @@ class WandBLoggerAddon(LifecycleAddon):
 
     def on_batch_end(self, trainer, context):
         if self._run is not None and context.metrics:
-            prefix = "" if context.mode == "train" else "test_"
+            prefix = "" if context.mode == "train" else f"{trainer._pass_name()}_"
             self._run.log({f"{prefix}{name}": value for name, value in context.metrics.items()})
 
     def on_epoch_commit(self, trainer, context):
         if self._run is not None:
-            metrics = {f"epoch/{name}": value for name, value in context.metrics.items()}
+            # A completed epoch has no results of the test mode. The context calls those of the validation test.
+            names = {name: re.sub("^test_", "valid_", name) for name in context.metrics}
+            metrics = {f"epoch/{names[name]}": value for name, value in context.metrics.items()}
             self._run.log({"epoch": context.completed_epochs, **metrics})
 
     def on_stop(self, trainer, context):
