@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / bbc8bf8b0270">
+<span class="zae-version" title="dev / 63fd7331c5fb">
   1.0.0 / dev
 </span></div>
     
@@ -868,11 +868,16 @@ metric names, and the values are their corresponding values. Empty by default.</
 <li><p>This method is called automatically at the end of each epoch.</p></li>
 <li><p>The results are part of the line that is printed for each epoch. They replace the mean of a logged value with
 the same name.</p></li>
+<li><p>Inside run, outputs of the steps are kept in log_train and log_test only if this method is overridden. Many of
+them move to temporary files. Joining all outputs loads them into main memory again, so return small values
+from the steps where that is enough, such as a confusion matrix per batch.</p></li>
 </ul>
 <p class="rubric">Examples</p>
 <p>To compute a validation accuracy metric:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">CustomTrainer</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
-<span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">metric_on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">metric_on_epoch_end</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="gp">&gt;&gt;&gt; </span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"train"</span><span class="p">:</span>
+<span class="gp">&gt;&gt;&gt; </span>            <span class="k">return</span> <span class="p">{}</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="c1"># Assume 'output' and 'label' keys exist in log_test</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="n">outputs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_test</span><span class="p">[</span><span class="s2">"output"</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Combine outputs from all batches</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="n">labels</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_test</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># Combine labels from all batches</span>

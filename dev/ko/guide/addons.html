@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / bbc8bf8b0270">
+<span class="zae-version" title="개발 문서 / 63fd7331c5fb">
   1.0.0 / 개발
 </span></div>
     
@@ -581,7 +581,7 @@
 <ul class="simple">
 <li><p>배치 크기는 프로세스마다 적용됩니다. 배치 크기 16인 프로세스 두 개는 배치 크기 32인 프로세스 하나처럼 학습합니다.</p></li>
 <li><p>학습 데이터는 똑같이 나누며, 필요하면 일부 샘플을 반복합니다. 검증 배치는 반복하지 않습니다.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 반환한 출력을 모두 모으므로, 필요 없는 큰 출력은 step에서 반환하지 마세요.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 이 메서드를 만들면 모든 프로세스의 출력이 rank 0의 메모리에 모이므로, step에서는 필요한 값만 반환하세요.</p></li>
 <li><p>모델은 DDP로 감싸집니다. <code class="docutils literal notranslate"><span class="pre">train_step</span></code>에서 모델의 속성을 쓰려면 <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code>을 사용하세요.</p></li>
 <li><p>종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 <code class="docutils literal notranslate"><span class="pre">run</span></code>에서 그 오류가 발생합니다.</p></li>
 <li><p>파일과 W&amp;B 로그는 rank 0만 기록합니다.</p></li>
