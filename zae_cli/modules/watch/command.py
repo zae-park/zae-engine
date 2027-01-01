@@ -43,10 +43,10 @@ def run_watch(name, listing, split, command) -> None:
     else:
         runs = find_runs(root)
         if not runs:
-            raise click.ClickException(
-                f"No recorded runs in {root}\nStart a training with: zae watch python train.py\n"
-                "or add WatchAddon to your Trainer."
-            )
+            click.echo(f"No recorded runs in {root}")
+            click.echo("Start a training with: zae watch python train.py")
+            click.echo("For a training that you start yourself, set ZAE_WATCH=1 or add WatchAddon to the Trainer.")
+            return
         path = runs[0].path
 
     if split:

@@ -218,7 +218,8 @@ def invoke(*arguments):
 
 def test_options(root, monkeypatch):
     assert invoke("--list").exit_code == 0
-    assert "zae watch python train.py" in invoke().output
+    result = invoke()
+    assert result.exit_code == 0 and "zae watch python train.py" in result.output
     write(root / "run", START, epoch(1, 1.0))
     assert "run" in invoke("--list").output
     result = invoke()  # without a terminal, a summary is enough
