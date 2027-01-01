@@ -1,6 +1,11 @@
-# State of dev before 1.0.0 (2027-01-01)
+# Release 1.0.0 (2027-01-01)
 
-Everything for 1.0.0 is on dev. The GPU tests passed on dev `63fd7331c` with two Tesla T4 of Kaggle: 296 passed, 19 skipped because the T4 has no native bf16 ([run](https://github.com/zae-park/zae-engine/actions/runs/53165414379)). Open: the release itself, which needs the approval of the user. feat/watch has `zae watch` for 1.1.0 and waits for that release. The Pillow exception ends on 2027-01-25, and Pillow has no fixed version yet.
+Released from `26c41cd2a`, a fast-forward of main to dev: PyPI, tag v1.0.0 and the stable documentation. The user approved that the push bypassed the rule of main that asks for a reviewed pull request.
+
+- All gates of the release passed. The GPU tests passed on dev `63fd7331c` ([run](https://github.com/zae-park/zae-engine/actions/runs/53165414379)) and on main ([run](https://github.com/zae-park/zae-engine/actions/runs/53169525931)), each with 296 passed and 19 skipped on two Tesla T4, which have no native bf16.
+- A new environment with zae-engine 1.0.0 from PyPI (Python 3.12, PyTorch 2.16.0, NumPy 2.6.0) ran all 11 examples of the documentation, zae doctor, and Trainer.smoke followed by run on the CPU.
+
+Next: merge feat/watch into dev, which raises the version to 1.1.0. The Pillow exception ends on 2027-01-25. Without a fixed Pillow release, later releases are blocked from then on.
 
 Records up to release 0.10.0 are in [HISTORY.md](HISTORY.md).
 
