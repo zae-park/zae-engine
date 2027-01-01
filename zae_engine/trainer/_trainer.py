@@ -86,6 +86,7 @@ class Trainer(ABC):
     _installed_addons: Tuple[Tuple[type, AddOnSpec], ...] = ()
     _lifecycle_addons: tuple = ()
     _run_state: Optional[RunState] = None
+    _watcher = None  # records the runs for zae watch if the environment asks for it
     _stop_reason: Optional[str] = None
     # Set by MultiGPUAddon while this process trains together with others.
     _distributed = None
@@ -375,13 +376,23 @@ class Trainer(ABC):
         """
         if self._run_state is not None and self._lifecycle_addons:
             raise RuntimeError("Trainer.run cannot be nested when lifecycle add-ons are installed.")
-        outer, self._run_state = self._run_state, RunState(self, self._lifecycle_addons)
+        outer, self._run_state = self._run_state, RunState(self, self._addons_of_run())
         try:
             with self._run_state.session() as state:
                 self._run_epochs(state, n_epoch, loader, valid_loader, **kwargs)
         finally:
             self._stop_reason = self._run_state.stop_reason
             self._run_state = outer
+
+    def _addons_of_run(self) -> tuple:
+        """Lifecycle add-ons of a run. Those of zae watch join on request, without becoming part of checkpoints."""
+        from .addons.watch import WatchAddon, watch_requested
+
+        if self._run_state is not None or not watch_requested() or "zae.watch" in dict(self._lifecycle_addons):
+            return self._lifecycle_addons
+        if self._watcher is None:
+            self._watcher = WatchAddon()
+        return (*self._lifecycle_addons, ("zae.watch", self._watcher))
 
     def _start_iterator(self, loader):
         """Create the iterator of a loader, and with it the loader workers, as the installed add-ons need them."""
@@ -463,6 +474,7 @@ class Trainer(ABC):
         if self.mode == "train" and self.scheduler is not None:
             self._scheduler_step_check(n_epoch)
         start = self.progress_checker.completed_epochs
+        state.epochs = start + n_epoch
         stream = sys.stderr
         live = self.log_bar and is_live(stream)
         with (
@@ -602,6 +614,7 @@ class Trainer(ABC):
             done = 0
             for i, batch in self._batches(loader, state):
                 if state is not None:
+                    state.batch, state.batches = i, len(loader)
                     logged = {k: len(v) for k, v in self._current_log().items()} if state.started else {}
                 self.run_batch(batch, **kwargs)
                 self._data_count(self.batch_size is None)

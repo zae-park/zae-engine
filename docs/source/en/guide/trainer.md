@@ -40,6 +40,43 @@ Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | test_loss: 1.3242, test_acc:
 The line of an epoch has the mean of every logged number, also in the test mode.
 ```
 
+(watching-a-training)=
+## Watching a training
+
+`zae watch` shows a training as a screen in the terminal: charts of all numbers at the top, and the progress and the latest output below.
+
+```bash
+zae watch python train.py
+```
+
+This starts the script in the background and opens the screen. Your script needs no changes. The training continues when you close the screen or lose the connection. Run `zae watch` in any terminal to see it again.
+
+| Key | Effect |
+| --- | --- |
+| q | Close the screen. The training continues |
+| ← → | Show other metrics |
+| Enter | Enlarge one chart |
+| t | Switch between epochs and steps |
+| s | Stop the training after the current batch. Asks first |
+
+- Blue is training, orange is validation. ★ marks the best validation result of metrics whose name tells the direction, such as loss or accuracy.
+- During the first epoch, the chart shows the recent batches instead.
+- `zae watch --list` lists the recorded runs, and `zae watch --run NAME` shows one of them, also after it ended.
+- `zae watch --split python train.py` keeps a shell below the charts. It needs tmux, which Windows does not have. Use a second window there.
+- A stop does not save the unfinished epoch. Use StateManagerAddon with `checkpoint_every` to [continue later](addons.md#saving-and-resuming).
+- The script cannot ask for input in the background. Run it directly to use `breakpoint()`.
+
+To start the training yourself, for example with `nohup`, set a variable or add [WatchAddon](../api/trainer/WatchAddon) to your Trainer:
+
+```bash
+ZAE_WATCH=1 nohup python train.py &
+```
+
+The records are text files in `~/.zae/watch`. Set `ZAE_WATCH_DIR` to use another directory. They contain the logged numbers and the output of scripts that `zae watch` started, and stay until you delete them.
+
+```{versionadded} 1.1.0
+```
+
 ## Compiling the model
 
 Compile the model with [torch.compile](https://docs.pytorch.org/docs/stable/generated/torch.compile.html) before you give it to the trainer.

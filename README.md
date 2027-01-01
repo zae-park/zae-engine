@@ -68,6 +68,7 @@ After installation, the `zae` command can be used in the terminal to access the 
 - `zae hello`: Verify successful installation
 - `zae example`: Create an example script file ***zae_example.py***
 - `zae doctor`: Show the installation status. With `--distributed`, check training with several processes
+- `zae watch python train.py`: Train in the background and show charts, progress and output in the terminal
 - `zae tree`: Print the supported classes and functions within the package
 
 ## Installation

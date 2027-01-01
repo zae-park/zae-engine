@@ -23,6 +23,7 @@ GROUPS = [
             ("zae_engine.trainer.addons", "MultiGPUAddon", "class"),
             ("zae_engine.trainer.addons", "WandBLoggerAddon", "class"),
             ("zae_engine.trainer.addons", "SignalHandlerAddon", "class"),
+            ("zae_engine.trainer.addons", "WatchAddon", "class"),
         ],
     ),
     (

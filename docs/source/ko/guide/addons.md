@@ -11,6 +11,7 @@
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 장치마다 프로세스 하나씩 실행 | CPU와 Linux 컴퓨터 한 대의 GPU 두 장에서 프로세스 두 개로 검증. 세 장 이상과 여러 컴퓨터는 미검증 |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B 로깅 | web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증 |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Ctrl+C와 SIGTERM에서 안전하게 중단 | 여러 프로세스에서는 MultiGPUAddon 필요 |
+| [WatchAddon](../api/trainer/WatchAddon) | [zae watch](trainer.md#watching-a-training)에서 볼 수 있게 학습을 기록 | 같은 컴퓨터의 학습만 볼 수 있음 |
 
 ## 저장과 재개
 

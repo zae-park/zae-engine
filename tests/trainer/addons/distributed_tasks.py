@@ -30,6 +30,22 @@ def rank():
     return dist.get_rank() if dist.is_initialized() else 0
 
 
+class WatchedTask(Trainer):
+    """Ask for a stop like zae watch does, from the process that records."""
+
+    request = False
+
+    def train_step(self, batch):
+        x, y = batch
+        path = dict(self._lifecycle_addons)["zae.watch"].watch_path
+        if self.request and rank() == 0 and self.progress_checker.consumed_batches % 4 == 2:
+            (path / "stop").touch()
+        time.sleep(0.02 if self.request else 0)  # the record looks for the request every 0.5 seconds
+        return {"loss": (self.model(x) - y).square().mean()}
+
+    test_step = train_step
+
+
 class Task(Trainer):
     """fault is (kind, rank, number of consumed batches on that rank)."""
 

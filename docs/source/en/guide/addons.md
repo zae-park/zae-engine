@@ -11,6 +11,7 @@ A task subclass should not have to implement checkpoint writing, precision handl
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | One process per device | Tested with two processes on the CPU and on two GPUs of one Linux machine. More GPUs and several machines are not tested |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B logging | Needs the web_log extra. Tested offline, not against the service |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Safe stop on Ctrl+C and SIGTERM | Several processes need MultiGPUAddon |
+| [WatchAddon](../api/trainer/WatchAddon) | Records a run for [zae watch](trainer.md#watching-a-training) | Shows runs of the same computer only |
 
 ## Saving and resuming
 

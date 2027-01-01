@@ -1,6 +1,6 @@
 [tool.poetry]
 name = 'zae-engine'
-version = '1.0.0'
+version = '1.1.0'
 description = 'Deep learning engine powered by zae-park.'
 authors = ["zae-park <tom941105@gmail.com>"]
 license = 'Apache-2.0'

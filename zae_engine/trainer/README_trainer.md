@@ -78,6 +78,9 @@ Adds multi-GPU support for distributed training using DDP (Distributed Data Para
 #### SignalHandlerAddon
 Stops a run before its next batch on Ctrl+C or SIGTERM. `run` returns normally and `trainer.stop_reason` tells why. With `checkpoint_every`, training can continue from the last saved epoch.
 
+#### WatchAddon
+Records a run for `zae watch`, which shows charts and the progress in any terminal. `zae watch python train.py` works without the add-on.
+
 #### WandBLoggerAddon
 Enables real-time monitoring of the training process using Weights & Biases (WandB). Logs training metrics automatically and allows users to track progress remotely. NeptuneLoggerAddon was removed because the Neptune service shut down in March 2026.
 

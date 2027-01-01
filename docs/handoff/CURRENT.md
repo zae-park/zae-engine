@@ -1,3 +1,15 @@
+# zae watch (2027-01-01)
+
+Branch: feat/watch, started from dev `15454f68`. Version 1.1.0. Do not merge it into dev before 1.0.0 is released.
+
+- zae_engine/trainer/addons/watch.py writes, zae_cli/modules/watch reads. They share only the files, so that the command does not import PyTorch: events.jsonl (append only), status.json (replaced every 0.5 seconds), run.lock (held while the run lives, which tells a killed run from a slow one), stop (a request of the screen), and for launched programs output.log and exit.json.
+- ZAE_WATCH=1 adds the recorder to Trainer.run without installing the add-on, so that checkpoints do not change. ZAE_WATCH_RUN is set by the command for the directory of a launched program. Later trainers of the same program get the suffix -2, -3 and so on, and the screen follows them.
+- launch.py starts a small process that waits for the program and writes its exit code. It is independent of the terminal.
+- A stop is only offered if it reaches every process: with one process, or with MultiGPUAddon.
+- Not checked: keys and the background process in a real Windows terminal (the tests of the launcher run there), macOS, and a home directory on a network drive.
+
+---
+
 # Output of training and commands (2026-12-31)
 
 Branch: feat/terminal-output, started from dev `d8385423`. Checked in an emulated terminal of 60 to 120 columns, not on Windows itself.

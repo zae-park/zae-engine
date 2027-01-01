@@ -78,6 +78,9 @@ DDP(Distributed Data Parallel)를 사용하여 여러 GPU에서 분산 학습을
 #### SignalHandlerAddon
 Ctrl+C나 SIGTERM을 받으면 다음 배치 전에 학습을 멈춥니다. `run`은 정상적으로 반환되고 이유는 `trainer.stop_reason`에 남습니다. `checkpoint_every`를 켜 두면 마지막으로 저장된 에포크부터 이어서 학습할 수 있습니다.
 
+#### WatchAddon
+`zae watch`로 볼 수 있게 학습을 기록합니다. 아무 터미널에서나 차트와 진행 상태를 볼 수 있습니다. `zae watch python train.py`로 실행하면 이 Add-on 없이도 됩니다.
+
 #### WandBLoggerAddon
 Weights & Biases(WandB)를 사용하여 학습 프로세스를 실시간으로 모니터링할 수 있습니다. 학습 메트릭을 자동으로 로깅하며, 사용자는 원격으로 진행 상황을 추적할 수 있습니다. Neptune 서비스가 2026년 3월에 종료되어 NeptuneLoggerAddon은 제거했습니다.
 

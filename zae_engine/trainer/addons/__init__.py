@@ -6,4 +6,5 @@ from .mpu import MultiGPUAddon
 from .state_manager import StateManagerAddon
 from .mix_precision import PrecisionMixerAddon
 from .signal_handler import SignalHandlerAddon
+from .watch import WatchAddon
 from .web_logger import WandBLoggerAddon

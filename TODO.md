@@ -84,6 +84,7 @@ This track does not block or replace P1-02 and must not claim planned Trainer fe
 - [x] Resolve #100: every page of the public API has an example that the tests run; bilingual documentation, runnable tutorials, API navigation, CLI and release automation.
 - [x] Verify installation-to-deployment example and wheel publishing.
 - [x] Remove in 1.0.0: DynOPool, the former name of DynOPool1d.
+- [ ] 1.1.0: `zae watch`, a screen with charts, progress and output of a training in the terminal. Implemented on feat/watch. Merge after the release of 1.0.0. Check by hand on Windows.
 Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
 
 ## Branch audit (before roadmap commit)
