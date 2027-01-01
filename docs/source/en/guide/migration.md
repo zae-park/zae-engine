@@ -15,6 +15,7 @@ Nothing has to change. `zae watch` shows a training as a screen in the terminal.
 | MorphologicalLayer prints a message for unknown operations or a wrong number of windows | It warns, and still ignores them | Correct the arguments |
 | `RunLengthCodec.sanitize` with `merge_closed=True` also changes the given RunList | The given RunList stays as it is | Use the returned RunList |
 | After each epoch, only the results of `metric_on_epoch_end` stay on the screen, and nothing in the test mode | The mean of every logged number stays | Nothing. If a program reads these lines, adapt it |
+| The line of an epoch names validation results `test_` | It names them `valid_`. Names in code and in W&B stay the same | If a program reads these lines, adapt it |
 | Files and pipes receive the progress bar | They receive the line of each epoch, and one every 30 seconds within an epoch | Nothing |
 
 ## From 0.9.0 to 0.10.0

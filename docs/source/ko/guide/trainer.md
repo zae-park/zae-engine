@@ -28,9 +28,10 @@ super를 호출하지 않는 run_batch/run_epoch 재정의는 생략한 훅과 �
 터미널과 노트북에서는 step이 반환한 모든 숫자의 현재 평균이 진행 막대에 표시됩니다. 에폭이 끝나면 결과 한 줄이 남습니다.
 
 ```text
-Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | test_loss: 1.3242, test_acc: 0.3125
+Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_acc: 0.3125
 ```
 
+- `valid_`는 에폭마다 하는 검증, `test_`는 test 모드로 따로 실행한 평가입니다. 코드와 W&B에서는 `test_step`, `test_metrics`처럼 둘 다 test라는 이름을 씁니다.
 - `metric_on_epoch_end`의 결과도 같은 줄에 표시되며, 이름이 같은 평균을 대신합니다.
 - `print`와 경고는 막대 위에 표시되고, 학습 중에도 `input()`과 `breakpoint()`를 사용할 수 있습니다.
 - 파일, 파이프, CI 로그에는 막대가 없습니다. 에폭마다 한 줄, 에폭 중에는 30초마다 한 줄이 기록됩니다.
