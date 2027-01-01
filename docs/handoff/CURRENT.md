@@ -1,6 +1,6 @@
 # State of dev before 1.0.0 (2027-01-01)
 
-Everything for 1.0.0 is on dev. Open before the release: one Kaggle GPU run on dev, then the release itself, which needs the approval of the user. feat/watch has `zae watch` for 1.1.0 and waits for that release. The Pillow exception ends on 2027-01-25, and Pillow has no fixed version yet.
+Everything for 1.0.0 is on dev. The GPU tests passed on dev `63fd7331c` with two Tesla T4 of Kaggle: 296 passed, 19 skipped because the T4 has no native bf16 ([run](https://github.com/zae-park/zae-engine/actions/runs/53165414379)). Open: the release itself, which needs the approval of the user. feat/watch has `zae watch` for 1.1.0 and waits for that release. The Pillow exception ends on 2027-01-25, and Pillow has no fixed version yet.
 
 Records up to release 0.10.0 are in [HISTORY.md](HISTORY.md).
 
