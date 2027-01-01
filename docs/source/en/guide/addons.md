@@ -143,6 +143,8 @@ Results go to the file `mlflow.db` in the current directory. To see them in the 
 mlflow ui
 ```
 
+Select "Model training" at the top left, then your experiment and a run. The charts are under "Model metrics".
+
 To use a server, set `"tracking_uri": "http://host:5000"` or the environment variable `MLFLOW_TRACKING_URI`.
 
 | Name in MLflow | Value | Step |

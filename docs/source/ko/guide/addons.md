@@ -143,6 +143,8 @@ trainer.run(10, loader, valid_loader)
 mlflow ui
 ```
 
+왼쪽 위에서 "Model training"을 고른 뒤 실험과 run을 선택하세요. 차트는 "Model metrics" 탭에 있습니다.
+
 서버를 쓰려면 `"tracking_uri": "http://host:5000"`이나 환경 변수 `MLFLOW_TRACKING_URI`를 설정합니다.
 
 | MLflow의 이름 | 값 | 가로축 |
