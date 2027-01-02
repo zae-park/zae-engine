@@ -667,6 +667,15 @@ def test_cuda_training_and_resume(tasks, tmp_path, precision, devices):
         assert tasks.outcome(two)["weights"] == pytest.approx(tasks.outcome(one)["weights"], abs=1e-4)
 
 
+def test_workers_use_the_precision_of_the_method(tasks):
+    by_argument, by_method, full = (tasks.make(PrecisionMixerAddon, precision=p) for p in ("bf16", "auto", "fp32"))
+    by_method.set_precision("bf16")
+    for trainer in (by_argument, by_method, full):
+        trainer.run(1, tasks.loader())
+    assert tasks.outcome(by_method)["weights"] == tasks.outcome(by_argument)["weights"]
+    assert tasks.outcome(by_method)["weights"] != tasks.outcome(full)["weights"]
+
+
 def test_mlflow_has_one_run_of_several_processes(tasks, tmp_path, monkeypatch):
     mlflow = pytest.importorskip("mlflow", reason="Requires the mlflow extra.")
     monkeypatch.setenv("MLFLOW_DISABLE_TELEMETRY", "true")

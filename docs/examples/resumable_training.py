@@ -28,7 +28,6 @@ def build(save_path):
         mode="train",
         optimizer=torch.optim.AdamW(model.parameters(), lr=0.01),
         log_bar=False,
-        precision="auto",
         save_path=save_path,
         checkpoint_every=1,
     )

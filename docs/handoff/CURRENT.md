@@ -6,6 +6,7 @@ Branch: feat/mlflow, started from dev `3df6e262d`. The GPU tests passed on that 
 - zae_engine/trainer/addons/mlflow_logger.py sends values from a thread. MLflow tries for minutes if a server is gone, and refuses a whole request for one bad name. Waiting values are limited to 200,000.
 - The user asked for simpler arguments. Trainer keeps its own arguments, and the method set_mlflow of the add-on takes experiment, run_name, hparams and tracking_uri. The add-on finds the usual hyperparameters itself, and the distance of logged points grows with the number of batches instead of a setting.
 - WandBLoggerAddon got set_wandb in the same way, at the request of the user. The argument web_logger still works. Both use _trainer_methods of LifecycleAddon.
+- PrecisionMixerAddon got set_precision, also at the request of the user. The argument precision still works.
 - The experiment is given to the run, not set with mlflow.set_experiment, which would change later runs of other code.
 - With a server, MLflow prints an emoji before it ends a run. Consoles and files with cp949 cannot show it, so the run is then ended without printing.
 - Checked by hand with a real server: stopped for 3 seconds and started again, all 150 values arrived in order. Stopped for good, training finished, and run returned after one minute with a warning. Two processes wrote one run. Cost: about 0.5 ms per step on the CPU for 4000 steps without any work, including start and end.

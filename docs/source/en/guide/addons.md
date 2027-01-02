@@ -196,7 +196,14 @@ Before, `trainer.web_logger` was created together with the trainer.
 
 ## Mixed precision
 
-PrecisionMixerAddon selects a mode with the `precision` argument.
+PrecisionMixerAddon selects a mode by itself. To use another one, call `set_precision` before `run`, and before `load_checkpoint` if you continue a training:
+
+```python
+trainer = MyTrainer.add_on(PrecisionMixerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_precision("bf16")
+```
+
+The argument `precision="bf16"` of the trainer does the same.
 
 | Value | Behavior |
 | --- | --- |
@@ -207,6 +214,10 @@ PrecisionMixerAddon selects a mode with the `precision` argument.
 | list | First supported entry, for example `["bf16", "fp16"]` |
 
 An unsupported mode raises ValueError instead of running at another precision. `trainer.active_precision` shows the mode in use. If `auto` or a list falls back, for example to fp16 on a GPU without native bf16, a warning is logged. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or `optimizer_updates`. The first few fp16 updates are often skipped while the scale settles.
+
+```{versionadded} 1.1.0
+`set_precision`.
+```
 
 ```{versionchanged} 0.9.0
 The warning about a fallback is new.

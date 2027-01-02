@@ -196,7 +196,14 @@ trainer.set_wandb(project="mnist")
 
 ## 혼합 정밀도
 
-PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
+PrecisionMixerAddon은 모드를 자동으로 고릅니다. 직접 지정하려면 `run` 전에 `set_precision`을 호출하세요. 학습을 이어서 할 때는 `load_checkpoint`보다 먼저 호출합니다.
+
+```python
+trainer = MyTrainer.add_on(PrecisionMixerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_precision("bf16")
+```
+
+생성자 인자 `precision="bf16"`도 같은 역할을 합니다.
 
 | 값 | 동작 |
 | --- | --- |
@@ -207,6 +214,10 @@ PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
 | 리스트 | 지원되는 첫 항목. 예: `["bf16", "fp16"]` |
 
 지원하지 않는 모드는 다른 정밀도로 바꿔 실행하지 않고 ValueError를 발생시킵니다. 사용 중인 모드는 `trainer.active_precision`으로 확인합니다. `auto`나 리스트에서 앞선 모드를 쓸 수 없어 다른 모드를 고르면 경고 로그를 남깁니다. 예를 들어 bf16을 기본 지원하지 않는 GPU에서 fp16을 고를 때입니다. fp16에서는 스케일을 되돌린 기울기로 클리핑합니다. overflow로 건너뛴 업데이트는 배치 스케줄러와 `optimizer_updates`를 진행시키지 않습니다. fp16은 스케일이 안정될 때까지 처음 몇 번의 업데이트를 건너뛰는 경우가 많습니다.
+
+```{versionadded} 1.1.0
+`set_precision`
+```
 
 ```{versionchanged} 0.9.0
 다른 정밀도로 대체될 때 경고를 남깁니다.

@@ -39,7 +39,7 @@ class PrecisionMixerAddon(AddOnBase):
     Parameters
     ----------
     precision : Union[str, list], optional
-        The precision setting for training. Default is "auto".
+        The same as calling ``set_precision``. Default is "auto".
         - "auto": On CUDA, bf16 if every device supports it natively, otherwise fp16. Elsewhere fp32.
         - "fp32": Full precision without autocast.
         - "fp16": Autocast to float16 with gradient scaling. Requires CUDA.
@@ -62,6 +62,7 @@ class PrecisionMixerAddon(AddOnBase):
 
     Notes
     -----
+    - Trainer gets the method ``set_precision``. It is only needed for another precision than "auto".
     - A warning is logged if a preferred mode is not supported and another one is used, also for "auto".
     - With fp16, gradients are unscaled before clipping. An update with non-finite gradients is skipped. It does
       not count as an optimizer update and does not advance a batch scheduler.
@@ -86,9 +87,10 @@ class PrecisionMixerAddon(AddOnBase):
     ...
     >>> model = torch.nn.Linear(2, 1)
     >>> optimizer = torch.optim.Adam(model.parameters())
-    >>> trainer = Task.add_on(PrecisionMixerAddon)(
-    ...     model, "cpu", "train", optimizer, precision="bf16"  # or "auto", or ["bf16", "fp16"]
-    ... )
+    >>> trainer = Task.add_on(PrecisionMixerAddon)(model=model, device="cpu", mode="train", optimizer=optimizer)
+    >>> trainer.active_precision  # "auto" on CPU
+    'fp32'
+    >>> trainer.set_precision("bf16")  # or ["bf16", "fp16"]
     >>> trainer.run(n_epoch=1, loader=[torch.ones(4, 2)])
     torch.bfloat16
     >>> model.weight.dtype  # the weights stay in full precision
@@ -106,6 +108,29 @@ class PrecisionMixerAddon(AddOnBase):
                 self.active_precision = self.precision[0]
                 self.scaler = self._new_scaler() if self.active_precision == "fp16" else None
                 self._scaler_in_use = False
+
+            def set_precision(self, precision: Union[str, Sequence[str]]) -> None:
+                """
+                Change the precision, before run.
+
+                Parameters
+                ----------
+                precision : Union[str, list]
+                    "auto", "fp32", "fp16", "bf16" or a list in priority order. See PrecisionMixerAddon.
+
+                Notes
+                -----
+                Call it before load_checkpoint, which restores the gradient scaler of fp16.
+
+                .. versionadded:: 1.1.0
+                """
+                if self._run_state is not None:
+                    raise RuntimeError("set_precision cannot change the precision during a run.")
+                self.precision = self._determine_precision(precision)
+                if self.precision[0] != self.active_precision:
+                    self.active_precision = self.precision[0]
+                    self.scaler = self._new_scaler() if self.active_precision == "fp16" else None
+                    self._scaler_in_use = False
 
             def _autocast_device(self) -> str:
                 return torch.device(self.device[self.primary_device_index]).type
@@ -184,4 +209,6 @@ class PrecisionMixerAddon(AddOnBase):
                 # The scale only shrinks after an overflow, until it reaches zero.
                 return result is not False and after >= before and after > 0
 
+        if hasattr(base_cls, "set_precision"):
+            del PrecisionTrainer.set_precision  # the method of the user stays, and the argument does the same
         return PrecisionTrainer
