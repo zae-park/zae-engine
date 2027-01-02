@@ -88,6 +88,84 @@ def test_long_epochs_report_to_files(capsys, monkeypatch):
     assert "Test test 2/3 | " in text and "valid" not in text
 
 
+def counting(**options):
+    """A trainer whose n-th batch logs the number n."""
+    trainer = build(**options)
+    numbers = iter(range(1, 100))
+    trainer.train_step = lambda batch: {
+        "loss": trainer.model(batch).mean(),
+        "n": float(next(numbers)),
+        "output": [1, 2],
+    }
+    return trainer
+
+
+@pytest.mark.parametrize("log_bar", [True, False])
+def test_means_of_the_last_batches(capsys, monkeypatch, log_bar):
+    monkeypatch.setattr("zae_engine.trainer._trainer.LINE_INTERVAL", 0)
+    trainer = counting(log_every=2, log_bar=log_bar)
+    trainer.run(2, [torch.ones(4, 2)] * 5, BATCHES)
+    captured = capsys.readouterr()
+    lines = [line for line in captured.err.splitlines() if "valid " not in line]
+    assert [line for line in lines if "_loss" not in line] == [
+        "Epoch 1/2 train 2/5 | loss: 2.0000, n: 1.5000, LR: 0.000e+00",
+        "Epoch 1/2 train 4/5 | loss: 2.0000, n: 3.5000, LR: 0.000e+00",
+        # The fifth batch is in the line of its epoch, and not mixed with the next one.
+        "Epoch 2/2 train 2/5 | loss: 2.0000, n: 6.5000, LR: 0.000e+00",
+        "Epoch 2/2 train 4/5 | loss: 2.0000, n: 8.5000, LR: 0.000e+00",
+    ]
+    assert lines[2].startswith("Epoch 1/2 | train_loss: 2.0000, train_n: 3.0000 | valid_loss")
+    assert captured.out.count("Batch") == (0 if log_bar else 6)  # only validation
+
+
+def test_means_of_the_last_batches_in_test_mode_and_without_numbers(capsys):
+    trainer = build("test", log_every=2)
+    trainer.run(1, BATCHES)
+    assert capsys.readouterr().err.startswith("Test test 2/3 | loss: 4.0000, small: 2.000e-05\nTest | ")
+    trainer = build(log_every=5)  # longer than the epoch
+    trainer.run(1, BATCHES)
+    assert capsys.readouterr().err.count("\n") == 1
+
+
+def test_means_of_the_last_batches_stay_above_the_bar(monkeypatch):
+    terminal = Terminal()
+    monkeypatch.setattr(sys, "stdout", terminal)
+    monkeypatch.setattr(sys, "stderr", terminal)
+    monkeypatch.setattr(tqdm.std, "_screen_shape_wrapper", lambda: lambda stream: (90, 24))
+    build(act=lambda step: time.sleep(0.12), log_every=2).run(1, [torch.ones(4, 2)] * 4)
+    text = terminal.getvalue()
+    assert "3/4, loss=4.0, LR=0 [" in text  # the bar is still there
+    values = "loss: 4.0000, small: 2.000e-05, LR: 0.000e+00"
+    assert screen(text) == [
+        f"Epoch 1/1 train 2/4 | {values}",
+        f"Epoch 1/1 train 4/4 | {values}",
+        "Epoch 1/1 | train_loss: 4.0000, train_small: 2.000e-05",
+    ]
+
+
+@pytest.mark.parametrize("value", [-1, 1.5, True, "10"])
+def test_invalid_log_every(value):
+    with pytest.raises(ValueError, match="log_every"):
+        build(log_every=value)
+
+
+def test_log_every_of_the_user_keeps_its_meaning(capsys):
+    from zae_engine.trainer.addons import LifecycleAddon
+
+    class Own(LifecycleAddon):
+        def __init__(self, *, log_every=7):
+            self.log_every = log_every
+
+    trainer = build()
+    trainer.log_every = 1
+    trainer.run(1, BATCHES)
+    assert trainer.log_every == 1 and capsys.readouterr().err.count("\n") == 1
+
+    model = torch.nn.Linear(2, 1)
+    trainer = Task.add_on(Own)(model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=0.1), log_every=3)
+    assert dict(trainer._lifecycle_addons).popitem()[1].log_every == 3 and trainer._log_every == 0
+
+
 def test_validation_keeps_its_names_outside_the_display():
     trainer = build()
     trainer.metric_on_epoch_end = lambda: {"own": 1.0}

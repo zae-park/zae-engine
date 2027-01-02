@@ -676,6 +676,13 @@ def test_workers_use_the_precision_of_the_method(tasks):
     assert tasks.outcome(by_method)["weights"] != tasks.outcome(full)["weights"]
 
 
+def test_only_one_process_writes_means_of_batches(tasks, capfd):
+    trainer = tasks.make(log_every=2)
+    trainer.run(1, tasks.loader())
+    lines = [line for line in capfd.readouterr().err.splitlines() if " train 2/" in line]
+    assert len(lines) == 1 and "loss: " in lines[0]
+
+
 def test_mlflow_has_one_run_of_several_processes(tasks, tmp_path, monkeypatch):
     mlflow = pytest.importorskip("mlflow", reason="Requires the mlflow extra.")
     monkeypatch.setenv("MLFLOW_DISABLE_TELEMETRY", "true")

@@ -1,3 +1,12 @@
+# Trainer log_every (2027-01-02)
+
+Branch: feat/log-every, started from dev `607fb4601`, which includes feat/mlflow.
+
+- log_every=N writes the means of the last N batches of a training pass or of the test mode. It is off by default, and the output is then unchanged.
+- The value is stored as _log_every, and an add-on of the user may still have an option log_every, so that existing code with this name keeps working.
+
+---
+
 # MLflow (2027-01-01)
 
 Branch: feat/mlflow, started from dev `3df6e262d`. The GPU tests passed on that commit ([run](https://github.com/zae-park/zae-engine/actions/runs/53180653577)): 296 passed, 19 skipped without native bf16. They have no test with zae watch.

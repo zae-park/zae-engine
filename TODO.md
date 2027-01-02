@@ -87,9 +87,9 @@ This track does not block or replace P1-02 and must not claim planned Trainer fe
 - [x] Terminal output without broken lines, with one result line per epoch. Validation results are called `valid`.
 - [x] Keep memory and step time constant in long epochs. Outputs are kept only where they are used.
 - [x] `Trainer.smoke`: try a few steps before a long training.
-- [ ] 1.1.0: `zae watch`, a screen with charts, progress and output of a training in the terminal. Implemented on feat/watch. Check by hand on Windows.
+- [ ] 1.1.0: `zae watch`, a screen with charts, progress and output of a training in the terminal. Merged into dev. Check by hand on Windows.
 - [x] MLflowLoggerAddon, the recommended logger in the documentation and examples. WandBLoggerAddon stays available, with the same names. Resumed runs continue the same MLflow run. Tested against a local file and a local server.
-- [ ] Add a `log_every` option to Trainer: one line with the mean of the last N steps, in terminals above the bar and in files instead of a line every 30 seconds. The default output stays as it is.
+- [x] `log_every` of Trainer: one line with the mean of the last N steps, in terminals above the bar and in files instead of a line every 30 seconds. The default output stays as it is.
 - [ ] Support several devices in Trainer.smoke.
 Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
 

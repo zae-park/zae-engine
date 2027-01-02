@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import ExitStack, contextmanager, nullcontext
 from copy import deepcopy
-from typing import Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
+from typing import Any, Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
 
 import tqdm
 import numpy as np
@@ -55,6 +55,12 @@ class Trainer(ABC):
         Whether to update the scheduler on each batch, by default False.
     gradient_clip : float, optional
         Gradient clipping value. If 0, no gradient clipping is applied, by default 0.0.
+    log_every : int, optional
+        Write a line with the means of the last `log_every` batches, by default 0 (off). The line stays above the progress
+        bar. It replaces the line of every 30 seconds in files, and the line of every batch if `log_bar` is False.
+        Validation within a training gets no such lines.
+
+        .. versionadded:: 1.1.0
 
     Notes
     -----
@@ -98,6 +104,7 @@ class Trainer(ABC):
     _several_processes = False
     _partial_epoch = False  # the last training epoch was stopped or failed
     _silent = False
+    _log_every = 0  # private, because task classes may have a log_every of their own
     _epoch_label = ""
     _validating = False  # a validation pass of a training, which runs in the mode "test"
 
@@ -112,7 +119,11 @@ class Trainer(ABC):
         log_bar: bool = True,
         scheduler_step_on_batch: bool = False,
         gradient_clip: float = 0.0,
+        log_every: int = 0,
     ):
+        if type(log_every) is not int or log_every < 0:
+            raise ValueError(f"log_every must be a nonnegative integer, got {log_every!r}.")
+        self._log_every = log_every
         self.primary_device_index = 0  # Default index is 0, will be adjusted in multi-GPU cases
         # Init with given args (positional params)
         self._set_device(device)
@@ -657,6 +668,7 @@ class Trainer(ABC):
         if state is not None and state.paused:
             state = None
         live = self.log_bar and is_live(sys.stderr)
+        every = 0 if self._validating else self._log_every
         printed = time.monotonic()
         with (
             self._preserve_mode(on_error_only=True),
@@ -673,7 +685,7 @@ class Trainer(ABC):
             ) as progress,
         ):
             self.log_reset()
-            done = 0
+            done, since = 0, {}
             for i, batch in self._batches(loader, state):
                 if state is not None:
                     state.batch, state.batches = i, len(loader)
@@ -687,12 +699,18 @@ class Trainer(ABC):
                     progress.set_postfix(postfix_of(desc, f"{i}/{len(loader)}"), refresh=False)
                     progress.update(i - done)
                     done = i
+                elif every:
+                    pass
                 elif self.log_bar:
                     if time.monotonic() - printed >= LINE_INTERVAL:
                         printed = time.monotonic()
                         self._print_batch(desc, i, len(loader))
                 elif not self._silent:
                     print(desc)
+                if every and i % every == 0:
+                    if not self._silent:
+                        self._print_means(since, i, len(loader), progress if live else None)
+                    since = {k: len(v) for k, v in self._current_log().items()}
                 if state is not None:
                     state.dispatch("on_batch_end", lambda: self._new_scalars(logged))
             if state is not None and state.interrupted:
@@ -709,8 +727,22 @@ class Trainer(ABC):
         values = postfix_of(description, f"{batch}/{count}")
         if isinstance(values, dict):
             values = ", ".join(f"{k}: {v}" for k, v in values.items())
+        self._print_progress(values, batch, count)
+
+    def _print_means(self, since: Dict[str, int], batch: int, count: int, bar=None) -> None:
+        """Report the means of everything logged after the given list lengths."""
+        values = summarize(means({k: v[since.get(k, 0) :] for k, v in self._current_log().items()}), "")
+        if self.mode == "train" and self.optimizer:
+            values = ", ".join(filter(None, (values, f"LR: {self.optimizer.param_groups[0]['lr']:.3e}")))
+        self._print_progress(values, batch, count, bar)
+
+    def _print_progress(self, values: Any, batch: int, count: int, bar=None) -> None:
         label = " ".join(filter(None, (self._epoch_label, self._pass_name())))
-        print(f"{label} {batch}/{count} | {values}", file=sys.stderr, flush=True)
+        line = f"{label} {batch}/{count} | {values}"
+        if bar is None:
+            print(line, file=sys.stderr, flush=True)
+        else:
+            bar.write(line, file=sys.stderr)
 
     def _current_log(self) -> dict:
         return self.log_train if self.mode == "train" else self.log_test
