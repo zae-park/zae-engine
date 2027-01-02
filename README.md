@@ -23,7 +23,7 @@
     </br>
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/build_test.yml/badge.svg">
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/document_deploy.yml/badge.svg" alt="https://zae-park.github.io/zae-engine">
-    <img src="https://github.com/zae-park/zae-engine/actions/workflows/unittest_badge.yml/badge.svg">
+    <img src="https://github.com/zae-park/zae-engine/actions/workflows/publish.yaml/badge.svg">
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/wandb_test.yml/badge.svg">
   <br />
 </p>

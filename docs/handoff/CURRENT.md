@@ -1,3 +1,15 @@
+# CI triggers (2027-01-02)
+
+Branch: fix/ci-triggers, started from dev `747970240`, which includes feat/log-every.
+
+- Each commit was tested on its branch and again on dev, and twice on main. Now a branch runs 2 of the 5 environments, dev none, a pull request all, and the release all. AGENTS.md has the rules.
+- The security audit also runs for branches that change dependencies. The weekly audit of main and dev stays.
+- The badge of the README is the one of the release, which contains the tests. Unittest no longer runs on main by itself.
+- Not tried yet: the runs for a pull request and a release. Look at them in the pull request from dev to main for 1.1.0.
+- The user decided against a training in the background for now. If it is built, it should use async and await.
+
+---
+
 # Trainer.set_log_every (2027-01-02)
 
 Branch: feat/log-every, started from dev `607fb4601`, which includes feat/mlflow.

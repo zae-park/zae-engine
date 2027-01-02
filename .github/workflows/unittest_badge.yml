@@ -1,7 +1,22 @@
 name: Unittest
-on: [push, pull_request, workflow_call]
+# A pushed branch runs on one Linux and one Windows environment. Pull requests and releases run on all of them.
+# Merges into dev are not tested again, because their commits were tested on their branch.
+on:
+  push:
+    branches-ignore: [main, dev, 'dependabot/**']
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:  # all environments
+  workflow_call:  # by the release, from main
+    secrets:
+      CODECOV_TOKEN:
+        required: false
 permissions:
   contents: read
+# A newer commit replaces a run that is not finished, except for releases.
+concurrency:
+  group: unittest-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   cpu:
@@ -9,12 +24,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ["3.11", "3.12"]
-        versions: [current]
-        include:
-          # The previous major versions of these packages are still supported.
-          - {os: ubuntu-latest, python: "3.11", versions: previous}
+        # "previous" has the former major versions of some packages, which are still supported.
+        # In a release, event_name is the one of the calling workflow: a push to main.
+        include: >-
+          ${{ fromJSON(github.event_name == 'push' && github.ref != 'refs/heads/main' && '[
+            {"os": "ubuntu-latest", "python": "3.11", "versions": "current"},
+            {"os": "windows-latest", "python": "3.12", "versions": "current"}
+          ]' || '[
+            {"os": "ubuntu-latest", "python": "3.11", "versions": "current"},
+            {"os": "ubuntu-latest", "python": "3.12", "versions": "current"},
+            {"os": "ubuntu-latest", "python": "3.11", "versions": "previous"},
+            {"os": "windows-latest", "python": "3.11", "versions": "current"},
+            {"os": "windows-latest", "python": "3.12", "versions": "current"}
+          ]') }}
     defaults:
       run:
         shell: bash
@@ -75,7 +97,7 @@ jobs:
           name: coverage-${{ matrix.os }}-py${{ matrix.python }}-${{ matrix.versions }}
           path: coverage.xml
       - uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
-        if: github.event_name == 'push' && github.workflow == 'Unittest' && matrix.os == 'ubuntu-latest' && matrix.python == '3.11' && matrix.versions == 'current'
+        if: github.event_name == 'push' && matrix.os == 'ubuntu-latest' && matrix.python == '3.11' && matrix.versions == 'current'
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.xml

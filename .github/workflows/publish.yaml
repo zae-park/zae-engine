@@ -52,6 +52,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/unittest_badge.yml
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   release:
     needs: [version-gate, security-gate, cpu-gate]

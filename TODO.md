@@ -91,6 +91,7 @@ This track does not block or replace P1-02 and must not claim planned Trainer fe
 - [x] MLflowLoggerAddon, the recommended logger in the documentation and examples. WandBLoggerAddon stays available, with the same names. Resumed runs continue the same MLflow run. Tested against a local file and a local server.
 - [x] `Trainer.set_log_every`: one line with the mean of the last N steps, in terminals above the bar and in files instead of a line every 30 seconds. The default output stays as it is.
 - [ ] Support several devices in Trainer.smoke.
+- [ ] Under consideration, for Jupyter: train without blocking, with `async` and `await`. Scripts do not need it, because `zae watch` runs them in the background. Training in another thread gave the same weights, as long as no other code drew random numbers or changed the model.
 Documentation and tests accompany every phase. Defer full TensorFlow/Flax training backends, GUI and model hub.
 
 ## Branch audit (before roadmap commit)

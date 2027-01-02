@@ -1,7 +1,9 @@
 name: Dependency security audit
 on:
+  # Branches that change dependencies. The release calls this workflow, and the schedule covers main and dev.
   push:
-    branches: [main, dev, 'fix/security-*']
+    branches-ignore: [main, dev, 'dependabot/**']
+    paths: [pyproject.toml, 'requirements*.txt', 'docs/requirements*.txt', scripts/security_groups.py, .github/workflows/security_audit.yml]
   pull_request:
     branches: [main, dev]
   schedule:
