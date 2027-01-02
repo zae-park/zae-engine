@@ -18,6 +18,7 @@ Training and add-ons
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon
+   MLflowLoggerAddon
    WandBLoggerAddon
    SignalHandlerAddon
    WatchAddon

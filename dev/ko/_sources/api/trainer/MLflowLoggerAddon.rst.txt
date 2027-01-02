@@ -1,0 +1,10 @@
+MLflowLoggerAddon
+==================================
+
+공개 import: ``from zae_engine.trainer.addons import MLflowLoggerAddon``
+
+구현 모듈: ``zae_engine.trainer.addons.mlflow_logger``.
+
+.. autoapiclass:: zae_engine.trainer.addons.MLflowLoggerAddon
+   :members: set_mlflow, on_start, on_epoch_start, on_batch_end, on_epoch_commit, on_stop, on_error, cleanup, state_dict, load_state_dict
+

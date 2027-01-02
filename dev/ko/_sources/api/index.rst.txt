@@ -11,7 +11,7 @@ API 레퍼런스
       :link: trainer/index
       :link-type: doc
 
-      ``Trainer``, ``ProgressChecker``, ``SmokeReport``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec`` 외 11개
+      ``Trainer``, ``ProgressChecker``, ``SmokeReport``, ``AddOnBase``, ``LifecycleAddon``, ``AddOnSpec`` 외 12개
 
    .. grid-item-card:: 데이터 및 전처리
       :link: data/index

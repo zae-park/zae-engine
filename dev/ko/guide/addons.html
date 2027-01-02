@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 3df6e262da42">
+<span class="zae-version" title="개발 문서 / 607fb4601b9c">
   1.1.0 / 개발
 </span></div>
     
@@ -495,15 +495,19 @@
 <td><p>장치마다 프로세스 하나씩 실행</p></td>
 <td><p>CPU와 Linux 컴퓨터 한 대의 GPU 두 장에서 프로세스 두 개로 검증. 세 장 이상과 여러 컴퓨터는 미검증</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/MLflowLoggerAddon.html"><span class="doc std std-doc">MLflowLoggerAddon</span></a></p></td>
+<td><p><a class="reference internal" href="#mlflow-logging">MLflow 로깅</a>, 권장</p></td>
+<td><p>mlflow 옵션 필요. 로컬 파일과 로컬 서버로 검증</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
 <td><p>W&amp;B 로깅</p></td>
 <td><p>web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
 <td><p>Ctrl+C와 SIGTERM에서 안전하게 중단</p></td>
 <td><p>여러 프로세스에서는 MultiGPUAddon 필요</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WatchAddon.html"><span class="doc std std-doc">WatchAddon</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/WatchAddon.html"><span class="doc std std-doc">WatchAddon</span></a></p></td>
 <td><p><a class="reference internal" href="trainer.html#watching-a-training"><span class="std std-ref">zae watch</span></a>에서 볼 수 있게 학습을 기록</p></td>
 <td><p>같은 컴퓨터의 학습만 볼 수 있음</p></td>
 </tr>
@@ -588,7 +592,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 이 메서드를 만들면 모든 프로세스의 출력이 rank 0의 메모리에 모이므로, step에서는 필요한 값만 반환하세요.</p></li>
 <li><p>모델은 DDP로 감싸집니다. <code class="docutils literal notranslate"><span class="pre">train_step</span></code>에서 모델의 속성을 쓰려면 <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code>을 사용하세요.</p></li>
 <li><p>종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 <code class="docutils literal notranslate"><span class="pre">run</span></code>에서 그 오류가 발생합니다.</p></li>
-<li><p>파일과 W&amp;B 로그는 rank 0만 기록합니다.</p></li>
+<li><p>파일과 MLflow, W&amp;B 로그는 rank 0만 기록합니다.</p></li>
 <li><p>Windows에서는 PyTorch 2.13이 CUDA 텐서를 합칠 때 비정상 종료되므로 CPU 메모리에서 기울기의 평균을 구합니다. 그만큼 느립니다. Windows CUDA에서는 <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">static_graph</span></code>, SyncBatchNorm을 거부하므로 Linux를 사용하세요.</p></li>
 <li><p>직접 만든 sampler나 batch sampler, IterableDataset을 쓰는 로더는 거부합니다. 이 경우 torchrun으로 시작하고 DistributedSampler를 사용하세요.</p></li>
 <li><p>DistributedSampler는 두 방식 모두에서 쓸 수 있습니다. <code class="docutils literal notranslate"><span class="pre">run</span></code>은 rank와 프로세스 수를 알맞게 바꿉니다. DistributedSampler를 상속한 클래스는 torchrun으로 시작해야 합니다.</p></li>
@@ -621,15 +625,94 @@
 <p>CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패하면 PyTorch와 zae-engine 중 어느 쪽 문제인지 알려 줍니다. GPU가 한 장이면 두 프로세스가 함께 쓰므로 GPU 간 통신은 검사하지 않습니다.</p>
 </section>
 </section>
+<section id="mlflow-logging">
+<span id="mlflow"></span><span id="mlflow-로깅"></span><h2>MLflow 로깅<a class="headerlink" href="#mlflow-logging" title="Link to this heading">#</a></h2>
+<p>학습 기록에는 MLflow를 권장합니다. 무료이며 계정이나 서버가 없어도 됩니다.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zae-engine[mlflow]"</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLflowLoggerAddon</span>
+
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MLflowLoggerAddon</span><span class="p">)(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">set_mlflow</span><span class="p">(</span><span class="n">experiment</span><span class="o">=</span><span class="s2">"mnist"</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>결과는 현재 디렉터리의 <code class="docutils literal notranslate"><span class="pre">mlflow.db</span></code> 파일에 저장됩니다. 같은 디렉터리에서 아래 명령을 실행하고 브라우저에서 <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:5000</span></code>을 열면 볼 수 있습니다.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>ui
+</pre></div>
+</div>
+<p>왼쪽 위에서 “Model training”을 고른 뒤 실험과 run을 선택하세요. 차트는 “Model metrics” 탭에 있습니다.</p>
+<p>모델, optimizer, 학습률, 배치 크기도 함께 기록합니다. <code class="docutils literal notranslate"><span class="pre">set_mlflow</span></code>는 호출하지 않아도 되고, 인자도 모두 생략할 수 있습니다.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>인자</p></th>
+<th class="head"><p>의미</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">experiment=&quot;mnist&quot;</span></code></p></td>
+<td><p>프로젝트 이름. 같은 이름의 학습을 묶어서 보여 줌</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run_name=&quot;first</span> <span class="pre">try&quot;</span></code></p></td>
+<td><p>이번 학습의 이름. 생략하면 MLflow가 지음</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hparams={&quot;dropout&quot;:</span> <span class="pre">0.1}</span></code></p></td>
+<td><p>학습끼리 비교할 때 볼 값을 추가</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tracking_uri=&quot;http://host:5000&quot;</span></code></p></td>
+<td><p>파일 대신 서버에 기록. 환경 변수 <code class="docutils literal notranslate"><span class="pre">MLFLOW_TRACKING_URI</span></code>로도 지정 가능</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>MLflow의 이름</p></th>
+<th class="head"><p>값</p></th>
+<th class="head"><p>가로축</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss</span></code>, <code class="docutils literal notranslate"><span class="pre">valid_loss</span></code>, <code class="docutils literal notranslate"><span class="pre">test_loss</span></code></p></td>
+<td><p>학습, 검증, 별도 test 모드의 배치</p></td>
+<td><p>처리한 배치 수</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">epoch/train_loss</span></code>, <code class="docutils literal notranslate"><span class="pre">epoch/valid_loss</span></code></p></td>
+<td><p>에폭 평균과 <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code>의 결과</p></td>
+<td><p>에폭</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>값은 백그라운드에서 전송합니다. 서버가 응답하지 않아도 학습은 계속되고, 값은 나중에 전송합니다. <code class="docutils literal notranslate"><span class="pre">run</span></code>이 끝날 때 1분 동안 응답이 없으면 빠진 값의 개수를 경고로 알려 줍니다.</p></li>
+<li><p>1000번째 배치까지는 배치마다, 2000번째까지는 배치 2개의 평균을 기록하는 식으로 간격이 점점 넓어집니다. 배치가 100만 개여도 지표마다 약 7,500개, 2MB만 기록합니다. 에폭 평균은 항상 모든 배치로 계산합니다.</p></li>
+<li><p>이후의 <code class="docutils literal notranslate"><span class="pre">run</span></code> 호출과 체크포인트에서 재개한 학습은 같은 MLflow run에 이어서 기록합니다. 재개한 뒤 반복한 스텝은 두 번 나타나고, 하이퍼파라미터는 처음 값을 유지합니다.</p></li>
+<li><p>step 안에서 <code class="docutils literal notranslate"><span class="pre">mlflow.log_artifact</span></code> 같은 함수를 호출하면 같은 run에 기록됩니다.</p></li>
+<li><p>MLflow는 익명 사용 통계를 개발사에 보냅니다. <code class="docutils literal notranslate"><span class="pre">MLFLOW_DISABLE_TELEMETRY=true</span></code>로 끌 수 있습니다.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0.</span></p>
+</div>
+</section>
 <section id="w-b">
 <span id="wb-로깅"></span><h2>W&amp;B 로깅<a class="headerlink" href="#w-b" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">wandb.init</span></code>의 인자를 <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>로 전달합니다.</p>
+<p><code class="docutils literal notranslate"><span class="pre">set_wandb</span></code>를 호출하면 기록을 시작합니다. <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code>의 인자를 그대로 받습니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">WandBLoggerAddon</span><span class="p">)(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">set_wandb</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="s2">"mnist"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>이전 방식인 생성자 인자 <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>도 계속 쓸 수 있습니다.</p>
 <ul class="simple">
 <li><p>W&amp;B run은 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.</p></li>
 <li><p>학습 값은 이름을 그대로 쓰고, 검증 값에는 <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, 완료된 에포크의 결과에는 <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>가 앞에 붙습니다.</p></li>
 <li><p>이후의 <code class="docutils literal notranslate"><span class="pre">run</span></code> 호출과 체크포인트에서 재개한 학습은 같은 W&amp;B run에 이어서 기록합니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code>는 <code class="docutils literal notranslate"><span class="pre">run</span></code>이 시작된 뒤부터 사용할 수 있습니다.</p></li>
 </ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0: </span><code class="docutils literal notranslate"><span class="pre">set_wandb</span></code></p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">버전 1.0.0에서 변경: </span>검증 값의 이름이 <code class="docutils literal notranslate"><span class="pre">valid_</span></code>로 시작합니다. 이전에는 <code class="docutils literal notranslate"><span class="pre">test_</span></code>였습니다.</p>
 </div>
@@ -639,7 +722,12 @@
 </section>
 <section id="id5">
 <span id="혼합-정밀도"></span><h2>혼합 정밀도<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>PrecisionMixerAddon은 <code class="docutils literal notranslate"><span class="pre">precision</span></code> 인자로 모드를 선택합니다.</p>
+<p>PrecisionMixerAddon은 모드를 자동으로 고릅니다. 직접 지정하려면 <code class="docutils literal notranslate"><span class="pre">run</span></code> 전에 <code class="docutils literal notranslate"><span class="pre">set_precision</span></code>을 호출하세요. 학습을 이어서 할 때는 <code class="docutils literal notranslate"><span class="pre">load_checkpoint</span></code>보다 먼저 호출합니다.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">PrecisionMixerAddon</span><span class="p">)(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">set_precision</span><span class="p">(</span><span class="s2">"bf16"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>생성자 인자 <code class="docutils literal notranslate"><span class="pre">precision=&quot;bf16&quot;</span></code>도 같은 역할을 합니다.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>값</p></th>
@@ -666,6 +754,9 @@
 </table>
 </div>
 <p>지원하지 않는 모드는 다른 정밀도로 바꿔 실행하지 않고 ValueError를 발생시킵니다. 사용 중인 모드는 <code class="docutils literal notranslate"><span class="pre">trainer.active_precision</span></code>으로 확인합니다. <code class="docutils literal notranslate"><span class="pre">auto</span></code>나 리스트에서 앞선 모드를 쓸 수 없어 다른 모드를 고르면 경고 로그를 남깁니다. 예를 들어 bf16을 기본 지원하지 않는 GPU에서 fp16을 고를 때입니다. fp16에서는 스케일을 되돌린 기울기로 클리핑합니다. overflow로 건너뛴 업데이트는 배치 스케줄러와 <code class="docutils literal notranslate"><span class="pre">optimizer_updates</span></code>를 진행시키지 않습니다. fp16은 스케일이 안정될 때까지 처음 몇 번의 업데이트를 건너뛰는 경우가 많습니다.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0: </span><code class="docutils literal notranslate"><span class="pre">set_precision</span></code></p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">버전 0.9.0에서 변경: </span>다른 정밀도로 대체될 때 경고를 남깁니다.</p>
 </div>
@@ -885,6 +976,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">컴퓨터 검사</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mlflow-logging">MLflow 로깅</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b">W&amp;B 로깅</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">혼합 정밀도</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#add-on">생명주기 Add-on</a></li>

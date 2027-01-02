@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3df6e262da42">
+<span class="zae-version" title="dev / 607fb4601b9c">
   1.1.0 / dev
 </span></div>
     
@@ -579,7 +579,7 @@
 <li><p>It tries 5 training and 2 validation steps. <code class="docutils literal notranslate"><span class="pre">steps=20</span></code> gives better estimates. The first step prepares caches, so it does not count for the time.</p></li>
 <li><p>An error, a loss that is not finite, or too little memory stops the script before the training starts.</p></li>
 <li><p>It restores the model, optimizer, scheduler, random states and logs. The training gives the same result as without <code class="docutils literal notranslate"><span class="pre">smoke</span></code>.</p></li>
-<li><p>Lifecycle add-ons do not start, so nothing is sent to W&amp;B and no checkpoint is saved.</p></li>
+<li><p>Lifecycle add-ons do not start, so nothing is sent to MLflow or W&amp;B and no checkpoint is saved.</p></li>
 <li><p>It cannot know about larger batches later in the epoch, other programs that use the GPU, or memory that <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> needs for all outputs together.</p></li>
 <li><p>Changes that your steps make inside lists and other objects, and the state of data sets, are not restored.</p></li>
 <li><p>Training on several devices is not supported yet.</p></li>

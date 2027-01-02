@@ -18,6 +18,7 @@
    StateManagerAddon
    PrecisionMixerAddon
    MultiGPUAddon
+   MLflowLoggerAddon
    WandBLoggerAddon
    SignalHandlerAddon
    WatchAddon

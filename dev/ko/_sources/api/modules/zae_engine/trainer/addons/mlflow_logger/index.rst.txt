@@ -1,0 +1,18 @@
+zae_engine.trainer.addons.mlflow_logger
+==============================================================================
+
+.. py:module:: zae_engine.trainer.addons.mlflow_logger
+
+소스 모듈
+
+클래스 및 함수
+----------------
+
+.. raw:: html
+
+   <ul class="zae-module-symbols">
+   <li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon"><code>MLflowLoggerAddon</code></a> <span class="zae-symbol-kind">class</span>
+   <details><summary>메서드 (10)</summary><ul><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.set_mlflow"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.set_mlflow"><code>set_mlflow</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.on_start"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.on_start"><code>on_start</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.on_epoch_start"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.on_epoch_start"><code>on_epoch_start</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.on_batch_end"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.on_batch_end"><code>on_batch_end</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.on_epoch_commit"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.on_epoch_commit"><code>on_epoch_commit</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.on_stop"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.on_stop"><code>on_stop</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.on_error"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.on_error"><code>on_error</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.cleanup"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.cleanup"><code>cleanup</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.state_dict"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.state_dict"><code>state_dict</code></a></li><li id="zae_engine.trainer.addons.mlflow_logger.MLflowLoggerAddon.load_state_dict"><a href="../../../../../trainer/MLflowLoggerAddon.html#zae_engine.trainer.addons.MLflowLoggerAddon.load_state_dict"><code>load_state_dict</code></a></li></ul></details>
+   </li>
+   </ul>
+

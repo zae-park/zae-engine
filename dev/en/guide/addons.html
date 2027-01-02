@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3df6e262da42">
+<span class="zae-version" title="dev / 607fb4601b9c">
   1.1.0 / dev
 </span></div>
     
@@ -494,15 +494,19 @@
 <td><p>One process per device</p></td>
 <td><p>Tested with two processes on the CPU and on two GPUs of one Linux machine. More GPUs and several machines are not tested</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/MLflowLoggerAddon.html"><span class="doc std std-doc">MLflowLoggerAddon</span></a></p></td>
+<td><p><a class="reference internal" href="#mlflow-logging">MLflow logging</a>, recommended</p></td>
+<td><p>Needs the mlflow extra. Tested with a local file and a local server</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/WandBLoggerAddon.html"><span class="doc std std-doc">WandBLoggerAddon</span></a></p></td>
 <td><p>W&amp;B logging</p></td>
 <td><p>Needs the web_log extra. Tested offline, not against the service</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/SignalHandlerAddon.html"><span class="doc std std-doc">SignalHandlerAddon</span></a></p></td>
 <td><p>Safe stop on Ctrl+C and SIGTERM</p></td>
 <td><p>Several processes need MultiGPUAddon</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../api/trainer/WatchAddon.html"><span class="doc std std-doc">WatchAddon</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../api/trainer/WatchAddon.html"><span class="doc std std-doc">WatchAddon</span></a></p></td>
 <td><p>Records a run for <a class="reference internal" href="trainer.html#id1"><span class="std std-ref">zae watch</span></a></p></td>
 <td><p>Shows runs of the same computer only</p></td>
 </tr>
@@ -587,7 +591,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code> runs on rank 0 with the logs of all processes. If it is overridden, the outputs of all processes are collected in the main memory of rank 0, so return only what it needs.</p></li>
 <li><p>The model is wrapped in DDP. Use <code class="docutils literal notranslate"><span class="pre">self.model.module</span></code> in <code class="docutils literal notranslate"><span class="pre">train_step</span></code> to reach its attributes.</p></li>
 <li><p>All processes stop together after a signal or a stop request. If one fails, all end, and <code class="docutils literal notranslate"><span class="pre">run</span></code> raises its error.</p></li>
-<li><p>Files and W&amp;B logs are written by rank 0 only.</p></li>
+<li><p>Files and the logs of MLflow and W&amp;B are written by rank 0 only.</p></li>
 <li><p>On Windows, gradients are averaged in CPU memory, because PyTorch 2.13 crashes when it sums CUDA tensors there. This is slower. <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code>, <code class="docutils literal notranslate"><span class="pre">static_graph</span></code> and SyncBatchNorm are rejected on Windows with CUDA. Use Linux for them.</p></li>
 <li><p>Loaders with a custom sampler, batch sampler or IterableDataset are rejected. Start the script with torchrun and use a DistributedSampler for them.</p></li>
 <li><p>A DistributedSampler works in both ways. <code class="docutils literal notranslate"><span class="pre">run</span></code> corrects its rank and number of processes, unless it is a subclass, which needs torchrun.</p></li>
@@ -620,15 +624,94 @@
 <p>It trains small models with two processes, on the CPU and on your GPUs, and tells whether a failure comes from PyTorch or from zae-engine. With a single GPU, both processes share it, so communication between GPUs is not checked.</p>
 </section>
 </section>
+<section id="mlflow-logging">
+<span id="id1"></span><h2>MLflow logging<a class="headerlink" href="#mlflow-logging" title="Link to this heading">#</a></h2>
+<p>MLflow is the recommended logger. It is free, and needs neither an account nor a server.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zae-engine[mlflow]"</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">zae_engine.trainer.addons</span><span class="w"> </span><span class="kn">import</span> <span class="n">MLflowLoggerAddon</span>
+
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">MLflowLoggerAddon</span><span class="p">)(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">set_mlflow</span><span class="p">(</span><span class="n">experiment</span><span class="o">=</span><span class="s2">"mnist"</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Results go to the file <code class="docutils literal notranslate"><span class="pre">mlflow.db</span></code> in the current directory. To see them in the browser, run this command in the same directory and open <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:5000</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mlflow<span class="w"> </span>ui
+</pre></div>
+</div>
+<p>Select “Model training” at the top left, then your experiment and a run. The charts are under “Model metrics”.</p>
+<p>The model, optimizer, learning rate and batch size are logged as well. <code class="docutils literal notranslate"><span class="pre">set_mlflow</span></code> is optional, and so are its arguments:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">experiment=&quot;mnist&quot;</span></code></p></td>
+<td><p>Name of the project, which groups its runs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run_name=&quot;first</span> <span class="pre">try&quot;</span></code></p></td>
+<td><p>Name of this training. MLflow invents one by default</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hparams={&quot;dropout&quot;:</span> <span class="pre">0.1}</span></code></p></td>
+<td><p>More values to compare runs by</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tracking_uri=&quot;http://host:5000&quot;</span></code></p></td>
+<td><p>Use a server instead of the file. The environment variable <code class="docutils literal notranslate"><span class="pre">MLFLOW_TRACKING_URI</span></code> does the same</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name in MLflow</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Step</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">loss</span></code>, <code class="docutils literal notranslate"><span class="pre">valid_loss</span></code>, <code class="docutils literal notranslate"><span class="pre">test_loss</span></code></p></td>
+<td><p>Batches of training, validation and the separate test mode</p></td>
+<td><p>Processed batches</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">epoch/train_loss</span></code>, <code class="docutils literal notranslate"><span class="pre">epoch/valid_loss</span></code></p></td>
+<td><p>Mean of an epoch, and results of <code class="docutils literal notranslate"><span class="pre">metric_on_epoch_end</span></code></p></td>
+<td><p>Epoch</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>The values are sent in the background. If the server does not answer, training continues and the values are sent later. At the end of <code class="docutils literal notranslate"><span class="pre">run</span></code>, the add-on waits up to one minute without an answer, and then warns how many values are missing.</p></li>
+<li><p>Up to the 1000th batch, every batch is logged, then the mean of 2 batches up to the 2000th, and so on. So a million batches give about 7,500 points, or 2 MB for each metric. The means of an epoch always cover all batches.</p></li>
+<li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same MLflow run. Steps that are repeated after a resume appear twice, and hyperparameters keep their first value.</p></li>
+<li><p>In your steps, functions such as <code class="docutils literal notranslate"><span class="pre">mlflow.log_artifact</span></code> write to the same run.</p></li>
+<li><p>MLflow sends anonymous usage data to its developers. <code class="docutils literal notranslate"><span class="pre">MLFLOW_DISABLE_TELEMETRY=true</span></code> turns this off.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0.</span></p>
+</div>
+</section>
 <section id="w-b-logging">
 <span id="wb-logging"></span><h2>W&amp;B logging<a class="headerlink" href="#w-b-logging" title="Link to this heading">#</a></h2>
-<p>Pass the arguments of <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code> as <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">set_wandb</span></code> turns logging on. It takes the arguments of <code class="docutils literal notranslate"><span class="pre">wandb.init</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">WandBLoggerAddon</span><span class="p">)(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">set_wandb</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="s2">"mnist"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The former argument <code class="docutils literal notranslate"><span class="pre">web_logger={&quot;wandb&quot;:</span> <span class="pre">{...}}</span></code> of the trainer still works.</p>
 <ul class="simple">
 <li><p>The W&amp;B run opens when <code class="docutils literal notranslate"><span class="pre">run</span></code> starts and closes when it ends. After an error it is marked as failed.</p></li>
 <li><p>Training scalars keep their names. Validation scalars start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>, results of completed epochs with <code class="docutils literal notranslate"><span class="pre">epoch/</span></code>.</p></li>
 <li><p>Later <code class="docutils literal notranslate"><span class="pre">run</span></code> calls and training resumed from a checkpoint continue the same W&amp;B run.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">trainer.web_logger</span></code> is available once <code class="docutils literal notranslate"><span class="pre">run</span></code> has started.</p></li>
 </ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0: </span><code class="docutils literal notranslate"><span class="pre">set_wandb</span></code>.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.0.0: </span>Validation values start with <code class="docutils literal notranslate"><span class="pre">valid_</span></code>. Before, they started with <code class="docutils literal notranslate"><span class="pre">test_</span></code>.</p>
 </div>
@@ -638,7 +721,12 @@
 </section>
 <section id="mixed-precision">
 <h2>Mixed precision<a class="headerlink" href="#mixed-precision" title="Link to this heading">#</a></h2>
-<p>PrecisionMixerAddon selects a mode with the <code class="docutils literal notranslate"><span class="pre">precision</span></code> argument.</p>
+<p>PrecisionMixerAddon selects a mode by itself. To use another one, call <code class="docutils literal notranslate"><span class="pre">set_precision</span></code> before <code class="docutils literal notranslate"><span class="pre">run</span></code>, and before <code class="docutils literal notranslate"><span class="pre">load_checkpoint</span></code> if you continue a training:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">MyTrainer</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">PrecisionMixerAddon</span><span class="p">)(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">set_precision</span><span class="p">(</span><span class="s2">"bf16"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The argument <code class="docutils literal notranslate"><span class="pre">precision=&quot;bf16&quot;</span></code> of the trainer does the same.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Value</p></th>
@@ -665,6 +753,9 @@
 </table>
 </div>
 <p>An unsupported mode raises ValueError instead of running at another precision. <code class="docutils literal notranslate"><span class="pre">trainer.active_precision</span></code> shows the mode in use. If <code class="docutils literal notranslate"><span class="pre">auto</span></code> or a list falls back, for example to fp16 on a GPU without native bf16, a warning is logged. With fp16, clipping uses unscaled gradients. An update skipped by overflow does not advance a batch scheduler or <code class="docutils literal notranslate"><span class="pre">optimizer_updates</span></code>. The first few fp16 updates are often skipped while the scale settles.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0: </span><code class="docutils literal notranslate"><span class="pre">set_precision</span></code>.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.9.0: </span>The warning about a fallback is new.</p>
 </div>
@@ -884,6 +975,7 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#check-your-computer">Check your computer</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mlflow-logging">MLflow logging</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#w-b-logging">W&amp;B logging</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mixed-precision">Mixed precision</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lifecycle-add-ons">Lifecycle add-ons</a></li>

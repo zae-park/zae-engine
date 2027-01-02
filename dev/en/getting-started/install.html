@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3df6e262da42">
+<span class="zae-version" title="dev / 607fb4601b9c">
   1.1.0 / dev
 </span></div>
     
@@ -519,23 +519,24 @@
 </section>
 <section id="source-checkout">
 <h2>Source checkout<a class="headerlink" href="#source-checkout" title="Link to this heading">#</a></h2>
-<p>This page was built from commit <code class="docutils literal notranslate"><span class="pre">3df6e262da42bb7f4443b935400c9f8cd1b18495</span></code>. To run exactly the documented code, check it out and install it:</p>
+<p>This page was built from commit <code class="docutils literal notranslate"><span class="pre">607fb4601b9ca1393d0ba2a26ddeda440af39eef</span></code>. To run exactly the documented code, check it out and install it:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/zae-park/zae-engine
 <span class="nb">cd</span><span class="w"> </span>zae-engine
-git<span class="w"> </span>checkout<span class="w"> </span>3df6e262da42bb7f4443b935400c9f8cd1b18495
+git<span class="w"> </span>checkout<span class="w"> </span>607fb4601b9ca1393d0ba2a26ddeda440af39eef
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
 zae<span class="w"> </span>hello
 </pre></div>
 </div>
-<p>Use the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/3df6e262da42bb7f4443b935400c9f8cd1b18495/docs/handoff/CURRENT.md">repository CPU recipe</a> and <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code> for a reproducible development environment.</p>
+<p>Use the <a class="reference external" href="https://github.com/zae-park/zae-engine/blob/607fb4601b9ca1393d0ba2a26ddeda440af39eef/docs/handoff/CURRENT.md">repository CPU recipe</a> and <code class="docutils literal notranslate"><span class="pre">requirements-cpu-py311.txt</span></code> for a reproducible development environment.</p>
 </section>
 <section id="optional-integrations">
 <h2>Optional integrations<a class="headerlink" href="#optional-integrations" title="Link to this heading">#</a></h2>
 <p>Add the name of an extra in brackets to the package in the command above, for example <code class="docutils literal notranslate"><span class="pre">zae-engine[bert]</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;.[bert]&quot;</span></code> in a source checkout.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">bert</span></code>: Transformers.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">web_log</span></code>: clients of web loggers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mlflow</span></code>: logging to MLflow.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">web_log</span></code>: logging to W&amp;B.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code>: export of models to ONNX files.</p></li>
 <li><p>Pretrained torchvision weights require a compatible torchvision installation and downloads.</p></li>
 <li><p>CUDA and distributed execution are separate validation targets; a CPU pass is not evidence of GPU support for every combination.</p></li>

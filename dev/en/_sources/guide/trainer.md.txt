@@ -103,7 +103,7 @@ Smoke test
 - It tries 5 training and 2 validation steps. `steps=20` gives better estimates. The first step prepares caches, so it does not count for the time.
 - An error, a loss that is not finite, or too little memory stops the script before the training starts.
 - It restores the model, optimizer, scheduler, random states and logs. The training gives the same result as without `smoke`.
-- Lifecycle add-ons do not start, so nothing is sent to W&B and no checkpoint is saved.
+- Lifecycle add-ons do not start, so nothing is sent to MLflow or W&B and no checkpoint is saved.
 - It cannot know about larger batches later in the epoch, other programs that use the GPU, or memory that `metric_on_epoch_end` needs for all outputs together.
 - Changes that your steps make inside lists and other objects, and the state of data sets, are not restored.
 - Training on several devices is not supported yet.

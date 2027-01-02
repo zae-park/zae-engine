@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 3df6e262da42">
+<span class="zae-version" title="dev / 607fb4601b9c">
   1.1.0 / dev
 </span></div>
     
@@ -475,7 +475,7 @@
 <p>This page lists what changes for your code, the newest version first. If you skip versions, read every section from your version upwards, from the bottom to the top. To see the documentation of one version, select it in the menu at the top.</p>
 <section id="from-1-0-0-to-1-1-0">
 <span id="from-100-to-110"></span><h2>From 1.0.0 to 1.1.0<a class="headerlink" href="#from-1-0-0-to-1-1-0" title="Link to this heading">#</a></h2>
-<p>Nothing has to change. <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> shows a training as a screen in the terminal. See <a class="reference internal" href="trainer.html#id1"><span class="std std-ref">watching a training</span></a>.</p>
+<p>Nothing has to change. <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> shows a training as a screen in the terminal. See <a class="reference internal" href="trainer.html#id1"><span class="std std-ref">watching a training</span></a>. MLflowLoggerAddon is the new recommended logger, and WandBLoggerAddon stays available. See <a class="reference internal" href="addons.html#id1"><span class="std std-ref">MLflow logging</span></a>.</p>
 </section>
 <section id="from-0-10-0-to-1-0-0">
 <span id="from-0100-to-100"></span><h2>From 0.10.0 to 1.0.0<a class="headerlink" href="#from-0-10-0-to-1-0-0" title="Link to this heading">#</a></h2>
@@ -906,14 +906,13 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">save_path</span><span class="p">):</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="c1"># Add WandBLoggerAddon and web_logger={"wandb": {...}} to log the run to W&amp;B.</span>
+    <span class="c1"># Add MLflowLoggerAddon to log the run to MLflow.</span>
     <span class="k">return</span> <span class="n">Task</span><span class="o">.</span><span class="n">add_on</span><span class="p">(</span><span class="n">PrecisionMixerAddon</span><span class="p">,</span> <span class="n">StateManagerAddon</span><span class="p">,</span> <span class="n">SignalHandlerAddon</span><span class="p">)(</span>
         <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
         <span class="n">device</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">),</span>
         <span class="n">mode</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span>
         <span class="n">optimizer</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">),</span>
         <span class="n">log_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">precision</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
         <span class="n">save_path</span><span class="o">=</span><span class="n">save_path</span><span class="p">,</span>
         <span class="n">checkpoint_every</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span>
