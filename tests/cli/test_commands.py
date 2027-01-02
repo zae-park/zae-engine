@@ -23,6 +23,7 @@ def test_every_command_works(command, encoding, tmp_path):
     # A pipe on Korean Windows has the encoding cp949, which has no check mark.
     path = os.pathsep.join(os.path.abspath(p) for p in sys.path if p)
     environment = {**os.environ, "PYTHONIOENCODING": encoding, "PYTHONUTF8": "0", "PYTHONPATH": path}
+    environment["ZAE_WATCH_DIR"] = str(tmp_path / "records")
     result = subprocess.run(
         [sys.executable, "-c", RUN, command], cwd=tmp_path, env=environment, capture_output=True, timeout=120
     )

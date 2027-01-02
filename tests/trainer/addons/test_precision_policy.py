@@ -57,6 +57,52 @@ def weights(trainer):
 # Selection
 
 
+def test_precision_by_method():
+    trainer = make()
+    assert trainer.active_precision == "fp32"
+    trainer.set_precision(["fp16", "bf16"])
+    assert trainer.active_precision == "bf16" and trainer.precision == ["bf16"]
+    with pytest.raises(ValueError, match="not supported"):
+        trainer.set_precision("fp16")
+    assert trainer.active_precision == "bf16"  # unchanged by the error
+    trainer.run(1, [BATCH])
+    assert trainer.seen.dtype == torch.bfloat16
+    trainer.set_precision("auto")
+    trainer.run(1, [BATCH])
+    assert trainer.seen.dtype == torch.float32
+
+
+def test_method_trains_like_the_argument(fp16):
+    by_argument, by_method = fp16(), make("fp32")
+    by_method.set_precision("fp16")
+    set_scale(by_method, 1024.0)
+    scaler = by_method.scaler
+    by_method.set_precision(["fp16", "fp32"])
+    assert by_method.scaler is scaler  # the scale of the same precision is kept
+    for trainer in (by_argument, by_method):
+        trainer.run(2, [BATCH] * 3)
+    assert all(torch.equal(a, b) for a, b in zip(weights(by_argument), weights(by_method)))
+    by_method.set_precision("bf16")
+    assert by_method.scaler is None
+
+
+def test_precision_does_not_change_during_a_run():
+    class Change(TinyTrainer):
+        def train_step(self, batch):
+            self.set_precision("bf16")
+
+    trainer = make(base=Change)
+    with pytest.raises(RuntimeError, match="during a run"):
+        trainer.run(1, [BATCH])
+    trainer.set_precision("bf16")
+
+
+def test_precision_method_of_the_user_stays():
+    own = type("Own", (TinyTrainer,), {"set_precision": lambda self: "mine"})
+    trainer = make("bf16", base=own)
+    assert trainer.set_precision() == "mine" and trainer.active_precision == "bf16"
+
+
 @pytest.mark.parametrize(
     "request_, expected",
     [

@@ -21,14 +21,13 @@ class Task(Trainer):
 
 def build(save_path):
     model = nn.Linear(2, 1)
-    # Add WandBLoggerAddon and web_logger={"wandb": {...}} to log the run to W&B.
+    # Add MLflowLoggerAddon to log the run to MLflow.
     return Task.add_on(PrecisionMixerAddon, StateManagerAddon, SignalHandlerAddon)(
         model=model,
         device=torch.device("cuda" if torch.cuda.is_available() else "cpu"),
         mode="train",
         optimizer=torch.optim.AdamW(model.parameters(), lr=0.01),
         log_bar=False,
-        precision="auto",
         save_path=save_path,
         checkpoint_every=1,
     )

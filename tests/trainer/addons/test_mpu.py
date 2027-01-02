@@ -27,6 +27,7 @@ import zae_engine
 from zae_engine.trainer import _distributed as distributed
 from zae_engine.trainer.addons import (
     CheckpointError,
+    MLflowLoggerAddon,
     MultiGPUAddon,
     PrecisionMixerAddon,
     SignalHandlerAddon,
@@ -664,3 +665,34 @@ def test_cuda_training_and_resume(tasks, tmp_path, precision, devices):
         one.run(2, tasks.loader(batch_size=8), tasks.loader(23, 5))
         two.run(2, tasks.loader(batch_size=4), tasks.loader(23, 5))
         assert tasks.outcome(two)["weights"] == pytest.approx(tasks.outcome(one)["weights"], abs=1e-4)
+
+
+def test_workers_use_the_precision_of_the_method(tasks):
+    by_argument, by_method, full = (tasks.make(PrecisionMixerAddon, precision=p) for p in ("bf16", "auto", "fp32"))
+    by_method.set_precision("bf16")
+    for trainer in (by_argument, by_method, full):
+        trainer.run(1, tasks.loader())
+    assert tasks.outcome(by_method)["weights"] == tasks.outcome(by_argument)["weights"]
+    assert tasks.outcome(by_method)["weights"] != tasks.outcome(full)["weights"]
+
+
+def test_only_one_process_writes_means_of_batches(tasks, capfd):
+    trainer = tasks.make()
+    trainer.set_log_every(2)
+    trainer.run(1, tasks.loader())
+    lines = [line for line in capfd.readouterr().err.splitlines() if " train 2/" in line]
+    assert len(lines) == 1 and "loss: " in lines[0]
+
+
+def test_mlflow_has_one_run_of_several_processes(tasks, tmp_path, monkeypatch):
+    mlflow = pytest.importorskip("mlflow", reason="Requires the mlflow extra.")
+    monkeypatch.setenv("MLFLOW_DISABLE_TELEMETRY", "true")
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    trainer = tasks.make(MLflowLoggerAddon)
+    trainer.set_mlflow(tracking_uri=uri)
+    trainer.run(2, tasks.loader(), tasks.loader(23, 5))
+    trainer.run(1, tasks.loader())
+    client = mlflow.MlflowClient(tracking_uri=uri)
+    (run,) = client.search_runs(["0"])
+    assert run.info.status == "FINISHED"
+    assert [m.step for m in client.get_metric_history(run.info.run_id, "epoch/train_loss")] == [1, 2, 3]

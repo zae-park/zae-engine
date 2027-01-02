@@ -202,11 +202,9 @@ def test_order_does_not_change_the_result(tmp_path, runs, order):
 def test_checkpoint_moves_between_orders_and_addons(tmp_path, runs):
     make(ADDONS, tmp_path, precision="bf16").run(1, *loaders())
     make(ADDONS[::-1], tmp_path, precision="bf16").load_checkpoint()
-    # The W&B run ID is state, so leaving out the logger has to be explicit.
+    # The W&B run ID is state, but a logger does not affect the training.
     without = make(ADDONS[:3], tmp_path, precision="bf16")
-    with pytest.raises(ValueError, match="zae.wandb_logger"):
-        without.load_checkpoint()
-    without.load_checkpoint(strict=False)
+    without.load_checkpoint()
     assert without.progress_checker.completed_epochs == 1
 
 

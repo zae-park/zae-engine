@@ -9,7 +9,7 @@ import threading
 import click
 import psutil
 
-EXTRAS = {"bert": "transformers", "web_log": "wandb", "onnx": "onnxruntime"}
+EXTRAS = {"bert": "transformers", "mlflow": "mlflow", "web_log": "wandb", "onnx": "onnxruntime"}
 
 
 def _version(package):

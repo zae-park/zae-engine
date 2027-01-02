@@ -71,11 +71,28 @@ def doctor(verbose, distributed):
     run_doctor(verbose=verbose)
 
 
+@click.command(context_settings={"ignore_unknown_options": True, "allow_interspersed_args": False})
+@click.option("--run", "name", help="Name of the run to show. The default is the latest one.")
+@click.option("--list", "listing", is_flag=True, help="List the recorded runs.")
+@click.option("--split", is_flag=True, help="Keep a shell below the charts. Needs tmux.")
+@click.argument("command", nargs=-1, type=click.UNPROCESSED)
+def watch(name, listing, split, command):
+    """
+    Shows charts and the progress of a training.
+
+    With a COMMAND such as "python train.py", starts it in the background first. Closing the screen does not stop it.
+    """
+    from .modules.watch.command import run_watch
+
+    run_watch(name, listing, split, command)
+
+
 # Add commands to the CLI group
 cli.add_command(hello)
 cli.add_command(example)
 cli.add_command(tree)
 cli.add_command(doctor)
+cli.add_command(watch)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
+import functools
 import inspect
-from typing import Any, Dict, FrozenSet, Optional, Type
+from typing import Any, Dict, FrozenSet, Optional, Tuple, Type
 from abc import ABC, abstractmethod
 from contextlib import nullcontext
 
@@ -182,6 +183,7 @@ class LifecycleAddon(AddOnBase):
 
     payload_type: Optional[type] = None
     state_version: int = 1
+    _trainer_methods: Tuple[str, ...] = ()  # methods of the add-on that the trainer gets as well, for settings
 
     @classmethod
     def apply(cls, base_cls: Type[T]) -> Type[T]:
@@ -203,6 +205,17 @@ class LifecycleAddon(AddOnBase):
             if used:
                 raise ValueError(f"Add-on {addon_id!r} options {sorted(used)} are parameters of {owner.__qualname__}.")
 
+        hidden = [name for name in cls._trainer_methods if hasattr(base_cls, name)]
+        if hidden and not options:  # with options, the method of the user stays and the options do the same
+            raise ValueError(f"{base_cls.__qualname__} already has the methods {hidden}, which {addon_id!r} adds.")
+
+        def forward(method):
+            @functools.wraps(method)
+            def call(self, *args, **kwargs):
+                return method(dict(self._lifecycle_addons)[addon_id], *args, **kwargs)
+
+            return call
+
         class LifecycleTrainer(base_cls):
             _lifecycle_options = taken | options
 
@@ -211,6 +224,8 @@ class LifecycleAddon(AddOnBase):
                 super().__init__(*args, **kwargs)
                 self._register_addon(addon_id, addon)
 
+        for name in set(cls._trainer_methods) - set(hidden):
+            setattr(LifecycleTrainer, name, forward(getattr(cls, name)))
         return LifecycleTrainer
 
     def on_start(self, trainer: T, context: TrainingContext) -> Optional[HookResult]:

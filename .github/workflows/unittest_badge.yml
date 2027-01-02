@@ -1,7 +1,22 @@
 name: Unittest
-on: [push, pull_request, workflow_call]
+# A pushed branch runs on one Linux and one Windows environment. Pull requests and releases run on all of them.
+# Merges into dev are not tested again, because their commits were tested on their branch.
+on:
+  push:
+    branches-ignore: [main, dev, 'dependabot/**']
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:  # all environments
+  workflow_call:  # by the release, from main
+    secrets:
+      CODECOV_TOKEN:
+        required: false
 permissions:
   contents: read
+# A newer commit replaces a run that is not finished, except for releases.
+concurrency:
+  group: unittest-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   cpu:
@@ -9,12 +24,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ["3.11", "3.12"]
-        versions: [current]
-        include:
-          # The previous major versions of these packages are still supported.
-          - {os: ubuntu-latest, python: "3.11", versions: previous}
+        # "previous" has the former major versions of some packages, which are still supported.
+        # In a release, event_name is the one of the calling workflow: a push to main.
+        include: >-
+          ${{ fromJSON(github.event_name == 'push' && github.ref != 'refs/heads/main' && '[
+            {"os": "ubuntu-latest", "python": "3.11", "versions": "current"},
+            {"os": "windows-latest", "python": "3.12", "versions": "current"}
+          ]' || '[
+            {"os": "ubuntu-latest", "python": "3.11", "versions": "current"},
+            {"os": "ubuntu-latest", "python": "3.12", "versions": "current"},
+            {"os": "ubuntu-latest", "python": "3.11", "versions": "previous"},
+            {"os": "windows-latest", "python": "3.11", "versions": "current"},
+            {"os": "windows-latest", "python": "3.12", "versions": "current"}
+          ]') }}
     defaults:
       run:
         shell: bash
@@ -51,6 +73,16 @@ jobs:
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
           uv pip install --python "$py" -c requirements-cpu-py311.txt transformers==5.27.1
           "$py" -I -c "from transformers import AutoModel, BertConfig; print(AutoModel.from_config(BertConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32, num_hidden_layers=1)).__class__)"
+      - name: Test MLflow logging
+        env:
+          MLFLOW_DISABLE_TELEMETRY: "true"
+        run: |
+          if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          # The older protobuf is the one that fits the web_log extra.
+          if [ "${{ matrix.versions }}" = previous ]; then mlflow="mlflow==3.18.0 protobuf==5.29.6"; else mlflow="mlflow==3.19.0"; fi
+          uv pip install --python "$py" -c requirements-cpu-py311.txt $mlflow
+          uv pip check --python "$py"
+          "$py" -I -m pytest tests/trainer/addons tests/test_docstring_examples.py -k "mlflow or MLflow" -q -rs --import-mode=importlib --tb=short
       - name: Test ONNX export
         run: |
           if [ -f .venv/Scripts/python.exe ]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
@@ -65,7 +97,7 @@ jobs:
           name: coverage-${{ matrix.os }}-py${{ matrix.python }}-${{ matrix.versions }}
           path: coverage.xml
       - uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
-        if: github.event_name == 'push' && github.workflow == 'Unittest' && matrix.os == 'ubuntu-latest' && matrix.python == '3.11' && matrix.versions == 'current'
+        if: github.event_name == 'push' && matrix.os == 'ubuntu-latest' && matrix.python == '3.11' && matrix.versions == 'current'
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.xml

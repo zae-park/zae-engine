@@ -30,6 +30,9 @@ def test_example_runs_as_shown(module, name, tmp_path, monkeypatch):
     if name == "export_onnx":
         pytest.importorskip("onnxruntime", reason="Requires the onnx extra.")
         pytest.importorskip("onnxscript", reason="Requires the onnx extra.")
+    if name == "MLflowLoggerAddon":
+        pytest.importorskip("mlflow", reason="Requires the mlflow extra.")
+        monkeypatch.setenv("MLFLOW_DISABLE_TELEMETRY", "true")
     documentation = inspect.getdoc(getattr(importlib.import_module(module), name))
     assert "Examples\n--------\n" in documentation
     # Without names from outside, so that a copy of the example works.

@@ -23,7 +23,7 @@
     </br>
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/build_test.yml/badge.svg">
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/document_deploy.yml/badge.svg" alt="https://zae-park.github.io/zae-engine">
-    <img src="https://github.com/zae-park/zae-engine/actions/workflows/unittest_badge.yml/badge.svg">
+    <img src="https://github.com/zae-park/zae-engine/actions/workflows/publish.yaml/badge.svg">
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/wandb_test.yml/badge.svg">
   <br />
 </p>
@@ -68,6 +68,7 @@ After installation, the `zae` command can be used in the terminal to access the 
 - `zae hello`: Verify successful installation
 - `zae example`: Create an example script file ***zae_example.py***
 - `zae doctor`: Show the installation status. With `--distributed`, check training with several processes
+- `zae watch python train.py`: Train in the background and show charts, progress and output in the terminal
 - `zae tree`: Print the supported classes and functions within the package
 
 ## Installation

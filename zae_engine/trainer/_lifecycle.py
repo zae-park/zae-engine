@@ -221,6 +221,7 @@ class RunState:
         self.stop_reason: Optional[str] = None
         self.interrupted = False
         self.paused = False
+        self.epochs = self.batch = self.batches = 0  # the goal, and the position in the current pass
         self._teardown = threading.Lock()  # taken by whoever ends the add-ons
 
     def context(self, metrics: Optional[Mapping[str, float]] = None) -> TrainingContext:

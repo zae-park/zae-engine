@@ -22,7 +22,7 @@
     </br>
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/build_test.yml/badge.svg">
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/document_deploy.yml/badge.svg" alt="https://zae-park.github.io/zae-engine">
-    <img src="https://github.com/zae-park/zae-engine/actions/workflows/unittest_badge.yml/badge.svg">
+    <img src="https://github.com/zae-park/zae-engine/actions/workflows/publish.yaml/badge.svg">
     <img src="https://github.com/zae-park/zae-engine/actions/workflows/wandb_test.yml/badge.svg">
   <br />
 </p>
@@ -68,6 +68,7 @@ AI 프로젝트의 모든 단계를 표준화하여 반복적인 코드를 줄�
 - `zae hello`: 정상 설치 확인
 - `zae example`: 예제 스크립트 파일 ***zae_example.py*** 생성
 - `zae doctor`: 설치 상태 확인. `--distributed`를 붙이면 여러 프로세스 학습이 되는지 검사
+- `zae watch python train.py`: 백그라운드에서 학습하며 차트, 진행 상태, 출력을 터미널에 표시
 - `zae tree`: 패키지 내 지원하는 클래스 및 함수 프린트
 
 

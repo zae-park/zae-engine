@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from collections import defaultdict
 from contextlib import ExitStack, contextmanager, nullcontext
 from copy import deepcopy
-from typing import Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
+from typing import Any, Tuple, Dict, Union, Optional, TypeVar, Type, Sequence
 
 import tqdm
 import numpy as np
@@ -23,6 +23,9 @@ from ._records import is_output, record_loss, without_rest
 from ._smoke import SmokeReport, smoke_test
 
 T = TypeVar("T", bound="Trainer")
+
+
+_RECORDERS = {"zae.mlflow_logger", "zae.wandb_logger", "zae.watch"}  # they do not affect the training
 
 
 class Trainer(ABC):
@@ -89,6 +92,7 @@ class Trainer(ABC):
     _installed_addons: Tuple[Tuple[type, AddOnSpec], ...] = ()
     _lifecycle_addons: tuple = ()
     _run_state: Optional[RunState] = None
+    _watcher = None  # records the runs for zae watch if the environment asks for it
     _stop_reason: Optional[str] = None
     # Set by MultiGPUAddon while this process trains together with others.
     _distributed = None
@@ -97,6 +101,7 @@ class Trainer(ABC):
     _several_processes = False
     _partial_epoch = False  # the last training epoch was stopped or failed
     _silent = False
+    _log_every = 0  # of set_log_every
     _epoch_label = ""
     _validating = False  # a validation pass of a training, which runs in the mode "test"
 
@@ -238,7 +243,8 @@ class Trainer(ABC):
         states : Dict[str, dict]
             Result of addon_state_dict.
         strict : bool, optional
-            Require the installed add-on IDs, except for add-ons without state. If False, load only the IDs in common.
+            Require the installed add-on IDs, except for loggers, WatchAddon and add-ons without state. If False, load
+            only the IDs in common.
         """
         for _, addon, record in self._matching_addon_states(states, strict):
             addon.load_state_dict(record["state"], record["version"])
@@ -247,10 +253,12 @@ class Trainer(ABC):
         """Check add-on states without changing any add-on."""
         addons = dict(self._lifecycle_addons)
         if strict:
-            # Add-ons without state may be added or removed freely.
-            missing = sorted(i for i in addons.keys() - states.keys() if addons[i].state_dict())
+            # Add-ons without state, and those that only record a training, may be added or removed freely.
+            missing = sorted(i for i in addons.keys() - states.keys() - _RECORDERS if addons[i].state_dict())
             unexpected = sorted(
-                i for i in states.keys() - addons.keys() if not isinstance(states[i], dict) or states[i].get("state", 1)
+                i
+                for i in states.keys() - addons.keys() - _RECORDERS
+                if not isinstance(states[i], dict) or states[i].get("state", 1)
             )
             if missing or unexpected:
                 raise ValueError(f"Add-on states do not match. Missing: {missing}, unexpected: {unexpected}.")
@@ -385,13 +393,23 @@ class Trainer(ABC):
         """
         if self._run_state is not None and self._lifecycle_addons:
             raise RuntimeError("Trainer.run cannot be nested when lifecycle add-ons are installed.")
-        outer, self._run_state = self._run_state, RunState(self, self._lifecycle_addons)
+        outer, self._run_state = self._run_state, RunState(self, self._addons_of_run())
         try:
             with self._run_state.session() as state:
                 self._run_epochs(state, n_epoch, loader, valid_loader, **kwargs)
         finally:
             self._stop_reason = self._run_state.stop_reason
             self._run_state = outer
+
+    def _addons_of_run(self) -> tuple:
+        """Lifecycle add-ons of a run. Those of zae watch join on request, without becoming part of checkpoints."""
+        from .addons.watch import WatchAddon, watch_requested
+
+        if self._run_state is not None or not watch_requested() or "zae.watch" in dict(self._lifecycle_addons):
+            return self._lifecycle_addons
+        if self._watcher is None:
+            self._watcher = WatchAddon()
+        return (*self._lifecycle_addons, ("zae.watch", self._watcher))
 
     def smoke(
         self,
@@ -521,6 +539,7 @@ class Trainer(ABC):
         if self.mode == "train" and self.scheduler is not None:
             self._scheduler_step_check(n_epoch)
         start = self.progress_checker.completed_epochs
+        state.epochs = start + n_epoch
         stream = sys.stderr
         live = self.log_bar and is_live(stream)
         with (
@@ -645,6 +664,7 @@ class Trainer(ABC):
         if state is not None and state.paused:
             state = None
         live = self.log_bar and is_live(sys.stderr)
+        every = 0 if self._validating else self._log_every
         printed = time.monotonic()
         with (
             self._preserve_mode(on_error_only=True),
@@ -661,9 +681,10 @@ class Trainer(ABC):
             ) as progress,
         ):
             self.log_reset()
-            done = 0
+            done, since = 0, {}
             for i, batch in self._batches(loader, state):
                 if state is not None:
+                    state.batch, state.batches = i, len(loader)
                     logged = {k: len(v) for k, v in self._current_log().items()} if state.started else {}
                 self._output_store().position = i, len(loader)
                 self.run_batch(batch, **kwargs)
@@ -674,18 +695,53 @@ class Trainer(ABC):
                     progress.set_postfix(postfix_of(desc, f"{i}/{len(loader)}"), refresh=False)
                     progress.update(i - done)
                     done = i
+                elif every:
+                    pass
                 elif self.log_bar:
                     if time.monotonic() - printed >= LINE_INTERVAL:
                         printed = time.monotonic()
                         self._print_batch(desc, i, len(loader))
                 elif not self._silent:
                     print(desc)
+                if every and i % every == 0:
+                    if not self._silent:
+                        self._print_means(since, i, len(loader), progress if live else None)
+                    since = {k: len(v) for k, v in self._current_log().items()}
                 if state is not None:
                     state.dispatch("on_batch_end", lambda: self._new_scalars(logged))
             if state is not None and state.interrupted:
                 return
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
             target_metrics.update(self._epoch_metrics(state))
+
+    def set_log_every(self, batches: int) -> None:
+        """
+        Write a line with the means of every given number of batches, in addition to the line of each epoch.
+
+        Call it before run.
+
+        Parameters
+        ----------
+        batches : int
+            Number of batches of a line. 0 turns the lines off, which is the default.
+
+        Notes
+        -----
+        - The lines stay above the progress bar. They replace the line of every 30 seconds in files, and the line of
+          every batch if `log_bar` is False.
+        - Validation within a training gets no such lines.
+
+        .. versionadded:: 1.1.0
+
+        Examples
+        --------
+        >>> trainer.set_log_every(100)
+        >>> trainer.run(10, loader, valid_loader)
+        Epoch 1/10 train 100/938 | loss: 0.8312, LR: 1.000e-03
+        """
+        if type(batches) is not int or batches < 0:
+            raise ValueError(f"The number of batches must be a nonnegative integer, got {batches!r}.")
+        self._log_every = batches
 
     def _pass_name(self) -> str:
         """Name of the current pass for the display. Only the separate test mode is called a test."""
@@ -696,8 +752,22 @@ class Trainer(ABC):
         values = postfix_of(description, f"{batch}/{count}")
         if isinstance(values, dict):
             values = ", ".join(f"{k}: {v}" for k, v in values.items())
+        self._print_progress(values, batch, count)
+
+    def _print_means(self, since: Dict[str, int], batch: int, count: int, bar=None) -> None:
+        """Report the means of everything logged after the given list lengths."""
+        values = summarize(means({k: v[since.get(k, 0) :] for k, v in self._current_log().items()}), "")
+        if self.mode == "train" and self.optimizer:
+            values = ", ".join(filter(None, (values, f"LR: {self.optimizer.param_groups[0]['lr']:.3e}")))
+        self._print_progress(values, batch, count, bar)
+
+    def _print_progress(self, values: Any, batch: int, count: int, bar=None) -> None:
         label = " ".join(filter(None, (self._epoch_label, self._pass_name())))
-        print(f"{label} {batch}/{count} | {values}", file=sys.stderr, flush=True)
+        line = f"{label} {batch}/{count} | {values}"
+        if bar is None:
+            print(line, file=sys.stderr, flush=True)
+        else:
+            bar.write(line, file=sys.stderr)
 
     def _current_log(self) -> dict:
         return self.log_train if self.mode == "train" else self.log_test

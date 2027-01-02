@@ -66,7 +66,8 @@ zae hello
 위 설치 명령의 패키지 이름 뒤에 `zae-engine[bert]`처럼 대괄호로 추가합니다. 소스에서 설치할 때는 `".[bert]"`로 씁니다.
 
 - `bert`: Transformers를 설치합니다.
-- `web_log`: 웹 로거 클라이언트를 설치합니다.
+- `mlflow`: MLflow에 학습을 기록합니다.
+- `web_log`: W&B에 학습을 기록합니다.
 - `onnx`: 모델을 ONNX 파일로 내보냅니다.
 - torchvision의 사전 학습 가중치를 사용하려면 호환되는 torchvision과 다운로드가 필요합니다.
 - CUDA 및 분산 학습은 별도 검증 대상입니다. CPU 테스트 통과가 모든 GPU 조합의 동작을 보장하지 않습니다.

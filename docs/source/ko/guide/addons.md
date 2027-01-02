@@ -9,8 +9,10 @@
 | [StateManagerAddon](../api/trainer/StateManagerAddon) | 최고 성능 모델 저장과 학습 재개용 체크포인트 | 끝난 에포크부터만 재개 |
 | [PrecisionMixerAddon](../api/trainer/PrecisionMixerAddon) | 연산 정밀도 관리 | CPU와 CUDA GPU 한 장에서 검증. GPU 두 장에서는 fp32와 fp16을 검증, bf16은 미검증 |
 | [MultiGPUAddon](../api/trainer/MultiGPUAddon) | 장치마다 프로세스 하나씩 실행 | CPU와 Linux 컴퓨터 한 대의 GPU 두 장에서 프로세스 두 개로 검증. 세 장 이상과 여러 컴퓨터는 미검증 |
+| [MLflowLoggerAddon](../api/trainer/MLflowLoggerAddon) | [MLflow 로깅](#mlflow-logging), 권장 | mlflow 옵션 필요. 로컬 파일과 로컬 서버로 검증 |
 | [WandBLoggerAddon](../api/trainer/WandBLoggerAddon) | W&B 로깅 | web_log 옵션 필요. 오프라인으로 검증, 실제 서비스는 미검증 |
 | [SignalHandlerAddon](../api/trainer/SignalHandlerAddon) | Ctrl+C와 SIGTERM에서 안전하게 중단 | 여러 프로세스에서는 MultiGPUAddon 필요 |
+| [WatchAddon](../api/trainer/WatchAddon) | [zae watch](trainer.md#watching-a-training)에서 볼 수 있게 학습을 기록 | 같은 컴퓨터의 학습만 볼 수 있음 |
 
 ## 저장과 재개
 
@@ -38,6 +40,7 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - `save_checkpoint()`는 두 `run` 사이에서 체크포인트를 저장합니다. 마지막 `run`이 에포크 도중에 멈췄거나 실패했다면 CheckpointError가 발생합니다. 정상 파일을 끝나지 않은 에포크로 덮어쓰지 않기 위해서입니다.
 - `checkpoint_every`가 1보다 크면 재개한 뒤 일부 에포크를 다시 학습합니다. 이때 결과가 달라지면 중단 전에 저장한 더 좋은 model.ckpt를 덮어쓸 수 있습니다.
 - 저장이 중단되면 이전 파일이 유지됩니다. 이때 남은 `.tmp` 파일은 삭제해도 됩니다.
+- 이어서 학습할 때 로거와 WatchAddon은 추가하거나 빼거나 바꿔도 됩니다. 상태가 있는 다른 Add-on은 저장할 때와 같아야 하며, 다르면 `load_checkpoint(strict=False)`를 써야 합니다.
 - 사용자 정의 스케줄러와 Add-on의 상태에는 텐서, 숫자, 문자열, 리스트, 딕셔너리만 넣을 수 있습니다.
 - MultiGPUAddon을 쓰면 rank 0이 모든 프로세스의 난수 상태를 파일 하나에 저장합니다. 프로세스 수를 바꿔 재개할 수도 있지만 결과는 달라집니다. 생명주기 Add-on의 상태는 rank 0의 것만 저장합니다.
 
@@ -81,7 +84,7 @@ torchrun으로 시작한 프로세스는 모두 같은 진행도, 최저 loss, �
 - `metric_on_epoch_end`는 모든 프로세스의 로그를 모아 rank 0에서 실행됩니다. 이 메서드를 만들면 모든 프로세스의 출력이 rank 0의 메모리에 모이므로, step에서는 필요한 값만 반환하세요.
 - 모델은 DDP로 감싸집니다. `train_step`에서 모델의 속성을 쓰려면 `self.model.module`을 사용하세요.
 - 종료 신호나 중단 요청을 받으면 모든 프로세스가 함께 멈춥니다. 하나가 실패하면 모두 끝나고 `run`에서 그 오류가 발생합니다.
-- 파일과 W&B 로그는 rank 0만 기록합니다.
+- 파일과 MLflow, W&B 로그는 rank 0만 기록합니다.
 - Windows에서는 PyTorch 2.13이 CUDA 텐서를 합칠 때 비정상 종료되므로 CPU 메모리에서 기울기의 평균을 구합니다. 그만큼 느립니다. Windows CUDA에서는 `find_unused_parameters`, `static_graph`, SyncBatchNorm을 거부하므로 Linux를 사용하세요.
 - 직접 만든 sampler나 batch sampler, IterableDataset을 쓰는 로더는 거부합니다. 이 경우 torchrun으로 시작하고 DistributedSampler를 사용하세요.
 - DistributedSampler는 두 방식 모두에서 쓸 수 있습니다. `run`은 rank와 프로세스 수를 알맞게 바꿉니다. DistributedSampler를 상속한 클래스는 torchrun으로 시작해야 합니다.
@@ -116,14 +119,75 @@ zae doctor --distributed
 
 CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패하면 PyTorch와 zae-engine 중 어느 쪽 문제인지 알려 줍니다. GPU가 한 장이면 두 프로세스가 함께 쓰므로 GPU 간 통신은 검사하지 않습니다.
 
+(mlflow-logging)=
+## MLflow 로깅
+
+학습 기록에는 MLflow를 권장합니다. 무료이며 계정이나 서버가 없어도 됩니다.
+
+```bash
+pip install "zae-engine[mlflow]"
+```
+
+```python
+from zae_engine.trainer.addons import MLflowLoggerAddon
+
+trainer = MyTrainer.add_on(MLflowLoggerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_mlflow(experiment="mnist")
+trainer.run(10, loader, valid_loader)
+```
+
+결과는 현재 디렉터리의 `mlflow.db` 파일에 저장됩니다. 같은 디렉터리에서 아래 명령을 실행하고 브라우저에서 `http://127.0.0.1:5000`을 열면 볼 수 있습니다.
+
+```bash
+mlflow ui
+```
+
+왼쪽 위에서 "Model training"을 고른 뒤 실험과 run을 선택하세요. 차트는 "Model metrics" 탭에 있습니다.
+
+모델, optimizer, 학습률, 배치 크기도 함께 기록합니다. `set_mlflow`는 호출하지 않아도 되고, 인자도 모두 생략할 수 있습니다.
+
+| 인자 | 의미 |
+| --- | --- |
+| `experiment="mnist"` | 프로젝트 이름. 같은 이름의 학습을 묶어서 보여 줌 |
+| `run_name="first try"` | 이번 학습의 이름. 생략하면 MLflow가 지음 |
+| `hparams={"dropout": 0.1}` | 학습끼리 비교할 때 볼 값을 추가 |
+| `tracking_uri="http://host:5000"` | 파일 대신 서버에 기록. 환경 변수 `MLFLOW_TRACKING_URI`로도 지정 가능 |
+
+| MLflow의 이름 | 값 | 가로축 |
+| --- | --- | --- |
+| `loss`, `valid_loss`, `test_loss` | 학습, 검증, 별도 test 모드의 배치 | 처리한 배치 수 |
+| `epoch/train_loss`, `epoch/valid_loss` | 에폭 평균과 `metric_on_epoch_end`의 결과 | 에폭 |
+
+- 값은 백그라운드에서 전송합니다. 서버가 응답하지 않아도 학습은 계속되고, 값은 나중에 전송합니다. `run`이 끝날 때 1분 동안 응답이 없으면 빠진 값의 개수를 경고로 알려 줍니다.
+- 1000번째 배치까지는 배치마다, 2000번째까지는 배치 2개의 평균을 기록하는 식으로 간격이 점점 넓어집니다. 배치가 100만 개여도 지표마다 약 7,500개, 2MB만 기록합니다. 에폭 평균은 항상 모든 배치로 계산합니다.
+- 이후의 `run` 호출과 체크포인트에서 재개한 학습은 같은 MLflow run에 이어서 기록합니다. 재개한 뒤 반복한 스텝은 두 번 나타나고, 하이퍼파라미터는 처음 값을 유지합니다.
+- 시작할 때 서버에 접속할 수 없으면 `run`이 1분 안에 오류를 내고 학습을 시작하지 않습니다.
+- MLflow의 서버 주소는 프로그램 전체에 하나입니다. 그래서 `tracking_uri`는 나중에 실행하는, 주소를 따로 지정하지 않은 trainer에도 적용됩니다.
+- step 안에서 `mlflow.log_artifact` 같은 함수를 호출하면 같은 run에 기록됩니다.
+- MLflow는 익명 사용 통계를 개발사에 보냅니다. `MLFLOW_DISABLE_TELEMETRY=true`로 끌 수 있습니다.
+
+```{versionadded} 1.1.0
+```
+
 ## W&B 로깅
 
-`wandb.init`의 인자를 `web_logger={"wandb": {...}}`로 전달합니다.
+`set_wandb`를 호출하면 기록을 시작합니다. `wandb.init`의 인자를 그대로 받습니다.
+
+```python
+trainer = MyTrainer.add_on(WandBLoggerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_wandb(project="mnist")
+```
+
+이전 방식인 생성자 인자 `web_logger={"wandb": {...}}`도 계속 쓸 수 있습니다.
 
 - W&B run은 `run`이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.
 - 학습 값은 이름을 그대로 쓰고, 검증 값에는 `valid_`, 완료된 에포크의 결과에는 `epoch/`가 앞에 붙습니다.
 - 이후의 `run` 호출과 체크포인트에서 재개한 학습은 같은 W&B run에 이어서 기록합니다.
 - `trainer.web_logger`는 `run`이 시작된 뒤부터 사용할 수 있습니다.
+
+```{versionadded} 1.1.0
+`set_wandb`
+```
 
 ```{versionchanged} 1.0.0
 검증 값의 이름이 `valid_`로 시작합니다. 이전에는 `test_`였습니다.
@@ -135,7 +199,14 @@ CPU와 GPU에서 프로세스 두 개로 작은 모델을 학습하고, 실패�
 
 ## 혼합 정밀도
 
-PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
+PrecisionMixerAddon은 모드를 자동으로 고릅니다. 직접 지정하려면 `run` 전에 `set_precision`을 호출하세요. 학습을 이어서 할 때는 `load_checkpoint`보다 먼저 호출합니다.
+
+```python
+trainer = MyTrainer.add_on(PrecisionMixerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_precision("bf16")
+```
+
+생성자 인자 `precision="bf16"`도 같은 역할을 합니다.
 
 | 값 | 동작 |
 | --- | --- |
@@ -146,6 +217,10 @@ PrecisionMixerAddon은 `precision` 인자로 모드를 선택합니다.
 | 리스트 | 지원되는 첫 항목. 예: `["bf16", "fp16"]` |
 
 지원하지 않는 모드는 다른 정밀도로 바꿔 실행하지 않고 ValueError를 발생시킵니다. 사용 중인 모드는 `trainer.active_precision`으로 확인합니다. `auto`나 리스트에서 앞선 모드를 쓸 수 없어 다른 모드를 고르면 경고 로그를 남깁니다. 예를 들어 bf16을 기본 지원하지 않는 GPU에서 fp16을 고를 때입니다. fp16에서는 스케일을 되돌린 기울기로 클리핑합니다. overflow로 건너뛴 업데이트는 배치 스케줄러와 `optimizer_updates`를 진행시키지 않습니다. fp16은 스케일이 안정될 때까지 처음 몇 번의 업데이트를 건너뛰는 경우가 많습니다.
+
+```{versionadded} 1.1.0
+`set_precision`
+```
 
 ```{versionchanged} 0.9.0
 다른 정밀도로 대체될 때 경고를 남깁니다.

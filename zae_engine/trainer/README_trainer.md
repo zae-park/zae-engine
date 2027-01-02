@@ -79,6 +79,12 @@ Adds multi-GPU support for distributed training using DDP (Distributed Data Para
 #### SignalHandlerAddon
 Stops a run before its next batch on Ctrl+C or SIGTERM. `run` returns normally and `trainer.stop_reason` tells why. With `checkpoint_every`, training can continue from the last saved epoch.
 
+#### WatchAddon
+Records a run for `zae watch`, which shows charts and the progress in any terminal. `zae watch python train.py` works without the add-on.
+
+#### MLflowLoggerAddon
+Logs the training to MLflow, into a local file or to a server. This is the recommended logger. Install it with `pip install "zae-engine[mlflow]"`, and run `mlflow ui` to see the results.
+
 #### WandBLoggerAddon
 Enables real-time monitoring of the training process using Weights & Biases (WandB). Logs training metrics automatically and allows users to track progress remotely. NeptuneLoggerAddon was removed because the Neptune service shut down in March 2026.
 
@@ -90,10 +96,10 @@ Enables real-time monitoring of the training process using Weights & Biases (Wan
 
 ```python
 from zae_engine.trainer import Trainer
-from zae_engine.trainer.addons import StateManagerAddon, WandBLoggerAddon
+from zae_engine.trainer.addons import MLflowLoggerAddon, StateManagerAddon
 
-# Add StateManager and WandBLogger add-ons to Trainer
-MyTrainer = Trainer.add_on(StateManagerAddon, WandBLoggerAddon)
+# Add StateManager and MLflowLogger add-ons to Trainer
+MyTrainer = Trainer.add_on(StateManagerAddon, MLflowLoggerAddon)
 
 trainer = MyTrainer(
     model=my_model,
@@ -102,8 +108,8 @@ trainer = MyTrainer(
     optimizer=my_optimizer,
     scheduler=my_scheduler,
     save_path='./checkpoints',
-    web_logger={"wandb": {"project": "my_project"}},
 )
+trainer.set_mlflow(experiment="my_project")
 
 trainer.run(n_epoch=10, loader=train_loader, valid_loader=valid_loader)
 ```
