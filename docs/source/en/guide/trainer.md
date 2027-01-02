@@ -56,7 +56,7 @@ The line of an epoch has the mean of every logged number, also in the test mode.
 (watching-a-training)=
 ## Watching a training
 
-`zae watch` shows a training as a screen in the terminal: charts of all numbers at the top, and the progress and the latest output below.
+`zae watch` shows a training as a screen in the terminal: charts of all numbers at the top, then the box `progress` with the current batch, and the box `log` with the latest output of the script.
 
 ```bash
 zae watch python train.py
@@ -72,7 +72,7 @@ This starts the script in the background and opens the screen. Your script needs
 | t | Switch between epochs and steps |
 | s | Stop the training after the current batch. Asks first |
 
-The keys also work while a Korean input method is active.
+Switch to English input first. An input method, such as the Korean one, keeps the keys to compose letters.
 
 - Blue is training, orange is validation. ★ marks the best validation result of metrics whose name tells the direction, such as loss or accuracy.
 - During the first epoch, the chart shows the recent batches instead. By steps, blue has the recent batches, and orange one point for the validation of each epoch.

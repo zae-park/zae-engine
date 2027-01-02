@@ -6,7 +6,8 @@ Branch: fix/review-1.1.0, started from dev `182bb3968`. The review covered every
 - Without a home directory, recording for zae watch stopped the training. Now it warns. zae watch asks for ZAE_WATCH_DIR, and a command of a scheduler runs unrecorded.
 - Checkpoints load with other recorders (MLflow, W&B, WatchAddon) than they were written with. Other add-ons with a state still have to match.
 - zae watch parses the values of steps only for charts. The list of 200 long runs took 0.5 instead of 2.5 seconds.
-- The keys of zae watch work with a Korean input method. Not tried by hand on Windows yet.
+- The keys of zae watch need English input. A table of Korean letters was tried and removed: the user saw that it does not work well on Windows, and does not want a hard-coded solution.
+- The progress and the log of zae watch have a box each (branch fix/watch-keys). In one box, they looked like one log.
 
 Next: pull request from dev to main for 1.1.0, which is also the first run of the new CI triggers for pull requests.
 

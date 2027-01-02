@@ -129,8 +129,8 @@ def test_ended_runs_show_the_epoch_they_were_in(root, result, expected):
     path = write(
         root / "run", START, epoch(1, 1.0), epoch(2, 0.5), {"type": "end", "result": result}, status={"epoch": 3}
     )
-    progress = text_of(Screen(load(path)), 100, 30).split("╰")[-2]
-    assert expected + " " in progress.replace("Epoch 2/3 |", "")
+    progress = text_of(Screen(load(path)), 100, 30).partition("─ progress ─")[2].partition("╰")[0]
+    assert expected + " " in progress
 
 
 @pytest.mark.parametrize(
@@ -244,6 +244,16 @@ def test_list_keeps_everything_but_the_results(root, width):
     assert lines[1].split()[:4] == ["20270101-065506-24717", "Finished", "train.py", "1/3"]
 
 
+def test_progress_and_log_are_separate(root):
+    path = write(root / "run", START, epoch(1, 1.0), epoch(2, 0.5))
+    (path / "output.log").write_text("written by the program\n")
+    for height in (12, 30):
+        lines = text_of(Screen(load(path)), 100, height).split("\n")
+        progress, log = (next(i for i, x in enumerate(lines) if f"─ {t} ─" in x) for t in ("progress", "log"))
+        assert "Epoch 2/3" in lines[progress + 1] and lines[progress + 2].startswith("╰") and log == progress + 3
+        assert "written by the program" in "".join(lines[log:])
+
+
 def test_duration():
     assert [duration(s) for s in (5, 65, 3661, -1)] == ["0:05", "1:05", "1:01:01", "0:00"]
 
@@ -335,10 +345,6 @@ def test_screen_in_a_terminal(root):
         status = os.waitpid(process, 0)[1]
     assert status == 0 and "loss" in received.decode()
     assert received.count(b"\x1b[?1049h") == received.count(b"\x1b[?1049l") == 1  # the earlier screen returns
-
-
-def test_korean_input_method():
-    assert _split("ㅂㅅㄴㅛㅜ") == ["q", "t", "s", "y", "n"]
 
 
 def test_steps_are_read_only_for_charts(root, monkeypatch):

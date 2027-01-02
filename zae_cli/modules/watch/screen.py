@@ -164,6 +164,12 @@ class Screen:
         title = Text.assemble((name, "bold"), (f" by {'step' if by_step else 'epoch'}", DIM))
         return Panel(Group(legend, picture), title=title, box=self.box, border_style=DIM, width=width, height=height)
 
+    def panel(self, title: str, content, width: int, height: int) -> Panel:
+        title = Text(title, "bold")
+        return Panel(
+            content, title=title, title_align="left", box=self.box, border_style=DIM, width=width, height=height
+        )
+
     def charts(self, width: int, height: int) -> Table:
         names = self.run.metrics() or ["loss"]
         names = names[self.first % len(names) :] + names[: self.first % len(names)]
@@ -230,16 +236,19 @@ class Screen:
     def render(self, width: int, height: int) -> Group:
         """Everything in the given size. Small windows lose the charts first."""
         rest = height - 2  # header and footer
-        lines = min(rest - 3, 3 if self.large else max(3, rest // 4))
-        charts = rest - lines - 3
+        lines = 3 if self.large else max(3, rest // 4 - 1)
+        charts = rest - lines - 5  # the progress and the log have borders
         parts: List = [self.header()]
         if charts >= 8:
             parts.append(self.charts(width, charts))
         else:
-            lines = rest - 3
-        if lines >= 0:
-            content = Group(self.progress(width), self.output(lines, width - 4))
-            parts.append(Panel(content, box=self.box, border_style=DIM, width=width, height=lines + 3))
+            lines = rest - 5
+        if lines >= 1:
+            # The progress changes in place, while the log is what the program has written.
+            parts.append(self.panel("progress", self.progress(width), width, 3))
+            parts.append(self.panel("log", self.output(lines, width - 4), width, lines + 2))
+        elif rest >= 3:
+            parts.append(self.panel("progress", self.progress(width), width, rest))
         parts.append(self.footer())
         return Group(*parts)
 
