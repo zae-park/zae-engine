@@ -72,6 +72,8 @@ This starts the script in the background and opens the screen. Your script needs
 | t | Switch between epochs and steps |
 | s | Stop the training after the current batch. Asks first |
 
+The keys also work while a Korean input method is active.
+
 - Blue is training, orange is validation. ★ marks the best validation result of metrics whose name tells the direction, such as loss or accuracy.
 - During the first epoch, the chart shows the recent batches instead. By steps, blue has the recent batches, and orange one point for the validation of each epoch.
 - `zae watch --list` lists the recorded runs, and `zae watch --run NAME` shows one of them, also after it ended.

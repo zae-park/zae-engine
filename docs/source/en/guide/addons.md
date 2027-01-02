@@ -40,6 +40,7 @@ trainer.run(total_epochs - trainer.progress_checker.completed_epochs, train_load
 - `save_checkpoint()` writes a checkpoint between two runs. It raises CheckpointError if the last run was stopped or failed inside an epoch, so that a good file is not replaced by an unfinished epoch.
 - With `checkpoint_every` above 1, epochs are repeated after resuming. If their results differ, they may replace a better model.ckpt that was written before the interruption.
 - An interrupted write keeps the previous file. It may leave a `.tmp` file, which you can delete.
+- You can add, remove or change loggers and WatchAddon when you continue. Other add-ons with a state have to be the same, unless you use `load_checkpoint(strict=False)`.
 - Custom scheduler and add-on states may only contain tensors, numbers, strings, lists and dicts.
 - With MultiGPUAddon, rank 0 writes one file that contains the random states of all processes. You can resume with another number of processes, but the results then differ. The states of lifecycle add-ons come from rank 0 only.
 
@@ -160,6 +161,8 @@ The model, optimizer, learning rate and batch size are logged as well. `set_mlfl
 - The values are sent in the background. If the server does not answer, training continues and the values are sent later. At the end of `run`, the add-on waits up to one minute without an answer, and then warns how many values are missing.
 - Up to the 1000th batch, every batch is logged, then the mean of 2 batches up to the 2000th, and so on. So a million batches give about 7,500 points, or 2 MB for each metric. The means of an epoch always cover all batches.
 - Later `run` calls and training resumed from a checkpoint continue the same MLflow run. Steps that are repeated after a resume appear twice, and hyperparameters keep their first value.
+- If the server cannot be reached at the start, `run` raises an error after less than a minute and the training does not begin.
+- MLflow has one address for the whole program. So `tracking_uri` also applies to trainers that you run later without an address of their own.
 - In your steps, functions such as `mlflow.log_artifact` write to the same run.
 - MLflow sends anonymous usage data to its developers. `MLFLOW_DISABLE_TELEMETRY=true` turns this off.
 

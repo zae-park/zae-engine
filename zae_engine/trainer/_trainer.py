@@ -25,6 +25,9 @@ from ._smoke import SmokeReport, smoke_test
 T = TypeVar("T", bound="Trainer")
 
 
+_RECORDERS = {"zae.mlflow_logger", "zae.wandb_logger", "zae.watch"}  # they do not affect the training
+
+
 class Trainer(ABC):
     """
     Abstract class for experiments with 2 abstract methods train_step and test_step.
@@ -240,7 +243,8 @@ class Trainer(ABC):
         states : Dict[str, dict]
             Result of addon_state_dict.
         strict : bool, optional
-            Require the installed add-on IDs, except for add-ons without state. If False, load only the IDs in common.
+            Require the installed add-on IDs, except for loggers, WatchAddon and add-ons without state. If False, load
+            only the IDs in common.
         """
         for _, addon, record in self._matching_addon_states(states, strict):
             addon.load_state_dict(record["state"], record["version"])
@@ -249,10 +253,12 @@ class Trainer(ABC):
         """Check add-on states without changing any add-on."""
         addons = dict(self._lifecycle_addons)
         if strict:
-            # Add-ons without state may be added or removed freely.
-            missing = sorted(i for i in addons.keys() - states.keys() if addons[i].state_dict())
+            # Add-ons without state, and those that only record a training, may be added or removed freely.
+            missing = sorted(i for i in addons.keys() - states.keys() - _RECORDERS if addons[i].state_dict())
             unexpected = sorted(
-                i for i in states.keys() - addons.keys() if not isinstance(states[i], dict) or states[i].get("state", 1)
+                i
+                for i in states.keys() - addons.keys() - _RECORDERS
+                if not isinstance(states[i], dict) or states[i].get("state", 1)
             )
             if missing or unexpected:
                 raise ValueError(f"Add-on states do not match. Missing: {missing}, unexpected: {unexpected}.")

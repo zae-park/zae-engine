@@ -6,6 +6,7 @@ import time
 from contextlib import contextmanager
 
 _NAMES = {"\x1b[C": "right", "\x1b[D": "left", "\x1bOC": "right", "\x1bOD": "left", "\r": "enter", "\n": "enter"}
+_NAMES |= {"ㅂ": "q", "ㅅ": "t", "ㄴ": "s", "ㅛ": "y", "ㅜ": "n"}  # the same keys while the input method is Korean
 
 
 def _split(text: str) -> list:

@@ -335,3 +335,32 @@ def test_screen_in_a_terminal(root):
         status = os.waitpid(process, 0)[1]
     assert status == 0 and "loss" in received.decode()
     assert received.count(b"\x1b[?1049h") == received.count(b"\x1b[?1049l") == 1  # the earlier screen returns
+
+
+def test_korean_input_method():
+    assert _split("ㅂㅅㄴㅛㅜ") == ["q", "t", "s", "y", "n"]
+
+
+def test_steps_are_read_only_for_charts(root, monkeypatch):
+    path = write(root / "run", START, {"type": "step", "step": 1, "values": {"loss": 1.0}}, epoch(1, 0.5))
+    run = find_runs(root)[0]
+    assert run._steps == {} and run.completed == 1
+    assert run.steps == {"loss": {1: 1.0}}
+    write(path, {"type": "step", "step": 2, "values": {"loss": 0.5}}, {"type": "step", "step": 3})
+    run.update()
+    assert run.steps == {"loss": {1: 1.0, 2: 0.5}}
+    os.utime(path / "events.jsonl", (1000, 1000))
+    assert find_runs(root, since=2000) == []
+
+
+def test_missing_home_directory(monkeypatch):
+    def unknown(*_):
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.delenv("ZAE_WATCH_DIR")
+    monkeypatch.setattr(Path, "home", unknown)
+    result = invoke("--list")
+    assert result.exit_code == 1 and "ZAE_WATCH_DIR" in result.output
+    called = []
+    monkeypatch.setattr(command, "run_here", lambda arguments: called.append(arguments) or sys.exit(0))
+    assert invoke(sys.executable, "-V").exit_code == 0 and called  # schedulers get their program in any case

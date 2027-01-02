@@ -2,6 +2,7 @@
 
 import io
 import pickle
+import os
 import sys
 import threading
 import warnings
@@ -392,3 +393,25 @@ def test_trainer_can_be_pickled_after_a_run(mlflow):
     trainer.run(1, [BATCH])
     addon = dict(trainer._lifecycle_addons)["zae.mlflow_logger"]
     assert pickle.loads(pickle.dumps(addon)).run_id == addon.run_id
+
+
+def test_unreachable_server_is_reported_soon(mlflow, monkeypatch):
+    monkeypatch.delenv("MLFLOW_HTTP_REQUEST_MAX_RETRIES", raising=False)
+    monkeypatch.setenv("MLFLOW_HTTP_REQUEST_TIMEOUT", "7")  # the choice of the user stays
+    seen = {}
+
+    def refuse(self, module):
+        seen.update({n: os.environ.get(f"MLFLOW_HTTP_REQUEST_{n}") for n in ("MAX_RETRIES", "TIMEOUT")})
+        raise mlflow.MlflowException("no connection")
+
+    monkeypatch.setattr(MLflowLoggerAddon, "_open", refuse)
+    before = mlflow.get_tracking_uri()
+    try:
+        trainer = make(settings={"tracking_uri": "http://me:secret@localhost:9"})
+        with pytest.raises(mlflow.MlflowException, match="no connection") as error:
+            trainer.run(1, [BATCH])
+    finally:
+        mlflow.set_tracking_uri(before)
+    assert seen == {"MAX_RETRIES": "2", "TIMEOUT": "7"} and "MLFLOW_HTTP_REQUEST_MAX_RETRIES" not in os.environ
+    (note,) = error.value.__notes__
+    assert "http://localhost:9. " in note and "secret" not in note

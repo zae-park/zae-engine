@@ -15,7 +15,13 @@ from .screen import describe, show
 
 
 def run_watch(name, listing, split, command) -> None:
-    root = watch_dir()
+    terminal = sys.stdin.isatty() and sys.stdout.isatty()
+    try:
+        root = watch_dir()
+    except RuntimeError as e:
+        if not command or terminal:
+            raise click.ClickException(f"{e} Set ZAE_WATCH_DIR to a directory for the records.")
+        root = None  # the command itself does not need it
     console = Console()
     if listing:
         runs = find_runs(root)
@@ -33,7 +39,6 @@ def run_watch(name, listing, split, command) -> None:
     if split and shutil.which("tmux") is None:
         raise click.ClickException("--split needs tmux. Install it, or use a second terminal instead.")
 
-    terminal = sys.stdin.isatty() and sys.stdout.isatty()
     if command:
         if shutil.which(command[0]) is None:
             raise click.ClickException(f"{command[0]} was not found.")

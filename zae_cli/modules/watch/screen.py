@@ -246,7 +246,7 @@ class Screen:
 
 def _following(run: Run) -> Optional[Run]:
     """A newer run of the same program, such as the next fold of a cross validation."""
-    for other in find_runs(run.path.parent):
+    for other in find_runs(run.path.parent, since=run.start["time"] - 60):  # clocks of network drives differ
         if (
             other.path != run.path
             and other.start

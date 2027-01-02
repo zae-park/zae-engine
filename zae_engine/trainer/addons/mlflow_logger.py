@@ -8,6 +8,7 @@ from collections import deque
 from contextlib import contextmanager
 from functools import lru_cache
 from typing import Any, Dict, Optional
+from urllib.parse import urlsplit
 
 from .._lifecycle import AddOnSpec, _scalars
 from .core import LifecycleAddon
@@ -214,7 +215,8 @@ class MLflowLoggerAddon(LifecycleAddon):
             batch size are logged without it.
         tracking_uri : str, optional
             Address of an MLflow server, such as ``"http://host:5000"``. Default is the environment variable
-            MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory.
+            MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory. MLflow has one address for the
+            whole program, so it also applies to trainers that you run later without an address of their own.
 
         Notes
         -----
@@ -262,7 +264,20 @@ class MLflowLoggerAddon(LifecycleAddon):
             mlflow.set_tracking_uri(str(self.tracking_uri))
         self._owned = mlflow.active_run() is None
         if self._owned:
-            self._open(mlflow)
+            # MLflow would try for four minutes without a word if the address is wrong.
+            limits = {"MLFLOW_HTTP_REQUEST_MAX_RETRIES": "2", "MLFLOW_HTTP_REQUEST_TIMEOUT": "15"}
+            try:
+                with _environment(**{name: value for name, value in limits.items() if name not in os.environ}):
+                    self._open(mlflow)
+            except Exception as e:
+                address = urlsplit(mlflow.get_tracking_uri())
+                if address.scheme in ("http", "https"):
+                    e.add_note(
+                        f"MLflowLoggerAddon could not start a run at {address.scheme}://{address.netloc.rpartition('@')[2]}. "
+                        "Check that the server is running and that the address is right. It comes from "
+                        "set_mlflow(tracking_uri=...), MLFLOW_TRACKING_URI or an earlier trainer of this program."
+                    )
+                raise
         try:
             self.run_id = mlflow.active_run().info.run_id
             client = mlflow.MlflowClient()

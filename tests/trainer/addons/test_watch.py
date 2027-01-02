@@ -229,3 +229,41 @@ def test_several_processes_write_one_record_and_stop_together(root, monkeypatch)
     trainer.run(50, data)
     assert trainer.stop_reason == "requested in zae watch"
     assert only(root).state == "stopped"  # the processes of the second run continue the record
+
+
+def test_training_continues_without_a_home_directory(monkeypatch):
+    def unknown(*_):
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.delenv("ZAE_WATCH_DIR", raising=False)
+    monkeypatch.delenv("ZAE_WATCH_RUN", raising=False)
+    monkeypatch.setenv("ZAE_WATCH", "1")
+    monkeypatch.setattr(Path, "home", unknown)
+    model = torch.nn.Linear(2, 1)
+    trainer = Task(model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=0.1), log_bar=False)
+    with pytest.warns(UserWarning, match="home directory.*training continues"):
+        trainer.run(1, [torch.ones(4, 2)])
+    assert trainer.progress_checker.completed_epochs == 1
+
+
+def test_recorders_may_change_when_a_training_is_resumed(tmp_path):
+    def build(*addons, **options):
+        model = torch.nn.Linear(2, 1)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        cls = Task.add_on(StateManagerAddon, *addons)
+        return cls(model, "cpu", "train", optimizer, log_bar=False, save_path=str(tmp_path), **options)
+
+    first = build(WatchAddon, watch_dir=tmp_path / "records")
+    first.run(1, [torch.ones(4, 2)])
+    first.save_checkpoint()
+    second = build()
+    second.load_checkpoint()
+    assert second.progress_checker.completed_epochs == 1
+    # The same in the other direction, with a recorder that has been used before.
+    second.save_checkpoint()
+    first.load_checkpoint()
+
+    states = {name: {"version": 1, "state": {"run_id": "a"}} for name in ("zae.mlflow_logger", "zae.wandb_logger")}
+    second.load_addon_state_dict(states)
+    with pytest.raises(ValueError, match="unexpected: .'own'."):
+        second.load_addon_state_dict({**states, "own": {"version": 1, "state": {"a": 1}}})

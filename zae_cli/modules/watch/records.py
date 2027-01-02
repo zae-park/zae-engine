@@ -51,7 +51,8 @@ class Run:
         self.status: Optional[dict] = None
         # {metric: {"train" or "valid": {epoch: value}}}, and {metric: {step: value}}
         self.epochs: Dict[str, Dict[str, Dict[int, float]]] = {}
-        self.steps: Dict[str, Dict[int, float]] = {}
+        self._steps: Dict[str, Dict[int, float]] = {}
+        self._unread: List[bytes] = []  # most lines are steps, which only the charts need
         self.valid_steps: Dict[str, Dict[int, float]] = {}  # the validation of each epoch, at the step of its end
         self.tests: Dict[str, float] = {}
         self.lines: List[str] = []  # results of the epochs as text
@@ -74,6 +75,9 @@ class Run:
         self._position += len(data)
         *lines, self._rest = (self._rest + data).split(b"\n")  # the last line may be incomplete
         for line in lines:
+            if b'"type": "step"' in line:
+                self._unread.append(line)
+                continue
             try:
                 event = json.loads(line)
                 getattr(self, f"_on_{event['type']}", lambda event: None)(event)
@@ -110,6 +114,17 @@ class Run:
                 for epoch in [e for e in values if e > completed]:
                     del values[epoch]
 
+    @property
+    def steps(self) -> Dict[str, Dict[int, float]]:
+        lines, self._unread = self._unread, []
+        for line in lines:
+            try:
+                event = json.loads(line)
+                self._add_step(self._steps, event["step"], event["values"])
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+        return self._steps
+
     @staticmethod
     def _add_step(steps, step, new):
         for name, value in new.items():
@@ -117,9 +132,6 @@ class Run:
             while values and next(reversed(values)) >= step:
                 values.popitem()
             values[step] = value
-
-    def _on_step(self, event):
-        self._add_step(self.steps, event["step"], event["values"])
 
     def _on_epoch(self, event):
         self._forget(event["epoch"] - 1)
@@ -170,13 +182,13 @@ def number(value: float) -> str:
     return f"{value:.3e}" if 0 < abs(value) < 1e-3 or abs(value) >= 1e6 else f"{value:.4f}"
 
 
-def find_runs(root: Path) -> List[Run]:
-    """All runs, the newest first."""
+def find_runs(root: Path, since: float = 0.0) -> List[Run]:
+    """All runs that were written after the given time, the newest first."""
     found = []
     try:
         for path in root.iterdir():
             times = [(path / n).stat().st_mtime for n in ("events.jsonl", "launch.json") if (path / n).exists()]
-            if times:
+            if times and max(times) >= since:
                 found.append((max(times), path))
     except OSError:
         pass

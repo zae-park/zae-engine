@@ -1,3 +1,17 @@
+# Review for 1.1.0 (2027-01-02)
+
+Branch: fix/review-1.1.0, started from dev `182bb3968`. The review covered everything since v1.0.0.
+
+- An MLflow server that cannot be reached at the start stopped the training for 246 seconds without a message. Now run raises within a minute and names the address, without a password in it. MLFLOW_HTTP_REQUEST_MAX_RETRIES and MLFLOW_HTTP_REQUEST_TIMEOUT of the user stay.
+- Without a home directory, recording for zae watch stopped the training. Now it warns. zae watch asks for ZAE_WATCH_DIR, and a command of a scheduler runs unrecorded.
+- Checkpoints load with other recorders (MLflow, W&B, WatchAddon) than they were written with. Other add-ons with a state still have to match.
+- zae watch parses the values of steps only for charts. The list of 200 long runs took 0.5 instead of 2.5 seconds.
+- The keys of zae watch work with a Korean input method. Not tried by hand on Windows yet.
+
+Next: pull request from dev to main for 1.1.0, which is also the first run of the new CI triggers for pull requests.
+
+---
+
 # zae watch on Windows (2027-01-02)
 
 Branch: fix/watch-steps, started from dev `1f86377d1`.

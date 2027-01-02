@@ -177,7 +177,7 @@ class WatchAddon(LifecycleAddon):
             return None
         try:
             return action(*args, **kwargs)
-        except (OSError, NotImplementedError) as e:
+        except Exception as e:  # such as a full disk, or no home directory
             self._active = False
             warnings.warn(f"The record for zae watch ended: {e!r}. The training continues.")
             return None
