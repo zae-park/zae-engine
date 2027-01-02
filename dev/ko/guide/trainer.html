@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 1f86377d1897">
+<span class="zae-version" title="개발 문서 / 182bb3968195">
   1.1.0 / 개발
 </span></div>
     
@@ -552,7 +552,7 @@ Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
 </div>
 <ul class="simple">
 <li><p>파란색은 학습, 주황색은 검증입니다. loss나 accuracy처럼 이름으로 좋은 방향을 알 수 있는 지표는 가장 좋은 검증 결과에 ★가 표시됩니다.</p></li>
-<li><p>첫 에폭 동안에는 최근 배치의 값을 대신 그립니다.</p></li>
+<li><p>첫 에폭 동안에는 최근 배치의 값을 대신 그립니다. 스텝 기준에서는 파랑이 최근 배치의 값이고, 주황은 에폭마다 검증 결과를 한 점씩 이은 선입니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--list</span></code>는 기록된 학습 목록을 보여줍니다. <code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--run</span> <span class="pre">이름</span></code>으로 끝난 학습도 다시 볼 수 있습니다.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span> <span class="pre">--split</span> <span class="pre">python</span> <span class="pre">train.py</span></code>는 차트 아래에 명령창을 남깁니다. tmux가 필요하며 Windows에는 없으므로 다른 창을 사용하세요.</p></li>
 <li><p>중단할 때 끝나지 않은 에폭은 저장되지 않습니다. <a class="reference internal" href="addons.html#id1"><span class="std std-ref">이어서 학습</span></a>하려면 StateManagerAddon의 <code class="docutils literal notranslate"><span class="pre">checkpoint_every</span></code>를 사용하세요.</p></li>

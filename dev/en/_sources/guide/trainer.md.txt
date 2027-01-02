@@ -73,7 +73,7 @@ This starts the script in the background and opens the screen. Your script needs
 | s | Stop the training after the current batch. Asks first |
 
 - Blue is training, orange is validation. ★ marks the best validation result of metrics whose name tells the direction, such as loss or accuracy.
-- During the first epoch, the chart shows the recent batches instead.
+- During the first epoch, the chart shows the recent batches instead. By steps, blue has the recent batches, and orange one point for the validation of each epoch.
 - `zae watch --list` lists the recorded runs, and `zae watch --run NAME` shows one of them, also after it ended.
 - `zae watch --split python train.py` keeps a shell below the charts. It needs tmux, which Windows does not have. Use a second window there.
 - A stop does not save the unfinished epoch. Use StateManagerAddon with `checkpoint_every` to [continue later](addons.md#saving-and-resuming).
