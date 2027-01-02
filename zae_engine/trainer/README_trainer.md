@@ -37,7 +37,6 @@ Existing `AddOnBase.apply` add-ons work unchanged. An optional `addon_spec` give
 - **optimizer**: Optimizer used for training (`torch.optim.Optimizer`).
 - **scheduler**: Learning rate scheduler (`torch.optim.lr_scheduler._LRScheduler`).
 - **log_bar**: Whether to display a progress bar during training.
-- **log_every**: Write a line with the means of every N batches. 0 by default, which is off.
 - **gradient_clip**: Value for gradient clipping (default: 0.0).
 - **log_train & log_test**: Lists of the values that the steps of the current epoch returned. Inside `run`, outputs such as tensors are kept only if `metric_on_epoch_end` is overridden or an own lifecycle add-on is installed.
 

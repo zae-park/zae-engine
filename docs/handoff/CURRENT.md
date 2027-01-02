@@ -1,9 +1,10 @@
-# Trainer log_every (2027-01-02)
+# Trainer.set_log_every (2027-01-02)
 
 Branch: feat/log-every, started from dev `607fb4601`, which includes feat/mlflow.
 
-- log_every=N writes the means of the last N batches of a training pass or of the test mode. It is off by default, and the output is then unchanged.
-- The value is stored as _log_every, and an add-on of the user may still have an option log_every, so that existing code with this name keeps working.
+- set_log_every(N) writes the means of every N batches of a training pass or of the test mode. It is off by default, and the output is then unchanged.
+- It is a method rather than an argument at the request of the user. So classes and add-ons of users that have a log_every of their own keep working.
+- The GPU tests passed on dev `607fb4601`, before this branch ([run](https://github.com/zae-park/zae-engine/actions/runs/53266817315)): 297 passed, 20 skipped. 19 need native bf16, and one the mlflow extra, which Kaggle does not install. The CPU tests cover it.
 
 ---
 

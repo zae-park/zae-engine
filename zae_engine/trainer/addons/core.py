@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from contextlib import nullcontext
 
 from .._lifecycle import AddOnSpec, HookResult, TrainingContext, describe_addon
-from .._trainer import T, Trainer
+from .._trainer import T
 
 
 class AddOnBase(ABC):
@@ -202,8 +202,6 @@ class LifecycleAddon(AddOnBase):
         for owner in base_cls.__mro__:
             init = vars(owner).get("__init__")
             used = options & inspect.signature(init).parameters.keys() if inspect.isfunction(init) else set()
-            if owner.__module__ == Trainer.__module__:
-                used -= {"log_every"}  # newer than add-ons that may have this option, and only for the display
             if used:
                 raise ValueError(f"Add-on {addon_id!r} options {sorted(used)} are parameters of {owner.__qualname__}.")
 

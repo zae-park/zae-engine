@@ -677,7 +677,8 @@ def test_workers_use_the_precision_of_the_method(tasks):
 
 
 def test_only_one_process_writes_means_of_batches(tasks, capfd):
-    trainer = tasks.make(log_every=2)
+    trainer = tasks.make()
+    trainer.set_log_every(2)
     trainer.run(1, tasks.loader())
     lines = [line for line in capfd.readouterr().err.splitlines() if " train 2/" in line]
     assert len(lines) == 1 and "loss: " in lines[0]

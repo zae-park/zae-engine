@@ -37,7 +37,6 @@ def _optimizer_step(self):
 - **optimizer**: 학습에 사용되는 옵티마이저(`torch.optim.Optimizer`).
 - **scheduler**: 학습률 스케줄러(`torch.optim.lr_scheduler._LRScheduler`).
 - **log_bar**: 학습 중 진행 바를 표시할지 여부.
-- **log_every**: 배치 N개마다 평균을 한 줄로 기록. 기본값 0은 사용하지 않음.
 - **gradient_clip**: 그래디언트 클리핑 값(기본값: 0.0).
 - **log_train & log_test**: 현재 epoch의 step이 반환한 값의 목록. `run`에서 텐서 같은 출력은 `metric_on_epoch_end`를 재정의했거나 직접 만든 Lifecycle 애드온이 있을 때만 보관합니다.
 

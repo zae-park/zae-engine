@@ -55,12 +55,6 @@ class Trainer(ABC):
         Whether to update the scheduler on each batch, by default False.
     gradient_clip : float, optional
         Gradient clipping value. If 0, no gradient clipping is applied, by default 0.0.
-    log_every : int, optional
-        Write a line with the means of the last `log_every` batches, by default 0 (off). The line stays above the progress
-        bar. It replaces the line of every 30 seconds in files, and the line of every batch if `log_bar` is False.
-        Validation within a training gets no such lines.
-
-        .. versionadded:: 1.1.0
 
     Notes
     -----
@@ -104,7 +98,7 @@ class Trainer(ABC):
     _several_processes = False
     _partial_epoch = False  # the last training epoch was stopped or failed
     _silent = False
-    _log_every = 0  # private, because task classes may have a log_every of their own
+    _log_every = 0  # of set_log_every
     _epoch_label = ""
     _validating = False  # a validation pass of a training, which runs in the mode "test"
 
@@ -119,11 +113,7 @@ class Trainer(ABC):
         log_bar: bool = True,
         scheduler_step_on_batch: bool = False,
         gradient_clip: float = 0.0,
-        log_every: int = 0,
     ):
-        if type(log_every) is not int or log_every < 0:
-            raise ValueError(f"log_every must be a nonnegative integer, got {log_every!r}.")
-        self._log_every = log_every
         self.primary_device_index = 0  # Default index is 0, will be adjusted in multi-GPU cases
         # Init with given args (positional params)
         self._set_device(device)
@@ -717,6 +707,34 @@ class Trainer(ABC):
                 return
             target_metrics = self.train_metrics if self.mode == "train" else self.test_metrics
             target_metrics.update(self._epoch_metrics(state))
+
+    def set_log_every(self, batches: int) -> None:
+        """
+        Write a line with the means of every given number of batches, in addition to the line of each epoch.
+
+        Parameters
+        ----------
+        batches : int
+            Number of batches of a line. 0 turns the lines off, which is the default.
+
+        Notes
+        -----
+        - The lines stay above the progress bar. They replace the line of every 30 seconds in files, and the line of
+          every batch if `log_bar` is False.
+        - Validation within a training gets no such lines.
+        - A change during a run applies from the next epoch.
+
+        .. versionadded:: 1.1.0
+
+        Examples
+        --------
+        >>> trainer.set_log_every(100)
+        >>> trainer.run(10, loader, valid_loader)
+        Epoch 1/10 train 100/938 | loss: 0.8312, LR: 1.000e-03
+        """
+        if type(batches) is not int or batches < 0:
+            raise ValueError(f"The number of batches must be a nonnegative integer, got {batches!r}.")
+        self._log_every = batches
 
     def _pass_name(self) -> str:
         """Name of the current pass for the display. Only the separate test mode is called a test."""

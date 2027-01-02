@@ -39,14 +39,16 @@ def no_ide(monkeypatch):
     monkeypatch.delitem(sys.modules, "ipykernel", raising=False)
 
 
-def build(mode="train", act=None, **options):
+def build(mode="train", act=None, log_every=0, **options):
     model = torch.nn.Linear(2, 1, bias=False)
     torch.nn.init.ones_(model.weight)
     cls = type("ActingTask", (Task,), {"act": staticmethod(act)}) if act else Task
     # Names and arrays have no mean, which the display of a batch would need.
     cls = type("Shown", (cls,), {"print_log": lambda self, cur_batch, num_batch: self.shown(cur_batch, num_batch)})
     cls.shown = lambda self, i, n: {"Batch": f"{i}/{n}", "LR": "0", "loss": "4.0"}
-    return cls(model, "cpu", mode, torch.optim.SGD(model.parameters(), lr=0.0), **options)
+    trainer = cls(model, "cpu", mode, torch.optim.SGD(model.parameters(), lr=0.0), **options)
+    trainer.set_log_every(log_every)
+    return trainer
 
 
 BATCHES = [torch.ones(4, 2)] * 3
@@ -144,26 +146,16 @@ def test_means_of_the_last_batches_stay_above_the_bar(monkeypatch):
 
 
 @pytest.mark.parametrize("value", [-1, 1.5, True, "10"])
-def test_invalid_log_every(value):
-    with pytest.raises(ValueError, match="log_every"):
-        build(log_every=value)
+def test_invalid_number_of_batches(value):
+    with pytest.raises(ValueError, match="number of batches"):
+        build().set_log_every(value)
 
 
-def test_log_every_of_the_user_keeps_its_meaning(capsys):
-    from zae_engine.trainer.addons import LifecycleAddon
-
-    class Own(LifecycleAddon):
-        def __init__(self, *, log_every=7):
-            self.log_every = log_every
-
+def test_log_every_of_the_user_has_no_effect(capsys):
     trainer = build()
     trainer.log_every = 1
     trainer.run(1, BATCHES)
-    assert trainer.log_every == 1 and capsys.readouterr().err.count("\n") == 1
-
-    model = torch.nn.Linear(2, 1)
-    trainer = Task.add_on(Own)(model, "cpu", "train", torch.optim.SGD(model.parameters(), lr=0.1), log_every=3)
-    assert dict(trainer._lifecycle_addons).popitem()[1].log_every == 3 and trainer._log_every == 0
+    assert capsys.readouterr().err.count("\n") == 1
 
 
 def test_validation_keeps_its_names_outside_the_display():
