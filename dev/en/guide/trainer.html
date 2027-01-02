@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / b52e6cc31f39">
+<span class="zae-version" title="dev / 54e3431a18a5">
   1.1.0 / dev
 </span></div>
     
@@ -519,7 +519,7 @@ Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
 </section>
 <section id="watching-a-training">
 <span id="id1"></span><h2>Watching a training<a class="headerlink" href="#watching-a-training" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> shows a training as a screen in the terminal: charts of all numbers at the top, and the progress and the latest output below.</p>
+<p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code> shows a training as a screen in the terminal: charts of all numbers at the top, then the box <code class="docutils literal notranslate"><span class="pre">progress</span></code> with the current batch, and the box <code class="docutils literal notranslate"><span class="pre">log</span></code> with the latest output of the script.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>watch<span class="w"> </span>python<span class="w"> </span>train.py
 </pre></div>
 </div>
@@ -549,7 +549,7 @@ Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
 </tbody>
 </table>
 </div>
-<p>The keys also work while a Korean input method is active.</p>
+<p>Switch to English input first. An input method, such as the Korean one, keeps the keys to compose letters.</p>
 <ul class="simple">
 <li><p>Blue is training, orange is validation. ★ marks the best validation result of metrics whose name tells the direction, such as loss or accuracy.</p></li>
 <li><p>During the first epoch, the chart shows the recent batches instead. By steps, blue has the recent batches, and orange one point for the validation of each epoch.</p></li>

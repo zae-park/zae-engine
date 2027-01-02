@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / b52e6cc31f39">
+<span class="zae-version" title="개발 문서 / 54e3431a18a5">
   1.1.0 / 개발
 </span></div>
     
@@ -520,7 +520,7 @@ Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
 </section>
 <section id="watching-a-training">
 <span id="id4"></span><span id="학습-화면-보기"></span><h2>학습 화면 보기<a class="headerlink" href="#watching-a-training" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code>는 터미널을 학습 화면으로 씁니다. 위에는 모든 숫자의 차트, 아래에는 진행 상태와 최근 출력이 표시됩니다.</p>
+<p><code class="docutils literal notranslate"><span class="pre">zae</span> <span class="pre">watch</span></code>는 터미널을 학습 화면으로 씁니다. 맨 위에는 모든 숫자의 차트, 그 아래 <code class="docutils literal notranslate"><span class="pre">progress</span></code> 상자에는 현재 배치의 진행 상태, <code class="docutils literal notranslate"><span class="pre">log</span></code> 상자에는 스크립트의 최근 출력이 표시됩니다.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>zae<span class="w"> </span>watch<span class="w"> </span>python<span class="w"> </span>train.py
 </pre></div>
 </div>
@@ -550,7 +550,7 @@ Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
 </tbody>
 </table>
 </div>
-<p>한글 입력 상태에서도 같은 자리의 키가 동작합니다.</p>
+<p>키는 영문 입력 상태에서 누르세요. 한글 입력 상태에서는 입력기가 글자를 조합하느라 키를 전달하지 않습니다.</p>
 <ul class="simple">
 <li><p>파란색은 학습, 주황색은 검증입니다. loss나 accuracy처럼 이름으로 좋은 방향을 알 수 있는 지표는 가장 좋은 검증 결과에 ★가 표시됩니다.</p></li>
 <li><p>첫 에폭 동안에는 최근 배치의 값을 대신 그립니다. 스텝 기준에서는 파랑이 최근 배치의 값이고, 주황은 에폭마다 검증 결과를 한 점씩 이은 선입니다.</p></li>
