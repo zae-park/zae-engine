@@ -33,7 +33,7 @@ fsspec = ">=2023.1"
 pandas = ">=2.1.2,<4"
 
 # For data IO
-wfdb = "^4.1.2"
+wfdb = ">=4.1.2,<8.0.0"
 nibabel = "^5.1.0"
 
 # For Log
