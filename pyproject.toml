@@ -42,7 +42,7 @@ rich = ">=13.5.2,<16"
 
 # For cli
 click = "^8.1.7"
-psutil = "^5.9.5"
+psutil = ">=5.9.5,<8.0.0"
 pillow = ">=13.0.0,<14"
 
 transformers = {version = ">=5.25.0,<6", optional = true}
