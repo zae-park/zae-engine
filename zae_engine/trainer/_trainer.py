@@ -712,6 +712,8 @@ class Trainer(ABC):
         """
         Write a line with the means of every given number of batches, in addition to the line of each epoch.
 
+        Call it before run.
+
         Parameters
         ----------
         batches : int
@@ -722,7 +724,6 @@ class Trainer(ABC):
         - The lines stay above the progress bar. They replace the line of every 30 seconds in files, and the line of
           every batch if `log_bar` is False.
         - Validation within a training gets no such lines.
-        - A change during a run applies from the next epoch.
 
         .. versionadded:: 1.1.0
 
