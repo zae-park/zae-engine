@@ -130,7 +130,8 @@ pip install "zae-engine[mlflow]"
 ```python
 from zae_engine.trainer.addons import MLflowLoggerAddon
 
-trainer = MyTrainer.add_on(MLflowLoggerAddon)(model, "cuda", "train", optimizer, experiment="mnist")
+trainer = MyTrainer.add_on(MLflowLoggerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_mlflow(experiment="mnist")
 trainer.run(10, loader, valid_loader)
 ```
 
@@ -142,7 +143,7 @@ mlflow ui
 
 왼쪽 위에서 "Model training"을 고른 뒤 실험과 run을 선택하세요. 차트는 "Model metrics" 탭에 있습니다.
 
-모델, optimizer, 학습률, 배치 크기도 함께 기록합니다. 인자는 모두 생략할 수 있습니다.
+모델, optimizer, 학습률, 배치 크기도 함께 기록합니다. `set_mlflow`는 호출하지 않아도 되고, 인자도 모두 생략할 수 있습니다.
 
 | 인자 | 의미 |
 | --- | --- |

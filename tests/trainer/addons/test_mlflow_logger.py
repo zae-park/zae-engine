@@ -32,12 +32,15 @@ class Task(Trainer):
         return {"score": 0.25}
 
 
-def make(*addons, act=None, extra=None, **options):
+def make(*addons, act=None, extra=None, settings=None, **options):
     cls = type("ActingTask", (Task,), {"act": staticmethod(act or Task.act), "extra": extra or {}})
     model = torch.nn.Linear(1, 1)
     optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
     cls = cls.add_on(*(addons or (MLflowLoggerAddon,)))
-    return cls(model, "cpu", "train", optimizer, log_bar=False, **options)
+    trainer = cls(model=model, device="cpu", mode="train", optimizer=optimizer, log_bar=False, **options)
+    if settings:
+        trainer.set_mlflow(**settings)
+    return trainer
 
 
 def test_missing_package(monkeypatch):
@@ -90,7 +93,9 @@ def history(mlflow, run, name):
 
 
 def test_batches_epochs_and_settings_are_logged(mlflow):
-    make(experiment="e", run_name="r", hparams={"lr": 0.5, "layers@1": 3}).run(2, [BATCH] * 3, [BATCH])
+    make(settings={"experiment": "e", "run_name": "r", "hparams": {"lr": 0.5, "layers@1": 3}}).run(
+        2, [BATCH] * 3, [BATCH]
+    )
     (run,) = runs(mlflow)
     assert run.info.status == "FINISHED" and run.info.run_name == "r" and "stop_reason" not in run.data.tags
     assert run.data.params == {"model": "Linear", "optimizer": "SGD", "lr": "0.5", "layers_1": "3"}
@@ -110,9 +115,26 @@ def test_batches_epochs_and_settings_are_logged(mlflow):
 
 def test_experiment_is_only_for_this_trainer(mlflow):
     for name in ("one", "two", "one", None):
-        make(experiment=name).run(1, [BATCH])
+        make(settings={"experiment": name}).run(1, [BATCH])
     names = [mlflow.get_experiment(run.info.experiment_id).name for run in runs(mlflow)]
     assert names == ["one", "two", "one", "Default"]
+
+
+def test_settings_can_be_given_in_several_calls(mlflow):
+    trainer = make(settings={"experiment": "e"})
+    trainer.set_mlflow(run_name="r")
+    trainer.run(1, [BATCH])
+    (run,) = runs(mlflow)
+    assert mlflow.get_experiment(run.info.experiment_id).name == "e" and run.info.run_name == "r"
+    with pytest.raises(TypeError, match="project"):
+        trainer.set_mlflow(project="p")
+    with pytest.raises(TypeError, match="experiment"):
+        make(experiment="e")  # Trainer has the same arguments as without the add-on
+
+
+def test_method_of_the_user_is_not_hidden():
+    with pytest.raises(ValueError, match="already has the method set_mlflow"):
+        type("Own", (Task,), {"set_mlflow": lambda self: None}).add_on(MLflowLoggerAddon)
 
 
 def test_works_without_settings(mlflow):
@@ -192,8 +214,8 @@ def test_stop_reason_belongs_to_the_last_training(mlflow):
 
 def test_checkpoint_continues_the_run(mlflow, tmp_path):
     addons, path = (StateManagerAddon, MLflowLoggerAddon), str(tmp_path / "save")
-    make(*addons, hparams={"layers": 1}, save_path=path, checkpoint_every=1).run(1, [BATCH])
-    resumed = make(*addons, hparams={"layers": 2, "more": 1}, save_path=path)
+    make(*addons, settings={"hparams": {"layers": 1}}, save_path=path, checkpoint_every=1).run(1, [BATCH])
+    resumed = make(*addons, settings={"hparams": {"layers": 2, "more": 1}}, save_path=path)
     resumed.load_checkpoint()
     with pytest.warns(UserWarning, match="first values of .'layers'."):
         resumed.run(1, [BATCH])

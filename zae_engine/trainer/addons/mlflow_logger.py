@@ -6,7 +6,7 @@ import time
 import warnings
 from collections import deque
 from contextlib import contextmanager
-from functools import lru_cache
+from functools import lru_cache, wraps
 from typing import Any, Dict, Optional
 
 from .._lifecycle import AddOnSpec, _scalars
@@ -136,18 +136,7 @@ class MLflowLoggerAddon(LifecycleAddon):
     """
     Add-on that logs a training to MLflow, on this computer or on a server.
 
-    Parameters
-    ----------
-    experiment : str, optional
-        Name of the MLflow experiment, which groups the runs of one project.
-    run_name : str, optional
-        Name of this training. MLflow invents one by default.
-    hparams : dict, optional
-        More values to show beside the results. The class of the model, the optimizer, the learning rate and the batch
-        size are logged without it.
-    tracking_uri : str, optional
-        Address of an MLflow server, such as ``"http://host:5000"``. Default is the environment variable
-        MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory.
+    Trainer takes no further arguments. It gets the method ``set_mlflow`` for the settings of MLflow, all of them optional.
 
     Notes
     -----
@@ -183,9 +172,8 @@ class MLflowLoggerAddon(LifecycleAddon):
     >>> model = torch.nn.Linear(2, 1)
     >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
     >>> folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-    >>> trainer = Task.add_on(MLflowLoggerAddon)(
-    ...     model, "cpu", "train", optimizer, experiment="demo", tracking_uri=f"sqlite:///{folder.name}/mlflow.db"
-    ... )
+    >>> trainer = Task.add_on(MLflowLoggerAddon)(model=model, device="cpu", mode="train", optimizer=optimizer)
+    >>> trainer.set_mlflow(experiment="demo", tracking_uri=f"sqlite:///{folder.name}/mlflow.db")
     >>> trainer.run(n_epoch=2, loader=[torch.ones(4, 2)] * 3)
     >>> run = mlflow.last_active_run()
     >>> run.data.params
@@ -196,19 +184,62 @@ class MLflowLoggerAddon(LifecycleAddon):
 
     addon_spec = AddOnSpec("zae.mlflow_logger")
 
-    def __init__(
+    def __init__(self):
+        self.experiment = self.run_name = self.tracking_uri = None
+        self.hparams: Dict[str, Any] = {}
+        self.run_id: Optional[str] = None
+        self._client()  # report a missing package before training
+        self._reset()
+
+    @classmethod
+    def apply(cls, base_cls):
+        """Add the method set_mlflow to the Trainer class."""
+        if hasattr(base_cls, "set_mlflow"):
+            raise ValueError(
+                f"{base_cls.__qualname__} already has the method set_mlflow, which MLflowLoggerAddon adds."
+            )
+        applied = super().apply(base_cls)
+
+        @wraps(cls.set_mlflow)
+        def set_mlflow(self, **settings):
+            dict(self._lifecycle_addons)[cls.addon_spec.id].set_mlflow(**settings)
+
+        applied.set_mlflow = set_mlflow
+        return applied
+
+    def set_mlflow(
         self,
         *,
         experiment: Optional[str] = None,
         run_name: Optional[str] = None,
         hparams: Optional[Dict[str, Any]] = None,
         tracking_uri: Optional[str] = None,
-    ):
-        self.experiment, self.run_name, self.tracking_uri = experiment, run_name, tracking_uri
-        self.hparams = {_name(str(name)): value for name, value in (hparams or {}).items()}
-        self.run_id: Optional[str] = None
-        self._client()  # report a missing package before training
-        self._reset()
+    ) -> None:
+        """
+        Change settings of MLflow. Call it on the trainer, before run. What is left out stays as it is.
+
+        Parameters
+        ----------
+        experiment : str, optional
+            Name of the MLflow experiment, which groups the runs of one project.
+        run_name : str, optional
+            Name of this training. MLflow invents one by default.
+        hparams : dict, optional
+            More values to show beside the results. The class of the model, the optimizer, the learning rate and the
+            batch size are logged without it.
+        tracking_uri : str, optional
+            Address of an MLflow server, such as ``"http://host:5000"``. Default is the environment variable
+            MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory.
+
+        Notes
+        -----
+        The experiment and the name are those of a new MLflow run. A training that continues a run keeps them.
+        """
+        self.experiment = self.experiment if experiment is None else experiment
+        self.run_name = self.run_name if run_name is None else run_name
+        self.tracking_uri = self.tracking_uri if tracking_uri is None else tracking_uri
+        if hparams is not None:
+            self.hparams = {_name(str(name)): value for name, value in hparams.items()}
 
     def _reset(self):
         self._sender: Optional[_Sender] = None

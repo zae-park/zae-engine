@@ -130,7 +130,8 @@ pip install "zae-engine[mlflow]"
 ```python
 from zae_engine.trainer.addons import MLflowLoggerAddon
 
-trainer = MyTrainer.add_on(MLflowLoggerAddon)(model, "cuda", "train", optimizer, experiment="mnist")
+trainer = MyTrainer.add_on(MLflowLoggerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_mlflow(experiment="mnist")
 trainer.run(10, loader, valid_loader)
 ```
 
@@ -142,7 +143,7 @@ mlflow ui
 
 Select "Model training" at the top left, then your experiment and a run. The charts are under "Model metrics".
 
-The model, optimizer, learning rate and batch size are logged as well. All arguments are optional:
+The model, optimizer, learning rate and batch size are logged as well. `set_mlflow` is optional, and so are its arguments:
 
 | Argument | Meaning |
 | --- | --- |

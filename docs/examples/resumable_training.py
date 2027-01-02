@@ -21,7 +21,7 @@ class Task(Trainer):
 
 def build(save_path):
     model = nn.Linear(2, 1)
-    # Add MLflowLoggerAddon and experiment="name" to log the run to MLflow.
+    # Add MLflowLoggerAddon to log the run to MLflow.
     return Task.add_on(PrecisionMixerAddon, StateManagerAddon, SignalHandlerAddon)(
         model=model,
         device=torch.device("cuda" if torch.cuda.is_available() else "cpu"),
