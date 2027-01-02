@@ -38,6 +38,16 @@ Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_ac
 - 이 줄은 stderr로 나가므로, Airflow의 Python 작업에서는 경고나 오류로 표시됩니다. `run`을 `with contextlib.redirect_stderr(sys.stdout):`로 감싸면 일반 로그로 나옵니다.
 - step이 반환한 숫자는 에폭이 끝날 때까지 메모리(RAM)에 남습니다. loss는 학습 내내 보관하며, `loss_history_train`이나 `get_loss_history()`로 읽기 전까지는 하나에 8바이트만 씁니다.
 - `log_bar=False`이면 막대 대신 배치마다 출력합니다.
+- `trainer.set_log_every(100)`을 호출하면 배치 100개마다 그 구간의 평균을 한 줄로 남깁니다. 터미널에서는 막대 위에, 파일에도 기록됩니다. 30초마다 나오는 줄과 배치마다 나오는 줄을 대신합니다. 검증 결과는 에폭 줄에만 나옵니다. GPU가 여러 개면 첫 번째 GPU의 평균입니다.
+
+```text
+Epoch 1/10 train 100/938 | loss: 0.8312, acc: 0.7540, LR: 1.000e-03
+Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
+```
+
+```{versionadded} 1.1.0
+`set_log_every`
+```
 
 ```{versionchanged} 1.0.0
 에폭의 결과 줄에 기록한 모든 숫자의 평균이 표시됩니다. test 모드도 같습니다.

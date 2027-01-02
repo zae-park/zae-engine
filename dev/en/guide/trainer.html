@@ -141,7 +141,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="dev / 607fb4601b9c">
+<span class="zae-version" title="dev / 7479702408af">
   1.1.0 / dev
 </span></div>
     
@@ -504,7 +504,15 @@
 <li><p>Airflow marks these lines as warnings or errors if a Python task writes them, because they go to stderr. Use <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">contextlib.redirect_stderr(sys.stdout):</span></code> around <code class="docutils literal notranslate"><span class="pre">run</span></code> to avoid it.</p></li>
 <li><p>Numbers that a step returns stay in main memory until the epoch ends, and losses for the whole training, with 8 bytes each until you read <code class="docutils literal notranslate"><span class="pre">loss_history_train</span></code> or <code class="docutils literal notranslate"><span class="pre">get_loss_history()</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">log_bar=False</span></code> prints every batch instead of the bar.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trainer.set_log_every(100)</span></code> adds a line with the means of the last 100 batches, above the bar and in files. It replaces the lines of every 30 seconds and of every batch. Validation has its result only in the line of the epoch. With several GPUs, the means are those of the first one.</p></li>
 </ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Epoch 1/10 train 100/938 | loss: 0.8312, acc: 0.7540, LR: 1.000e-03
+Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0: </span><code class="docutils literal notranslate"><span class="pre">set_log_every</span></code>.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.0.0: </span>The line of an epoch has the mean of every logged number, also in the test mode.</p>
 </div>

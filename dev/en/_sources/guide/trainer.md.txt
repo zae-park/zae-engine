@@ -38,6 +38,16 @@ Epoch 1/3 | train_loss: 1.4011, train_acc: 0.2917 | valid_loss: 1.3242, valid_ac
 - Airflow marks these lines as warnings or errors if a Python task writes them, because they go to stderr. Use `with contextlib.redirect_stderr(sys.stdout):` around `run` to avoid it.
 - Numbers that a step returns stay in main memory until the epoch ends, and losses for the whole training, with 8 bytes each until you read `loss_history_train` or `get_loss_history()`.
 - `log_bar=False` prints every batch instead of the bar.
+- `trainer.set_log_every(100)` adds a line with the means of the last 100 batches, above the bar and in files. It replaces the lines of every 30 seconds and of every batch. Validation has its result only in the line of the epoch. With several GPUs, the means are those of the first one.
+
+```text
+Epoch 1/10 train 100/938 | loss: 0.8312, acc: 0.7540, LR: 1.000e-03
+Epoch 1/10 train 200/938 | loss: 0.3907, acc: 0.8859, LR: 1.000e-03
+```
+
+```{versionadded} 1.1.0
+`set_log_every`.
+```
 
 ```{versionchanged} 1.0.0
 The line of an epoch has the mean of every logged number, also in the test mode.

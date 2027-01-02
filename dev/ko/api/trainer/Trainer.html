@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 607fb4601b9c">
+<span class="zae-version" title="개발 문서 / 7479702408af">
   1.1.0 / 개발
 </span></div>
     
@@ -968,6 +968,33 @@ An epoch with unprocessed training or validation batches is not committed.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="zae_engine.trainer.Trainer.set_log_every">
+<span class="sig-name descname"><span class="pre">set_log_every</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">batches</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.set_log_every" title="Link to this definition">#</a></dt>
+<dd><p>Write a line with the means of every given number of batches, in addition to the line of each epoch.</p>
+<p>Call it before run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">매개변수<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>batches</strong> (<em>int</em>) – Number of batches of a line. 0 turns the lines off, which is the default.</p>
+</dd>
+</dl>
+<p class="rubric">참고</p>
+<ul class="simple">
+<li><p>The lines stay above the progress bar. They replace the line of every 30 seconds in files, and the line of
+every batch if <cite>log_bar</cite> is False.</p></li>
+<li><p>Validation within a training gets no such lines.</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.1.0.</span></p>
+</div>
+<p class="rubric">예제</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">set_log_every</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">loader</span><span class="p">,</span> <span class="n">valid_loader</span><span class="p">)</span>
+<span class="go">Epoch 1/10 train 100/938 | loss: 0.8312, LR: 1.000e-03</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zae_engine.trainer.Trainer.smoke">
 <span class="sig-name descname"><span class="pre">smoke</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_loader</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">torch.utils.data.DataLoader</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">zae_engine.trainer._smoke.SmokeReport</span></span></span><a class="headerlink" href="#zae_engine.trainer.Trainer.smoke" title="Link to this definition">#</a></dt>
 <dd><p>Try a few steps before a long training, and estimate time and memory of a whole epoch from them.</p>
@@ -1149,6 +1176,7 @@ Note that this function works only in ‘train’ mode, hence the <cite>backward
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_batch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_batch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.run_epoch"><code class="docutils literal notranslate"><span class="pre">Trainer.run_epoch()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.save_model"><code class="docutils literal notranslate"><span class="pre">Trainer.save_model()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.set_log_every"><code class="docutils literal notranslate"><span class="pre">Trainer.set_log_every()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.smoke"><code class="docutils literal notranslate"><span class="pre">Trainer.smoke()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.stop_reason"><code class="docutils literal notranslate"><span class="pre">Trainer.stop_reason</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#zae_engine.trainer.Trainer.test_step"><code class="docutils literal notranslate"><span class="pre">Trainer.test_step()</span></code></a></li>
