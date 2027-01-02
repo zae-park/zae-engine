@@ -52,6 +52,7 @@ class Run:
         # {metric: {"train" or "valid": {epoch: value}}}, and {metric: {step: value}}
         self.epochs: Dict[str, Dict[str, Dict[int, float]]] = {}
         self.steps: Dict[str, Dict[int, float]] = {}
+        self.valid_steps: Dict[str, Dict[int, float]] = {}  # the validation of each epoch, at the step of its end
         self.tests: Dict[str, float] = {}
         self.lines: List[str] = []  # results of the epochs as text
         self.completed = 0
@@ -109,12 +110,16 @@ class Run:
                 for epoch in [e for e in values if e > completed]:
                     del values[epoch]
 
-    def _on_step(self, event):
-        for name, value in event["values"].items():
-            values = self.steps.setdefault(name, {})
-            while values and next(reversed(values)) >= event["step"]:
+    @staticmethod
+    def _add_step(steps, step, new):
+        for name, value in new.items():
+            values = steps.setdefault(name, {})
+            while values and next(reversed(values)) >= step:
                 values.popitem()
-            values[event["step"]] = value
+            values[step] = value
+
+    def _on_step(self, event):
+        self._add_step(self.steps, event["step"], event["values"])
 
     def _on_epoch(self, event):
         self._forget(event["epoch"] - 1)
@@ -124,6 +129,8 @@ class Run:
             for name, value in event[part].items():
                 self.epochs.setdefault(name, {}).setdefault(part, {})[event["epoch"]] = value
             texts.append(", ".join(f"{prefix}{name}: {number(value)}" for name, value in event[part].items()))
+        if "step" in event:  # not in records of development versions
+            self._add_step(self.valid_steps, event["step"], event["valid"])
         self.lines.append(" | ".join([f"Epoch {event['epoch']}/{event['epochs']}", *filter(None, texts)]))
 
     def _on_test(self, event):

@@ -246,7 +246,12 @@ class WatchAddon(LifecycleAddon):
     def on_epoch_commit(self, trainer, context):
         state = trainer._run_state
         self._guarded(
-            self._event, "epoch", epoch=context.completed_epochs, epochs=state.epochs, **self._results(context)
+            self._event,
+            "epoch",
+            epoch=context.completed_epochs,
+            epochs=state.epochs,
+            step=context.consumed_batches,
+            **self._results(context),
         )
 
     def on_error(self, trainer, context, error):

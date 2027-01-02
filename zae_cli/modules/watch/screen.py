@@ -141,21 +141,23 @@ class Screen:
         run = self.run
         parts = run.epochs.get(name, {})
         train, valid = parts.get("train", {}), parts.get("valid", {})
-        steps = run.steps.get(name, {})
+        steps, valid_steps = run.steps.get(name, {}), run.valid_steps.get(name, {})
         # One epoch is no line yet, but its steps are.
         by_step = bool(steps) and (self.by_step or max(len(train), len(valid)) < 2)
-        series = [(TRAIN, steps)] if by_step else [(c, s) for c, s in ((TRAIN, train), (VALID, valid)) if s]
+        if by_step:
+            train, valid = steps, valid_steps
+        series = [(c, s) for c, s in ((TRAIN, train), (VALID, valid)) if s]
         legend = Text(no_wrap=True, overflow="ellipsis")
         line = "━━" if self.unicode else "--"
-        named = [("recent batches", TRAIN, steps)] if by_step else [("train", TRAIN, train), ("valid", VALID, valid)]
-        for label, color, values in named:
+        recent = "recent batches" if by_step and not valid else "train"
+        for label, color, values in ((recent, TRAIN, train), ("valid", VALID, valid)):
             if values:
                 legend.append(f"{line} {label} ", color)
                 legend.append(f"{number(next(reversed(values.values())))}  ", f"bold {color}")
-        best = best_of(name, series[-1][1]) if series and not by_step else None
+        best = best_of(name, series[-1][1]) if series and (valid or not by_step) else None
         if best is not None:
             legend.append(f"{'★' if self.unicode else '@'} {number(series[-1][1][best])}", "yellow")
-            where = f" (epoch {best})"
+            where = f" ({'step' if by_step else 'epoch'} {best})"
             if cell_len(legend.plain + where) <= width - 4:
                 legend.append(where, DIM)
         picture = draw(series, width - 4, height - 3, best, braille=self.unicode)
@@ -181,8 +183,9 @@ class Screen:
             table.add_row(Text("Waiting for Trainer.run" if self.run.alive else "No training was recorded", DIM))
             return table
         testing = self.run.start["mode"] == "test"
-        # After a run, the status still has its last batch.
-        epoch = status["epoch"] if self.run.state == "running" else max(self.run.completed, 1)
+        # After a run, the status still has its last batch. That may be of an epoch before the last completed one.
+        epoch = self.run.completed if self.run.state == "finished" else max(status["epoch"], self.run.completed)
+        epoch = max(epoch, 1)
         label = "Test" if testing else f"Epoch {min(epoch, status['epochs'])}/{status['epochs']}"
         mode = "test" if testing else {"test": "valid"}.get(status["mode"], status["mode"])
         position = Text(f"{mode} {status['batch']}/{status['batches']}  ")

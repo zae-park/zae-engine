@@ -1,3 +1,15 @@
+# zae watch on Windows (2027-01-02)
+
+Branch: fix/watch-steps, started from dev `1f86377d1`.
+
+- The user tried zae watch in the Windows terminal (cmd): charts, all keys, closing and opening the screen again, and the stop work.
+- Two problems were found and fixed. By steps, the charts had no validation, because epochs were recorded without their step. A stopped run showed the last completed epoch instead of the one it was in.
+- Records of earlier development versions show no validation by steps.
+
+Next: independent review of the changes since 1.0.0, then the pull request from dev to main for 1.1.0.
+
+---
+
 # CI triggers (2027-01-02)
 
 Branch: fix/ci-triggers, started from dev `747970240`, which includes feat/log-every.

@@ -105,6 +105,34 @@ def test_first_epoch_shows_steps(root):
     assert "loss by step" in text and re.search("[\u2801-\u28ff]", text)
 
 
+def test_validation_is_shown_by_steps(root):
+    events = [START]
+    for i in range(1, 3):
+        events += [
+            {"type": "step", "step": i * 10 - 5, "values": {"loss": 1.0 / i}},
+            {**epoch(i, 0.6 / i), "step": i * 10},
+        ]
+    path = write(root / "run", *events)
+    screen = Screen(load(path))
+    assert screen.press("t")
+    text = text_of(screen, 100, 30)
+    assert "loss by step" in text and "train 0.5000" in text and "valid 0.4000" in text and "★ 0.4000 (step 20)" in text
+    # A resumed run repeats the steps after its checkpoint.
+    write(path, {**START, "completed": 1}, {**epoch(2, 0.2), "step": 15})
+    assert load(path).valid_steps == {"loss": {10: 0.7, 15: pytest.approx(0.3)}}
+
+
+@pytest.mark.parametrize(
+    "result, expected", [("stopped", "Epoch 3/3"), ("failed", "Epoch 3/3"), ("finished", "Epoch 2/3")]
+)
+def test_ended_runs_show_the_epoch_they_were_in(root, result, expected):
+    path = write(
+        root / "run", START, epoch(1, 1.0), epoch(2, 0.5), {"type": "end", "result": result}, status={"epoch": 3}
+    )
+    progress = text_of(Screen(load(path)), 100, 30).split("╰")[-2]
+    assert expected + " " in progress.replace("Epoch 2/3 |", "")
+
+
 @pytest.mark.parametrize(
     "first, last, expected",
     [(1, 9, [1, 2, 4, 6, 8]), (1, 100, [1, 50, 100]), (7, 7, [7]), (980, 1040, [980, 1000, 1020, 1040])],
