@@ -133,7 +133,7 @@ def test_settings_can_be_given_in_several_calls(mlflow):
 
 
 def test_method_of_the_user_is_not_hidden():
-    with pytest.raises(ValueError, match="already has the method set_mlflow"):
+    with pytest.raises(ValueError, match="already has the methods .'set_mlflow'."):
         type("Own", (Task,), {"set_mlflow": lambda self: None}).add_on(MLflowLoggerAddon)
 
 

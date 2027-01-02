@@ -6,7 +6,7 @@ import time
 import warnings
 from collections import deque
 from contextlib import contextmanager
-from functools import lru_cache, wraps
+from functools import lru_cache
 from typing import Any, Dict, Optional
 
 from .._lifecycle import AddOnSpec, _scalars
@@ -183,6 +183,7 @@ class MLflowLoggerAddon(LifecycleAddon):
     """
 
     addon_spec = AddOnSpec("zae.mlflow_logger")
+    _trainer_methods = ("set_mlflow",)
 
     def __init__(self):
         self.experiment = self.run_name = self.tracking_uri = None
@@ -190,22 +191,6 @@ class MLflowLoggerAddon(LifecycleAddon):
         self.run_id: Optional[str] = None
         self._client()  # report a missing package before training
         self._reset()
-
-    @classmethod
-    def apply(cls, base_cls):
-        """Add the method set_mlflow to the Trainer class."""
-        if hasattr(base_cls, "set_mlflow"):
-            raise ValueError(
-                f"{base_cls.__qualname__} already has the method set_mlflow, which MLflowLoggerAddon adds."
-            )
-        applied = super().apply(base_cls)
-
-        @wraps(cls.set_mlflow)
-        def set_mlflow(self, **settings):
-            dict(self._lifecycle_addons)[cls.addon_spec.id].set_mlflow(**settings)
-
-        applied.set_mlflow = set_mlflow
-        return applied
 
     def set_mlflow(
         self,

@@ -168,12 +168,23 @@ The model, optimizer, learning rate and batch size are logged as well. `set_mlfl
 
 ## W&B logging
 
-Pass the arguments of `wandb.init` as `web_logger={"wandb": {...}}`.
+`set_wandb` turns logging on. It takes the arguments of `wandb.init`:
+
+```python
+trainer = MyTrainer.add_on(WandBLoggerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_wandb(project="mnist")
+```
+
+The former argument `web_logger={"wandb": {...}}` of the trainer still works.
 
 - The W&B run opens when `run` starts and closes when it ends. After an error it is marked as failed.
 - Training scalars keep their names. Validation scalars start with `valid_`, results of completed epochs with `epoch/`.
 - Later `run` calls and training resumed from a checkpoint continue the same W&B run.
 - `trainer.web_logger` is available once `run` has started.
+
+```{versionadded} 1.1.0
+`set_wandb`.
+```
 
 ```{versionchanged} 1.0.0
 Validation values start with `valid_`. Before, they started with `test_`.

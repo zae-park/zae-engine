@@ -12,10 +12,11 @@ class WandBLoggerAddon(LifecycleAddon):
     Parameters
     ----------
     web_logger : dict, optional
-        {"wandb": {...}} with the arguments of wandb.init. Without it, nothing is logged.
+        {"wandb": {...}} with the arguments of wandb.init. The same as calling ``set_wandb``.
 
     Notes
     -----
+    - Trainer gets the method ``set_wandb`` for the settings of W&B. Without settings, nothing is logged.
     - Requires the web_log extra and a W&B login, or mode="offline" in the wandb arguments.
     - The W&B run opens when Trainer.run starts and is available as trainer.web_logger. It is closed when
       Trainer.run ends, and marked as failed after an error. Later calls of Trainer.run continue it.
@@ -37,12 +38,14 @@ class WandBLoggerAddon(LifecycleAddon):
     >>> from zae_engine.trainer.addons import WandBLoggerAddon  # doctest: +SKIP
     >>> optimizer = torch.optim.Adam(model.parameters())  # doctest: +SKIP
     >>> trainer = Task.add_on(WandBLoggerAddon)(  # doctest: +SKIP
-    ...     model, "cuda", "train", optimizer, web_logger={"wandb": {"project": "my_project"}}
+    ...     model=model, device="cuda", mode="train", optimizer=optimizer
     ... )
+    >>> trainer.set_wandb(project="my_project")  # doctest: +SKIP
     >>> trainer.run(n_epoch=10, loader=train_loader)  # doctest: +SKIP
     """
 
     addon_spec = AddOnSpec("zae.wandb_logger")
+    _trainer_methods = ("set_wandb",)
 
     def __init__(self, *, web_logger: Optional[Dict[str, Dict[str, Any]]] = None):
         web_logger = web_logger or {}
@@ -54,6 +57,22 @@ class WandBLoggerAddon(LifecycleAddon):
         self._run, self._owned, self._failed = None, False, False
         if self.params is not None:
             self._client()  # report a missing package before training
+
+    def set_wandb(self, **settings) -> None:
+        """
+        Turn logging on, and change settings of W&B. Call it on the trainer, before run.
+
+        Parameters
+        ----------
+        settings
+            Arguments of wandb.init, such as ``project``, ``name`` and ``config``. What is left out stays as it is.
+
+        Notes
+        -----
+        .. versionadded:: 1.1.0
+        """
+        self._client()  # report a missing package before training
+        self.params = {**(self.params or {}), **settings}
 
     @staticmethod
     def _client():

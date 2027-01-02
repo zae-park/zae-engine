@@ -168,12 +168,23 @@ mlflow ui
 
 ## W&B 로깅
 
-`wandb.init`의 인자를 `web_logger={"wandb": {...}}`로 전달합니다.
+`set_wandb`를 호출하면 기록을 시작합니다. `wandb.init`의 인자를 그대로 받습니다.
+
+```python
+trainer = MyTrainer.add_on(WandBLoggerAddon)(model=model, device="cuda", mode="train", optimizer=optimizer)
+trainer.set_wandb(project="mnist")
+```
+
+이전 방식인 생성자 인자 `web_logger={"wandb": {...}}`도 계속 쓸 수 있습니다.
 
 - W&B run은 `run`이 시작될 때 열리고 끝날 때 닫힙니다. 오류로 끝나면 실패로 표시됩니다.
 - 학습 값은 이름을 그대로 쓰고, 검증 값에는 `valid_`, 완료된 에포크의 결과에는 `epoch/`가 앞에 붙습니다.
 - 이후의 `run` 호출과 체크포인트에서 재개한 학습은 같은 W&B run에 이어서 기록합니다.
 - `trainer.web_logger`는 `run`이 시작된 뒤부터 사용할 수 있습니다.
+
+```{versionadded} 1.1.0
+`set_wandb`
+```
 
 ```{versionchanged} 1.0.0
 검증 값의 이름이 `valid_`로 시작합니다. 이전에는 `test_`였습니다.

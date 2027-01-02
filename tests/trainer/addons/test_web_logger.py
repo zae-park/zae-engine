@@ -8,7 +8,8 @@ import pytest
 import torch
 
 from zae_engine.trainer import Trainer
-from zae_engine.trainer.addons import AddOnSpec, HookResult, LifecycleAddon, StateManagerAddon, WandBLoggerAddon
+from zae_engine.trainer.addons import AddOnSpec, HookResult, LifecycleAddon, MLflowLoggerAddon
+from zae_engine.trainer.addons import StateManagerAddon, WandBLoggerAddon
 
 BATCH = {"x": torch.ones(2, 1)}
 
@@ -81,6 +82,45 @@ def test_batches_and_epochs_are_logged_and_the_run_is_closed(client):
     assert train.keys() == {"loss", "acc"} and valid == {"valid_loss": 3.0}
     assert epoch == {"epoch": 1, "epoch/loss": 3.0, "epoch/train_score": 0.25, "epoch/valid_score": 0.25}
     assert run.exit_code == 0 and run.summary == {}
+
+
+def test_settings_by_method(client):
+    trainer = make(web_logger=None)
+    trainer.run(1, [BATCH])
+    assert not client.runs
+    trainer.set_wandb(project="p")
+    trainer.set_wandb(name="n")
+    trainer.run(1, [BATCH])
+    assert client.runs[0].params == {"project": "p", "name": "n"}
+
+
+def test_method_changes_the_settings_of_the_argument(client):
+    trainer = make(web_logger={"wandb": {"project": "p", "name": "n"}})
+    trainer.set_wandb(project="q")
+    trainer.run(1, [BATCH])
+    assert client.runs[0].params == {"project": "q", "name": "n"} and CONFIG == {"wandb": {"project": "p"}}
+
+
+def test_method_reports_a_missing_package(monkeypatch):
+    monkeypatch.setitem(sys.modules, "wandb", None)
+    with pytest.raises(ImportError, match=r"zae-engine\[web_log\]"):
+        make(web_logger=None).set_wandb(project="p")
+
+
+def test_method_of_the_user_stays(client):
+    own = type("Own", (Task,), {"set_wandb": lambda self: "mine"})
+    model = torch.nn.Linear(1, 1)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    trainer = own.add_on(WandBLoggerAddon)(model, "cpu", "train", optimizer, log_bar=False, web_logger=CONFIG)
+    assert trainer.set_wandb() == "mine"
+    trainer.run(1, [BATCH])
+    assert client.runs[0].params == CONFIG["wandb"]
+
+
+def test_both_loggers_together(client):
+    cls = Task.add_on(WandBLoggerAddon, MLflowLoggerAddon)
+    assert callable(cls.set_wandb) and callable(cls.set_mlflow)
+    assert not hasattr(Task, "set_wandb") and not hasattr(Task.add_on(WandBLoggerAddon), "set_mlflow")
 
 
 def test_separate_test_keeps_its_name(client):
