@@ -1,6 +1,6 @@
 # Standalone documentation toolchain (Python 3.13), separate from CPU runtime pins.
 sphinx==9.2.0
-pydata-sphinx-theme==0.25.0
+pydata-sphinx-theme==0.26.0
 myst-parser==5.2.1
 sphinx-autoapi==3.9.0
 sphinx-design==0.8.0
