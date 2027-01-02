@@ -4,6 +4,7 @@ import io
 import pickle
 import sys
 import threading
+import warnings
 
 import pytest
 import torch
@@ -31,24 +32,18 @@ class Task(Trainer):
         return {"score": 0.25}
 
 
-def make(*addons, act=None, extra=None, settings=None, **options):
+def make(*addons, act=None, extra=None, **options):
     cls = type("ActingTask", (Task,), {"act": staticmethod(act or Task.act), "extra": extra or {}})
     model = torch.nn.Linear(1, 1)
     optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
     cls = cls.add_on(*(addons or (MLflowLoggerAddon,)))
-    return cls(model, "cpu", "train", optimizer, log_bar=False, mlflow=settings, **options)
+    return cls(model, "cpu", "train", optimizer, log_bar=False, **options)
 
 
 def test_missing_package(monkeypatch):
     monkeypatch.setitem(sys.modules, "mlflow", None)
     with pytest.raises(ImportError, match=r"zae-engine\[mlflow\]"):
         make()
-
-
-@pytest.mark.parametrize("settings", [{"project": "p"}, {"log_every": 0}, {"log_every": True}, {"log_every": 1.5}])
-def test_wrong_settings(settings):
-    with pytest.raises(ValueError, match="project|log_every"):
-        make(settings=settings)
 
 
 @pytest.mark.parametrize(
@@ -95,12 +90,11 @@ def history(mlflow, run, name):
 
 
 def test_batches_epochs_and_settings_are_logged(mlflow):
-    settings = {"experiment_name": "e", "run_name": "r", "params": {"lr": 0.1}, "tags": {"kind": "test"}}
-    make(settings=settings).run(2, [BATCH] * 3, [BATCH])
+    make(experiment="e", run_name="r", hparams={"lr": 0.5, "layers@1": 3}).run(2, [BATCH] * 3, [BATCH])
     (run,) = runs(mlflow)
-    assert run.info.status == "FINISHED" and run.info.run_name == "r" and run.data.params == {"lr": "0.1"}
+    assert run.info.status == "FINISHED" and run.info.run_name == "r" and "stop_reason" not in run.data.tags
+    assert run.data.params == {"model": "Linear", "optimizer": "SGD", "lr": "0.5", "layers_1": "3"}
     assert mlflow.get_experiment(run.info.experiment_id).name == "e"
-    assert run.data.tags["kind"] == "test" and "stop_reason" not in run.data.tags
     assert run.data.metrics.keys() == {
         "loss", "acc", "valid_loss", "epoch/loss", "epoch/train_loss", "epoch/train_acc", "epoch/valid_loss",
         "epoch/train_score", "epoch/valid_score",
@@ -116,25 +110,38 @@ def test_batches_epochs_and_settings_are_logged(mlflow):
 
 def test_experiment_is_only_for_this_trainer(mlflow):
     for name in ("one", "two", "one", None):
-        make(settings={"experiment_name": name}).run(1, [BATCH])
+        make(experiment=name).run(1, [BATCH])
     names = [mlflow.get_experiment(run.info.experiment_id).name for run in runs(mlflow)]
     assert names == ["one", "two", "one", "Default"]
 
 
 def test_works_without_settings(mlflow):
-    make().run(1, [BATCH])
-    assert runs(mlflow)[0].info.status == "FINISHED"
+    from torch.utils.data import DataLoader
 
-
-def test_mean_of_several_batches(mlflow):
-    values = iter(range(10))
-    trainer = make(settings={"log_every": 3})
-    trainer.train_step = lambda batch: {"loss": trainer.model(batch["x"]).mean(), "n": float(next(values))}
-    trainer.run(2, [BATCH] * 5, [BATCH] * 2)
+    trainer = make()
+    trainer.scheduler = torch.optim.lr_scheduler.StepLR(trainer.optimizer, 1, 0.1)
+    trainer.run(2, DataLoader([BATCH["x"][0]] * 8, batch_size=4, collate_fn=lambda x: {"x": torch.stack(x)}))
     (run,) = runs(mlflow)
-    # The rest of an epoch is not mixed with validation or the next epoch.
-    assert history(mlflow, run, "n") == [(3, 1.0), (5, 3.5), (10, 6.0), (12, 8.5)]
-    assert history(mlflow, run, "valid_loss") == [(7, 3.0), (14, 3.0)]
+    assert run.info.status == "FINISHED"
+    assert run.data.params == {"model": "Linear", "optimizer": "SGD", "lr": "0.1", "batch_size": "4"}
+    # The rate has changed since, but that is no mistake of the user.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        trainer.run(1, [BATCH])
+
+
+def test_long_trainings_log_means(mlflow, monkeypatch):
+    monkeypatch.setattr(mlflow_logger, "DENSE", 4)
+    values = iter(range(20))
+    trainer = make()
+    trainer.train_step = lambda batch: {"loss": trainer.model(batch["x"]).mean(), "n": float(next(values))}
+    trainer.run(2, [BATCH] * 7, [BATCH] * 2)
+    (run,) = runs(mlflow)
+    # Every batch up to the 4th, then 2 and 3 together. The rest of an epoch is not mixed with validation or the next.
+    assert history(mlflow, run, "n")[:6] == [(1, 0.0), (2, 1.0), (3, 2.0), (4, 3.0), (6, 4.5), (7, 6.0)]
+    assert history(mlflow, run, "n")[6:] == [(12, 8.0), (16, 11.5)]
+    assert history(mlflow, run, "valid_loss") == [(9, 3.0), (18, 3.0)]
+    assert history(mlflow, run, "epoch/train_n") == [(1, 3.0), (2, 10.0)]
 
 
 def test_separate_test_gives_its_mean(mlflow):
@@ -185,13 +192,13 @@ def test_stop_reason_belongs_to_the_last_training(mlflow):
 
 def test_checkpoint_continues_the_run(mlflow, tmp_path):
     addons, path = (StateManagerAddon, MLflowLoggerAddon), str(tmp_path / "save")
-    make(*addons, settings={"params": {"lr": 0.1}}, save_path=path, checkpoint_every=1).run(1, [BATCH])
-    resumed = make(*addons, settings={"params": {"lr": 0.2, "more": 1}}, save_path=path)
+    make(*addons, hparams={"layers": 1}, save_path=path, checkpoint_every=1).run(1, [BATCH])
+    resumed = make(*addons, hparams={"layers": 2, "more": 1}, save_path=path)
     resumed.load_checkpoint()
-    with pytest.warns(UserWarning, match="first values of the parameters .'lr'."):
+    with pytest.warns(UserWarning, match="first values of .'layers'."):
         resumed.run(1, [BATCH])
     (run,) = runs(mlflow)
-    assert run.data.params == {"lr": "0.1", "more": "1"}
+    assert (run.data.params["layers"], run.data.params["more"]) == ("1", "1")
     assert history(mlflow, run, "epoch/train_acc") == [(1, 0.5), (2, 0.5)]
 
 
@@ -208,18 +215,14 @@ def test_checkpoint_of_a_run_that_is_gone(mlflow, tmp_path, deleted):
     assert history(mlflow, runs(mlflow)[0], "epoch/train_acc") == [(2, 0.5)]
 
 
-def test_run_of_the_settings_has_to_exist(mlflow):
-    with pytest.raises(mlflow.MlflowException, match="not found"):
-        make(settings={"run_id": "0" * 32}).run(1, [BATCH])
-    with mlflow.start_run() as mine:
-        pass
-    make(settings={"run_id": mine.info.run_id}).run(1, [BATCH])
-    assert len(runs(mlflow)) == 1
+def test_failed_start_leaves_no_open_run(mlflow, monkeypatch):
+    def refuse(self, *args, **kwargs):
+        raise mlflow.MlflowException("refused")
 
-
-def test_bad_settings_leave_no_open_run(mlflow):
-    with pytest.raises(mlflow.MlflowException):
-        make(settings={"params": {"a@b": 1}}).run(1, [BATCH])
+    with monkeypatch.context() as patch:
+        patch.setattr(mlflow.MlflowClient, "log_batch", refuse)
+        with pytest.raises(mlflow.MlflowException, match="refused"):
+            make().run(1, [BATCH])
     assert runs(mlflow)[0].info.status == "FAILED"
 
 

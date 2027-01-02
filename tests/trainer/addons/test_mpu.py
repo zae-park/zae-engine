@@ -671,7 +671,7 @@ def test_mlflow_has_one_run_of_several_processes(tasks, tmp_path, monkeypatch):
     mlflow = pytest.importorskip("mlflow", reason="Requires the mlflow extra.")
     monkeypatch.setenv("MLFLOW_DISABLE_TELEMETRY", "true")
     uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
-    trainer = tasks.make(MLflowLoggerAddon, mlflow={"tracking_uri": uri})
+    trainer = tasks.make(MLflowLoggerAddon, tracking_uri=uri)
     trainer.run(2, tasks.loader(), tasks.loader(23, 5))
     trainer.run(1, tasks.loader())
     client = mlflow.MlflowClient(tracking_uri=uri)

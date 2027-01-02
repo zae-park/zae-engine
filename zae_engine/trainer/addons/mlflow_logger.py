@@ -17,6 +17,7 @@ INTERVAL = 1.0  # seconds between two transfers of values
 RETRY = 10.0  # seconds until the next try after a failed transfer
 PATIENCE = 60.0  # seconds without any progress until the values left at the end of a run are given up
 CAPACITY = 200_000  # values that wait for a server at most, about 40 MB
+DENSE = 1000  # batches until the means of 2 batches are logged, and so on
 _BATCH = 1000  # limit of MLflow for one request
 # Errors that the same values would cause again.
 _PERMANENT = {"INVALID_PARAMETER_VALUE", "RESOURCE_DOES_NOT_EXIST", "PERMISSION_DENIED", "BAD_REQUEST"}
@@ -57,6 +58,7 @@ class _Sender:
     def __init__(self, client, run_id: str):
         self.client, self.run_id = client, run_id
         self.lost = 0
+        self.params: Dict[str, Any] = {}  # sent once
         self.problem: Optional[str] = None
         self._waiting, self._changed = deque(), threading.Condition()
         self._closing = self._abandoned = self._failing = False
@@ -81,12 +83,20 @@ class _Sender:
                     timeout=RETRY if self._failing else INTERVAL,
                 )
             self._failing = not self._send_all()
-            if self._abandoned or (self._closing and not self._failing and not self._waiting):
+            if self._abandoned or (self._closing and not self._failing and not self._waiting and not self.params):
                 return
 
     def _send_all(self) -> bool:
-        from mlflow.entities import Metric
+        from mlflow.entities import Metric, Param
 
+        if self.params:
+            try:
+                self.client.log_batch(self.run_id, params=[Param(k, str(v)) for k, v in self.params.items()])
+            except Exception as e:
+                if getattr(e, "error_code", None) not in _PERMANENT:
+                    self.problem = repr(e)
+                    return False
+            self.params = {}
         while not self._abandoned:
             with self._changed:
                 part = [self._waiting.popleft() for _ in range(min(_BATCH, len(self._waiting)))]
@@ -128,16 +138,16 @@ class MLflowLoggerAddon(LifecycleAddon):
 
     Parameters
     ----------
-    mlflow : dict, optional
-        Settings, all of them optional:
-
-        - ``tracking_uri``: a server such as ``"http://host:5000"``, or a file such as ``"sqlite:///mlflow.db"``.
-        - ``experiment_name``, ``run_name``, ``tags``: as in MLflow.
-        - ``params``: dictionary of the hyperparameters that MLflow shows beside the results.
-        - ``run_id``: continue this MLflow run.
-        - ``log_every``: log the mean of this many batches instead of every batch. Default is 1.
-
-        What is left out follows MLflow: its environment variables, or else the file mlflow.db in the current directory.
+    experiment : str, optional
+        Name of the MLflow experiment, which groups the runs of one project.
+    run_name : str, optional
+        Name of this training. MLflow invents one by default.
+    hparams : dict, optional
+        More values to show beside the results. The class of the model, the optimizer, the learning rate and the batch
+        size are logged without it.
+    tracking_uri : str, optional
+        Address of an MLflow server, such as ``"http://host:5000"``. Default is the environment variable
+        MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory.
 
     Notes
     -----
@@ -148,6 +158,8 @@ class MLflowLoggerAddon(LifecycleAddon):
       the separate test mode ``test_``. Their step is the number of processed batches, including validation.
     - ``epoch/train_loss``, ``epoch/valid_loss`` and so on are the means of an epoch and the results of
       metric_on_epoch_end. Their step is the epoch. The test mode gives ``epoch/test_loss``.
+    - Every batch is logged up to the 1000th, then the mean of 2 batches up to the 2000th, and so on. So long trainings
+      need little space. The means of an epoch always cover all batches.
     - Characters that MLflow does not allow in names, as in ``acc@1``, become ``_``.
     - Values are sent in the background about once per second. Without a connection, training continues, and the values
       are sent later. If that is not possible until the end of the run, a warning says how many are missing.
@@ -171,26 +183,29 @@ class MLflowLoggerAddon(LifecycleAddon):
     >>> model = torch.nn.Linear(2, 1)
     >>> optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
     >>> folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-    >>> settings = {"tracking_uri": f"sqlite:///{folder.name}/mlflow.db", "params": {"lr": 0.1}}
-    >>> trainer = Task.add_on(MLflowLoggerAddon)(model, "cpu", "train", optimizer, mlflow=settings)
+    >>> trainer = Task.add_on(MLflowLoggerAddon)(
+    ...     model, "cpu", "train", optimizer, experiment="demo", tracking_uri=f"sqlite:///{folder.name}/mlflow.db"
+    ... )
     >>> trainer.run(n_epoch=2, loader=[torch.ones(4, 2)] * 3)
     >>> run = mlflow.last_active_run()
-    >>> run.info.status, run.data.params, sorted(run.data.metrics)
-    ('FINISHED', {'lr': '0.1'}, ['epoch/loss', 'epoch/train_loss', 'loss'])
+    >>> run.data.params
+    {'model': 'Linear', 'optimizer': 'SGD', 'lr': '0.1'}
+    >>> sorted(run.data.metrics)
+    ['epoch/loss', 'epoch/train_loss', 'loss']
     """
 
     addon_spec = AddOnSpec("zae.mlflow_logger")
 
-    _KEYS = {"tracking_uri", "experiment_name", "run_name", "run_id", "tags", "params", "log_every"}
-
-    def __init__(self, *, mlflow: Optional[Dict[str, Any]] = None):
-        self.params = dict(mlflow or {})
-        unknown = sorted(self.params.keys() - self._KEYS)
-        if unknown:
-            raise ValueError(f"mlflow supports the keys {sorted(self._KEYS)}, got {unknown}.")
-        self.log_every = self.params.get("log_every", 1)
-        if isinstance(self.log_every, bool) or not isinstance(self.log_every, int) or self.log_every < 1:
-            raise ValueError(f"log_every must be a positive integer, got {self.log_every!r}.")
+    def __init__(
+        self,
+        *,
+        experiment: Optional[str] = None,
+        run_name: Optional[str] = None,
+        hparams: Optional[Dict[str, Any]] = None,
+        tracking_uri: Optional[str] = None,
+    ):
+        self.experiment, self.run_name, self.tracking_uri = experiment, run_name, tracking_uri
+        self.hparams = {_name(str(name)): value for name, value in (hparams or {}).items()}
         self.run_id: Optional[str] = None
         self._client()  # report a missing package before training
         self._reset()
@@ -198,6 +213,7 @@ class MLflowLoggerAddon(LifecycleAddon):
     def _reset(self):
         self._sender: Optional[_Sender] = None
         self._owned, self._status, self._stop, self._warned = False, "FINISHED", None, False
+        self._logged = set()  # names of the parameters that the run already has
         self._clear()
 
     def _clear(self):
@@ -226,15 +242,15 @@ class MLflowLoggerAddon(LifecycleAddon):
         if context.rank != 0:
             return
         mlflow = self._client()
-        if self.params.get("tracking_uri") is not None:
-            mlflow.set_tracking_uri(str(self.params["tracking_uri"]))
+        if self.tracking_uri is not None:
+            mlflow.set_tracking_uri(str(self.tracking_uri))
         self._owned = mlflow.active_run() is None
         if self._owned:
             self._open(mlflow)
         try:
             self.run_id = mlflow.active_run().info.run_id
             client = mlflow.MlflowClient()
-            self._describe(mlflow, client.get_run(self.run_id).data)
+            self._describe(mlflow, trainer, client.get_run(self.run_id).data)
         except BaseException:
             if self._owned:
                 mlflow.end_run("FAILED")
@@ -242,23 +258,18 @@ class MLflowLoggerAddon(LifecycleAddon):
         self._sender = _Sender(client, self.run_id)
 
     def _open(self, mlflow):
-        """Start a run, or continue the one of the settings, an earlier Trainer.run or a checkpoint."""
-        wanted = self.params.get("run_id")
-        if wanted is not None:
-            mlflow.start_run(run_id=wanted)
-            return
+        """Start a run, or continue the one of an earlier Trainer.run or a checkpoint."""
         if self.run_id is not None:
             if self._exists(mlflow):
                 mlflow.start_run(run_id=self.run_id)
                 return
             warnings.warn(f"MLflow does not have the run {self.run_id} that this training had. A new one starts.")
         # mlflow.set_experiment would also change the runs that other code starts later.
-        name = self.params.get("experiment_name")
-        experiment = None if name is None else self._experiment(mlflow, name)
-        mlflow.start_run(experiment_id=experiment, run_name=self.params.get("run_name"))
+        experiment = None if self.experiment is None else self._experiment_id(mlflow, self.experiment)
+        mlflow.start_run(experiment_id=experiment, run_name=self.run_name)
 
     @staticmethod
-    def _experiment(mlflow, name: str) -> str:
+    def _experiment_id(mlflow, name: str) -> str:
         client = mlflow.MlflowClient()
         found = client.get_experiment_by_name(name)
         if found is None:
@@ -278,19 +289,27 @@ class MLflowLoggerAddon(LifecycleAddon):
                 return False
             raise
 
-    def _describe(self, mlflow, data):
-        """Log parameters and tags. MLflow refuses to change a parameter, for example the learning rate after a resume."""
-        params = {str(k): v for k, v in (self.params.get("params") or {}).items()}
-        changed = sorted(k for k, v in params.items() if k in data.params and data.params[k] != str(v)[:6000])
+    def _describe(self, mlflow, trainer, data):
+        """Log what describes the training. MLflow refuses to change a parameter, for example after a resume."""
+        self._logged = set(data.params)
+        changed = sorted(k for k, v in self.hparams.items() if data.params.get(k, str(v)[:6000]) != str(v)[:6000])
         if changed:
-            warnings.warn(f"MLflow keeps the first values of the parameters {changed} of a run.")
-        new = {k: v for k, v in params.items() if k not in data.params}
-        if new:
-            mlflow.log_params(new)
-        if self.params.get("tags"):
-            mlflow.set_tags(self.params["tags"])
+            warnings.warn(f"MLflow keeps the first values of {changed} in a run.")
+        found = {"model": type(trainer._own_model()).__name__}
+        if trainer.optimizer is not None:
+            group = trainer.optimizer.param_groups[0]
+            found.update(optimizer=type(trainer.optimizer).__name__, lr=float(group.get("initial_lr", group["lr"])))
+        self._log_params(mlflow, {**found, **self.hparams})
         if "stop_reason" in data.tags:
             mlflow.delete_tag("stop_reason")  # of an earlier Trainer.run
+
+    def _log_params(self, mlflow, params):
+        new = {k: v for k, v in params.items() if k not in self._logged}
+        if new:
+            mlflow.MlflowClient().log_batch(
+                self.run_id, params=[mlflow.entities.Param(k, str(v)[:6000]) for k, v in new.items()]
+            )
+            self._logged.update(new)
 
     # Values
 
@@ -308,6 +327,10 @@ class MLflowLoggerAddon(LifecycleAddon):
 
     def on_epoch_start(self, trainer, context):
         self._clear()
+        size = getattr(trainer.loader, "batch_size", None)
+        if self._sender is not None and isinstance(size, int) and "batch_size" not in self._logged:
+            self._logged.add("batch_size")
+            self._sender.params = {"batch_size": size}
 
     def on_batch_end(self, trainer, context):
         if self._sender is None:
@@ -320,7 +343,7 @@ class MLflowLoggerAddon(LifecycleAddon):
         self._part.add(context.metrics)
         self._step = context.consumed_batches
         self._count += 1
-        if self._count >= self.log_every:
+        if self._count >= 1 + (self._step - 1) // DENSE:
             self._flush()
 
     def on_epoch_commit(self, trainer, context):

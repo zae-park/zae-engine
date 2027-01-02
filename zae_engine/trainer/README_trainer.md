@@ -108,7 +108,7 @@ trainer = MyTrainer(
     optimizer=my_optimizer,
     scheduler=my_scheduler,
     save_path='./checkpoints',
-    mlflow={"experiment_name": "my_project"},
+    experiment="my_project",
 )
 
 trainer.run(n_epoch=10, loader=train_loader, valid_loader=valid_loader)

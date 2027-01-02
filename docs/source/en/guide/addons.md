@@ -130,10 +130,7 @@ pip install "zae-engine[mlflow]"
 ```python
 from zae_engine.trainer.addons import MLflowLoggerAddon
 
-trainer = MyTrainer.add_on(MLflowLoggerAddon)(
-    model, "cuda", "train", optimizer,
-    mlflow={"experiment_name": "mnist", "params": {"lr": 0.001, "batch_size": 64}},
-)
+trainer = MyTrainer.add_on(MLflowLoggerAddon)(model, "cuda", "train", optimizer, experiment="mnist")
 trainer.run(10, loader, valid_loader)
 ```
 
@@ -145,16 +142,23 @@ mlflow ui
 
 Select "Model training" at the top left, then your experiment and a run. The charts are under "Model metrics".
 
-To use a server, set `"tracking_uri": "http://host:5000"` or the environment variable `MLFLOW_TRACKING_URI`.
+The model, optimizer, learning rate and batch size are logged as well. All arguments are optional:
+
+| Argument | Meaning |
+| --- | --- |
+| `experiment="mnist"` | Name of the project, which groups its runs |
+| `run_name="first try"` | Name of this training. MLflow invents one by default |
+| `hparams={"dropout": 0.1}` | More values to compare runs by |
+| `tracking_uri="http://host:5000"` | Use a server instead of the file. The environment variable `MLFLOW_TRACKING_URI` does the same |
 
 | Name in MLflow | Value | Step |
 | --- | --- | --- |
-| `loss`, `valid_loss`, `test_loss` | Every batch of training, validation and the separate test mode | Processed batches |
+| `loss`, `valid_loss`, `test_loss` | Batches of training, validation and the separate test mode | Processed batches |
 | `epoch/train_loss`, `epoch/valid_loss` | Mean of an epoch, and results of `metric_on_epoch_end` | Epoch |
 
 - The values are sent in the background. If the server does not answer, training continues and the values are sent later. At the end of `run`, the add-on waits up to one minute without an answer, and then warns how many values are missing.
-- Every value needs about 250 bytes in the file. For trainings with very many steps, `"log_every": 50` logs the mean of 50 batches instead.
-- Later `run` calls and training resumed from a checkpoint continue the same MLflow run. Steps that are repeated after a resume appear twice, and parameters keep their first value.
+- Up to the 1000th batch, every batch is logged, then the mean of 2 batches up to the 2000th, and so on. So a million batches give about 7,500 points, or 2 MB for each metric. The means of an epoch always cover all batches.
+- Later `run` calls and training resumed from a checkpoint continue the same MLflow run. Steps that are repeated after a resume appear twice, and hyperparameters keep their first value.
 - In your steps, functions such as `mlflow.log_artifact` write to the same run.
 - MLflow sends anonymous usage data to its developers. `MLFLOW_DISABLE_TELEMETRY=true` turns this off.
 
