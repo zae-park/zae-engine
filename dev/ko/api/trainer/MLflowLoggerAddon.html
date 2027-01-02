@@ -142,7 +142,7 @@
 </a></div>
     
       <div class="navbar-item">
-<span class="zae-version" title="개발 문서 / 182bb3968195">
+<span class="zae-version" title="개발 문서 / b52e6cc31f39">
   1.1.0 / 개발
 </span></div>
     
@@ -767,7 +767,8 @@ delete values, so steps that are repeated after a resume have both.</p></li>
 <li><p><strong>hparams</strong> (<em>dict</em><em>, </em><em>optional</em>) – More values to show beside the results. The class of the model, the optimizer, the learning rate and the
 batch size are logged without it.</p></li>
 <li><p><strong>tracking_uri</strong> (<em>str</em><em>, </em><em>optional</em>) – Address of an MLflow server, such as <code class="docutils literal notranslate"><span class="pre">&quot;http://host:5000&quot;</span></code>. Default is the environment variable
-MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory.</p></li>
+MLFLOW_TRACKING_URI, or else the file mlflow.db in the current directory. MLflow has one address for the
+whole program, so it also applies to trainers that you run later without an address of their own.</p></li>
 </ul>
 </dd>
 </dl>

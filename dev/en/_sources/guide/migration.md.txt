@@ -4,7 +4,7 @@ This page lists what changes for your code, the newest version first. If you ski
 
 ## From 1.0.0 to 1.1.0
 
-Nothing has to change. `zae watch` shows a training as a screen in the terminal. See [watching a training](trainer.md#watching-a-training). MLflowLoggerAddon is the new recommended logger, and WandBLoggerAddon stays available. See [MLflow logging](addons.md#mlflow-logging).
+Nothing has to change. `zae watch` shows a training as a screen in the terminal. See [watching a training](trainer.md#watching-a-training). MLflowLoggerAddon is the new recommended logger, and WandBLoggerAddon stays available. See [MLflow logging](addons.md#mlflow-logging). You can change the logger and still continue from an earlier resume.ckpt.
 
 ## From 0.10.0 to 1.0.0
 
